@@ -1,0 +1,64 @@
+﻿| package |
+package := Package name: 'Catenate'.
+package paxVersion: 1;
+	preDeclareClassesOnLoad: false;
+	basicComment: 'Dolphin Smalltalk Catenate Sample. 
+Copyright (c) Object Arts Ltd, 2000-2004.
+
+Catenate is a sample command line application that performs the same function as the Unix ''cat'' and DOS ''type'' commands (i.e. it copies the files specified on its command line to the standard output stream).
+
+This sample demonstrates a simple use of standard I/O streams in a Dolphin console application. Example usage:
+
+	Dolphin.exe cat.img catenate.pax catenate.cls >out
+
+## Deployment
+
+```
+Smalltalk developmentSystem saveImage.	"Save the image if you don''t want to lose changes"
+(ImageStripper new)
+	rootPackage: Catenate owningPackage;
+	imageFileName: ''cat.img'';
+	preserveAspectSetters: false;
+	stripDeprecatedMethods: true;
+	deploy
+```
+
+This saves a stripped image in the folder of the development image, and then exits. Run it from a command prompt with:
+
+```
+bin\Dolphin.exe Image\cat.img catenate.pax catenate.cls >out
+```
+
+And to examine the content: 
+
+```
+Smalltalk developmentSystem browseDeploymentLog: ''cat.xml''.
+"Or just view the log"
+XmlPad filename: ''cat.xml''
+```'.
+
+package classNames
+	add: #Catenate;
+	yourself.
+
+package binaryGlobalNames: (Set new
+	yourself).
+
+package globalAliases: (Set new
+	yourself).
+
+package setPrerequisites: #(
+	'..\..\..\Dolphin\Base\Dolphin').
+
+package!
+
+"Class Definitions"!
+
+ConsoleSessionManager subclass: #Catenate
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+"End of package definition"!
+

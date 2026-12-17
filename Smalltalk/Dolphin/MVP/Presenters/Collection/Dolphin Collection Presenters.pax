@@ -1,0 +1,88 @@
+﻿| package |
+package := Package name: 'Dolphin Collection Presenters'.
+package paxVersion: 1;
+	preDeclareClassesOnLoad: false;
+	basicComment: 'Dolphin Smalltalk Collection Presenters.
+Copyright (c) Object Arts Ltd. 2002.
+'.
+
+package basicPackageVersion: '6.2'.
+
+package classNames
+	add: #CollectionPresenter;
+	add: #DictionaryPresenter;
+	add: #HashedCollectionPresenter;
+	add: #SequenceableCollectionPresenter;
+	yourself.
+
+package methodNames
+	add: 'Toolbar class' -> #resource_List_tools;
+	yourself.
+
+package binaryGlobalNames: (Set new
+	yourself).
+
+package globalAliases: (Set new
+	yourself).
+
+package setPrerequisites: #(
+	'..\..\..\Base\Dolphin'
+	'..\..\Base\Dolphin Basic Geometry'
+	'..\..\Views\Common Controls\Dolphin Common Controls'
+	'..\..\Views\Control Bars\Dolphin Control Bars'
+	'..\Prompters\Dolphin Key-Value Prompter'
+	'..\..\Models\List\Dolphin List Models'
+	'..\List\Dolphin List Presenter'
+	'..\..\..\Base\Dolphin Message Box'
+	'..\..\Base\Dolphin MVP Base'
+	'..\Prompters\Dolphin Prompter'
+	'..\..\Icons\Dolphin Text Tile Icons').
+
+package!
+
+"Class Definitions"!
+
+ValuePresenter subclass: #CollectionPresenter
+	instanceVariableNames: 'addItemBlock listPresenter changing flags'
+	classVariableNames: 'ReadOnlyMask'
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+CollectionPresenter subclass: #HashedCollectionPresenter
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+CollectionPresenter subclass: #SequenceableCollectionPresenter
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+HashedCollectionPresenter subclass: #DictionaryPresenter
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+"Loose Methods"!
+
+!Toolbar class methodsFor!
+
+resource_List_tools
+	"Answer the literal data from which the 'List tools' resource can be reconstituted.
+	DO NOT EDIT OR RECATEGORIZE THIS METHOD.
+
+	If you wish to modify this resource evaluate:
+	ViewComposer openOn: (ResourceIdentifier class: self selector: #resource_List_tools)
+	"
+
+	^#(#'!!STL' 4 788558 11 ##(Smalltalk.STBViewProxy) ##(Smalltalk.Toolbar) 34 28 nil nil 34 2 8 1409289036 131137 416 nil 327686 ##(Smalltalk.Color) #face3d nil 519 nil nil nil 416 482 #default 8 1795812352 170 192 8 #() nil nil nil 170 192 34 12 13627 1115718 2 ##(Smalltalk.ToolbarIconButton) 416 1 1180998 4 ##(Smalltalk.CommandDescription) #moveLast 8 'Move Last' 1 1 788806 2 ##(Smalltalk.TextTileIcon) $⏭ 8 'Georgia' nil 482 #highlight nil nil 3 nil nil 13627 nil nil 13623 610 416 1 642 #moveUp 8 'Move Up' 1 1 690 $▲ 8 'Segoe UI' nil 736 nil nil 1 nil nil 13623 nil nil 13619 610 416 1 642 #removeItem 8 'Delete Item' 1 1 263494 3 ##(Smalltalk.Icon) nil true 1572870 ##(Smalltalk.ImageRelativeFileLocator) 8 'EditClear.ico' 2032142 ##(Smalltalk.STBExternalResourceLibraryProxy) 8 'dolphindr7.dll' nil 13619 nil nil 13625 610 416 1 642 #moveDown 8 'Move Down' 1 1 690 $▼ nil nil 736 nil nil 1 nil nil 13625 nil nil 13621 610 416 1 642 #moveFirst 8 'Move First' 1 1 690 $⏮ 8 'Georgia' nil 736 nil nil 3 nil nil 13621 nil nil 13617 610 416 1 642 #addItem 8 'New Item' 1 1 882 nil true 928 8 'NewThing.ico' 976 13617 nil nil 34 8 1152 832 1049158 1 ##(Smalltalk.ToolbarSeparator) 416 1 1072 752 1008 624 1250 416 1 nil nil 9 nil nil nil nil nil 983302 ##(Smalltalk.MessageSequence) 138 144 34 1 721670 ##(Smalltalk.MessageSend) #createWindow: 34 1 787462 ##(Smalltalk.CreateWindow) 262406 ##(Smalltalk.RECT) 8 #[255 11 0 0 10 0 0 0 159 12 0 0 35 0 0 0] 193 448 8 '' 416 1 8 #() 328198 ##(Smalltalk.Point) 193 193 nil 31 )! !
+
+!Toolbar class categoriesForMethods!
+resource_List_tools!public!resources-views! !
+!
+
+"End of package definition"!
+

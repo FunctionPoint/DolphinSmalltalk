@@ -1,0 +1,11 @@
+// DolphinApp.rc - resources of Dolphin.exe that belong to the application (DolphinApp.cpp): its icon. The VM's own
+// resources (its messages, including those for errors while opening an image, dialogs, the ActiveX type library, the
+// event log message table and the version resource) are in Res\Vm.rc, which is built into the same executable.
+
+#include "winres.h"
+
+LANGUAGE LANG_ENGLISH, SUBLANG_ENGLISH_UK
+#pragma code_page(1252)
+
+!APPLICATION            ICON                    "..\\Res\\Flipper.ico"
+

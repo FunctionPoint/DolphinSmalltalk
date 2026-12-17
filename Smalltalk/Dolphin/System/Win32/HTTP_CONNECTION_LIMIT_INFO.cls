@@ -1,0 +1,100 @@
+﻿"Filed out from Dolphin Smalltalk"!
+
+HttpQosSetting subclass: #HTTP_CONNECTION_LIMIT_INFO
+	instanceVariableNames: ''
+	classVariableNames: '_OffsetOf_MaxConnections'
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+HTTP_CONNECTION_LIMIT_INFO guid: ( GUID fromString: '{6fca5840-1e00-4065-ad55-203bd079a117}' )!
+
+HTTP_CONNECTION_LIMIT_INFO addClassConstant: '_OffsetOf_MaxConnections' value: 16r4!
+
+HTTP_CONNECTION_LIMIT_INFO comment: '<HTTP_CONNECTION_LIMIT_INFO> is an <ExternalStructure> class to wrap the struct ''WinHttpServer.HTTP_CONNECTION_LIMIT_INFO'' from type information in the ''Windows Http Server API'' library.
+
+The type library contains the following helpstring for this struct
+	"Used to set or query the limit on the maximum number of outstanding connections for a URL Group."
+
+** This comment was automatically generated from a type library. Delete this line to prevent any manual edits from being overwritten if the wrapper class is regenerated. **
+
+IDL definition follows:
+
+typedef [uuid(6fca5840-1e00-4065-ad55-203bd079a117), helpstring("Used to set or query the limit on the maximum number of outstanding connections for a URL Group.")]
+struct tagHTTP_CONNECTION_LIMIT_INFO {
+	[nonbrowsable] HTTP_PROPERTY_FLAGS;
+	ULONG MaxConnections;
+} HTTP_CONNECTION_LIMIT_INFO;
+'!
+
+!HTTP_CONNECTION_LIMIT_INFO categoriesForClass!WinHttpServer-Structs! !
+
+!HTTP_CONNECTION_LIMIT_INFO methodsFor!
+
+MaxConnections
+	"Answer the <Integer> value of the receiver's 'MaxConnections' field."
+
+	^bytes dwordAtOffset: _OffsetOf_MaxConnections!
+
+MaxConnections: anInteger
+	"Set the receiver's 'MaxConnections' field to the value of the argument, anInteger"
+
+	bytes dwordAtOffset: _OffsetOf_MaxConnections put: anInteger!
+
+value
+	^self Present ifTrue: [ self MaxConnections ]!
+
+value: anInteger
+	anInteger
+		ifNil: 
+			[ self
+				Present: false;
+				MaxConnections: 0 ]
+		ifNotNil: 
+			[ self
+				Present: true;
+				MaxConnections: anInteger ]! !
+
+!HTTP_CONNECTION_LIMIT_INFO categoriesForMethods!
+MaxConnections!**compiled accessors**!public! !
+MaxConnections:!**compiled accessors**!public! !
+value!accessing!public! !
+value:!accessing!public! !
+!
+
+!HTTP_CONNECTION_LIMIT_INFO class methodsFor!
+
+defineFields
+	"Define the fields of the HTTP_CONNECTION_LIMIT_INFO structure.
+
+	HTTP_CONNECTION_LIMIT_INFO compileDefinition
+
+		typedef [uuid(6fca5840-1e00-4065-ad55-203bd079a117), helpstring('Used to set or query the limit on the maximum number of outstanding connections for a URL Group.')]
+		struct tagHTTP_CONNECTION_LIMIT_INFO {
+			[nonbrowsable] HTTP_PROPERTY_FLAGS;
+			ULONG MaxConnections;
+		} HTTP_CONNECTION_LIMIT_INFO;
+"
+
+	super defineFields.
+	self
+		defineField: #MaxConnections type: DWORDField new offset: 4.
+	self byteSize: 8!
+
+getFieldNames
+	^#( #Present #MaxConnections )!
+
+maxConnections: anInteger
+	^( self new )
+		value: anInteger;
+		yourself!
+
+qosType
+	^HttpQosSettingTypeConnectionLimit! !
+
+!HTTP_CONNECTION_LIMIT_INFO class categoriesForMethods!
+defineFields!**auto generated**!public!template definition! !
+getFieldNames!**compiled accessors**!constants!private! !
+maxConnections:!public! !
+qosType!constants!public! !
+!
+

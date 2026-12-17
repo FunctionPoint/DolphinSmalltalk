@@ -1,0 +1,140 @@
+﻿"Filed out from Dolphin Smalltalk"!
+
+Object subclass: #DBTxn
+	instanceVariableNames: 'connection readOnly creator wasAutoCommit'
+	classVariableNames: ''
+	poolDictionaries: 'ODBCConstants'
+	classInstanceVariableNames: ''!
+
+DBTxn guid: ( GUID fromString: '{87b4c478-026e-11d3-9fd7-00a0cc3e4a32}' )!
+
+DBTxn comment: 'A DBTxn instance represents a Database Connection transaction in progress.
+
+Generally one does not explicitly instantiate DBTxn instances, but rather one uses the methods DBConnection>>beginRWTxn, and DBConnection>>beginTxn to create an appropriate type of transaction on a specific connection. 
+
+Instance Variables:
+	connection		<DBConnection> on which the transaction is active.
+	readOnly		<Boolean> flag indicating whether the transaction is read only or not.
+	creator		<Object>
+	wasAutoCommit	<Boolean> flag recording whether the connection was in auto commit mode before the transaction, to be restored after it.
+
+'!
+
+!DBTxn categoriesForClass!ODBC Interface! !
+
+!DBTxn methodsFor!
+
+beReadOnly
+	"Set the receiver's readOnly inst var to true."
+
+	readOnly := true!
+
+beReadWrite
+	"Set the receiver's readOnly inst var to false."
+
+	readOnly := false!
+
+commit
+	"Commit the transaction."
+
+	readOnly ifTrue: [ ^self rollback ].
+	self transcriptMessage: 'committing...'.
+	DBConnection transact: connection action: SQL_COMMIT!
+
+connection
+	"Answer the connection instance variable."
+
+	^connection!
+
+connection: aDBConnection
+	"Private - Set the connection instance variable to aDBConnection."
+
+	connection := aDBConnection.!
+
+creator: anObject
+	"Private - Set the creator instance variable to anObject."
+
+	creator := anObject.
+	self transcriptMessage: 'New transaction...'!
+
+printOn: aStream
+	"Print a text representation of the receiver on aStream."
+
+	super printOn: aStream.
+	aStream
+		nextPutAll: '(commits ';
+		nextPutAll: ( readOnly
+			ifTrue: [ 'disabled' ]
+			ifFalse: [ 'enabled' ] );
+		nextPutAll: connection dsn;
+		nextPutAll: ', belonging to: ';
+		nextPutAll: creator printString;
+		nextPut: $)!
+
+rollback
+	"Free up all resources held by the tuples opened during this
+	transaction"
+
+	self transcriptMessage: 'rolling back...'.
+	DBConnection transact: connection action: SQL_ROLLBACK!
+
+transcriptMessage: aString
+	"Private - Output an appropriately annotated message to the current
+	session's trace device. In a development session this is the Transcript,
+	and in a runtime session it is typically the debug trace device."
+
+	creator notNil
+		ifTrue: 
+			[ ( SessionManager current traceStream )
+				print: self;
+				space;
+				nextPutAll: aString;
+				cr ]!
+
+wasAutoCommit
+	"Private - Answer whether the connection was in auto commit mode before the transaction."
+
+	^wasAutoCommit!
+
+wasAutoCommit: aBoolean
+	"Private - Set whether the connection was in auto commit mode before the transaction."
+
+	wasAutoCommit := aBoolean! !
+
+!DBTxn categoriesForMethods!
+beReadOnly!accessing!public! !
+beReadWrite!accessing!public! !
+commit!operations!public! !
+connection!accessing!public! !
+connection:!initializing!private! !
+creator:!development!private! !
+printOn:!printing!public! !
+rollback!operations!public! !
+transcriptMessage:!operations-logging!private! !
+wasAutoCommit!accessing!private! !
+wasAutoCommit:!initializing!private! !
+!
+
+!DBTxn class methodsFor!
+
+newOn: aDBConnection
+	"Answer an instance of the receiver with commits disabled."
+
+	^super new
+		connection: aDBConnection;
+		beReadOnly;
+		yourself!
+
+newRWOn: aDBConnection
+	"Answer an instance of the receiver with commits enabled."
+
+	^super new
+		connection: aDBConnection;
+		beReadWrite;
+		yourself! !
+
+!DBTxn class categoriesForMethods!
+newOn:!instance creation!public! !
+newRWOn:!instance creation!public! !
+!
+

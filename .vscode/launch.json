@@ -1,0 +1,34 @@
+{
+	// Debug Dolphin.exe (Dolphin.vcxproj, with the VM built in) like F5 in Visual Studio: run bin\Dolphin.exe with
+	// the root folder as working directory, so it opens the default image Image\Dolphin.img and the IDE finds Resources\.
+	// Each configuration first builds the whole solution in the matching configuration (bin\ holds whatever was
+	// built last). The VM raises first-chance access violations in the interpreter (src\Interpreter\InterpreterBytecodeLoop.cpp) on purpose (to grow stacks
+	// and the object table); continue past them if the debugger stops there.
+	"version": "0.2.0",
+	"configurations": [
+		{
+			"name": "Dolphin (Release)",
+			"type": "cppvsdbg",
+			"request": "launch",
+			"program": "${workspaceFolder}\\bin\\Dolphin.exe",
+			"args": [],
+			"cwd": "${workspaceFolder}",
+			"environment": [],
+			"console": "internalConsole",
+			"symbolSearchPath": "${workspaceFolder}\\bin",
+			"preLaunchTask": "Build Release"
+		},
+		{
+			"name": "Dolphin (Debug)",
+			"type": "cppvsdbg",
+			"request": "launch",
+			"program": "${workspaceFolder}\\bin\\Dolphin.exe",
+			"args": [],
+			"cwd": "${workspaceFolder}",
+			"environment": [],
+			"console": "internalConsole",
+			"symbolSearchPath": "${workspaceFolder}\\bin",
+			"preLaunchTask": "Build Debug"
+		}
+	]
+}

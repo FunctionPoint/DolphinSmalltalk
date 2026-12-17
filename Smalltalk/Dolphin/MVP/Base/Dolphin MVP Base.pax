@@ -1,0 +1,4096 @@
+﻿| package |
+package := Package name: 'Dolphin MVP Base'.
+package paxVersion: 1;
+	preDeclareClassesOnLoad: false;
+	basicComment: 'Dolphin Smalltalk Graphical User Interface framework.
+Copyright (c) Object Arts Ltd. 1997-2018. Portions Copyright (c) CGI Group (Europe) Ltd. 1997.
+'.
+
+package basicPackageVersion: '6.2'.
+
+package basicScriptAt: #postinstall put: '"The GDILibrary is a permanent library, and so won''t get opened lazily"
+GDILibrary openDefault!!
+"Opening the CommCtrlLibrary causes the common controls to be registered"
+CommCtrlLibrary default!!
+"Due to a limitation of the Dolphin protocols system, any protocols on a class that are incomplete without loose methods in an add-on package are lost when the add-on package is uninstalled (essentially this is because the package system is largely unaware of protocols, and so only protocols defined in the basic class are maintained). In this case we add #queryCommand: to MessageSend so that it can be used as a closed command. The command routing framework tests for the <commandTarget> protocol to see whether it should include the command itself in the route."
+MessageSend addProtocol: #commandTarget!!
+"It was a crap idea to have classes whose names only differed by case wasn''t it - hence we need this bodge even now"
+SourceManager default fileIn: self path , ''BITMAP_Struct.cls''!!
+BITMAP initializeAfterLoad!!
+SourceManager default fileIn: self path , ''DIBSECTION_Struct.cls''!!
+DIBSECTION initializeAfterLoad!!'.
+package basicScriptAt: #postuninstall put: '| resIds |
+resIds := ResourceIdentifier allResourceIdentifiers.
+resIds isEmpty 
+	ifFalse: 
+		[| stream |
+		stream := String writeStream.
+		stream
+			nextPutAll: ''MVP base package uninstalled, but the following resources are still present in the image and will be forcibly removed:'';
+			cr.
+		resIds do: 
+				[:each | 
+				stream
+					crtab;
+					print: each].
+		Warning signal: stream contents.
+		resIds do: [:each | SessionManager current resourceManager removeResource: each]]'.
+package basicScriptAt: #preuninstall put: 'MemoryManager current collectGarbage; collectGarbage; administerLastRites!!'.
+
+package classNames
+	add: #AbstractDelegatingView;
+	add: #AbstractNonReferenceDelegatingView;
+	add: #AbstractPen;
+	add: #AbstractRGB;
+	add: #AbstractSplash;
+	add: #ACCEL;
+	add: #AcceleratorTable;
+	add: #ARGB;
+	add: #Bitmap;
+	add: #BITMAP;
+	add: #BITMAPINFO;
+	add: #BITMAPINFOHEADER;
+	add: #BLENDFUNCTION;
+	add: #BorderLayout;
+	add: #BP_ANIMATIONPARAMS;
+	add: #BP_PAINTPARAMS;
+	add: #Brush;
+	add: #Canvas;
+	add: #CapturingInteractor;
+	add: #CHARRANGE;
+	add: #CheckBox;
+	add: #CheckButton;
+	add: #Clipboard;
+	add: #ClosedCommandDescription;
+	add: #Color;
+	add: #ColorDefault;
+	add: #ColorEvent;
+	add: #ColorNone;
+	add: #ColorRef;
+	add: #COLORREFField;
+	add: #Command;
+	add: #CommandButton;
+	add: #CommandDescription;
+	add: #CommandMenuItem;
+	add: #CommandPolicy;
+	add: #CommandQuery;
+	add: #CommCtrlLibrary;
+	add: #ContainerView;
+	add: #ControlView;
+	add: #CreateDialog;
+	add: #CreateInDpiAwarenessContext;
+	add: #CreateMixedDpiHost;
+	add: #CreateWindow;
+	add: #CreateWindowApiCall;
+	add: #CreateWindowDecorator;
+	add: #CreateWindowFunction;
+	add: #Cursor;
+	add: #DefaultShellSessionManager;
+	add: #DelegatingCommandPolicy;
+	add: #DesktopView;
+	add: #DEVMODE;
+	add: #Dialog;
+	add: #DialogView;
+	add: #DIBSection;
+	add: #DIBSECTION;
+	add: #DISPLAY_DEVICEW;
+	add: #DisplayMonitor;
+	add: #DividerMenuItem;
+	add: #DOCINFOW;
+	add: #DoubleBufferedView;
+	add: #DpiAwareness;
+	add: #DpiChangedEvent;
+	add: #DragDropObject;
+	add: #DragDropSession;
+	add: #DraggableViewInteractor;
+	add: #DRAWITEMSTRUCT;
+	add: #DTBGOPTS;
+	add: #DwmApiLibrary;
+	add: #Event;
+	add: #ExternalSize;
+	add: #FindDetails;
+	add: #FLASHWINFO;
+	add: #FlowLayout;
+	add: #Font;
+	add: #FontSeries;
+	add: #FramingCalculation;
+	add: #FramingConstraints;
+	add: #FramingContext;
+	add: #FramingLayout;
+	add: #GDILibrary;
+	add: #GRADIENT_RECT;
+	add: #GRADIENT_TRIANGLE;
+	add: #GraphicsTool;
+	add: #Grid;
+	add: #GridLayout;
+	add: #GroupBox;
+	add: #GuiInputState;
+	add: #GUISessionManager;
+	add: #HatchBrush;
+	add: #HistoryList;
+	add: #HTMLHelpLibrary;
+	add: #Icon;
+	add: #IconImageManager;
+	add: #ICONINFO;
+	add: #Image;
+	add: #ImageManager;
+	add: #ImageViewAbstract;
+	add: #IndexedColor;
+	add: #Interactor;
+	add: #InternalDragDropObject;
+	add: #InternalDragDropSession;
+	add: #KeyEvent;
+	add: #LASTINPUTINFO;
+	add: #LayoutContext;
+	add: #LayoutManager;
+	add: #LayoutPlacement;
+	add: #LegacyCommandPolicy;
+	add: #LinearLayout;
+	add: #LOGBRUSH;
+	add: #LOGFONT;
+	add: #LOGFONTW;
+	add: #LOGPALETTE;
+	add: #LOGPEN;
+	add: #MARGINS;
+	add: #MEASUREITEMSTRUCT;
+	add: #Menu;
+	add: #MenuBar;
+	add: #MENUINFO;
+	add: #MenuItem;
+	add: #MENUITEMINFOW;
+	add: #MINMAXINFO;
+	add: #MockThemeLibrary;
+	add: #MONITORINFO;
+	add: #MONITORINFOEXW;
+	add: #MouseEvent;
+	add: #MouseTracker;
+	add: #MouseWheelEvent;
+	add: #NCCALCSIZE_PARAMS;
+	add: #NEWTEXTMETRICW;
+	add: #NMHDR;
+	add: #NMTTDISPINFOW;
+	add: #NONCLIENTMETRICSW;
+	add: #NOTIFYICONDATAW;
+	add: #NullIcon;
+	add: #OUTLINETEXTMETRICW;
+	add: #PaintEvent;
+	add: #PAINTSTRUCT;
+	add: #PALETTEENTRY;
+	add: #PANOSE;
+	add: #Pen;
+	add: #PluggableColor;
+	add: #PointEvent;
+	add: #PositionEvent;
+	add: #Presenter;
+	add: #PrinterCanvas;
+	add: #ProportionalLayout;
+	add: #PushButton;
+	add: #ReferenceView;
+	add: #Region;
+	add: #RGB;
+	add: #RGBQUAD;
+	add: #RGNDATA;
+	add: #RuntimeSessionManager;
+	add: #ScrollEvent;
+	add: #SCROLLINFO;
+	add: #SelectableItemsPresenter;
+	add: #SelectionChangedEvent;
+	add: #SelectionChangeEvent;
+	add: #SelectionChangingEvent;
+	add: #SettingsChangeEvent;
+	add: #SHCoreLibrary;
+	add: #Shell;
+	add: #ShellView;
+	add: #SIZE;
+	add: #SizeEvent;
+	add: #Splash;
+	add: #Splitter;
+	add: #StaticPath;
+	add: #StaticRectangle;
+	add: #StaticText;
+	add: #StaticView;
+	add: #STBViewContext;
+	add: #STBViewProxy;
+	add: #StockBrush;
+	add: #StockFont;
+	add: #StockPen;
+	add: #SysColorBrush;
+	add: #SystemColor;
+	add: #SystemMetrics;
+	add: #TEXTMETRICW;
+	add: #ThemeColor;
+	add: #ThemeLibrary;
+	add: #TRACKMOUSEEVENT;
+	add: #TRIVERTEX;
+	add: #ValueConvertingControlView;
+	add: #ValueDialog;
+	add: #ValuePresenter;
+	add: #View;
+	add: #ViewState;
+	add: #VirtualColor;
+	add: #WINDOWPLACEMENT;
+	add: #WINDOWPOS;
+	add: #WindowsEvent;
+	add: #WinImageList;
+	add: #WNDCLASS;
+	yourself.
+
+package methodNames
+	add: #AnsiString -> #copyToClipboard;
+	add: #ClassDescription -> #defaultIcon;
+	add: #KernelLibrary -> #getConsoleWindow;
+	add: #MessageSend -> #queryCommand:;
+	add: #Object -> #addToImageList:mask:;
+	add: #Object -> #icon;
+	add: #Object -> #iconImageIndex;
+	add: #ResourceIdentifier -> #canShow;
+	add: #ResourceIdentifier -> #fixupIcon;
+	add: #ResourceIdentifier -> #icon;
+	add: #ResourceIdentifier -> #loadWithContext:;
+	add: #ResourceIdentifier -> #loadWithContext:forEdit:;
+	add: #ResourceIdentifier -> #show;
+	add: #String -> #copyToClipboard;
+	add: #String -> #setTextInto:;
+	add: #Symbol -> #copyToClipboard;
+	add: #UndefinedObject -> #asResourceId;
+	add: #UserLibrary -> #adjustWindowRectExForDpi:dwStyle:bMenu:dwExStyle:dpi:;
+	add: #UserLibrary -> #animateWindow:dwTime:dwFlags:;
+	add: #UserLibrary -> #areDpiAwarenessContextsEqual:dpiContextB:;
+	add: #UserLibrary -> #attachThreadInput:idAttachTo:fAttach:;
+	add: #UserLibrary -> #beginDeferWindowPos:;
+	add: #UserLibrary -> #beginPaint:lpPaint:;
+	add: #UserLibrary -> #bringWindowToTop:;
+	add: #UserLibrary -> #callWindowProc:hWnd:msg:wParam:lParam:;
+	add: #UserLibrary -> #childWindowFromPointEx:pt:uFlags:;
+	add: #UserLibrary -> #clientToScreen:lpPoint:;
+	add: #UserLibrary -> #closeClipboard;
+	add: #UserLibrary -> #copyImage:uType:cxDesired:cyDesired:fuFlags:;
+	add: #UserLibrary -> #countClipboardFormats;
+	add: #UserLibrary -> #createAcceleratorTable:cEntries:;
+	add: #UserLibrary -> #createMenu;
+	add: #UserLibrary -> #createPopupMenu;
+	add: #UserLibrary -> #createWindowEx:lpClassName:lpWindowName:dwStyle:x:y:nWidth:nHeight:hWndParent:hMenu:hInstance:lpParam:;
+	add: #UserLibrary -> #deferWindowPos:hwnd:hwndInsertAfter:x:y:cx:cy:uFlags:;
+	add: #UserLibrary -> #deleteMenu:uPosition:uFlags:;
+	add: #UserLibrary -> #destroyAcceleratorTable:;
+	add: #UserLibrary -> #destroyIcon:;
+	add: #UserLibrary -> #destroyMenu:;
+	add: #UserLibrary -> #disableProcessWindowsGhosting;
+	add: #UserLibrary -> #drawEdge:qrc:edge:grfFlags:;
+	add: #UserLibrary -> #drawFocusRect:lprc:;
+	add: #UserLibrary -> #drawFrameControl:lprc:uType:uState:;
+	add: #UserLibrary -> #drawIconEx:xLeft:yTop:hIcon:cxWidth:cyHeight:istepIfAniCur:hbrFlickerFreeDraw:diFlags:;
+	add: #UserLibrary -> #drawMenuBar:;
+	add: #UserLibrary -> #drawState:hbr:lpOutputFunc:lData:wData:x:y:cx:cy:fuFlags:;
+	add: #UserLibrary -> #drawTextEx:lpchText:cchText:lprc:dwDTFormat:lpDTParams:;
+	add: #UserLibrary -> #emptyClipboard;
+	add: #UserLibrary -> #enableNonClientDpiScaling:;
+	add: #UserLibrary -> #enableScrollBar:wSBFlags:wArrows:;
+	add: #UserLibrary -> #endDeferWindowPos:;
+	add: #UserLibrary -> #endDialog:nResult:;
+	add: #UserLibrary -> #endPaint:lpPaint:;
+	add: #UserLibrary -> #enumClipboardFormats:;
+	add: #UserLibrary -> #enumDisplayDevices:iDevNum:lpDisplayDevice:dwFlags:;
+	add: #UserLibrary -> #enumDisplayMonitors:lprcClip:lpfnEnum:dwData:;
+	add: #UserLibrary -> #enumThreadWindows:lpfn:lParam:;
+	add: #UserLibrary -> #enumWindows:lParam:;
+	add: #UserLibrary -> #fillRect:lprc:hbr:;
+	add: #UserLibrary -> #findWindow:lpWindowName:;
+	add: #UserLibrary -> #flashWindow:bInvert:;
+	add: #UserLibrary -> #flashWindowEx:;
+	add: #UserLibrary -> #frameRect:lprc:hbr:;
+	add: #UserLibrary -> #getAncestor:gaFlags:;
+	add: #UserLibrary -> #getAwarenessFromDpiAwarenessContext:;
+	add: #UserLibrary -> #getCapture;
+	add: #UserLibrary -> #getClassAtom:;
+	add: #UserLibrary -> #getClassLongPtr:nIndex:;
+	add: #UserLibrary -> #getClassName:;
+	add: #UserLibrary -> #getClassName:lpClassName:nMaxCount:;
+	add: #UserLibrary -> #getClientRect:lpRect:;
+	add: #UserLibrary -> #getClipboardData:;
+	add: #UserLibrary -> #getClipboardFormatName:lpszFormatName:cchMaxCount:;
+	add: #UserLibrary -> #getCursor;
+	add: #UserLibrary -> #getCursorPos:;
+	add: #UserLibrary -> #getDC;
+	add: #UserLibrary -> #getDC:;
+	add: #UserLibrary -> #getDCEx:hrgnClip:flags:;
+	add: #UserLibrary -> #getDialogControlDpiChangeBehavior:;
+	add: #UserLibrary -> #getDialogDpiChangeBehavior:;
+	add: #UserLibrary -> #getDpiAwarenessContextForProcess:;
+	add: #UserLibrary -> #getDpiForSystem;
+	add: #UserLibrary -> #getDpiForWindow:;
+	add: #UserLibrary -> #getDpiFromDpiAwarenessContext:;
+	add: #UserLibrary -> #getFocus;
+	add: #UserLibrary -> #getForegroundWindow;
+	add: #UserLibrary -> #getIconInfo:piconinfo:;
+	add: #UserLibrary -> #getLastActivePopup:;
+	add: #UserLibrary -> #getLastInputInfo:;
+	add: #UserLibrary -> #getMenuInfo:lpcmi:;
+	add: #UserLibrary -> #getMonitorInfo:lpmi:;
+	add: #UserLibrary -> #getNextDlgGroupItem:hCtl:bPrevious:;
+	add: #UserLibrary -> #getNextDlgTabItem:hCtl:bPrevious:;
+	add: #UserLibrary -> #getProp:lpString:;
+	add: #UserLibrary -> #getScrollInfo:nBar:lpsi:;
+	add: #UserLibrary -> #getSystemDpiForProcess:;
+	add: #UserLibrary -> #getSystemMenu:bRevert:;
+	add: #UserLibrary -> #getSystemMetricsForDpi:dpi:;
+	add: #UserLibrary -> #getThreadDpiAwarenessContext;
+	add: #UserLibrary -> #getThreadDpiHostingBehavior;
+	add: #UserLibrary -> #getTopWindow:;
+	add: #UserLibrary -> #getUpdateRect:lpRect:bErase:;
+	add: #UserLibrary -> #getWindow:uCmd:;
+	add: #UserLibrary -> #getWindowDC:;
+	add: #UserLibrary -> #getWindowDpiAwarenessContext:;
+	add: #UserLibrary -> #getWindowDpiHostingBehavior:;
+	add: #UserLibrary -> #getWindowExStyle:;
+	add: #UserLibrary -> #getWindowLong:nIndex:;
+	add: #UserLibrary -> #getWindowLongPtr:nIndex:;
+	add: #UserLibrary -> #getWindowPlacement:lpwndpl:;
+	add: #UserLibrary -> #getWindowRect:lpRect:;
+	add: #UserLibrary -> #getWindowStyle:;
+	add: #UserLibrary -> #getWindowText:;
+	add: #UserLibrary -> #getWindowText:lpString:nMaxCount:;
+	add: #UserLibrary -> #getWindowTextLength:;
+	add: #UserLibrary -> #getWindowThreadProcessId:lpdwProcessId:;
+	add: #UserLibrary -> #getWindowULong:nIndex:;
+	add: #UserLibrary -> #getWindowULongPtr:nIndex:;
+	add: #UserLibrary -> #inheritWindowMonitor:hwndInherit:;
+	add: #UserLibrary -> #initialize;
+	add: #UserLibrary -> #insertMenuItem:uItem:fByPosition:lpmii:;
+	add: #UserLibrary -> #invalidate:lpRect:bErase:;
+	add: #UserLibrary -> #invalidateRgn:hRgn:bErase:;
+	add: #UserLibrary -> #invertRect:lprc:;
+	add: #UserLibrary -> #isChild:hWnd:;
+	add: #UserLibrary -> #isClipboardFormatAvailable:;
+	add: #UserLibrary -> #isDialog:;
+	add: #UserLibrary -> #isDialogMessage:lpMsg:;
+	add: #UserLibrary -> #isIconic:;
+	add: #UserLibrary -> #isProcessDPIAware;
+	add: #UserLibrary -> #isValidDpiAwarenessContext:;
+	add: #UserLibrary -> #isWindowUnicode:;
+	add: #UserLibrary -> #isZoomed:;
+	add: #UserLibrary -> #loadAccelerators:lpTableName:;
+	add: #UserLibrary -> #loadCursorFromFile:;
+	add: #UserLibrary -> #loadIcon:lpIconName:;
+	add: #UserLibrary -> #loadImage:lpszName:uType:cxDesired:cyDesired:fuLoad:;
+	add: #UserLibrary -> #loadMenu:lpMenuName:;
+	add: #UserLibrary -> #lockWindowUpdate:;
+	add: #UserLibrary -> #logicalToPhysicalPoint:lpPoint:;
+	add: #UserLibrary -> #logicalToPhysicalPointForPerMonitorDPI:lpPoint:;
+	add: #UserLibrary -> #makeDragList:;
+	add: #UserLibrary -> #mapWindowPoints:hWndTo:lpPoints:cPoints:;
+	add: #UserLibrary -> #modifyMenu:uPosition:uFlags:uIDNewItem:lpNewItem:;
+	add: #UserLibrary -> #monitorFromPoint:dwFlags:;
+	add: #UserLibrary -> #monitorFromRect:dwFlags:;
+	add: #UserLibrary -> #monitorFromWindow:dwFlags:;
+	add: #UserLibrary -> #openClipboard:;
+	add: #UserLibrary -> #physicalToLogicalPoint:lpPoint:;
+	add: #UserLibrary -> #physicalToLogicalPointForPerMonitorDPI:lpPoint:;
+	add: #UserLibrary -> #printWindow:hdcBlt:nFlags:;
+	add: #UserLibrary -> #realChildWindowFromPoint:ptParentClientCoords:;
+	add: #UserLibrary -> #redrawWindow:lprcUpdate:hrgnUpdate:flags:;
+	add: #UserLibrary -> #registerClass:;
+	add: #UserLibrary -> #registerClipboardFormat:;
+	add: #UserLibrary -> #registerHotKey:id:fsModifiers:vk:;
+	add: #UserLibrary -> #registerWindowMessage:;
+	add: #UserLibrary -> #releaseCapture;
+	add: #UserLibrary -> #releaseDC:;
+	add: #UserLibrary -> #releaseDC:hDC:;
+	add: #UserLibrary -> #removeMenu:uPosition:uFlags:;
+	add: #UserLibrary -> #removeProp:lpString:;
+	add: #UserLibrary -> #screenToClient:lpPoint:;
+	add: #UserLibrary -> #scrollWindowEx:dx:dy:prcScroll:prcClip:hrgnUpdate:prcUpdate:flags:;
+	add: #UserLibrary -> #sendDlgItemMessage:nIDDlgItem:msg:wParam:lParam:;
+	add: #UserLibrary -> #sendMessage:msg:wParam:lpParam:;
+	add: #UserLibrary -> #sendMessage:msg:wpParam:lpParam:;
+	add: #UserLibrary -> #sendMessageU:msg:wParam:lParam:;
+	add: #UserLibrary -> #sendMessageU:msg:wParam:lpParam:;
+	add: #UserLibrary -> #setCapture:;
+	add: #UserLibrary -> #setClassLong:nIndex:dwNewLong:;
+	add: #UserLibrary -> #setClipboardData:hMem:;
+	add: #UserLibrary -> #setCursorPosX:y:;
+	add: #UserLibrary -> #setDialogControlDpiChangeBehavior:mask:values:;
+	add: #UserLibrary -> #setDialogDpiChangeBehavior:mask:values:;
+	add: #UserLibrary -> #setDlgItemInt:nIDDlgItem:uValue:bSigned:;
+	add: #UserLibrary -> #setFocus:;
+	add: #UserLibrary -> #setForegroundWindow:;
+	add: #UserLibrary -> #setLayeredWindowAttributes:lcrKey:bAlpha:dwFlags:;
+	add: #UserLibrary -> #setMenu:hMenu:;
+	add: #UserLibrary -> #setMenuDefaultItem:uItem:fByPos:;
+	add: #UserLibrary -> #setMenuInfo:lpcmi:;
+	add: #UserLibrary -> #setMenuItemInfo:uItem:fByPosition:lpmii:;
+	add: #UserLibrary -> #setParent:hWndNewParent:;
+	add: #UserLibrary -> #setProcessDPIAware;
+	add: #UserLibrary -> #setProcessDpiAwarenessContext:;
+	add: #UserLibrary -> #setProp:lpString:hData:;
+	add: #UserLibrary -> #setScrollInfo:nBar:lpsi:redraw:;
+	add: #UserLibrary -> #setThreadDpiAwarenessContext:;
+	add: #UserLibrary -> #setThreadDpiHostingBehavior:;
+	add: #UserLibrary -> #setWindowLong:nIndex:dwNewLong:;
+	add: #UserLibrary -> #setWindowLongPtr:nIndex:dwNewLong:;
+	add: #UserLibrary -> #setWindowPlacement:lpwndpl:;
+	add: #UserLibrary -> #setWindowPos:hWndInsertAfter:x:y:cx:cy:uFlags:;
+	add: #UserLibrary -> #setWindowULong:nIndex:dwNewLong:;
+	add: #UserLibrary -> #setWindowULongPtr:nIndex:dwNewLong:;
+	add: #UserLibrary -> #showCursor:;
+	add: #UserLibrary -> #showScrollBar:wBar:bShow:;
+	add: #UserLibrary -> #systemParametersInfo:uiParam:pvParam:fWinIni:;
+	add: #UserLibrary -> #systemParametersInfoForDpi:uiParam:pvParam:fWinIni:dpi:;
+	add: #UserLibrary -> #trackMouseEvent:;
+	add: #UserLibrary -> #trackPopupMenu:uFlags:x:y:nReserved:hWnd:prcRect:;
+	add: #UserLibrary -> #translateAccelerator:haccl:lpmsg:;
+	add: #UserLibrary -> #unregisterClass:hInstance:;
+	add: #UserLibrary -> #unregisterHotKey:id:;
+	add: #UserLibrary -> #validate:lpRect:;
+	add: #UserLibrary -> #windowFromDC:;
+	add: #UserLibrary -> #windowFromPoint:;
+	add: #UserLibrary -> #withDpiHostingBehavior:do:;
+	add: 'ConsoleSessionManager class' -> #icon;
+	add: 'Object class' -> #icon;
+	add: 'UserLibrary class' -> #desiredDpiAwareness;
+	add: 'UserLibrary class' -> #desiredDpiAwareness:;
+	add: 'UserLibrary class' -> #dpiAwareness;
+	yourself.
+
+package globalNames
+	add: #AlignmentFlags;
+	add: #ButtonConstants;
+	add: #CommCtrlConstants;
+	add: #HTMLHelpConstants;
+	add: #SIZEL;
+	add: #ThemeConstants;
+	yourself.
+
+package binaryGlobalNames: (Set new
+	yourself).
+
+package globalAliases: (Set new
+	add: #SIZEL;
+	yourself).
+
+package setPrerequisites: #(
+	'..\..\Base\Dolphin'
+	'Dolphin Basic Geometry'
+	'..\..\Base\Dolphin Command-line Parser'
+	'..\..\Base\Dolphin Conformant Array Fields'
+	'..\..\System\Filer\Dolphin Literal Filer'
+	'..\Type Converters\Dolphin Type Converters'
+	'..\Models\Value\Dolphin Value Models').
+
+package!
+
+"Class Definitions"!
+
+Object subclass: #Canvas
+	instanceVariableNames: 'handle source owned pen brush font saved saveIds dpi'
+	classVariableNames: ''
+	poolDictionaries: 'Win32Constants'
+	classInstanceVariableNames: ''!
+
+Object subclass: #Clipboard
+	instanceVariableNames: 'isOpen registeredFormats idToName'
+	classVariableNames: 'Current'
+	poolDictionaries: 'Win32Constants'
+	classInstanceVariableNames: ''!
+
+Object subclass: #Color
+	instanceVariableNames: ''
+	classVariableNames: 'Black ColorNames CommonColors Default Face3d NamedColors None White Window WindowText'
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+Object subclass: #Command
+	instanceVariableNames: 'commandDescription receiver undoAction redoAction isBenign'
+	classVariableNames: 'Current'
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+Object subclass: #CommandDescription
+	instanceVariableNames: 'command description acceleratorKey flags image'
+	classVariableNames: 'CommandDescriptionRegistry CurrentId DefaultMask ModalMask NotAbortableMask'
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+Object subclass: #CommandPolicy
+	instanceVariableNames: 'source path'
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+Object subclass: #CommandQuery
+	instanceVariableNames: 'commandDescription receiver source text flags image'
+	classVariableNames: 'CheckedMask DefaultMask EnabledMask'
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+Object subclass: #CreateWindowFunction
+	instanceVariableNames: ''
+	classVariableNames: 'UseDefaultGeometry'
+	poolDictionaries: 'Win32Constants'
+	classInstanceVariableNames: ''!
+
+Object subclass: #DisplayMonitor
+	instanceVariableNames: 'handle info devices dpi metrics defaultWindowExtent lastWindowPosition cascadeOffset workArea deviceName isPrimary rectangle'
+	classVariableNames: 'Instances MDT_ANGULAR_DPI MDT_DEFAULT MDT_EFFECTIVE_DPI MDT_RAW_DPI MONITOR_DEFAULTTONEAREST MONITOR_DEFAULTTONULL MONITOR_DEFAULTTOPRIMARY'
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+Object subclass: #DpiAwareness
+	instanceVariableNames: 'handle name'
+	classVariableNames: 'Awarenesses AwarenessLevelNames ContextNames GdiScaled PerMonitor PerMonitorV1 System Unaware'
+	poolDictionaries: 'Win32Constants'
+	classInstanceVariableNames: ''!
+
+Object subclass: #DragDropObject
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+Object subclass: #DragDropSession
+	instanceVariableNames: 'dragSource dragPoint suggestedSource dragObjects defaultOperation dropTarget suggestedTarget operationsSupportedByDropTarget operation inDropTargetScrollZone dragImages scrollProcess'
+	classVariableNames: 'Current DefaultImages OperationDescriptions'
+	poolDictionaries: 'Win32Constants'
+	classInstanceVariableNames: ''!
+
+Object subclass: #Event
+	instanceVariableNames: 'window'
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+Object subclass: #FindDetails
+	instanceVariableNames: 'pattern replaceWith searchMode flags action'
+	classVariableNames: 'IgnoreCaseMask UpMask WholeWordMask WrapMask'
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+Object subclass: #FontSeries
+	instanceVariableNames: 'canonical instances'
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+Object subclass: #FramingCalculation
+	instanceVariableNames: 'name framingBlock offsetBlock flags'
+	classVariableNames: 'Calculations IndependentMask ProportionalMask VerticalMask'
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+Object subclass: #FramingConstraints
+	instanceVariableNames: 'leftFraming leftOffset rightFraming rightOffset topFraming topOffset bottomFraming bottomOffset'
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+Object subclass: #FramingContext
+	instanceVariableNames: 'layoutContext view rectangle parentRect'
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+Object subclass: #GraphicsTool
+	instanceVariableNames: 'handle ownsHandle'
+	classVariableNames: ''
+	poolDictionaries: 'Win32Constants'
+	classInstanceVariableNames: ''!
+
+Object subclass: #Grid
+	instanceVariableNames: 'resolution'
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+Object subclass: #HistoryList
+	instanceVariableNames: 'history position maxAge searchPolicy'
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+Object subclass: #ImageManager
+	instanceVariableNames: 'images imageLists maskcolor backcolor'
+	classVariableNames: ''
+	poolDictionaries: 'Win32Constants'
+	classInstanceVariableNames: ''!
+
+Object subclass: #Interactor
+	instanceVariableNames: 'presenter'
+	classVariableNames: ''
+	poolDictionaries: 'Win32Constants'
+	classInstanceVariableNames: ''!
+
+Object subclass: #LayoutContext
+	instanceVariableNames: 'container placements'
+	classVariableNames: ''
+	poolDictionaries: 'Win32Constants'
+	classInstanceVariableNames: ''!
+
+Object subclass: #LayoutManager
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+Object subclass: #LayoutPlacement
+	instanceVariableNames: 'view rectangle show'
+	classVariableNames: ''
+	poolDictionaries: 'Win32Constants'
+	classInstanceVariableNames: ''!
+
+Object subclass: #LOGFONT
+	instanceVariableNames: ''
+	classVariableNames: '_OffsetOf_lfFaceName'
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+Object subclass: #MenuItem
+	instanceVariableNames: 'flags'
+	classVariableNames: 'Dividers StringSeparator StylesMask'
+	poolDictionaries: 'Win32Constants'
+	classInstanceVariableNames: ''!
+
+Object subclass: #Presenter
+	instanceVariableNames: 'model view parentPresenter events subPresenters names helpId'
+	classVariableNames: ''
+	poolDictionaries: 'Win32Constants'
+	classInstanceVariableNames: ''!
+
+Object subclass: #STBViewContext
+	instanceVariableNames: 'parent owner'
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+Object subclass: #SystemMetrics
+	instanceVariableNames: 'dpi menuCheckExtent smallIconExtent largeIconExtent dragHysteresis scrollThumbExtent sizingFrameExtent dialogFrameExtent borderExtent nonClientMetrics menuFont edgeExtent iconTitleFont defaultColorDepth tileIconExtent menuImageExtent'
+	classVariableNames: 'Current Default HasFlatMenus Instances IsNotWine MessageDuration MouseHoverTime SysParamVariables WheelScrollLines'
+	poolDictionaries: 'Win32Constants'
+	classInstanceVariableNames: ''!
+
+Object subclass: #View
+	instanceVariableNames: 'handle creationParent creationStyles presenter model backcolor preferredExtent flags contextMenu font events interactor'
+	classVariableNames: 'CreateCenteredMask CreationParentInstVarIndex DragSourceMask DropTargetMask LayoutValidMask ManagedMask MessageMap MinimizedMask MixedDpiAwarenessMask NextId NoInheritMenuMask ProxyRestoringMask RestoringMask StateRestoringMask UIValidMask UsePreferredExtentMask ViewClosedError WndClassAtom'
+	poolDictionaries: 'Win32Constants Win32Errors'
+	classInstanceVariableNames: 'theme'!
+
+Object subclass: #ViewState
+	instanceVariableNames: 'view state showCmd dpi dpiAwarenessContext subViewStates'
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+DWORDField subclass: #COLORREFField
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+Canvas subclass: #PrinterCanvas
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+Color subclass: #AbstractRGB
+	instanceVariableNames: 'code'
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+Color subclass: #IndexedColor
+	instanceVariableNames: 'index'
+	classVariableNames: 'InstancesByIndex InstancesByName Names'
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+Color subclass: #SystemColor
+	instanceVariableNames: 'id'
+	classVariableNames: 'ColorsById NamesById'
+	poolDictionaries: 'Win32Constants'
+	classInstanceVariableNames: ''!
+
+Color subclass: #VirtualColor
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+AbstractRGB subclass: #ARGB
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+AbstractRGB subclass: #ColorRef
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ColorRef subclass: #ColorDefault
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ColorRef subclass: #ColorNone
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ColorRef subclass: #RGB
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+VirtualColor subclass: #PluggableColor
+	instanceVariableNames: 'valuable'
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+VirtualColor subclass: #ThemeColor
+	instanceVariableNames: 'name actualColor'
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+CommandDescription subclass: #ClosedCommandDescription
+	instanceVariableNames: 'queryBlock receiver'
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+CommandPolicy subclass: #DelegatingCommandPolicy
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+CommandPolicy subclass: #LegacyCommandPolicy
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+CreateWindowFunction subclass: #CreateWindowApiCall
+	instanceVariableNames: 'rectangle dpi'
+	classVariableNames: ''
+	poolDictionaries: 'Win32Constants'
+	classInstanceVariableNames: ''!
+
+CreateWindowFunction subclass: #CreateWindowDecorator
+	instanceVariableNames: 'decorated'
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+CreateWindowApiCall subclass: #CreateDialog
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+CreateWindowApiCall subclass: #CreateWindow
+	instanceVariableNames: 'styles title'
+	classVariableNames: ''
+	poolDictionaries: 'Win32Constants'
+	classInstanceVariableNames: ''!
+
+CreateWindowDecorator subclass: #CreateInDpiAwarenessContext
+	instanceVariableNames: 'dpiAwareness'
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+CreateWindowDecorator subclass: #CreateMixedDpiHost
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+DragDropObject subclass: #InternalDragDropObject
+	instanceVariableNames: 'availableFormats'
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+DragDropSession subclass: #InternalDragDropSession
+	instanceVariableNames: 'lastImageKey imageList oldCursor dragButton operationDescriptions'
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+Event subclass: #SelectionChangeEvent
+	instanceVariableNames: 'newSelections oldSelections cause'
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+Event subclass: #WindowsEvent
+	instanceVariableNames: 'message wParam lParam lResult'
+	classVariableNames: ''
+	poolDictionaries: 'Win32Constants'
+	classInstanceVariableNames: ''!
+
+SelectionChangeEvent subclass: #SelectionChangedEvent
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+SelectionChangeEvent subclass: #SelectionChangingEvent
+	instanceVariableNames: 'permit'
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+WindowsEvent subclass: #ColorEvent
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+WindowsEvent subclass: #DpiChangedEvent
+	instanceVariableNames: 'currentDpi'
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+WindowsEvent subclass: #KeyEvent
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+WindowsEvent subclass: #PaintEvent
+	instanceVariableNames: 'hdc paintStruct'
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+WindowsEvent subclass: #PointEvent
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+WindowsEvent subclass: #PositionEvent
+	instanceVariableNames: 'lpwp'
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+WindowsEvent subclass: #ScrollEvent
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+WindowsEvent subclass: #SettingsChangeEvent
+	instanceVariableNames: 'area'
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+WindowsEvent subclass: #SizeEvent
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+PointEvent subclass: #MouseEvent
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+MouseEvent subclass: #MouseWheelEvent
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ExternalLibrary subclass: #CommCtrlLibrary
+	instanceVariableNames: ''
+	classVariableNames: 'InitFlags'
+	poolDictionaries: 'CommCtrlConstants'
+	classInstanceVariableNames: ''!
+
+ExternalLibrary subclass: #DwmApiLibrary
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ExternalLibrary subclass: #HTMLHelpLibrary
+	instanceVariableNames: 'cookie'
+	classVariableNames: ''
+	poolDictionaries: 'HTMLHelpConstants'
+	classInstanceVariableNames: ''!
+
+ExternalLibrary subclass: #SHCoreLibrary
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ExternalLibrary subclass: #ThemeLibrary
+	instanceVariableNames: ''
+	classVariableNames: 'IsAppThemed'
+	poolDictionaries: 'ThemeConstants'
+	classInstanceVariableNames: ''!
+
+PermanentLibrary subclass: #GDILibrary
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ThemeLibrary subclass: #MockThemeLibrary
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ExternalStructure subclass: #DEVMODE
+	instanceVariableNames: ''
+	classVariableNames: '_OffsetOf_dmBitsPerPel _OffsetOf_dmCollate _OffsetOf_dmColor _OffsetOf_dmCopies _OffsetOf_dmDefaultSource _OffsetOf_dmDeviceName _OffsetOf_dmDisplayFlags _OffsetOf_dmDisplayFrequency _OffsetOf_dmDitherType _OffsetOf_dmDriverExtra _OffsetOf_dmDriverVersion _OffsetOf_dmDuplex _OffsetOf_dmFields _OffsetOf_dmFormName _OffsetOf_dmICMIntent _OffsetOf_dmICMMethod _OffsetOf_dmLogPixels _OffsetOf_dmMediaType _OffsetOf_dmOrientation _OffsetOf_dmPaperLength _OffsetOf_dmPaperSize _OffsetOf_dmPaperWidth _OffsetOf_dmPelsHeight _OffsetOf_dmPelsWidth _OffsetOf_dmPrintQuality _OffsetOf_dmReserved1 _OffsetOf_dmReserved2 _OffsetOf_dmScale _OffsetOf_dmSize _OffsetOf_dmSpecVersion _OffsetOf_dmTTOption _OffsetOf_dmYResolution'
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ExternalStructure subclass: #ExternalSize
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ExternalStructure subclass: #NCCALCSIZE_PARAMS
+	instanceVariableNames: ''
+	classVariableNames: '_OffsetOf_lppos _OffsetOf_rgrc'
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ExternalSize subclass: #SIZE
+	instanceVariableNames: ''
+	classVariableNames: '_OffsetOf_cx _OffsetOf_cy'
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+Win32Structure subclass: #ACCEL
+	instanceVariableNames: ''
+	classVariableNames: '_OffsetOf_cmd _OffsetOf_fVirt _OffsetOf_key'
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+Win32Structure subclass: #BITMAP
+	instanceVariableNames: ''
+	classVariableNames: '_OffsetOf_bmBits _OffsetOf_bmBitsPixel _OffsetOf_bmHeight _OffsetOf_bmPlanes _OffsetOf_bmType _OffsetOf_bmWidth _OffsetOf_bmWidthBytes'
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+Win32Structure subclass: #BITMAPINFO
+	instanceVariableNames: ''
+	classVariableNames: '_OffsetOf_bmiColors _OffsetOf_bmiHeader'
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+Win32Structure subclass: #BITMAPINFOHEADER
+	instanceVariableNames: ''
+	classVariableNames: '_OffsetOf_biBitCount _OffsetOf_biClrImportant _OffsetOf_biClrUsed _OffsetOf_biCompression _OffsetOf_biHeight _OffsetOf_biPlanes _OffsetOf_biSizeImage _OffsetOf_biWidth _OffsetOf_biXPelsPerMeter _OffsetOf_biYPelsPerMeter _OffsetOf_dwSize'
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+Win32Structure subclass: #BLENDFUNCTION
+	instanceVariableNames: ''
+	classVariableNames: '_OffsetOf_AlphaFormat _OffsetOf_BlendFlags _OffsetOf_BlendOp _OffsetOf_SourceConstantAlpha BlendPixels'
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+Win32Structure subclass: #BP_ANIMATIONPARAMS
+	instanceVariableNames: ''
+	classVariableNames: '_OffsetOf_dwDuration _OffsetOf_dwFlags _OffsetOf_dwSize _OffsetOf_style'
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+Win32Structure subclass: #BP_PAINTPARAMS
+	instanceVariableNames: 'blendFunction'
+	classVariableNames: '_OffsetOf_dwFlags _OffsetOf_dwSize _OffsetOf_pBlendFunction _OffsetOf_prcExclude'
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+Win32Structure subclass: #CHARRANGE
+	instanceVariableNames: ''
+	classVariableNames: '_OffsetOf_cpMax _OffsetOf_cpMin'
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+Win32Structure subclass: #DIBSECTION
+	instanceVariableNames: ''
+	classVariableNames: '_OffsetOf_dsBitfields _OffsetOf_dsBm _OffsetOf_dsBmih _OffsetOf_dshSection _OffsetOf_dsOffset'
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+Win32Structure subclass: #DISPLAY_DEVICEW
+	instanceVariableNames: ''
+	classVariableNames: '_OffsetOf_DeviceID _OffsetOf_DeviceKey _OffsetOf_DeviceName _OffsetOf_DeviceString _OffsetOf_dwSize _OffsetOf_StateFlags DISPLAY_DEVICE_ATTACHED_TO_DESKTOP DISPLAY_DEVICE_MIRRORING_DRIVER DISPLAY_DEVICE_MULTI_DRIVER DISPLAY_DEVICE_PRIMARY_DEVICE DISPLAY_DEVICE_VGA_COMPATIBLE'
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+Win32Structure subclass: #DOCINFOW
+	instanceVariableNames: 'docName'
+	classVariableNames: '_OffsetOf_dwSize _OffsetOf_fwType _OffsetOf_lpszDatatype _OffsetOf_lpszDocName _OffsetOf_lpszOutput'
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+Win32Structure subclass: #DRAWITEMSTRUCT
+	instanceVariableNames: ''
+	classVariableNames: '_OffsetOf_CtlID _OffsetOf_CtlType _OffsetOf_hDC _OffsetOf_hwndItem _OffsetOf_itemAction _OffsetOf_itemData _OffsetOf_itemID _OffsetOf_itemState _OffsetOf_rcItem'
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+Win32Structure subclass: #DTBGOPTS
+	instanceVariableNames: ''
+	classVariableNames: '_OffsetOf_dwFlags _OffsetOf_dwSize _OffsetOf_rcClip'
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+Win32Structure subclass: #FLASHWINFO
+	instanceVariableNames: ''
+	classVariableNames: '_OffsetOf_dwFlags _OffsetOf_dwSize _OffsetOf_dwTimeout _OffsetOf_hwnd _OffsetOf_uCount'
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+Win32Structure subclass: #GRADIENT_RECT
+	instanceVariableNames: ''
+	classVariableNames: '_OffsetOf_lowerRight _OffsetOf_upperLeft'
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+Win32Structure subclass: #GRADIENT_TRIANGLE
+	instanceVariableNames: ''
+	classVariableNames: '_OffsetOf_Vertex1 _OffsetOf_Vertex2 _OffsetOf_Vertex3'
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+Win32Structure subclass: #ICONINFO
+	instanceVariableNames: ''
+	classVariableNames: '_OffsetOf_fIcon _OffsetOf_hbmColor _OffsetOf_hbmMask _OffsetOf_xHotspot _OffsetOf_yHotspot'
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+Win32Structure subclass: #LASTINPUTINFO
+	instanceVariableNames: ''
+	classVariableNames: '_OffsetOf_dwSize _OffsetOf_dwTime'
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+Win32Structure subclass: #LOGBRUSH
+	instanceVariableNames: 'hatch'
+	classVariableNames: '_OffsetOf_lbColor _OffsetOf_lbHatch _OffsetOf_lbStyle'
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+Win32Structure subclass: #LOGFONTW
+	instanceVariableNames: ''
+	classVariableNames: '_OffsetOf_lfCharSet _OffsetOf_lfClipPrecision _OffsetOf_lfEscapement _OffsetOf_lfFaceName _OffsetOf_lfHeight _OffsetOf_lfItalic _OffsetOf_lfOrientation _OffsetOf_lfOutPrecision _OffsetOf_lfPitchAndFamily _OffsetOf_lfQuality _OffsetOf_lfStrikeOut _OffsetOf_lfUnderline _OffsetOf_lfWeight _OffsetOf_lfWidth ANTIALIASED_QUALITY CLEARTYPE_NATURAL_QUALITY CLEARTYPE_QUALITY DEFAULT_PITCH DEFAULT_QUALITY DRAFT_QUALITY FIXED_PITCH NONANTIALIASED_QUALITY OUT_CHARACTER_PRECIS OUT_DEFAULT_PRECIS OUT_DEVICE_PRECIS OUT_OUTLINE_PRECIS OUT_PS_ONLY_PRECIS OUT_RASTER_PRECIS OUT_SCREEN_OUTLINE_PRECIS OUT_STRING_PRECIS OUT_STROKE_PRECIS OUT_TT_ONLY_PRECIS OUT_TT_PRECIS PROOF_QUALITY VARIABLE_PITCH'
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+Win32Structure subclass: #LOGPALETTE
+	instanceVariableNames: ''
+	classVariableNames: '_OffsetOf_palNumEntries _OffsetOf_palPalEntry _OffsetOf_palVersion'
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+Win32Structure subclass: #LOGPEN
+	instanceVariableNames: ''
+	classVariableNames: '_OffsetOf_lopnColor _OffsetOf_lopnStyle _OffsetOf_lopnWidth'
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+Win32Structure subclass: #MARGINS
+	instanceVariableNames: ''
+	classVariableNames: '_OffsetOf_cxLeftWidth _OffsetOf_cxRightWidth _OffsetOf_cyBottomHeight _OffsetOf_cyTopHeight'
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+Win32Structure subclass: #MEASUREITEMSTRUCT
+	instanceVariableNames: ''
+	classVariableNames: '_OffsetOf_CtlID _OffsetOf_CtlType _OffsetOf_itemData _OffsetOf_itemHeight _OffsetOf_itemID _OffsetOf_itemWidth'
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+Win32Structure subclass: #MENUINFO
+	instanceVariableNames: ''
+	classVariableNames: '_OffsetOf_cyMax _OffsetOf_dwContextHelpID _OffsetOf_dwMenuData _OffsetOf_dwSize _OffsetOf_dwStyle _OffsetOf_fMask _OffsetOf_hbrBack'
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+Win32Structure subclass: #MENUITEMINFOW
+	instanceVariableNames: 'text bitmap'
+	classVariableNames: '_OffsetOf_cch _OffsetOf_dwItemData _OffsetOf_dwSize _OffsetOf_dwTypeData _OffsetOf_fMask _OffsetOf_fState _OffsetOf_fType _OffsetOf_hbmpChecked _OffsetOf_hbmpItem _OffsetOf_hbmpUnchecked _OffsetOf_hSubMenu _OffsetOf_wID'
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+Win32Structure subclass: #MINMAXINFO
+	instanceVariableNames: ''
+	classVariableNames: '_OffsetOf_ptMaxPosition _OffsetOf_ptMaxSize _OffsetOf_ptMaxTrackSize _OffsetOf_ptMinTrackSize _OffsetOf_ptReserved'
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+Win32Structure subclass: #MONITORINFO
+	instanceVariableNames: ''
+	classVariableNames: '_OffsetOf_dwFlags _OffsetOf_dwSize _OffsetOf_rcMonitor _OffsetOf_rcWork MONITORINFOF_PRIMARY'
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+Win32Structure subclass: #NMHDR
+	instanceVariableNames: ''
+	classVariableNames: '_OffsetOf_code _OffsetOf_hwndFrom _OffsetOf_idFrom'
+	poolDictionaries: 'CommCtrlConstants'
+	classInstanceVariableNames: ''!
+
+Win32Structure subclass: #NONCLIENTMETRICSW
+	instanceVariableNames: ''
+	classVariableNames: '_OffsetOf_dwSize _OffsetOf_iBorderWidth _OffsetOf_iCaptionHeight _OffsetOf_iCaptionWidth _OffsetOf_iMenuHeight _OffsetOf_iMenuWidth _OffsetOf_iPaddedBorderWidth _OffsetOf_iScrollHeight _OffsetOf_iScrollWidth _OffsetOf_iSmCaptionHeight _OffsetOf_iSmCaptionWidth _OffsetOf_lfCaptionFont _OffsetOf_lfMenuFont _OffsetOf_lfMessageFont _OffsetOf_lfSmCaptionFont _OffsetOf_lfStatusFont'
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+Win32Structure subclass: #NOTIFYICONDATAW
+	instanceVariableNames: ''
+	classVariableNames: '_OffsetOf_dwSize _OffsetOf_hIcon _OffsetOf_hWnd _OffsetOf_szTip _OffsetOf_uCallbackMessage _OffsetOf_uFlags _OffsetOf_uID'
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+Win32Structure subclass: #OUTLINETEXTMETRICW
+	instanceVariableNames: ''
+	classVariableNames: '_OffsetOf_dwSize _OffsetOf_otmAscent _OffsetOf_otmDescent _OffsetOf_otmEMSquare _OffsetOf_otmFiller _OffsetOf_otmfsSelection _OffsetOf_otmfsType _OffsetOf_otmItalicAngle _OffsetOf_otmLineGap _OffsetOf_otmMacAscent _OffsetOf_otmMacDescent _OffsetOf_otmMacLineGap _OffsetOf_otmPanoseNumber _OffsetOf_otmpFaceName _OffsetOf_otmpFamilyName _OffsetOf_otmpFullName _OffsetOf_otmpStyleName _OffsetOf_otmptSubscriptOffset _OffsetOf_otmptSubscriptSize _OffsetOf_otmptSuperscriptOffset _OffsetOf_otmptSuperscriptSize _OffsetOf_otmrcFontBox _OffsetOf_otmsCapEmHeight _OffsetOf_otmsCharSlopeRise _OffsetOf_otmsCharSlopeRun _OffsetOf_otmsStrikeoutPosition _OffsetOf_otmsStrikeoutSize _OffsetOf_otmsUnderscorePosition _OffsetOf_otmsUnderscoreSize _OffsetOf_otmsXHeight _OffsetOf_otmTextMetrics _OffsetOf_otmusMinimumPPEM'
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+Win32Structure subclass: #PAINTSTRUCT
+	instanceVariableNames: ''
+	classVariableNames: '_OffsetOf_fErase _OffsetOf_fIncUpdate _OffsetOf_fRestore _OffsetOf_hdc _OffsetOf_rcPaint _OffsetOf_rgbReserved'
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+Win32Structure subclass: #PALETTEENTRY
+	instanceVariableNames: ''
+	classVariableNames: '_OffsetOf_peBlue _OffsetOf_peFlags _OffsetOf_peGreen _OffsetOf_peRed'
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+Win32Structure subclass: #PANOSE
+	instanceVariableNames: ''
+	classVariableNames: '_OffsetOf_bArmStyle _OffsetOf_bContrast _OffsetOf_bFamilyType _OffsetOf_bLetterform _OffsetOf_bMidline _OffsetOf_bProportion _OffsetOf_bSerifStyle _OffsetOf_bStrokeVariation _OffsetOf_bWeight _OffsetOf_bXHeight'
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+Win32Structure subclass: #RGBQUAD
+	instanceVariableNames: ''
+	classVariableNames: '_OffsetOf_rgbBlue _OffsetOf_rgbGreen _OffsetOf_rgbRed _OffsetOf_rgbReserved'
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+Win32Structure subclass: #RGNDATA
+	instanceVariableNames: ''
+	classVariableNames: '_OffsetOf_dwSize _OffsetOf_iType _OffsetOf_nCount _OffsetOf_nRgnSize _OffsetOf_rcBound'
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+Win32Structure subclass: #SCROLLINFO
+	instanceVariableNames: ''
+	classVariableNames: '_OffsetOf_dwSize _OffsetOf_fMask _OffsetOf_nMax _OffsetOf_nMin _OffsetOf_nPage _OffsetOf_nPos _OffsetOf_nTrackPos'
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+Win32Structure subclass: #TEXTMETRICW
+	instanceVariableNames: ''
+	classVariableNames: '_OffsetOf_tmAscent _OffsetOf_tmAveCharWidth _OffsetOf_tmBreakChar _OffsetOf_tmCharSet _OffsetOf_tmDefaultChar _OffsetOf_tmDescent _OffsetOf_tmDigitizedAspectX _OffsetOf_tmDigitizedAspectY _OffsetOf_tmExternalLeading _OffsetOf_tmFirstChar _OffsetOf_tmHeight _OffsetOf_tmInternalLeading _OffsetOf_tmItalic _OffsetOf_tmLastChar _OffsetOf_tmMaxCharWidth _OffsetOf_tmOverhang _OffsetOf_tmPitchAndFamily _OffsetOf_tmStruckOut _OffsetOf_tmUnderlined _OffsetOf_tmWeight'
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+Win32Structure subclass: #TRACKMOUSEEVENT
+	instanceVariableNames: ''
+	classVariableNames: '_OffsetOf_dwFlags _OffsetOf_dwHoverTime _OffsetOf_dwSize _OffsetOf_hwndTrack'
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+Win32Structure subclass: #TRIVERTEX
+	instanceVariableNames: ''
+	classVariableNames: '_OffsetOf_alpha _OffsetOf_blue _OffsetOf_green _OffsetOf_red _OffsetOf_x _OffsetOf_y'
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+Win32Structure subclass: #WINDOWPLACEMENT
+	instanceVariableNames: ''
+	classVariableNames: '_OffsetOf_dwSize _OffsetOf_flags _OffsetOf_ptMaxPosition _OffsetOf_ptMinPosition _OffsetOf_rcNormalPosition _OffsetOf_showCmd'
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+Win32Structure subclass: #WINDOWPOS
+	instanceVariableNames: ''
+	classVariableNames: '_OffsetOf_cx _OffsetOf_cy _OffsetOf_flags _OffsetOf_hwnd _OffsetOf_hwndInsertAfter _OffsetOf_x _OffsetOf_y'
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+Win32Structure subclass: #WNDCLASS
+	instanceVariableNames: 'menuName className'
+	classVariableNames: '_OffsetOf_cbClsExtra _OffsetOf_cbWndExtra _OffsetOf_hbrBackground _OffsetOf_hCursor _OffsetOf_hIcon _OffsetOf_hInstance _OffsetOf_lpfnWndProc _OffsetOf_lpszClassName _OffsetOf_lpszMenuName _OffsetOf_style'
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+MONITORINFO subclass: #MONITORINFOEXW
+	instanceVariableNames: ''
+	classVariableNames: '_OffsetOf_szDevice'
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+NMHDR subclass: #NMTTDISPINFOW
+	instanceVariableNames: 'text'
+	classVariableNames: '_OffsetOf_hinst _OffsetOf_lParam _OffsetOf_lpszText _OffsetOf_szText _OffsetOf_uFlags'
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+TEXTMETRICW subclass: #NEWTEXTMETRICW
+	instanceVariableNames: ''
+	classVariableNames: '_OffsetOf_ntmAvgWidth _OffsetOf_ntmCellHeight _OffsetOf_ntmFlags _OffsetOf_ntmSizeEM'
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+GraphicsTool subclass: #AbstractPen
+	instanceVariableNames: 'logPen'
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+GraphicsTool subclass: #AcceleratorTable
+	instanceVariableNames: 'commands'
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+GraphicsTool subclass: #Brush
+	instanceVariableNames: 'logBrush'
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+GraphicsTool subclass: #Font
+	instanceVariableNames: 'logfont dpi series'
+	classVariableNames: 'Qualities Stock System'
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+GraphicsTool subclass: #Image
+	instanceVariableNames: 'fileLocator identifier instanceHandle'
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+GraphicsTool subclass: #Menu
+	instanceVariableNames: 'items text name flags image metrics id _reserved1 _reserved2'
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+GraphicsTool subclass: #Region
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+GraphicsTool subclass: #WinImageList
+	instanceVariableNames: 'extent initialSize growBy createFlags'
+	classVariableNames: ''
+	poolDictionaries: 'CommCtrlConstants'
+	classInstanceVariableNames: ''!
+
+AbstractPen subclass: #Pen
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+AbstractPen subclass: #StockPen
+	instanceVariableNames: 'id'
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+Brush subclass: #HatchBrush
+	instanceVariableNames: 'id color'
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+Brush subclass: #StockBrush
+	instanceVariableNames: 'id'
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+StockBrush subclass: #SysColorBrush
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+Font subclass: #StockFont
+	instanceVariableNames: 'id'
+	classVariableNames: 'ANSI_FIXED_FONT ANSI_VAR_FONT DEFAULT_GUI_FONT DEVICE_DEFAULT_FONT OEM_FIXED_FONT SYSTEM_FIXED_FONT SYSTEM_FONT'
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+Image subclass: #Bitmap
+	instanceVariableNames: 'hdc flags extent'
+	classVariableNames: 'IsSharedMask Map3DColorsMask SharedBitmaps'
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+Image subclass: #Icon
+	instanceVariableNames: ''
+	classVariableNames: 'Blank DefaultApplication Error Information LargestStandardSize Question StandardSizeMap StandardSizes Warning WinLogo'
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+Bitmap subclass: #DIBSection
+	instanceVariableNames: 'depth imageBits'
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+Icon subclass: #Cursor
+	instanceVariableNames: ''
+	classVariableNames: 'AppStarting Arrow Cross Current DDCopy DDCopyScroll DDLink DDLinkScroll DDMove DDMoveScroll DDNone Hand Help IBeam No SizeAll SizeNESW SizeNS SizeNWSE SizeWE SplitHorizontal SplitVertical UpArrow Wait'
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+Icon subclass: #NullIcon
+	instanceVariableNames: ''
+	classVariableNames: 'Current'
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+Menu subclass: #MenuBar
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ImageManager subclass: #IconImageManager
+	instanceVariableNames: 'bitmaps'
+	classVariableNames: 'Current'
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+InputState subclass: #GuiInputState
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+Interactor subclass: #CapturingInteractor
+	instanceVariableNames: 'oldInteractor stateFlags'
+	classVariableNames: 'HotMask LeftDownMask MiddleDownMask RightDownMask'
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+CapturingInteractor subclass: #MouseTracker
+	instanceVariableNames: 'dragButton target startPoint startPointLocal origin hysteresis _unused10 trackPosition constrain'
+	classVariableNames: 'TrackingMask'
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+MouseTracker subclass: #DraggableViewInteractor
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+LayoutManager subclass: #BorderLayout
+	instanceVariableNames: 'horizontalGap verticalGap north south east west center'
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+LayoutManager subclass: #FlowLayout
+	instanceVariableNames: 'horizontalGap verticalGap flags'
+	classVariableNames: 'AlignmentMap AlignmentMask'
+	poolDictionaries: 'AlignmentFlags'
+	classInstanceVariableNames: ''!
+
+LayoutManager subclass: #FramingLayout
+	instanceVariableNames: 'framings'
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+LayoutManager subclass: #GridLayout
+	instanceVariableNames: 'rows columns horizontalGap verticalGap'
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+LayoutManager subclass: #LinearLayout
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+LinearLayout subclass: #ProportionalLayout
+	instanceVariableNames: 'proportions isVertical'
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+MenuItem subclass: #CommandMenuItem
+	instanceVariableNames: 'commandDescription image _reserved'
+	classVariableNames: 'IsDefaultMask'
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+MenuItem subclass: #DividerMenuItem
+	instanceVariableNames: ''
+	classVariableNames: 'BarBreak Break DividerLookup Separator'
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+Presenter subclass: #SelectableItemsPresenter
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+Presenter subclass: #Shell
+	instanceVariableNames: 'caption commandHistory'
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+Presenter subclass: #ValuePresenter
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+Shell subclass: #Dialog
+	instanceVariableNames: 'confirmed ownerView'
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+Dialog subclass: #ValueDialog
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+SessionManager subclass: #GUISessionManager
+	instanceVariableNames: 'savedWindows'
+	classVariableNames: 'NoSplashMask UnattendedMask'
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+GUISessionManager subclass: #RuntimeSessionManager
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+RuntimeSessionManager subclass: #DefaultShellSessionManager
+	instanceVariableNames: 'mainShellClass'
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+STBProxy subclass: #STBViewProxy
+	instanceVariableNames: 'viewClass instVars state showCmd subViews resolution events version'
+	classVariableNames: 'EventsIndex HandleIndex'
+	poolDictionaries: 'Win32Constants'
+	classInstanceVariableNames: ''!
+
+View subclass: #AbstractDelegatingView
+	instanceVariableNames: 'resourceIdentifier referee'
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+View subclass: #ContainerView
+	instanceVariableNames: 'layoutManager names insets'
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+View subclass: #ControlView
+	instanceVariableNames: 'forecolor oldWndProc'
+	classVariableNames: 'CommonControlCallError'
+	poolDictionaries: 'CommCtrlConstants'
+	classInstanceVariableNames: ''!
+
+View subclass: #DesktopView
+	instanceVariableNames: '_dvReserved0 _dvReserved1 _dvReserved2 _dvReserved3'
+	classVariableNames: 'Current'
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+View subclass: #DoubleBufferedView
+	instanceVariableNames: 'backSurface requiresRender'
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+View subclass: #Splitter
+	instanceVariableNames: ''
+	classVariableNames: 'FlatMask'
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+AbstractDelegatingView subclass: #AbstractNonReferenceDelegatingView
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+AbstractDelegatingView subclass: #ReferenceView
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ContainerView subclass: #ShellView
+	instanceVariableNames: 'menuBar acceleratorTable combinedAcceleratorTable lastFocus defaultButton largeIcon smallIcon maxExtent minExtent flashes svFlags dpi'
+	classVariableNames: 'DefaultButtonIndex DialogMessageMap TransientMask'
+	poolDictionaries: 'ButtonConstants'
+	classInstanceVariableNames: ''!
+
+ShellView subclass: #AbstractSplash
+	instanceVariableNames: 'splashDelay bitmap overlayWith'
+	classVariableNames: ''
+	poolDictionaries: 'Win32Constants'
+	classInstanceVariableNames: ''!
+
+ShellView subclass: #DialogView
+	instanceVariableNames: 'endModal isModal oldWndProc owner _reserved32 _reserved33 _reserved34'
+	classVariableNames: 'InProcLoopMask OwnerInstVarIndex'
+	poolDictionaries: 'ThemeConstants'
+	classInstanceVariableNames: ''!
+
+AbstractSplash subclass: #Splash
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: 'Win32Constants'
+	classInstanceVariableNames: ''!
+
+ControlView subclass: #CommandButton
+	instanceVariableNames: 'commandDescription'
+	classVariableNames: 'StandardCommands'
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ControlView subclass: #GroupBox
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: 'ButtonConstants'
+	classInstanceVariableNames: ''!
+
+ControlView subclass: #StaticRectangle
+	instanceVariableNames: ''
+	classVariableNames: 'StyleMap'
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ControlView subclass: #ValueConvertingControlView
+	instanceVariableNames: 'typeconverter'
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+CommandButton subclass: #PushButton
+	instanceVariableNames: 'image isDefault note _reserved1 _reserved2'
+	classVariableNames: 'ButtonStyleMap'
+	poolDictionaries: 'ButtonConstants'
+	classInstanceVariableNames: ''!
+
+ValueConvertingControlView subclass: #CheckButton
+	instanceVariableNames: 'image'
+	classVariableNames: 'AlignmentMap'
+	poolDictionaries: 'ButtonConstants'
+	classInstanceVariableNames: ''!
+
+ValueConvertingControlView subclass: #StaticView
+	instanceVariableNames: 'unused'
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+CheckButton subclass: #CheckBox
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+StaticView subclass: #ImageViewAbstract
+	instanceVariableNames: 'image viewMode ivFlags insets imageBorder'
+	classVariableNames: 'DoubleBufferMask EdgeStyles EraseWholeMask'
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+StaticView subclass: #StaticText
+	instanceVariableNames: ''
+	classVariableNames: 'AlignmentMap'
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+StaticText subclass: #StaticPath
+	instanceVariableNames: 'text'
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+"Global Aliases"!
+
+SIZEL := SIZE!
+
+
+"Loose Methods"!
+
+!AnsiString methodsFor!
+
+copyToClipboard
+	"Copy the #String format of the receiver to the clipboard."
+
+	Clipboard current setRegisteredFormat: #AnsiString data: self! !
+
+!AnsiString categoriesForMethods!
+copyToClipboard!copying!public! !
+!
+
+!ClassDescription methodsFor!
+
+defaultIcon
+	"Answer a suitable default icon to use for this class. Not all classes use their 
+	default icon; one must define an appropriate #icon method in each class where the 
+	icon required differs from that of the superclass."
+
+	^(self environment at: #Icon) fromId: self defaultIconName.
+
+	! !
+
+!ClassDescription categoriesForMethods!
+defaultIcon!constants!public! !
+!
+
+!ConsoleSessionManager class methodsFor!
+
+icon
+	"Answers an Icon that can be used to represent this class"
+
+	^##(self) defaultIcon! !
+
+!ConsoleSessionManager class categoriesForMethods!
+icon!constants!development!public! !
+!
+
+!KernelLibrary methodsFor!
+
+getConsoleWindow
+	"Invoke the GetConsoleWindow() function of the module wrapped by the receiver.
+	Helpstring: Retrieves the window handle used by the console associated with the calling process.
+
+		wireHWND __stdcall GetConsoleWindow();"
+
+	<stdcall: handle GetConsoleWindow>
+	^self invalidCall: _failureCode! !
+
+!KernelLibrary categoriesForMethods!
+getConsoleWindow!**auto generated**!public!win32 functions-console! !
+!
+
+!MessageSend methodsFor!
+
+queryCommand: query
+	"Private - Enters status and target details about the receiver's own command into the 
+	<CommandQuery>, query.
+	Implementation Note: As the receiver represents a fully closed command, we can
+	skip all further routing (the CommandDescription itself is queried first by default)."
+
+	query isEnabled: true; receiver: self receiver.
+	^true! !
+
+!MessageSend categoriesForMethods!
+queryCommand:!commands!private! !
+!
+
+!Object methodsFor!
+
+addToImageList: aWinImageList mask: aColorOrNil 
+	"Private - Add a pictorial representation of the receiver to aWinImageList."
+
+	^self icon addToImageList: aWinImageList mask: aColorOrNil!
+
+icon
+	"Answer an Icon representing the receiver."
+
+	^self class icon!
+
+iconImageIndex
+	^self icon imageIndex! !
+
+!Object categoriesForMethods!
+addToImageList:mask:!double dispatch!private! !
+icon!constants!public! !
+iconImageIndex!accessing!public! !
+!
+
+!Object class methodsFor!
+
+icon
+	"Answers an Icon that can be used to represent this class. Here we use a constant expression 
+	evaluated at compile time in order to statically bind 'self' at this position in the class hierarchy 
+	(i.e. to Object). This ensures that subclasses which do not override this method still answer 
+	'Object defaultIcon' rather than 'aSubclass defaultIcon'. Classes which provide their own default icon 
+	can override this method with a similar implementation perhaps with #defaultIconFrom: if the icon comes
+	from an ExternalResourceLibrary other than the system default."
+
+	^##(self) defaultIcon! !
+
+!Object class categoriesForMethods!
+icon!constants!public! !
+!
+
+!ResourceIdentifier methodsFor!
+
+canShow
+	^self resourceOrNil notNil and: [self owningClass respondsTo: #show:]!
+
+fixupIcon
+	"Private - Now try to determine the icon to use from the class of the top level object in the 
+	resource. We perform a non-realizing load of the resource object."
+
+	| icon stlInFilerClass |
+	stlInFilerClass := Smalltalk at: #STLInFiler.
+	icon := [(stlInFilerClass on: self resource readStream) basicNext icon] on: Error do: [:x | x icon].
+	self icon: icon.
+	^icon!
+
+icon	
+	^self propertyAt: #_icon ifAbsent: [self fixupIcon]!
+
+loadWithContext: context 
+	"Load and answer the resource represented by the receiver with context context."
+
+	^self loadWithContext: context forEdit: false!
+
+loadWithContext: context forEdit: aBoolean
+	^self resource ifNotNil: [:resource | context loadViewResource: resource forEdit: aBoolean]!
+
+show
+	"Display the resource identified by the receiver in whatever way is appropriate. 
+	Answer the <Presenter> opended to display it."
+
+	^self owningClass show: self name.
+! !
+
+!ResourceIdentifier categoriesForMethods!
+canShow!public!testing! !
+fixupIcon!helpers!private! !
+icon!accessing!development!public! !
+loadWithContext:!operations!public! !
+loadWithContext:forEdit:!operations!private! !
+show!operations!public! !
+!
+
+!String methodsFor!
+
+copyToClipboard
+	"Copy the receiver to the clipboard."
+
+	Clipboard current setText: self!
+
+setTextInto: aView
+	"Private - Sent as part of a double dispatch from View objects to set their text from
+	the receiver. The receiver is assumed to be plain text, so sends the #plainText
+	message back to aView."
+
+	aView plainText: self! !
+
+!String categoriesForMethods!
+copyToClipboard!copying!public! !
+setTextInto:!double dispatch!private! !
+!
+
+!Symbol methodsFor!
+
+copyToClipboard
+	"Copy the #String format of the receiver to the clipboard."
+
+	Clipboard current setRegisteredFormat: #String data: self! !
+
+!Symbol categoriesForMethods!
+copyToClipboard!copying!public! !
+!
+
+!UndefinedObject methodsFor!
+
+asResourceId
+	^self! !
+
+!UndefinedObject categoriesForMethods!
+asResourceId!converting!public! !
+!
+
+!UserLibrary methodsFor!
+
+adjustWindowRectExForDpi: rect dwStyle: styleFlags bMenu: menuPresent dwExStyle: exStyleFlags dpi: dpi
+	"Calculates the required size of the rectangle of a window with extended style based on the desired client-rectangle size. The window rectangle can then be passed to the CreateWindowEx function to create a window whose client area is the desired size. 
+
+	BOOL AdjustWindowRectExForDpi(
+		LPRECT lpRect,		// pointer to client-rectangle structure
+		DWORD dwStyle,		// window styles
+		BOOL bMenu,		// menu-present flag
+		DWORD dwExStyle,	// extended style
+		UINT dpi
+		);"
+
+	<stdcall: bool AdjustWindowRectExForDpi RECT* dword bool dword dword>
+	^self invalidCall: _failureCode!
+
+animateWindow: hwnd dwTime: dwTime dwFlags: dwFlags
+	"Invoke the AnimateWindow() function of the module wrapped by the receiver.
+	Helpstring: Produces special effects when showing or hiding windows. There are four types of animation: roll, slide, collapse or expand, and alpha-blended fade.
+
+		BOOL __stdcall AnimateWindow(
+			[in]HWND HWND,
+			[in]DWORD dwTime,
+			[in]DWORD dwFlags);"
+
+	<stdcall: bool AnimateWindow handle dword dword>
+	^self invalidCall: _failureCode!
+
+areDpiAwarenessContextsEqual: dpiContextA dpiContextB: dpiContextB
+	"Invoke the AreDpiAwarenessContextsEqual() function of the module wrapped by the receiver.
+	Helpstring: Determines whether two DPI_AWARENESS_CONTEXT values are equivalent.
+
+		BOOL __stdcall AreDpiAwarenessContextsEqual(
+			INT_PTR dpiContextA,
+			INT_PTR dpiContextB);"
+
+	<stdcall: bool AreDpiAwarenessContextsEqual intptr intptr>
+	^self invalidCall: _failureCode!
+
+attachThreadInput: idAttach idAttachTo: idAttachTo fAttach: aBoolean
+	"The AttachThreadInput function attaches the input processing mechanism of one thread to that of another thread. 
+
+	BOOL AttachThreadInput(
+		DWORD idAttach <>,    // thread to attach
+		DWORD idAttachTo <>,  // thread to attach to
+		BOOL fAttach <>       // attach or detach
+		);"
+
+	<stdcall: bool AttachThreadInput dword dword bool>
+	^self invalidCall: _failureCode!
+
+beginDeferWindowPos: nNumWindows
+	"Invoke the BeginDeferWindowPos() function of the module wrapped by the receiver.
+	Helpstring: Allocates memory for a multiple-window-position structure and returns the handle to the structure
+
+		HDWP __stdcall BeginDeferWindowPos(
+			int nNumWindows);"
+
+	<stdcall: handle BeginDeferWindowPos sdword>
+	^self invalidCall: _failureCode!
+
+beginPaint: hWindow lpPaint: aPAINTSTRUCT
+	"Prepare the specified window for painting, filling aPAINTSTRUCT
+	structure with information about the painting required. 
+		HDC BeginPaint(
+  			HWND hwnd,			// handle to window
+			LPPAINTSTRUCT lpPaint	// pointer to structure for paint information
+		);"
+
+	<stdcall: handle BeginPaint handle PAINTSTRUCT*>
+	^self invalidCall: _failureCode!
+
+bringWindowToTop: hWnd
+	"Bring the specified window to the top of the Z order, activating it if it is a
+	frame window, or its parent frame if it is not. 
+		BOOL BringWindowToTop(
+			HWND hWnd 	// handle to window
+		);"
+
+	<stdcall: bool BringWindowToTop handle>
+	^self invalidCall: _failureCode!
+
+callWindowProc: lpPrevWndFunc hWnd: hWnd msg: msg wParam: wParam lParam: lParam
+	"Pass a message to the specified Unicode window procedure. 
+		LRESULT CallWindowProc(
+  			WNDPROC lpPrevWndFunc,	// pointer to previous procedure
+			HWND hWnd,			// handle to window
+			UINT Msg,				// message
+			WPARAM wParam,			// first message parameter
+			LPARAM lParam 			// second message parameter
+		);
+	N.B. As we don't want to pass the address of a Smalltalk object containing
+	the WNDPROC's address to the function, we specify the first parameter
+	as being a DWORD as this allows us to pass a wider range of types."
+
+	<stdcall: uintptr CallWindowProcW uintptr handle dword uintptr uintptr>
+	^self invalidCall: _failureCode!
+
+childWindowFromPointEx: hwnd pt: aPOINTL uFlags: flags
+	"Answers the handle of the window that contains the specified point. 
+		HWND ChildWindowFromPointEx(
+			HWND hwndParent, 	// handle to parent window
+			POINT pt, 	// structure with point coordinates
+			UINT uFlags	// skipping flags
+		);"
+
+	<stdcall: handle ChildWindowFromPointEx handle POINTL dword>
+	^self invalidCall: _failureCode!
+
+clientToScreen: hwnd lpPoint: lpPoint
+	"Invoke the ClientToScreen() function of the module wrapped by the receiver.
+	Helpstring: Converts client coordinates of specified point to screen coordinates
+
+		BOOL __stdcall ClientToScreen(
+			wireHWND hwnd,
+			POINTL* lpPoint);"
+
+	<stdcall: bool ClientToScreen handle POINTL*>
+	^self invalidCall: _failureCode!
+
+closeClipboard
+	"Close the clipboard. Answers 0 if fails.
+
+		BOOL CloseClipboard(VOID)"
+
+	<stdcall: bool CloseClipboard>
+	^self invalidCall: _failureCode!
+
+copyImage: hImage uType: uType cxDesired: cxDesired cyDesired: cyDesired fuFlags: fuFlags
+	"The CopyImage function creates a new image (icon, cursor, or bitmap) and copies the attributes of
+	the specified image to the new one. If necessary, the function stretches the bits to fit the desired size
+	of the new image.
+	
+	HANDLE CopyImage(      
+		HANDLE hImage,
+		UINT uType,
+		int cxDesired,
+		int cyDesired,
+		UINT fuFlags
+		);"
+
+	<stdcall: handle CopyImage handle dword sdword sdword dword>
+	^self invalidCall: _failureCode!
+
+countClipboardFormats
+	"Answer the number of registered clipboard formats.
+		int CountClipboardFormats(VOID)"
+
+	<stdcall: sdword CountClipboardFormats>
+	^self invalidCall: _failureCode!
+
+createAcceleratorTable: pTable cEntries: tableSize
+	"Create an accelerator table. 
+		HACCEL CreateAcceleratorTable(
+  			LPACCEL lpaccl,	// pointer to structure array with accelerator data
+			int cEntries 		// number of structures in the array
+		);"
+
+	<stdcall: handle CreateAcceleratorTableW ACCEL* sdword>
+	^self invalidCall: _failureCode!
+
+createMenu
+	"Create an empty menu.
+		HMENU CreateMenu(VOID)"
+
+	<stdcall: handle CreateMenu>
+	^self invalidCall: _failureCode!
+
+createPopupMenu
+	"Create an empty popup menu.
+		HMENU CreateMenu(VOID)"
+
+	<stdcall: handle CreatePopupMenu>
+	^self invalidCall: _failureCode!
+
+createWindowEx: exstyle lpClassName: classname lpWindowName: windowname dwStyle: style x: x y: y nWidth: width nHeight: height hWndParent: parent hMenu: menu hInstance: instance lpParam: lpParam
+	"Creates an overlapped, pop-up, or child window with the specified the parent or owner (if any), class, 
+	title, menu, style (and extended style), position and extent. Answer the handle of the
+	new window, or nil if the create fails.
+	N.B. In order to correctly subclass controls so that Dolphin receives creation messages
+	for those controls, View>>hookWindowCreate should be called before this function.
+		HWND CreateWindowEx(
+			DWORD dwExStyle,		// extended window style
+			LPCWSTR lpClassName,	// pointer to registered class name
+			LPCWSTR lpWindowName,	// pointer to window name
+			DWORD dwStyle,		// window style
+			int x,				// horizontal position of window
+			int y,				// vertical position of window
+			int nWidth,			// window width
+			int nHeight,			// window height
+			HWND hWndParent,		// handle to parent or owner window
+			HMENU hMenu,			// handle to menu, or child-window identifier
+			HINSTANCE hInstance,	// handle to application instance
+			LPVOID lpParam 		// pointer to window-creation data
+		);"
+
+	<stdcall: handle CreateWindowExW dword lpvoid lpwstr dword sdword sdword sdword sdword handle handle handle lpvoid>
+	^self invalidCall: _failureCode!
+
+deferWindowPos: hWinPosInfo hwnd: hwnd hwndInsertAfter: hwndInsertAfter x: x y: y cx: cx cy: cy uFlags: uFlags
+	"Invoke the DeferWindowPos() function of the module wrapped by the receiver.
+	Helpstring: Updates the specified multiple-window-position structure for the specified window
+
+		long __stdcall DeferWindowPos(
+			HDWP hWinPosInfo,
+			HWND hwnd,
+			HWND hwndInsertAfter,
+			int x,
+			int y,
+			int cx,
+			int cy,
+			UINT uFlags);"
+
+	<stdcall: handle DeferWindowPos handle handle handle sdword sdword sdword sdword dword>
+	^self invalidCall: _failureCode!
+
+deleteMenu: hMenu uPosition: uPosition uFlags: uFlags
+	"Deletes an item from the the Menu with handle, hMenu.
+
+		BOOL DeleteMenu(
+			HMENU hMenu,
+			UINT uPosition,
+			UINT uFlags);"
+
+	<stdcall: bool DeleteMenu handle dword dword>
+	^self invalidCall: _failureCode!
+
+destroyAcceleratorTable: hAcceleratorTable
+	"Destroys an accelerator table.
+		BOOL DestroyAcceleratorTable(
+	  	HACCEL hAccel 	// handle to accelerator table
+		);"
+
+	<stdcall: bool DestroyAcceleratorTable handle>
+	^self invalidCall: _failureCode!
+
+destroyIcon: hIcon
+	"Destroy the specified icon.
+		BOOL DestroyIcon(
+  			HICON hIcon 	// handle to icon to destroy
+		);"
+
+	<stdcall: bool DestroyIcon handle>
+	^self invalidCall: _failureCode!
+
+destroyMenu: hMenu
+	"Destroy the specified menu.
+		BOOL DestroyMenu(
+			HMENU hMenu	// handle to menu to destroy
+			);"
+
+	<stdcall: bool DestroyMenu handle>
+	^self invalidCall: _failureCode!
+
+disableProcessWindowsGhosting
+	<stdcall: void DisableProcessWindowsGhosting>
+	^self invalidCall: _failureCode!
+
+drawEdge: hdc qrc: qrc edge: edge grfFlags: grfFlags
+	"Invoke the DrawEdge() function of the module wrapped by the receiver.
+	Helpstring: Draws a 3-D edge on a rectangle according to the given edge and border flags
+
+		BOOL __stdcall DrawEdge(
+			[in]HDC HDC,
+			[in, out]RECT* qrc,
+			[in]UINT edge,
+			[in]UINT grfFlags);"
+
+	<stdcall: bool DrawEdge handle RECT* dword dword>
+	^self invalidCall: _failureCode!
+
+drawFocusRect: hdc lprc: aRECT
+	"Draw a rectangle in the style used to indicate focus.
+		BOOL DrawFocusRect(
+  			HDC hDC,			// handle to device context
+			CONST RECT *lprc	// pointer to structure for rectangle
+		);"
+
+	<stdcall: bool DrawFocusRect handle RECT*>
+	^self invalidCall: _failureCode!
+
+drawFrameControl: hdc lprc: lprc uType: uType uState: uState
+	"Invoke the DrawFrameControl() function of the module wrapped by the receiver.
+	Helpstring: Draws a control frame of a specified type and style
+
+		BOOL __stdcall DrawFrameControl(
+			[in]HDC HDC,
+			[in, out]RECT* lprc,
+			[in]UINT uType,
+			[in]UINT uState);"
+
+	<stdcall: bool DrawFrameControl handle RECT* dword dword>
+	^self invalidCall: _failureCode!
+
+drawIconEx: hDC xLeft: x yTop: y hIcon: hIcon cxWidth: w cyHeight: h istepIfAniCur: anInteger hbrFlickerFreeDraw: brush diFlags: flags
+	"Draws an icon or cursor on the specified device context as specified by the flags
+	argument, and and stretching or compressing the icon or cursor as specified by the extent.
+
+		BOOL DrawIconEx(
+			HDC hdc,					// handle to device context
+			int xLeft,					// x-coordinate of upper left corner
+			int yTop,					// y-coordinate of upper left corner
+			HICON hIcon,				// handle to icon to draw
+			int cxWidth,				// width of the icon
+			int cyWidth,				// height of the icon
+			UINT istepIfAniCur,			// index of frame in animated cursor
+			HBRUSH hbrFlickerFreeDraw,	// handle to background brush (or nil)
+			UINT diFlags				// icon-drawing flags
+		);"
+
+	<stdcall: bool DrawIconEx handle sdword sdword handle sdword sdword dword handle dword>
+	^self invalidCall: _failureCode!
+
+drawMenuBar: aWindowHandle
+	"Draw the menu bar of the specified window (e.g. when the bars contents
+	are altered).
+		BOOL DrawMenuBar(
+			HWND hWnd	// handle to window with menu bar to redraw  
+		);"
+
+	<stdcall: bool DrawMenuBar handle>
+	^self invalidCall: _failureCode!
+
+drawState: hdc hbr: hbr lpOutputFunc: lpOutputFunc lData: lData wData: wData x: x y: y cx: cx cy: cy fuFlags: fuFlags
+	"Invoke the DrawState() function of the module wrapped by the receiver.
+	Helpstring: Displays an image and applies a visual effect to indicate a state, such as a disabled or default state
+
+		BOOL __stdcall DrawState(
+			[in]HDC HDC,
+			[in]HBRUSH hbr,
+			[in]DRAWSTATEPROC lpOutputFunc,
+			[in]LPARAM lData,
+			[in]WPARAM wData,
+			[in]int x,
+			[in]int y,
+			[in]int cx,
+			[in]int cy,
+			[in]unsigned int fuFlags);"
+
+	<stdcall: bool DrawStateW handle handle void* intptr uintptr sdword sdword sdword sdword dword>
+	^self invalidCall: _failureCode!
+
+drawTextEx: hdc lpchText: lpchText cchText: cchText lprc: lprc dwDTFormat: dwDTFormat lpDTParams: lpdtParams
+	"Draw text in the specified rectange with the specified options (see Win32 docs)
+
+		int DrawTextEx(
+			HDC hdc,			 						// handle to device context
+			LPWSTR lpchText,							// pointer to string to draw 
+			int cchText,								// length of string to draw 
+			LPRECT lprc,								// pointer to rectangle coordinates 
+			UINT dwDTFormat,						// formatting options 
+			LPDRAWTEXTPARAMS lpDTParams	// pointer to struct with options 
+		);
+	"
+
+	<stdcall: sdword DrawTextExW handle lpwstr sdword RECT* dword lpvoid>
+	^self invalidCall: _failureCode!
+
+emptyClipboard
+	"Empty the (open) clipboard. Answers 0 if fails.
+
+		BOOL EmptyClipboard(VOID)"
+
+	<stdcall: bool EmptyClipboard>
+	^self invalidCall: _failureCode!
+
+enableNonClientDpiScaling: hwnd
+	"Invoke the EnableNonClientDpiScaling() function of the module wrapped by the receiver.
+	Helpstring: In high-DPI displays, enables automatic display scaling of the non-client area portions of the specified top-level window.
+
+		BOOL __stdcall EnableNonClientDpiScaling(
+			wireHWND hwnd);"
+
+	<stdcall: bool EnableNonClientDpiScaling handle>
+	^self invalidCall: _failureCode!
+
+enableScrollBar: hwnd wSBFlags: wSBFlags wArrows: wArrows
+	"Invoke the EnableScrollBar() function of the module wrapped by the receiver.
+	Helpstring: Enables or disables scroll bar arrows (see SB_ and ESB_ constants)
+
+		BOOL __stdcall EnableScrollBar(
+			[in]wireHWND hwnd,
+			[in]unsigned int wSBFlags,
+			[in]unsigned int wArrows);"
+
+	<stdcall: bool EnableScrollBar handle dword dword>
+	^self invalidCall: _failureCode!
+
+endDeferWindowPos: hWinPosInfo
+	"Invoke the EndDeferWindowPos() function of the module wrapped by the receiver.
+	Helpstring: Updates the position and size of one or more windows in a single screen-refreshing cycle
+
+		BOOL __stdcall EndDeferWindowPos(
+			HDWP hWinPosInfo);"
+
+	<stdcall: bool EndDeferWindowPos handle>
+	^self invalidCall: _failureCode!
+
+endDialog: dialogHandle nResult: anInteger
+	"Destroy a modal dialog box, causing the system to end any processing for the dialog box. 
+		BOOL EndDialog(
+			HWND hDlg,	// handle to dialog box
+			INT_PTR nResult 	// value to return
+		);"
+
+	<stdcall: bool EndDialog handle intptr>
+	^self invalidCall: _failureCode!
+
+endPaint: hWindow lpPaint: aPAINTSTRUCT
+	"Mark the end of painting in the specified window (other half of BeginPaint() sandwich).
+		BOOL EndPaint(
+			HWND hWnd,				// handle to window
+			CONST PAINTSTRUCT *lpPaint // pointer to structure for paint data  
+		);"
+
+	<stdcall: bool EndPaint handle PAINTSTRUCT*>
+	^self invalidCall: _failureCode!
+
+enumClipboardFormats: knownFormat
+	"Enumerate the data formats that are currently available on the clipboard, beginning
+	with that specified (set to 0 to start).  Answers 0 at end (in which case GetLastError()
+	will return NO_ERROR), and also if an error occurs.
+
+		UINT EnumClipboardFormats(
+			UINT format 	// specifies a known available clipboard format 
+		);"
+
+	<stdcall: dword EnumClipboardFormats dword>
+	^self invalidCall: _failureCode!
+
+enumDisplayDevices: lpDevice iDevNum: iDevNum lpDisplayDevice: lpDisplayDevice dwFlags: dwFlags
+	"Invoke the EnumDisplayDevices() function of the module wrapped by the receiver.
+	Helpstring: Queries information about the display devices in the current session.
+
+		BOOL __stdcall EnumDisplayDevices(
+			[in]LPCWSTR lpDevice,
+			[in]DWORD iDevNum,
+			[in, out]DISPLAY_DEVICEW* lpDisplayDevice,
+			[in]DWORD dwFlags);"
+
+	<stdcall: bool EnumDisplayDevicesW lpwstr dword DISPLAY_DEVICEW* dword>
+	^self invalidCall: _failureCode!
+
+enumDisplayMonitors: hDC lprcClip: lprcClip lpfnEnum: lpfnEnum dwData: dwData
+	"Invoke the EnumDisplayMonitors() function of the module wrapped by the receiver.
+	Helpstring: Enumerates display monitors (including invisible pseudo-monitors associated with the mirroring drivers) that intersect a region formed by the intersection of a specified clipping rectangle and the visible region of a device context.
+
+		BOOL __stdcall EnumDisplayMonitors(
+			[in]wireHDC hDC,
+			[in]RECT* lprcClip,
+			[in]LPVOID lpfnEnum,
+			[in]LONG_PTR dwData);"
+
+	<stdcall: bool EnumDisplayMonitors handle RECTL* void* intptr>
+	^self invalidCall: _failureCode!
+
+enumThreadWindows: dwThreadId lpfn: aCallbackThunk lParam: lParam
+	<stdcall: bool EnumThreadWindows dword lpvoid uintptr>
+	^self invalidCall: _failureCode!
+
+enumWindows: aCallbackThunk lParam: lParam
+	"Enumerate all top-level windows on the screen by passing the handle of each window, in turn, to 
+	the callback function thunk aCallbackThunk. EnumWindows continues until the last top-level window 
+	is enumerated or the callback function returns false.
+
+		BOOL EnumWindows(
+			WNDENUMPROC lpEnumFunc,	// pointer to callback function
+			LPARAM lParam 	// application-defined value
+		);"
+
+	<stdcall: bool EnumWindows lpvoid uintptr>
+	^self invalidCall: _failureCode!
+
+fillRect: hdc lprc: aRECT hbr: hBrush
+	"Fill a rectangle using the specified brush. Left and top borders are inclusive, 
+	right and bottom exclusive.
+			int FillRect(
+			HDC hDC,			// handle to device context 
+			CONST RECT *lprc,	// pointer to structure with rectangle  
+			HBRUSH hbr 		// handle to brush
+		);"
+
+	<stdcall: bool FillRect handle RECT* handle>
+	^self invalidCall: _failureCode!
+
+findWindow: lpClassName lpWindowName: lpWindowName
+	"Find and answer the handle of the top-level window with matching class name and caption."
+
+	<stdcall: handle FindWindowW lpwstr lpwstr>
+	^self invalidCall: _failureCode!
+
+flashWindow: hWnd bInvert: bInvert
+	"Flash the window with handle, hWnd."
+
+	<stdcall: bool FlashWindow handle bool>
+	^self invalidCall: _failureCode!
+
+flashWindowEx: pfwi
+	"BOOL FlashWindowEx( PFLASHWINFO pfwi // flash status information );"
+
+	<stdcall: bool FlashWindowEx FLASHWINFO*>
+	^self invalidCall: _failureCode!
+
+frameRect: hdc lprc: aRECT hbr: hBrush
+	"Draw a border around the specified rectangle using the specified brush.
+	The borders are one logical unit wide and high.
+		int FrameRect(
+			HDC hDC,			// handle to device context 
+			CONST RECT *lprc,	// pointer to rectangle coordinates  
+			HBRUSH hbr 		// handle to brush 
+		);"
+
+	<stdcall: bool FrameRect handle RECT* handle>
+	^self invalidCall: _failureCode!
+
+getAncestor: hwnd gaFlags: gaFlags
+	"Invoke the GetAncestor() function of the module wrapped by the receiver.
+	Helpstring: Retrieves a handle to an ancestor of the specified window.
+
+		HWND __stdcall GetAncestor(
+			[in]HWND HWND,
+			[in]UINT gaFlags);"
+
+	<stdcall: handle GetAncestor handle dword>
+	^self invalidCall: _failureCode!
+
+getAwarenessFromDpiAwarenessContext: value
+	"Invoke the GetAwarenessFromDpiAwarenessContext() function of the module wrapped by the receiver.
+	Helpstring: Retrieves the DPI_AWARENESS value from a DPI_AWARENESS_CONTEXT.
+
+		DPI_AWARENESS __stdcall GetAwarenessFromDpiAwarenessContext(
+			INT_PTR value);"
+
+	<stdcall: sdword GetAwarenessFromDpiAwarenessContext intptr>
+	^self invalidCall: _failureCode!
+
+getCapture
+	"Retreive the handle of the current window with mouse capture.
+		HANDLE GetCapture(VOID)."
+
+	<stdcall: handle GetCapture>
+	^self invalidCall: _failureCode!
+
+getClassAtom: hWnd
+	^self getClassLongPtr: hWnd nIndex: GCW_ATOM!
+
+getClassLongPtr: hWnd nIndex: nIndex
+	<stdcall: uintptr GetClassLongPtrW handle sdword>
+	^self invalidCall: _failureCode!
+
+getClassName: anExternalHandle
+	| buf |
+	buf := Utf16String newFixed: 256.
+	"Per https://docs.microsoft.com/en-us/windows/win32/api/winuser/ns-winuser-wndclassexw, the maximum length of a window class name is 256,
+	although it not specified whether this includes the null terminator."
+	(self
+		getClassName: anExternalHandle
+		lpClassName: buf
+		nMaxCount: 256) == 0
+		ifTrue: [Win32Error signal].
+	^buf trimNulls!
+
+getClassName: aWindowHandle lpClassName: aByteBuffer nMaxCount: anInteger
+	"Private - Retrieves the name of the Windows class to which the specified window belongs.
+		int GetClassName(
+			HWND hWnd,			// handle of window
+			LPWSTR lpClassName,	// address of UTF16 buffer for class name
+			int nMaxCount 			// size of buffer, in characters
+		);"
+
+	<stdcall: sdword GetClassNameW handle lpvoid sdword>
+	^self invalidCall: _failureCode!
+
+getClientRect: aWindowHandle lpRect: aRECT
+	"Retrieve the coordinates of hWnd's client area into aRECT.
+	The client coordinates specify the upper-left and lower-right corners 
+	of the client area. The coordinates of the upper-left corner are always 0@0.
+
+		BOOL GetClientRect(
+			HWND hWnd,	// handle of window
+			LPRECT lpRect 	// address of structure for client coordinates
+		);"
+
+	<stdcall: bool GetClientRect handle RECT*>
+	^self invalidCall: _failureCode!
+
+getClipboardData: format
+	"Answer a global memory handle for the clipboard data in the specified format. 
+	
+		HANDLE GetClipboardData(UINT format);"
+
+	<stdcall: handle GetClipboardData dword>
+	^self invalidCall: _failureCode!
+
+getClipboardFormatName: format lpszFormatName: lpszFormatName cchMaxCount: cchMaxCount
+	"Copy the name of the specified registered clipboard format into the
+	supplied buffer.
+
+		int GetClipboardFormatName( 
+			UINT format,				// clipboard format to retrieve 
+			LPWSTR lpszFormatName, 	// address of buffer for name 
+			int cchMaxCount  			// length of name string in characters 
+		);"
+
+	<stdcall: sdword GetClipboardFormatNameW dword lpwstr sdword>
+	^self invalidCall: _failureCode!
+
+getCursor
+	"Retrieve the handle of the current system cursor.
+		HCURSOR GetCursor(VOID)."
+
+	<stdcall: handle GetCursor>
+	^self invalidCall: _failureCode!
+
+getCursorPos: aPOINT
+	"Retrieve the cursor's position, in screen coordinates. Answer whether the request succeeds.
+		BOOL GetCursorPos(
+			LPPOINT  lpPoint
+		   );"
+
+	<stdcall: bool GetCursorPos POINTL*>
+	^self invalidCall: _failureCode!
+
+getDC
+	"Answer a DC for drawing on the desktop.
+	N.B. This is one half of the <dcSource> protocol, and must be matched with 
+	a call to #releaseDC: to delete the DC.
+		dc := self getDC.
+		self releaseDC: dc.
+	"
+
+	^self getWindowDC: self getDesktopWindow!
+
+getDC: aWindowHandle
+	"Answer the handle of a display device context (DC) which can be used to draw
+	in the client area of the specified window.
+	The DC may be a common, class, or private device context depending on the class 
+	style specified for the window. Common DCs are reinitialized with default 
+	attributes each time, but class and private device contexts are answered
+	in their current state.
+
+		HDC GetDC(HWND hWnd);"
+
+	<stdcall: handle GetDC handle>
+	^self invalidCall: _failureCode!
+
+getDCEx: aWindowHandle hrgnClip: rgnExternalHandle flags: flagsInteger
+	<stdcall: handle GetDCEx handle handle dword>
+	^self invalidCall: _failureCode!
+
+getDialogControlDpiChangeBehavior: hwnd
+	"Invoke the GetDialogControlDpiChangeBehavior() function of the module wrapped by the receiver.
+	Helpstring: Get the per-monitor DPI scaling behavior of child windows in a dialog.
+
+		DIALOG_CONTROL_DPI_CHANGE_BEHAVIORS __stdcall GetDialogControlDpiChangeBehavior(
+			wireHWND hwnd);"
+
+	<stdcall: sdword GetDialogControlDpiChangeBehavior handle>
+	^self invalidCall: _failureCode!
+
+getDialogDpiChangeBehavior: hDlg
+	"Invoke the GetDialogDpiChangeBehavior() function of the module wrapped by the receiver.
+	Helpstring: Get the per-monitor DPI scaling behavior of a dialog.
+
+		DIALOG_DPI_CHANGE_BEHAVIORS __stdcall GetDialogDpiChangeBehavior(
+			wireHWND hDlg);"
+
+	<stdcall: sdword GetDialogDpiChangeBehavior handle>
+	^self invalidCall: _failureCode!
+
+getDpiAwarenessContextForProcess: hProcess
+	"Invoke the GetDpiAwarenessContextForProcess() function of the module wrapped by the receiver.
+	Helpstring: Gets a DPI_AWARENESS_CONTEXT handle for the specified process.
+
+		INT_PTR __stdcall GetDpiAwarenessContextForProcess(
+			HANDLE hProcess);"
+
+	<stdcall: intptr GetDpiAwarenessContextForProcess handle>
+	^self invalidCall: _failureCode!
+
+getDpiForSystem
+	"Invoke the GetDpiForSystem() function of the module wrapped by the receiver.
+	Helpstring: Returns the system DPI.
+
+		unsigned int __stdcall GetDpiForSystem();"
+
+	<stdcall: dword GetDpiForSystem>
+	^self invalidCall: _failureCode!
+
+getDpiForWindow: hwnd
+	"Invoke the GetDpiForWindow() function of the module wrapped by the receiver.
+	Helpstring: Get the DPI of the specified Window.
+
+		unsigned int __stdcall GetDpiForWindow(
+			wireHWND hwnd);"
+
+	<stdcall: dword GetDpiForWindow handle>
+	^self invalidCall: _failureCode!
+
+getDpiFromDpiAwarenessContext: value
+	"Invoke the GetDpiFromDpiAwarenessContext() function of the module wrapped by the receiver.
+	Helpstring: Retrieves the DPI from a given DPI_AWARENESS_CONTEXT handle.
+
+		unsigned int __stdcall GetDpiFromDpiAwarenessContext(
+			INT_PTR value);"
+
+	<stdcall: dword GetDpiFromDpiAwarenessContext intptr>
+	^self invalidCall: _failureCode!
+
+getFocus
+	"Answers the handle of the keyboard focus window associated with the thread that called the function,
+	or nil if the thread does not own the focus window
+	
+		HWND GetFocus(VOID);"
+
+	<stdcall: handle GetFocus>
+	^self invalidCall: _failureCode!
+
+getForegroundWindow
+	"Answer the handle of the window with which the user is currently working.
+		HWND GetForegroundWindow(VOID)"
+
+	<stdcall: handle GetForegroundWindow>
+	^self invalidCall: _failureCode!
+
+getIconInfo: hIcon piconinfo: anICONINFO
+	"Populate the argument, anICONINFO, with information about the  icon or cursor
+	whose handle is hIcon.
+		BOOL GetIconInfo( 
+			HICON hIcon,			// icon handle	
+			PICONINFO piconinfo 	// address of icon structure	
+		);"
+
+	<stdcall: bool GetIconInfo handle ICONINFO*>
+	^self invalidCall: _failureCode!
+
+getLastActivePopup: aHandle
+	"Answer the handle of the pop-up window owned by the specified window 
+	which was most recently active.
+		HWND GetLastActivePopup(
+			HWND hWnd 	// handle of owner window
+		);"
+
+	<stdcall: handle GetLastActivePopup handle>
+	^self invalidCall: _failureCode!
+
+getLastInputInfo: plii
+	"Retrieves the time of the last input event.
+		BOOL WINAPI GetLastInputInfo(
+			_Out_ PLASTINPUTINFO plii
+		);"
+
+	<stdcall: bool GetLastInputInfo LASTINPUTINFO*>
+	^self invalidCall: _failureCode!
+
+getMenuInfo: hMenu lpcmi: aMenuItemInfo
+	<stdcall: bool GetMenuInfo handle MENUINFO*>
+	^self invalidCall: _failureCode!
+
+getMonitorInfo: hmonitor lpmi: lpmi
+	"Invoke the GetMonitorInfo() function of the module wrapped by the receiver.
+	Helpstring: Retrieves a handle to the display monitor that has the largest area of intersection with the bounding rectangle of a specified window.
+
+		BOOL __stdcall GetMonitorInfo(
+			[in]HMONITOR HMONITOR,
+			[in, out]MONITORINFO* lpmi);"
+
+	<stdcall: bool GetMonitorInfoW handle MONITORINFO*>
+	^self invalidCall: _failureCode!
+
+getNextDlgGroupItem: p1 hCtl: p2 bPrevious: p3
+	"HWND GetNextDlgGroupItem(
+		HWND hDlg,	// handle of dialog box
+		HWND hCtl,	// handle of control
+		BOOL bPrevious 	// direction flag
+		);"
+
+	<stdcall: handle GetNextDlgGroupItem handle handle bool>
+	^self invalidCall: _failureCode!
+
+getNextDlgTabItem: p1 hCtl: p2 bPrevious: p3
+	"HWND GetNextDlgTabItem(
+		HWND hDlg,	// handle of dialog box
+		HWND hCtl,	// handle of known control
+		BOOL bPrevious 	// direction flag
+		);"
+
+	<stdcall: handle GetNextDlgTabItem handle handle bool>
+	^self invalidCall: _failureCode!
+
+getProp: aWindowHandle lpString: name
+	"Answer a data handle which is the previously added (with #setProp:etc) named property 
+	of the given window.
+		HANDLE GetProp(
+			HWND hWnd,	// handle of window
+			LPCWSTR lpString 	// atom or address of string
+		);.
+
+	N.B. The return specification HANDLE here indicates that the value is an opaque unsigned
+	integer value, so we use uintptr, as we reserve #handle for real handles."
+
+	<stdcall: uintptr GetPropW handle lpwstr>
+	^self invalidCall: _failureCode!
+
+getScrollInfo: hwnd nBar: nBar lpsi: lpsi
+	"Invoke the GetScrollInfo() function of the module wrapped by the receiver.
+	Helpstring: Retrieves the parameters of a scroll bar, including the minimum and maximum scrolling positions, the page size, and the position of the scroll box(thumb).
+
+		BOOL __stdcall GetScrollInfo(
+			wireHWND hwnd,
+			int nBar,
+			SCROLLINFO* lpsi);"
+
+	<stdcall: bool GetScrollInfo handle sdword SCROLLINFO*>
+	^self invalidCall: _failureCode!
+
+getSystemDpiForProcess: hProcess
+	"Invoke the GetSystemDpiForProcess() function of the module wrapped by the receiver.
+	Helpstring: Retrieves the system DPI associated with a given process.
+
+		unsigned int __stdcall GetSystemDpiForProcess(
+			HANDLE hProcess);"
+
+	<stdcall: dword GetSystemDpiForProcess handle>
+	^self invalidCall: _failureCode!
+
+getSystemMenu: anExternalHandle bRevert: aBoolean
+	<stdcall: handle GetSystemMenu handle bool>
+	^self invalidCall: _failureCode!
+
+getSystemMetricsForDpi: index dpi: dpi
+	<stdcall: sdword GetSystemMetricsForDpi sdword dword>
+	^self invalidCall: _failureCode!
+
+getThreadDpiAwarenessContext
+	"Invoke the GetThreadDpiAwarenessContext() function of the module wrapped by the receiver.
+	Helpstring: Get the DPI awareness for the current thread.
+
+		INT_PTR __stdcall GetThreadDpiAwarenessContext();"
+
+	<stdcall: intptr GetThreadDpiAwarenessContext>
+	^self invalidCall: _failureCode!
+
+getThreadDpiHostingBehavior
+	"Invoke the GetThreadDpiHostingBehavior() function of the module wrapped by the receiver.
+	Helpstring: Get the current thread's DPI_HOSTING_BEHAVIOR.
+
+		DPI_HOSTING_BEHAVIOR __stdcall GetThreadDpiHostingBehavior();"
+
+	<stdcall: sdword GetThreadDpiHostingBehavior>
+	^self invalidCall: _failureCode!
+
+getTopWindow: aHandle
+	"Answer the handle of the top-most child of the window with the specified handle.
+		HWND GetTopWindow(
+			HWND hWnd 	// handle of parent window
+		);"
+
+	<stdcall: handle GetTopWindow handle>
+	^self invalidCall: _failureCode!
+
+getUpdateRect: hWnd lpRect: lpRect bErase: bErase
+	"Get the update rectangle for the Window with handle, hWnd. If the update
+	region is empty then answers false, else true. The lpRect parameter can be
+	null if the caller only wants to determine whether the window requires any
+	repainting.
+
+		BOOL GetUpdateRect(
+			HWND hWnd, // handle of window 
+			LPRECT lpRect , // address of update rectangle coordinates 
+			BOOL bErase <> // erase flag 
+		); "
+
+	<stdcall: bool GetUpdateRect handle RECT* bool>
+	^self invalidCall: _failureCode!
+
+getWindow: hWnd uCmd: flags
+	"Answer the handle of a window that has the specified relationship to hWnd.
+		HWND GetWindow(
+			HWND hWnd,	// handle of original window
+			UINT uCmd 	// relationship flag
+		);"
+
+	<stdcall: handle GetWindow handle dword>
+	^self invalidCall: _failureCode!
+
+getWindowDC: aWindowHandle
+	"Answer the handle of a display device context (DC) which can be used to draw
+	in the entire non-client area of the specified window. GetWindowDC assigns 
+	default attributes to the window device context each time it retrieves the 
+	device context. Previous attributes are lost. 
+
+		HDC GetWindowDC(HWND hWnd);"
+
+	<stdcall: handle GetWindowDC handle>
+	^self invalidCall: _failureCode!
+
+getWindowDpiAwarenessContext: hwnd
+	"Invoke the GetWindowDpiAwarenessContext() function of the module wrapped by the receiver.
+	Helpstring: Get the DPI awareness for the specified window.
+
+		INT_PTR __stdcall GetWindowDpiAwarenessContext(
+			wireHWND hwnd);"
+
+	<stdcall: intptr GetWindowDpiAwarenessContext handle>
+	^self invalidCall: _failureCode!
+
+getWindowDpiHostingBehavior: hwnd
+	"Invoke the GetWindowDpiHostingBehavior() function of the module wrapped by the receiver.
+	Helpstring: Get the DPI_HOSTING_BEHAVIOR of the specified window.
+
+		DPI_HOSTING_BEHAVIOR __stdcall GetWindowDpiHostingBehavior(
+			wireHWND hwnd);"
+
+	<stdcall: sdword GetWindowDpiHostingBehavior handle>
+	^self invalidCall: _failureCode!
+
+getWindowExStyle: hWnd
+	^self getWindowLong: hWnd nIndex: GWL_EXSTYLE!
+
+getWindowLong: aWindowHandle nIndex: zeroBasedIntegerOffset
+	"Answer various signed 32-bit integer values retrieved from the window with handle, aWindowHandle.
+	If an unsigned value is required, use getWindowULong:nIndex:
+
+		LONG GetWindowLong(
+			HWND hWnd, // handle of window 
+			int nIndex // offset of value to retrieve 
+		);
+
+	Valid offsets are in the range 0 to the number of bytes of extra window memory, minus the
+	size of an int (4), or one of the following values: 
+
+		GWL_EXSTYLE Extended window styles (WS_EX_XXX) 
+		GWL_STYLE Window styles (WS_XXX) 
+
+	Answers 0 if the function fails."
+
+	<stdcall: sdword GetWindowLongW handle sdword>
+	^self invalidCall: _failureCode!
+
+getWindowLongPtr: aWindowHandle nIndex: zeroBasedIntegerOffset
+	"Answer various signed intptr values retrieved from the window with handle, aWindowHandle.
+	If an unsigned value is required, use getWindowULongPtr:nIndex:. Note that this function
+	is only supported on 64-bit Windows.
+
+		LONG_PTR GetWindowLongPtr(
+			HWND hWnd, // handle of window 
+			int nIndex // offset of value to retrieve 
+		);
+
+	Valid offsets are in the range 0 to the number of bytes of extra window memory, minus the
+	size of an intptr, or one of the following values: 
+
+		GWL_EXSTYLE Extended window styles (WS_EX_XXX) 
+		GWL_STYLE Window styles (WS_XXX) 
+		GWLP_WNDPROC Address of the Window Procedure
+		GWLP_HINSTANCE Handle of the application instance which owns the window. 
+		GWLP_HWNDPARENT Handle of the parent window, if any. 
+		GWLP_ID Identifier of the window. GWLP_USERDATA An inptr value associated with the window by the owning application.
+
+	The following values are also available for dialog windows: 
+
+		DWLP_DLGPROC Address of the dialog box procedure. 
+		DWLP_MSGRESULT The return value of a message processed in the dialog	box procedure. 
+		DWLP_USER Extra information private to the application.
+
+	Answers 0 if the function fails."
+
+	<stdcall: intptr GetWindowLongPtrW handle sdword>
+	^self invalidCall: _failureCode!
+
+getWindowPlacement: hWnd lpwndpl: lpwndpl
+	"Retrieve the show state and restored, minimized, and maximized positions 
+	of the specified window.
+		BOOL GetWindowPlacement(
+			HWND hWnd,				// handle of window
+			WINDOWPLACEMENT *lpwndpl 	// address of structure for position data
+		);"
+
+	<stdcall: bool GetWindowPlacement handle WINDOWPLACEMENT*>
+	^self invalidCall: _failureCode!
+
+getWindowRect: aWindowHandle lpRect: aRECT
+	"Retrieves the dimensions of the bounding rectangle of the specified window
+	(in screen coordinates, relative to the upper-left corner of the screen).
+
+		BOOL GetWindowRect(
+			HWND hWnd,	// handle of window
+			LPRECT lpRect 	// address of structure for window coordinates
+		);"
+
+	<stdcall: bool GetWindowRect handle RECT*>
+	^self invalidCall: _failureCode!
+
+getWindowStyle: hWnd
+	^self getWindowLong: hWnd nIndex: GWL_STYLE!
+
+getWindowText: hWnd
+	| text textLen |
+	textLen := self getWindowTextLength: hWnd.
+	text := Utf16String newFixed: textLen.
+	self
+		getWindowText: hWnd
+		lpString: text
+		nMaxCount: textLen + 1.
+	"To avoid propagating Utf16Strings everywhere, convert to UTF-8"
+	^text asUtf8String!
+
+getWindowText: aWindow lpString: aBuffer nMaxCount: len
+	"Copy the text of the specified window (its title bar, or other appropriate text)
+	into the supplied buffer, up to the specified maximum length
+		int GetWindowText(
+			HWND hWnd,		// handle of window or control with text
+			LPWSTR lpString,	// address of buffer for text
+			int nMaxCount 		// maximum number of characters to copy
+		);"
+
+	<stdcall: sdword GetWindowTextW handle lpvoid sdword>
+	^self invalidCall: _failureCode!
+
+getWindowTextLength: hWnd
+	"Answer the length, in characters, of the specified window's title 'text'
+		int GetWindowTextLength(
+			HWND hWnd 	// handle of window or control with text
+		);"
+
+	<stdcall: sdword GetWindowTextLengthW handle>
+	^self invalidCall: _failureCode!
+
+getWindowThreadProcessId: aWindowHandle lpdwProcessId: lpdw
+	"The GetWindowThreadProcessId function retrieves the identifier of the thread that created 
+	the specified window and, optionally, the identifier of the process that created the window. 
+	
+	DWORD GetWindowThreadProcessId(
+		HWND hWnd <>,             // handle to window
+		LPDWORD lpdwProcessId <>  // process identifier
+		);
+"
+
+	<stdcall: dword GetWindowThreadProcessId handle dword*>
+	^self invalidCall: _failureCode!
+
+getWindowULong: aWindowHandle nIndex: zeroBasedIntegerOffset
+	"Answer various unsigned 32-bit integer values retrieved from the window with handle,
+	aWindowHandle. See #getWindowLongPtr:offset: for more details"
+
+	<stdcall: dword GetWindowLongW handle sdword>
+	^self invalidCall: _failureCode!
+
+getWindowULongPtr: aWindowHandle nIndex: zeroBasedIntegerOffset
+	"Answer various unsigned values retrieved from the window with handle, aWindowHandle. See
+	#getWindowLongPtr:offset: for more details"
+
+	"Note: This function only exists on Win64. It is not present on Win32."
+
+	<stdcall: uintptr GetWindowLongPtrW handle sdword>
+	^self invalidCall: _failureCode!
+
+inheritWindowMonitor: hwnd hwndInherit: hwndInherit
+	"Invoke the InheritWindowMonitor() function of the module wrapped by the receiver.
+	Helpstring: Causes a specified window to inherit the monitor of another window.
+
+		BOOL __stdcall InheritWindowMonitor(
+			wireHWND hwnd,
+			wireHWND hwndInherit);"
+
+	<stdcall: bool InheritWindowMonitor handle handle>
+	^self invalidCall: _failureCode!
+
+initialize
+	"We must ensure the DPI awareness level is set before we do anything that might do any UI operations, otherwise we'll end up with a mess."
+
+	self setProcessDpiAwarenessContext: DesiredDpiAwarenessContext.
+	"We cache the actual system-wide awareness context now because:
+		- it cannot be changed once set, but the configured context can be changed for the next image restart (so DpiAwarenessContext may not be the system-wide context)
+		- we may not get what we asked for, e.g. in an application with a manifest defined awareness
+		- the result of GetDpiAwarenessContextForProcess will depend on the thread awareness context at the time it is called (!!)"
+	SystemDpiAwareness := DpiAwareness fromHandle: self getThreadDpiAwarenessContext.
+	^self!
+
+insertMenuItem: hMenu uItem: anInteger fByPosition: aBoolean lpmii: aMENUITEMINFOW
+	"Insert a new item into a menu.
+
+		BOOL InsertMenuItem(
+			HMENU hMenu,
+			UINT uItem,
+			BOOL fByPosition,
+			LPCMENUITEMINFO lpmii
+		);"
+
+	<stdcall: bool InsertMenuItemW handle dword bool MENUITEMINFOW*>
+	^self invalidCall: _failureCode!
+
+invalidate: hWnd lpRect: aRECT bErase: aBoolean
+	"Add aRECT to hWnd's update region (that portion of the
+	windows client area that requires repainting).
+		BOOL InvalidateRect(
+  			HWND hWnd,			// handle of window with changed update region  
+			CONST RECT *lpRect,	// address of rectangle coordinates 
+			BOOL bErase			// erase-background flag 
+		);"
+
+	<stdcall: bool InvalidateRect handle RECT* bool>
+	^self invalidCall: _failureCode!
+
+invalidateRgn: hWnd hRgn: aRegion bErase: aBoolean
+	"Invalidates the client area within the specified region by adding it to the current update region of a window. 
+	The invalidated region, along with all other areas in the update region, is marked for painting when the 
+	next paint message occurs. 
+
+		BOOL InvalidateRgn(
+	  	HWND  hWnd,	// handle of window with changed update region  
+		HRGN  hRgn,	// handle of region to add
+		BOOL  bErase 	// erase-background flag
+		);"
+
+	<stdcall: bool InvalidateRgn handle handle bool>
+	^self invalidCall: _failureCode!
+
+invertRect: hdc lprc: aRECT
+	"The InvertRect function inverts a rectangle in a window by performing a logical 
+	NOT operation on the color values for each pixel in the rectangle's interior.
+
+	BOOL InvertRect( 
+		HDC hDC,	// handle of device context	
+		CONST RECT *lprc	// address of structure with rectangle	
+		); "
+
+	<stdcall: bool InvertRect handle RECT*>
+	^self invalidCall: _failureCode!
+
+isChild: hWndParent hWnd: hWnd
+	"Answer whether the window identified by the handle, hWnd, is 
+	a child of the window identified by the handle, hWndParent."
+
+	<stdcall: bool IsChild handle handle>
+	^self invalidCall: _failureCode!
+
+isClipboardFormatAvailable: format
+	"Answer whether the clipboard contains data in the specified format. 
+	
+		BOOL IsClipboardFormatAvailable(UINT format);"
+
+	<stdcall: bool IsClipboardFormatAvailable dword>
+	^self invalidCall: _failureCode!
+
+isDialog: anExternalHandle
+	^(self getClassAtom: anExternalHandle) == 32770!
+
+isDialogMessage: aHandle lpMsg: aMSG
+	"Determine whether a message is intended for the specified dialog 
+	box and, if it is, process the message. 
+		BOOL IsDialogMessage(
+  			HWND hDlg,	// handle of dialog box
+			LPMSG lpMsg	// address of structure with message
+		);"
+
+	<stdcall: bool IsDialogMessageW handle MSG*>
+	^self invalidCall: _failureCode!
+
+isIconic: aWindowHandle
+	"Answer whether the specified window is iconic (minimized). 
+		BOOL IsIconic(
+			HWND hWnd 	// handle of window
+		);"
+
+	<stdcall: bool IsIconic handle>
+	^self invalidCall: _failureCode!
+
+isProcessDPIAware
+	"Invoke the IsProcessDPIAware() function of the module wrapped by the receiver.
+	Helpstring: Determines whether the current process is dots per inch (dpi) aware such that it adjusts the sizes of UI elements to compensate for the dpi setting.
+
+		BOOL __stdcall IsProcessDPIAware();"
+
+	<stdcall: bool IsProcessDPIAware>
+	^self invalidCall: _failureCode!
+
+isValidDpiAwarenessContext: value
+	"Invoke the IsValidDpiAwarenessContext() function of the module wrapped by the receiver.
+	Helpstring: Determines whether a value is a valid DPI_AWARENESS_CONTEXT.
+
+		BOOL __stdcall IsValidDpiAwarenessContext(
+			INT_PTR value);"
+
+	<stdcall: bool IsValidDpiAwarenessContext intptr>
+	^self invalidCall: _failureCode!
+
+isWindowUnicode: hWnd
+	<stdcall: bool IsWindowUnicode handle>
+	^self invalidCall: _failureCode!
+
+isZoomed: aWindowHandle
+	"Answer wether a window is zoomed (maximized). See also #isIconic:.
+		BOOL IsZoomed(
+			HWND hWnd 	// handle of window
+		);"
+
+	<stdcall: bool IsZoomed handle>
+	^self invalidCall: _failureCode!
+
+loadAccelerators: anExternalHandle lpTableName: anIntegerOrString
+	"Load the specified accelerator table from the resources of the application identified
+	by the instance handle, aHandle. The argument anIntegerOrString may be a 16-bit integer
+	resource id, or a String name. Answer the handle of the resource, or nil if the function
+	fails. Loaded accelerator tables will be freed automatically when Dolphin terminates.
+
+		HACCEL LoadAccelerators(
+				HINSTANCE  hInstance,	// handle of application instance
+				LPCWSTR  lpTableName 	// address of table-name string
+			);"
+
+	<stdcall: handle LoadAcceleratorsW handle lpvoid>
+	^self invalidCall: _failureCode!
+
+loadCursorFromFile: aFilename
+	"Creates a cursor based on data contained in the specified file, and answer the handle, 
+	or NULL if it fails. Can load standard (.CUR) or animated (.ANI) cursors.
+
+		HCURSOR LoadCursorFromFile (
+  			LPCTSTR  lpFileName	// pointer to name of cursor file, or system cursor identifier
+	   );"
+
+	<stdcall: handle LoadCursorFromFileW lpvoid>
+	^self invalidCall: _failureCode!
+
+loadIcon: anInstanceHandle lpIconName: anIntegerID
+	"Loads the specified icon resource from the specified module.
+		HICON LoadIcon(
+			HINSTANCE hInstance,	// handle of application instance
+			LPCTSTR lpIconName 	// icon-name string or icon resource identifier
+		);"
+
+	<stdcall: handle LoadIconW handle lpvoid>
+	^self invalidCall: _failureCode!
+
+loadImage: hInst lpszName: filename uType: type cxDesired: w cyDesired: h fuLoad: flags
+	"Load an icon, cursor, or bitmap.
+		HANDLE LoadImage(
+			HINSTANCE hinst, 	// handle of the instance that contains the image
+			LPCTSTR lpszName,	// name or identifier of image
+			UINT uType,		// type of image
+			int cxDesired,		// desired width
+			int cyDesired,		// desired height
+			UINT fuLoad		// load flags
+		);"
+
+	<stdcall: handle LoadImageW handle lpvoid dword sdword sdword dword>
+	^self invalidCall: _failureCode!
+
+loadMenu: anExternalHandle lpMenuName: anIntegerOrString
+	"Load the specified menu from the resources of the application identified
+	by the instance handle, aHandle. The argument anIntegerOrString may be a 16-bit integer
+	resource id, or a String name. Answer the handle of the resource, or nil if the function
+	fails.
+
+		HMENU LoadMenu(
+			HINSTANCE  hInstance,	// handle of application instance
+			LPCWSTR  lpMenuName	// menu name string or menu-resource identifier  
+			);"
+
+	<stdcall: handle LoadMenuW handle lpvoid>
+	^self invalidCall: _failureCode!
+
+lockWindowUpdate: anExternalHandle
+	<stdcall: bool LockWindowUpdate handle>
+	^self invalidCall: _failureCode!
+
+logicalToPhysicalPoint: hwnd lpPoint: lpPoint
+	"Invoke the LogicalToPhysicalPoint() function of the module wrapped by the receiver.
+	Helpstring: Converts a point in a window from logical coordinates into physical coordinates, regardless of the dots per inch (dpi) awareness of the caller.
+
+		BOOL __stdcall LogicalToPhysicalPoint(
+			wireHWND hwnd,
+			POINT* lpPoint);"
+
+	<stdcall: bool LogicalToPhysicalPoint handle POINTL*>
+	^self invalidCall: _failureCode!
+
+logicalToPhysicalPointForPerMonitorDPI: hwnd lpPoint: lpPoint
+	"Invoke the LogicalToPhysicalPointForPerMonitorDPI() function of the module wrapped by the receiver.
+	Helpstring: Converts the logical coordinates of a point in a window to physical coordinates.
+
+		BOOL __stdcall LogicalToPhysicalPointForPerMonitorDPI(
+			wireHWND hwnd,
+			POINT* lpPoint);"
+
+	<stdcall: bool LogicalToPhysicalPointForPerMonitorDPI handle POINTL*>
+	^self invalidCall: _failureCode!
+
+makeDragList: aWindowHandle
+	"The MakeDragList function changes the specified single-selection list box 
+	to a drag list box.
+
+	BOOL MakeDragList( HWND hLB);"
+
+	<stdcall: bool MakeDragList handle>
+	^self invalidCall: _failureCode!
+
+mapWindowPoints: fromHwnd hWndTo: toHwnd lpPoints: points cPoints: count
+	"Map a set of points from a coordinate space relative to one window 
+	to a coordinate space relative to another window.
+
+		int MapWindowPoints(
+  			HWND hWndFrom,		// handle of window to be mapped from 
+			HWND hWndTo,		// handle of window to be mapped to 
+			LPPOINT lpPoints,	// address of structure array with points to map 
+			UINT cPoints 		// number of structures in array 
+	   );"
+
+	<stdcall: sdword MapWindowPoints handle handle lpvoid dword>
+	^self invalidCall: _failureCode!
+
+modifyMenu: hMenuDrop uPosition: position uFlags: styleFlags uIDNewItem: menuId lpNewItem: menuText
+	"Changes an existing menu item the specified menu with the specified
+	style, identifier and text.
+
+		BOOL ModifyMenu(
+			HMENU hMenu,	// handle to menu
+			UINT uPosition,	// menu item to modify
+			UINT uFlags,		// menu item flags
+			UINT uIDNewItem,	// menu item identifier or pop-up menu handle 
+			LPCWSTR lpNewItem	// menu item content
+		);"
+
+	<stdcall: bool ModifyMenuW handle dword dword uintptr lpwstr>
+	^self invalidCall: _failureCode!
+
+monitorFromPoint: pt dwFlags: dwFlags
+	"Invoke the MonitorFromPoint() function of the module wrapped by the receiver.
+	Helpstring: Retrieves a handle to the display monitor that contains a specified point.
+
+		HMONITOR __stdcall MonitorFromPoint(
+			[in]POINTL pt,
+			[in]DWORD dwFlags);"
+
+	<stdcall: handle MonitorFromPoint POINTL dword>
+	^self invalidCall: _failureCode!
+
+monitorFromRect: lprc dwFlags: dwFlags
+	"Invoke the MonitorFromRect() function of the module wrapped by the receiver.
+	Helpstring: Retrieves a handle to the display monitor that has the largest area of intersection with a specified rectangle.
+
+		HMONITOR __stdcall MonitorFromRect(
+			[in]RECT* lprc,
+			[in]DWORD dwFlags);"
+
+	<stdcall: handle MonitorFromRect RECTL* dword>
+	^self invalidCall: _failureCode!
+
+monitorFromWindow: hwnd dwFlags: dwFlags
+	"Invoke the MonitorFromWindow() function of the module wrapped by the receiver.
+	Helpstring: Retrieves a handle to the display monitor that has the largest area of intersection with the bounding rectangle of a specified window.
+
+		HMONITOR __stdcall MonitorFromWindow(
+			[in]wireHWND hwnd,
+			[in]DWORD dwFlags);"
+
+	<stdcall: handle MonitorFromWindow handle dword>
+	^self invalidCall: _failureCode!
+
+openClipboard: hWnd
+	"Open the clipboard, associating it with the specified window.
+	Answers 0 if fails.
+
+		BOOL OpenClipboard(HWND)"
+
+	<stdcall: bool OpenClipboard handle>
+	^self invalidCall: _failureCode!
+
+physicalToLogicalPoint: hwnd lpPoint: lpPoint
+	"Invoke the PhysicalToLogicalPoint() function of the module wrapped by the receiver.
+	Helpstring: Converts the physical coordinates of a point in a window to logical coordinates.
+
+		BOOL __stdcall PhysicalToLogicalPoint(
+			wireHWND hwnd,
+			POINT* lpPoint);"
+
+	<stdcall: bool PhysicalToLogicalPoint handle POINTL*>
+	^self invalidCall: _failureCode!
+
+physicalToLogicalPointForPerMonitorDPI: hwnd lpPoint: lpPoint
+	"Invoke the PhysicalToLogicalPointForPerMonitorDPI() function of the module wrapped by the receiver.
+	Helpstring: Converts a point in a window from physical coordinates into logical coordinates, regardless of the dots per inch (dpi) awareness of the caller.
+
+		BOOL __stdcall PhysicalToLogicalPointForPerMonitorDPI(
+			wireHWND hwnd,
+			POINT* lpPoint);"
+
+	<stdcall: bool PhysicalToLogicalPointForPerMonitorDPI handle POINTL*>
+	^self invalidCall: _failureCode!
+
+printWindow: hwnd hdcBlt: hDC nFlags: anInteger
+	<stdcall: bool PrintWindow handle handle dword>
+	^self invalidCall: _failureCode!
+
+realChildWindowFromPoint: hwndParent ptParentClientCoords: ptParentClientCoords
+	"Invoke the RealChildWindowFromPoint() function of the module wrapped by the receiver.
+	Helpstring: Determines which if any child window of given window contains a specified point
+
+		wireHWND __stdcall RealChildWindowFromPoint(
+			wireHWND hwndParent,
+			POINT ptParentClientCoords);"
+
+	<stdcall: handle RealChildWindowFromPoint handle POINTL>
+	^self invalidCall: _failureCode!
+
+redrawWindow: hWnd lprcUpdate: lprcUpdate hrgnUpdate: hrgnUpdate flags: flags
+	"Update the specified rectangle or region in a window's client area. 
+		BOOL RedrawWindow(
+			HWND hWnd,				// handle to window
+			CONST RECT *lprcUpdate,	// update rectangle
+			HRGN hrgnUpdate,			// handle to update region
+			UINT flags				// array of redraw flags
+		);
+	"
+
+	<stdcall: bool RedrawWindow handle RECT* handle dword>
+	^self invalidCall: _failureCode!
+
+registerClass: aWNDCLASS
+	"Registers a window class for subsequent use in calls to the CreateWindow or 
+	CreateWindowEx functions. Answers the class atom, or zero if fails.
+		ATOM RegisterClass(
+			CONST WNDCLASS  *lpwc 	// address of structure with class data
+		);"
+
+	<stdcall: word RegisterClassW WNDCLASS*>
+	^self invalidCall: _failureCode!
+
+registerClipboardFormat: formatName
+	"Register a new clipboard format name, answering its system wide identifier.
+
+		UINT RegisterClipboardFormat( 
+			LPCTSTR lpszFormat  // address of name string 
+		);"
+
+	<stdcall: dword RegisterClipboardFormatW lpwstr>
+	^self invalidCall: _failureCode!
+
+registerHotKey: aWindowHandle id: anIntegerId fsModifiers: anIntegerFlags vk: anIntegerVk
+	"Define a hot key for the current thread.
+		BOOL RegisterHotKey(
+		  	HWND  hWnd,		// window to receive hot-key notification
+			int  id,			// identifier of hot key
+			UINT  fsModifiers,	// key-modifier flags
+			UINT  vk 			// virtual-key code
+		);"
+
+	<stdcall: bool RegisterHotKey handle sdword dword dword>
+	^self invalidCall: _failureCode!
+
+registerWindowMessage: aString
+	"Defines a new window message that is guaranteed to be unique system wide.
+
+		UINT RegisterWindowMessage(
+			LPCWSTR  lpString 	// address of message string
+		);"
+
+	<stdcall: dword RegisterWindowMessageW lpwstr>
+	^self invalidCall: _failureCode!
+
+releaseCapture
+	"Release the mouse capture from a window, restoring normal mouse input processing.
+		BOOL ReleaseCapture(VOID)"
+
+	<stdcall: bool ReleaseCapture>
+	^self invalidCall: _failureCode!
+
+releaseDC: hDC
+	"Release the specified device context. This is the second half of the 'DC source' protocol,
+	and is intended to release the desktop DCs created by the receiver's implementation of #getDC.
+	Answer whether the DC was indeed released."
+
+	^(self 
+		releaseDC: self getDesktopWindow
+		hDC: hDC asParameter) == 1!
+
+releaseDC: hWnd hDC: hDC
+	"Releases a device context (DC) (if a common or window device context -
+	class and private DCs are unaffected).
+
+		int ReleaseDC(
+			HWND hWnd,	// handle of window 
+			HDC hDC 		// handle of device context  
+		);"
+
+	<stdcall: sdword ReleaseDC handle handle>
+	^self invalidCall: _failureCode!
+
+removeMenu: aMenu uPosition: idOrPos uFlags: flags
+	"Delete a menu item from the specified menu. If the menu item activates a pop-up menu, 
+	RemoveMenu does not destroy the pop-up menu or its handle, allowing the menu to be reused. 
+	Before this function is called, the GetSubMenu function should retrieve the handle of the pop-up menu. 
+		BOOL RemoveMenu(
+			HMENU hMenu,	// handle of menu
+			UINT uPosition,	// menu item identifier or position
+			UINT uFlags	// menu item flag
+		);"
+
+	<stdcall: bool RemoveMenu handle dword dword>
+	^self invalidCall: _failureCode!
+
+removeProp: aWindowHandle lpString: name
+	"Remove an the entry identified by lpString from the property list of 
+	the specified window.
+		HANDLE RemoveProp(
+			HWND hWnd,	// handle to window
+			LPCWSTR lpString 	// atom or address of string
+		);"
+
+	<stdcall: handle RemovePropW handle lpvoid>
+	^self invalidCall: _failureCode!
+
+screenToClient: hwnd lpPoint: lpPoint
+	"Invoke the ScreenToClient() function of the module wrapped by the receiver.
+	Helpstring: Converts screen coordinates of specified point to client coordinates
+
+		BOOL __stdcall ScreenToClient(
+			wireHWND hwnd,
+			POINTL* lpPoint);"
+
+	<stdcall: bool ScreenToClient handle POINTL*>
+	^self invalidCall: _failureCode!
+
+scrollWindowEx: hwnd dx: dx dy: dy prcScroll: prcScroll prcClip: prcClip hrgnUpdate: hrgnUpdate prcUpdate: prcUpdate flags: flags
+	"Invoke the ScrollWindowEx() function of the module wrapped by the receiver.
+	Helpstring: Scrolls the content of the specified window’s client area
+
+		int __stdcall ScrollWindowEx(
+			[in]wireHWND hwnd,
+			[in]int dx,
+			[in]int dy,
+			RECT* prcScroll,
+			RECT* prcClip,
+			wireHRGN hrgnUpdate,
+			RECT* prcUpdate,
+			[in]unsigned int flags);"
+
+	<stdcall: sdword ScrollWindowEx handle sdword sdword RECT* RECT* handle RECT* dword>
+	^self invalidCall: _failureCode!
+
+sendDlgItemMessage: aWindowHandle nIDDlgItem: anIntegerId msg: aString wParam: wParam lParam: lParam
+	"Send a message to the specified control in a dialog box. 
+		LRESULT SendDlgItemMessage(
+			HWND  hDlg,		// handle of dialog box
+			int  nIDDlgItem,	// identifier of control
+			UINT  Msg,		// message to send
+			WPARAM  wParam,	// first message parameter
+			LPARAM  lParam 	// second message parameter
+		   );"
+
+	<stdcall: uintptr SendDlgItemMessageW handle sdword dword uintptr intptr>
+	^self invalidCall: _failureCode!
+
+sendMessage: aWindowHandle msg: msg wParam: wParam lpParam: lParam
+	"As sendMessage:msg:wParam:lParam, but implicit conversion of lParam
+	to pointer."
+
+	<stdcall: intptr SendMessageW handle dword uintptr lpvoid>
+	^self invalidCall: _failureCode!
+
+sendMessage: aWindowHandle msg: msg wpParam: wParam lpParam: lParam
+	"As sendMessage:msg:wParam:lParam, but implicit conversion of lParam
+	and wParam to pointers."
+
+	<stdcall: intptr SendMessageW handle dword lpvoid lpvoid>
+	^self invalidCall: _failureCode!
+
+sendMessageU: aWindowHandle msg: msg wParam: wParam lParam: lParam
+	"As sendMessage:msg:wParam:lParam:, but returns an unsigned integer."
+
+	<stdcall: uintptr SendMessageW handle dword uintptr uintptr>
+	^self invalidCall: _failureCode!
+
+sendMessageU: aWindowHandle msg: msg wParam: wParam lpParam: lParam
+	"As sendMessage:msg:wParam:lpParam, but returns an unsigned integer."
+
+	<stdcall: uintptr SendMessageW handle dword uintptr lpvoid>
+	^self invalidCall: _failureCode!
+
+setCapture: aWindowHandle
+	"Set the mouse capture to the specified window. Once a window has captured the mouse, it receivers all
+	mouse input (unless a button is down while the mouse if over another thread's window).
+		HWND SetCapture(
+			HWND hWnd 	// handle of window to receive mouse capture
+		);"
+
+	<stdcall: handle SetCapture handle>
+	^self invalidCall: _failureCode!
+
+setClassLong: aWindowHandle nIndex: offset dwNewLong: value
+	"Change an attribute of the specified window class, setting 
+	a signed 32-bit (long) value at the specified offset into 
+	the extra window memory of a window.
+	Note: This is declared as returning a DWORD.
+
+		DWORD SetClassLong(
+			HWND hWnd,		// handle of window
+			int nIndex,		// offset of value to set
+			LONG dwNewLong 	// new value
+		);"
+
+	<stdcall: dword SetClassLongW handle sdword sdword>
+	^self invalidCall: _failureCode!
+
+setClipboardData: uFormat hMem: hMem
+	"Places data on the clipboard in the specified clipboard format.
+	The clipboard must previously have been opened unless responding to a WM_RENDERXXX
+	message.
+
+		HANDLE SetClipboardData( 
+			UINT uFormat,		// clipboard format 
+			HANDLE hMem	// data handle 
+		);"
+
+	<stdcall: handle SetClipboardData dword handle>
+	^self invalidCall: _failureCode!
+
+setCursorPosX: x y: y
+	"Move the cursor to the specified screen coordinates. The coordinates are clipped to 
+	the rectangle set by the most recent invocation of the ClipCursor function.
+
+		BOOL SetCursorPos(
+  			int  X,	// horizontal position  
+			int  Y 	// vertical position
+		);"
+
+	<stdcall: bool SetCursorPos sdword sdword>
+	^self invalidCall: _failureCode!
+
+setDialogControlDpiChangeBehavior: hwnd mask: mask values: values
+	"Invoke the SetDialogControlDpiChangeBehavior() function of the module wrapped by the receiver.
+	Helpstring: Set the per-monitor DPI scaling behavior of child windows in a dialog.
+
+		BOOL __stdcall SetDialogControlDpiChangeBehavior(
+			wireHWND hwnd,
+			DIALOG_CONTROL_DPI_CHANGE_BEHAVIORS mask,
+			DIALOG_CONTROL_DPI_CHANGE_BEHAVIORS values);"
+
+	<stdcall: bool SetDialogControlDpiChangeBehavior handle sdword sdword>
+	^self invalidCall: _failureCode!
+
+setDialogDpiChangeBehavior: hDlg mask: mask values: values
+	"Invoke the SetDialogDpiChangeBehavior() function of the module wrapped by the receiver.
+	Helpstring: Set the per-monitor DPI scaling behavior of a dialog.
+
+		BOOL __stdcall SetDialogDpiChangeBehavior(
+			wireHWND hDlg,
+			DIALOG_DPI_CHANGE_BEHAVIORS mask,
+			DIALOG_DPI_CHANGE_BEHAVIORS values);"
+
+	<stdcall: bool SetDialogDpiChangeBehavior handle sdword sdword>
+	^self invalidCall: _failureCode!
+
+setDlgItemInt: hDlg nIDDlgItem: anIntegerId uValue: uValue bSigned: bSigned
+	"Sets the title or text of a control in a dialog box. 
+		BOOL SetDlgItemInt(
+			HWND hDlg, // handle to dialog box
+			int nIDDlgItem, // control identifier 
+			UINT uValue, // value to set 
+			BOOL bSigned // signed or unsigned indicator 
+		);"
+
+	<stdcall: bool SetDlgItemInt handle sdword dword bool>
+	^self invalidCall: _failureCode!
+
+setFocus: aWindowHandle
+	"Transfer the keyboard focus to the specified window. All keyboard input 
+	is directed to the window with focus.
+	Answers the handle of the window which previously had focus, or nil if none.
+		HWND SetFocus(
+  			HWND hWnd 	// handle of window to receive focus
+		);"
+
+	<stdcall: handle SetFocus handle>
+	^self invalidCall: _failureCode!
+
+setForegroundWindow: aHandle
+	"Makes the specified top-level window associated with the current thread the active window
+	and force it to the foreground.. 
+		HWND SetForegroundWindow( HWND hWnd);"
+
+	<stdcall: bool SetForegroundWindow handle>
+	^self invalidCall: _failureCode!
+
+setLayeredWindowAttributes: aWindowHandle lcrKey: crKey bAlpha: bAlpha dwFlags: flags
+	"The SetLayeredWindowAttributes function sets the opacity and transparency color key of a layered window.
+
+	BOOL SetLayeredWindowAttributes(      
+			HWND hwnd,
+			COLORREF crKey,
+			BYTE bAlpha,
+			DWORD dwFlags
+			);
+	"
+
+	<stdcall: bool SetLayeredWindowAttributes handle dword byte dword>
+	^self invalidCall: _failureCode!
+
+setMenu: windowHandle hMenu: menuHandle
+	"Assign a new menu to the specified window.
+		BOOL SetMenu(
+	  		HWND hWnd,	// handle of window
+			HMENU hMenu	// handle of menu
+		);"
+
+	<stdcall: bool SetMenu handle handle>
+	^self invalidCall: _failureCode!
+
+setMenuDefaultItem: hMenu uItem: uItem fByPos: fByPos
+	"Set the default item for the menu with handle, hMenu
+
+		BOOL SetMenuDefaultItem(
+			HMENU hMenu, 
+			UINT uItem, 
+			UINT fByPos
+		);"
+
+	<stdcall: dword SetMenuDefaultItem handle dword dword>
+	^self invalidCall: _failureCode!
+
+setMenuInfo: hMenu lpcmi: aMenuItemInfo
+	"Set various information about a menu.
+		BOOL SetMenuInfo(
+			HMENU hMenu,
+			LPMENUINFO lpcmi
+		);"
+
+	<stdcall: bool SetMenuInfo handle MENUINFO*>
+	^self invalidCall: _failureCode!
+
+setMenuItemInfo: hMenu uItem: anInteger fByPosition: aBoolean lpmii: aMenuItemInfo
+	"Set various information about a menu item.
+		BOOL SetMenuItemInfo(
+			HMENU hMenu,
+			UINT uItem,
+			BOOL fByPosition,
+			LPMENUITEMINFO lpmii
+		);"
+
+	<stdcall: bool SetMenuItemInfoW handle dword bool MENUITEMINFOW*>
+	^self invalidCall: _failureCode!
+
+setParent: hWndChild hWndNewParent: hWndParent
+	"Set the parent window of the window with handle hWnd.
+	If the function succeeds, answer the handle of the original parent window.
+		HWND SetParent(
+			HWND hWndChild,		// handle of window whose parent is changing
+			HWND hWndNewParent 	// handle of new parent window
+		);"
+
+	<stdcall: uintptr SetParent handle handle>
+	^self invalidCall: _failureCode!
+
+setProcessDPIAware
+	"Invoke the SetProcessDPIAware() function of the module wrapped by the receiver.
+	Helpstring: Sets the process-default DPI awareness to system-DPI awareness.
+
+		BOOL __stdcall SetProcessDPIAware();"
+
+	<stdcall: bool SetProcessDPIAware>
+	^self invalidCall: _failureCode!
+
+setProcessDpiAwarenessContext: value
+	"Invoke the SetProcessDpiAwarenessContext() function of the module wrapped by the receiver.
+	Helpstring: Sets the current process to a specified dots per inch (dpi) awareness context.
+
+		BOOL __stdcall SetProcessDpiAwarenessContext(
+			INT_PTR value);"
+
+	<stdcall: bool SetProcessDpiAwarenessContext intptr>
+	^self invalidCall: _failureCode!
+
+setProp: aWindowHandle lpString: name hData: anObject
+	"Answer true if name and anObject are successfully added to the property list.
+	The SetProp function adds a new entry or changes an existing entry in the property list of the specified window.
+	The function adds a new entry to the list if the specified character string does not exist already in the list.
+	The new entry contains the string and the handle. Otherwise, the function replaces the string's current handle with the specified handle. 
+		
+		BOOL SetProp(
+			HWND  	hWnd,		// handle of window
+			LPCTSTR  lpString,		// atom or address of string
+			HANDLE  	hData 		// handle of data
+		);
+
+	Before destroying a window (that is, before processing the WM_DESTROY message), an application must remove all entries it has added
+	to the property list. The application must use the RemoveProp function to remove the entries."
+
+	<stdcall: bool SetPropW handle lpvoid handle>
+	^self invalidCall: _failureCode!
+
+setScrollInfo: hwnd nBar: nBar lpsi: lpsi redraw: redraw
+	"Invoke the SetScrollInfo() function of the module wrapped by the receiver.
+	Helpstring: Retrieves the parameters of a scroll bar, including the minimum and maximum scrolling positions, the page size, and the position of the scroll box(thumb).
+
+		int __stdcall SetScrollInfo(
+			wireHWND hwnd,
+			int nBar,
+			SCROLLINFO* lpsi,
+			BOOL redraw);"
+
+	<stdcall: sdword SetScrollInfo handle sdword SCROLLINFO* bool>
+	^self invalidCall: _failureCode!
+
+setThreadDpiAwarenessContext: dpiContext
+	"Invoke the SetThreadDpiAwarenessContext() function of the module wrapped by the receiver.
+	Helpstring: Set the DPI awareness for the current thread to the provided value.
+
+		INT_PTR __stdcall SetThreadDpiAwarenessContext(
+			INT_PTR dpiContext);"
+
+	<stdcall: intptr SetThreadDpiAwarenessContext intptr>
+	^self invalidCall: _failureCode!
+
+setThreadDpiHostingBehavior: value
+	"Invoke the SetThreadDpiHostingBehavior() function of the module wrapped by the receiver.
+	Helpstring: Sets the current thread's DPI_HOSTING_BEHAVIOR. This behavior allows windows created in the thread to host child windows with a different DPI_AWARENESS_CONTEXT.
+
+		DPI_HOSTING_BEHAVIOR __stdcall SetThreadDpiHostingBehavior(
+			DPI_HOSTING_BEHAVIOR value);"
+
+	<stdcall: sdword SetThreadDpiHostingBehavior sdword>
+	^self invalidCall: _failureCode!
+
+setWindowLong: hWnd nIndex: nIndex dwNewLong: dwNewLong
+	"Change an attribute of the specified window, setting 
+	a signed 32-bit (long) value at the specified offset into 
+	the extra window memory of a window.
+		LONG SetWindowLong(
+			HWND hWnd,		// handle of window
+			int nIndex,		// offset of value to set
+			LONG dwNewLong 	// new value
+		);"
+
+	<stdcall: sdword SetWindowLongW handle sdword sdword>
+	^self invalidCall: _failureCode!
+
+setWindowLongPtr: hWnd nIndex: nIndex dwNewLong: dwNewLong
+	<stdcall: intptr SetWindowLongPtrW handle sdword intptr>
+	^self invalidCall: _failureCode!
+
+setWindowPlacement: aWindowHandle lpwndpl: aWinWINDOWPLACEMENT
+	"Set the show state and the restored, minimized, and maximized positions 
+	of the specified window. Answer whether the request succeeded.
+		BOOL SetWindowPlacement(
+			HWND hWnd,					// handle of window
+			CONST WINDOWPLACEMENT *lpwndpl 	// address of structure with position data
+			);"
+
+	<stdcall: bool SetWindowPlacement handle lpvoid>
+	^self invalidCall: _failureCode!
+
+setWindowPos: aWindowHandle hWndInsertAfter: hwndInsertAfter x: x y: y cx: cx cy: cy uFlags: flags
+	"Change the size, position, and Z order of a child, pop-up, or top-level window.
+	Windows are ordered according to their appearance on the screen. The topmost window 
+	receives the highest rank and is the first window in the Z order. 
+		BOOL SetWindowPos(
+			HWND hWnd,			// handle of window
+			HWND hWndInsertAfter,	// placement-order handle
+			int X,				// horizontal position
+			int Y,				// vertical position
+			int cx,				// width
+			int cy,				// height
+			UINT uFlags 			// window-positioning flags
+		);"
+
+	<stdcall: bool SetWindowPos handle uintptr sdword sdword sdword sdword dword>
+	^self invalidCall: _failureCode!
+
+setWindowULong: hWnd nIndex: nIndex dwNewLong: dwNewLong
+	<stdcall: dword SetWindowLongW handle sdword dword>
+	^self invalidCall: _failureCode!
+
+setWindowULongPtr: hWnd nIndex: nIndex dwNewLong: dwNewLong
+	<stdcall: uintptr SetWindowLongPtrW handle sdword uintptr>
+	^self invalidCall: _failureCode!
+
+showCursor: aBoolean
+	"Show or hide the cursor. N.B. A count is maintained of the number of times 
+	the cursor has been hidden/shown (which is answered), so there may be no visual effect.
+
+		int ShowCursor(
+  			BOOL  bShow 	// cursor visibility flag  
+		);"
+
+	<stdcall: sdword ShowCursor bool>
+	^self invalidCall: _failureCode!
+
+showScrollBar: hwnd wBar: wBar bShow: bShow
+	"Invoke the ShowScrollBar() function of the module wrapped by the receiver.
+	Helpstring: Shows or hides a scroll bar
+
+		BOOL __stdcall ShowScrollBar(
+			[in]wireHWND hwnd,
+			[in]int wBar,
+			[in]BOOL bShow);"
+
+	<stdcall: bool ShowScrollBar handle sdword bool>
+	^self invalidCall: _failureCode!
+
+systemParametersInfo: uiAction uiParam: param1 pvParam: param2 fWinIni: update
+	"
+	BOOL SystemParametersInfo(
+		UINT uiAction,	// system parameter to query or set
+		UINT uiParam,	// depends on action to be taken
+		PVOID pvParam,	// depends on action to be taken
+		UINT fWinIni 	// user profile update flag
+	);"
+
+	<stdcall: bool SystemParametersInfoW dword dword lpvoid dword>
+	^self invalidCall: _failureCode!
+
+systemParametersInfoForDpi: uiAction uiParam: param1 pvParam: param2 fWinIni: update dpi: dpi
+	"
+	BOOL SystemParametersInfoForDpi(
+		UINT uiAction,	// system parameter to query or set
+		UINT uiParam,	// depends on action to be taken
+		PVOID pvParam,	// depends on action to be taken
+		UINT fWinIni, 	// user profile update flag
+		UINT dpi
+	);"
+
+	<stdcall: bool SystemParametersInfoForDpi dword dword lpvoid dword dword>
+	^self invalidCall: _failureCode!
+
+trackMouseEvent: lpEventTrack
+	"Invoke the TRACKMOUSEEVENT() function of the module wrapped by the receiver.
+	Helpstring: Posts messages when the mouse pointer leaves a window or hovers over a window for a specified amount of time.
+
+		BOOL __stdcall TRACKMOUSEEVENT(
+			TRACKMOUSEEVENT* lpEventTrack);"
+
+	<stdcall: bool TrackMouseEvent TRACKMOUSEEVENT*>
+	^self invalidCall: _failureCode!
+
+trackPopupMenu: hMenu uFlags: uFlags x: x y: y nReserved: reserved hWnd: hWnd prcRect: aRect
+	"Display a pop-up menu at the specified location (anywhere on the screen) and track the selection of 
+	items on that menu.
+			BOOL TrackPopupMenu(
+  			HMENU hMenu,			// handle of pop-up menu
+			UINT uFlags,			// screen-position and mouse-button flags
+			int x,				// horizontal position, in screen coordinates
+			int y,				// vertical position, in screen coordinates
+			int nReserved,			// reserved, must be zero
+			HWND hWnd,			// handle of owner window
+			CONST RECT *prcRect	// points to RECT that specifies no-dismissal area
+		);"
+
+	<stdcall: bool TrackPopupMenu handle dword sdword sdword sdword handle RECT*>
+	^self invalidCall: _failureCode!
+
+translateAccelerator: handleWindow haccl: handleAccelerators lpmsg: aMSG
+	"Translate accelerator keys for menu commands, translating WM_KEYDOWN or WM_SYSKEYDOWN 
+	messages to WM_COMMAND or WM_SYSCOMMAND messages if there is an entry for the key in the 
+	accelerator table with handle, handleAccelerators, sending the WM_COMMAND or WM_SYSCOMMAND 
+	message directly to the window procedure of the window identified by the handle, handleWindow,
+	returning only when the window procedure returns.
+
+		int TranslateAccelerator(
+			HWND  hwnd,	// handle of destination window
+			HACCEL  haccl,	// handle of accelerator table
+			LPMSG  lpmsg 	// address of structure with message
+		);	
+
+	Answers true if the function succeeds, and has consumed the message. Answers false if the 
+	functions fails. The exact error is available by sending KernelLibrary>>getLastError."
+
+	<stdcall: bool TranslateAccelerator handle handle MSG*>
+	^self invalidCall: _failureCode!
+
+unregisterClass: classAtomOrStringName hInstance: instanceHandle
+	"Remove a window class.
+		BOOL UnregisterClass(
+			LPCTSTR lpClassName,	// address of class name string
+			HINSTANCE hInstance 	// handle of application instance
+		);"
+
+	<stdcall: bool UnregisterClassW lpvoid handle>
+	^self invalidCall: _failureCode!
+
+unregisterHotKey: aWindowHandle id: anIntegerId
+	<stdcall: bool UnregisterHotKey handle sdword>
+	^self invalidCall: _failureCode!
+
+validate: hWnd lpRect: aRECT
+	"Remove aRECT from hWnd's update region (that portion of the
+	windows client area that requires repainting).
+		BOOL ValidateRect(
+  			HWND hWnd,			// handle of window with changed update region  
+			CONST RECT *lpRect		// address of rectangle coordinates 
+		);"
+
+	<stdcall: bool ValidateRect handle RECT*>
+	^self invalidCall: _failureCode!
+
+windowFromDC: hDC
+	"HWND WindowFromDC(
+		[in] HDC hDC
+	);"
+	<stdcall: handle WindowFromDC handle>
+	^self invalidCall: _failureCode!
+
+windowFromPoint: aPOINTL
+	"The WindowFromPoint function retrieves the handle of the window that contains the
+	specified point. 
+		HWND WindowFromPoint(
+			POINT Point); 	// structure with point
+ 
+	Return Values:
+	If the function succeeds, the return value is the handle of the window that contains the 
+	point. If no window exists at the given point, the return value is NULL. 
+
+	Remarks:
+	The WindowFromPoint function does not retrieve the handle of a hidden or disabled 
+	window, even if the point is within the window. Use the ChildWindowFromPoint function 
+	for a nonrestrictive search."
+
+	<stdcall: handle WindowFromPoint POINTL>
+	^self invalidCall: _failureCode!
+
+withDpiHostingBehavior: anInteger do: aNiladicBlock
+	"Evaluate the niladic <BlockClosure> argument, aNiladicBlock, with the DPI hosting behaviour identified by the <integer> first argument.
+	This can be used to create windows with mixed DPI hosting capability."
+
+	| current |
+	current := self setThreadDpiHostingBehavior: anInteger.
+	^aNiladicBlock ensure: [self setThreadDpiHostingBehavior: current]! !
+
+!UserLibrary categoriesForMethods!
+adjustWindowRectExForDpi:dwStyle:bMenu:dwExStyle:dpi:!public!win32 functions-coordinate space and transformation! !
+animateWindow:dwTime:dwFlags:!**auto generated**!public! !
+areDpiAwarenessContextsEqual:dpiContextB:!**auto generated**!public!win32 functions-high DPI! !
+attachThreadInput:idAttachTo:fAttach:!public!win32 functions-message and message queue! !
+beginDeferWindowPos:!**auto generated**!public! !
+beginPaint:lpPaint:!public!win32 functions-painting and drawing! !
+bringWindowToTop:!public!win32 functions-window! !
+callWindowProc:hWnd:msg:wParam:lParam:!public!win32 functions-window procedure! !
+childWindowFromPointEx:pt:uFlags:!public!win32 functions-window! !
+clientToScreen:lpPoint:!**auto generated**!public!win32 functions-coordinate space and transformation! !
+closeClipboard!public!win32 functions-clipboard! !
+copyImage:uType:cxDesired:cyDesired:fuFlags:!public!win32 functions-resources! !
+countClipboardFormats!public!win32 functions-clipboard! !
+createAcceleratorTable:cEntries:!public!win32 functions-keyboard accelerator! !
+createMenu!public!win32 functions-menu! !
+createPopupMenu!public!win32 functions-menu! !
+createWindowEx:lpClassName:lpWindowName:dwStyle:x:y:nWidth:nHeight:hWndParent:hMenu:hInstance:lpParam:!public!win32 functions-window! !
+deferWindowPos:hwnd:hwndInsertAfter:x:y:cx:cy:uFlags:!**auto generated**!public! !
+deleteMenu:uPosition:uFlags:!public!win32 functions-menu! !
+destroyAcceleratorTable:!public!win32 functions-keyboard accelerator! !
+destroyIcon:!public!win32 functions-icon! !
+destroyMenu:!public!win32 functions-menu! !
+disableProcessWindowsGhosting!public!win32 functions-message and message queue! !
+drawEdge:qrc:edge:grfFlags:!**auto generated**!public!win32 functions-painting and drawing! !
+drawFocusRect:lprc:!public!win32 functions-painting and drawing! !
+drawFrameControl:lprc:uType:uState:!**auto generated**!public!win32 functions-painting and drawing! !
+drawIconEx:xLeft:yTop:hIcon:cxWidth:cyHeight:istepIfAniCur:hbrFlickerFreeDraw:diFlags:!public!win32 functions-icon! !
+drawMenuBar:!public!win32 functions-menu! !
+drawState:hbr:lpOutputFunc:lData:wData:x:y:cx:cy:fuFlags:!**auto generated**!public! !
+drawTextEx:lpchText:cchText:lprc:dwDTFormat:lpDTParams:!public!win32 functions-font and text! !
+emptyClipboard!public!win32 functions-clipboard! !
+enableNonClientDpiScaling:!**auto generated**!public!win32 functions-high DPI! !
+enableScrollBar:wSBFlags:wArrows:!**auto generated**!public!win32 functions-scroll bar! !
+endDeferWindowPos:!**auto generated**!public! !
+endDialog:nResult:!public!win32 functions-dialog box! !
+endPaint:lpPaint:!public!win32 functions-painting and drawing! !
+enumClipboardFormats:!public!win32 functions-clipboard! !
+enumDisplayDevices:iDevNum:lpDisplayDevice:dwFlags:!**auto generated**!public! !
+enumDisplayMonitors:lprcClip:lpfnEnum:dwData:!**auto generated**!public!win32 functions-multiple display monitors! !
+enumThreadWindows:lpfn:lParam:!public!win32 functions-window! !
+enumWindows:lParam:!public!win32 functions-window! !
+fillRect:lprc:hbr:!public!win32 functions-filled shape! !
+findWindow:lpWindowName:!public!win32 functions-filled shape! !
+flashWindow:bInvert:!public!win32 functions-error handling! !
+flashWindowEx:!public!win32 functions-error handling! !
+frameRect:lprc:hbr:!public!win32 functions-filled shape! !
+getAncestor:gaFlags:!**auto generated**!public! !
+getAwarenessFromDpiAwarenessContext:!**auto generated**!public!win32 functions-high DPI! !
+getCapture!public!win32 functions-mouse input! !
+getClassAtom:!public!win32 functions-window class! !
+getClassLongPtr:nIndex:!public!win32 functions-window class! !
+getClassName:!public!win32 functions-window class! !
+getClassName:lpClassName:nMaxCount:!public!win32 functions-window class! !
+getClientRect:lpRect:!public!win32 functions-window! !
+getClipboardData:!public!win32 functions-clipboard! !
+getClipboardFormatName:lpszFormatName:cchMaxCount:!public!win32 functions-clipboard! !
+getCursor!public!win32 functions-cursor! !
+getCursorPos:!public!win32 functions-cursor! !
+getDC!operations!public! !
+getDC:!not an aspect!public!win32 functions-device context! !
+getDCEx:hrgnClip:flags:!public!win32 functions-device context! !
+getDialogControlDpiChangeBehavior:!**auto generated**!public!win32 functions-high DPI! !
+getDialogDpiChangeBehavior:!**auto generated**!public!win32 functions-high DPI! !
+getDpiAwarenessContextForProcess:!**auto generated**!public!win32 functions-high DPI! !
+getDpiForSystem!**auto generated**!public!win32 functions-high DPI! !
+getDpiForWindow:!**auto generated**!public!win32 functions-high DPI! !
+getDpiFromDpiAwarenessContext:!**auto generated**!public!win32 functions-high DPI! !
+getFocus!public!win32 functions-keyboard input! !
+getForegroundWindow!public!win32 functions-keyboard input! !
+getIconInfo:piconinfo:!public!win32 functions-icon! !
+getLastActivePopup:!public!win32 functions-window! !
+getLastInputInfo:!public!win32 functions-keyboard input!win32 functions-mouse input!win32 functions-timer!win32 functions-window! !
+getMenuInfo:lpcmi:!public!win32 functions-menu! !
+getMonitorInfo:lpmi:!**auto generated**!public!win32 functions-multiple display monitors! !
+getNextDlgGroupItem:hCtl:bPrevious:!public!win32 functions-window! !
+getNextDlgTabItem:hCtl:bPrevious:!public!win32 functions-window! !
+getProp:lpString:!public!win32 functions-window property! !
+getScrollInfo:nBar:lpsi:!**auto generated**!public!win32 functions-scroll bar! !
+getSystemDpiForProcess:!**auto generated**!public!win32 functions-high DPI! !
+getSystemMenu:bRevert:!public!win32 functions-menu!win32 functions-system information! !
+getSystemMetricsForDpi:dpi:!public!win32 functions-high DPI! !
+getThreadDpiAwarenessContext!**auto generated**!public!win32 functions-high DPI! !
+getThreadDpiHostingBehavior!**auto generated**!public!win32 functions-high DPI! !
+getTopWindow:!public!win32 functions-window! !
+getUpdateRect:lpRect:bErase:!public!win32 functions-painting and drawing! !
+getWindow:uCmd:!public!win32 functions-window! !
+getWindowDC:!public!win32 functions-device context! !
+getWindowDpiAwarenessContext:!**auto generated**!public!win32 functions-high DPI! !
+getWindowDpiHostingBehavior:!**auto generated**!public!win32 functions-high DPI! !
+getWindowExStyle:!public!win32 functions-window! !
+getWindowLong:nIndex:!public!win32 functions-window! !
+getWindowLongPtr:nIndex:!public!win32 functions-window class! !
+getWindowPlacement:lpwndpl:!public!win32 functions-window! !
+getWindowRect:lpRect:!public!win32 functions-window! !
+getWindowStyle:!public!win32 functions-window! !
+getWindowText:!public!win32 functions-window! !
+getWindowText:lpString:nMaxCount:!public!win32 functions-window! !
+getWindowTextLength:!public!win32 functions-window! !
+getWindowThreadProcessId:lpdwProcessId:!public!win32 functions-window! !
+getWindowULong:nIndex:!public!win32 functions-window class! !
+getWindowULongPtr:nIndex:!public!win32 functions-window class! !
+inheritWindowMonitor:hwndInherit:!**auto generated**!public!win32 functions-high DPI! !
+initialize!initializing!public! !
+insertMenuItem:uItem:fByPosition:lpmii:!public!win32 functions-menu! !
+invalidate:lpRect:bErase:!public!win32 functions-painting and drawing! !
+invalidateRgn:hRgn:bErase:!public!win32 functions-painting and drawing! !
+invertRect:lprc:!public!win32 functions-filled shape! !
+isChild:hWnd:!public!win32 functions-window! !
+isClipboardFormatAvailable:!public!win32 functions-clipboard! !
+isDialog:!public!queries! !
+isDialogMessage:lpMsg:!public!win32 functions-dialog box! !
+isIconic:!public!win32 functions-icon! !
+isProcessDPIAware!**auto generated**!public!win32 functions-high DPI! !
+isValidDpiAwarenessContext:!**auto generated**!public!win32 functions-high DPI! !
+isWindowUnicode:!public!win32 functions-window!win32 functions-window procedure! !
+isZoomed:!public!win32 functions-window! !
+loadAccelerators:lpTableName:!public!win32 functions-keyboard accelerator! !
+loadCursorFromFile:!public!win32 functions-cursor! !
+loadIcon:lpIconName:!public!win32 functions-icon! !
+loadImage:lpszName:uType:cxDesired:cyDesired:fuLoad:!public!win32 functions-resources! !
+loadMenu:lpMenuName:!public!win32 functions-menu! !
+lockWindowUpdate:!public!win32 functions-painting and drawing! !
+logicalToPhysicalPoint:lpPoint:!**auto generated**!public!win32 functions-high DPI! !
+logicalToPhysicalPointForPerMonitorDPI:lpPoint:!**auto generated**!public!win32 functions-high DPI! !
+makeDragList:!public!win32 functions-list box! !
+mapWindowPoints:hWndTo:lpPoints:cPoints:!public!win32 functions-coordinate space and transformation! !
+modifyMenu:uPosition:uFlags:uIDNewItem:lpNewItem:!public!win32 functions-menu! !
+monitorFromPoint:dwFlags:!**auto generated**!public!win32 functions-multiple display monitors! !
+monitorFromRect:dwFlags:!**auto generated**!public!win32 functions-multiple display monitors! !
+monitorFromWindow:dwFlags:!**auto generated**!public!win32 functions-multiple display monitors! !
+openClipboard:!public!win32 functions-clipboard! !
+physicalToLogicalPoint:lpPoint:!**auto generated**!public!win32 functions-high DPI! !
+physicalToLogicalPointForPerMonitorDPI:lpPoint:!**auto generated**!public!win32 functions-high DPI! !
+printWindow:hdcBlt:nFlags:!public!win32 functions-painting and drawing! !
+realChildWindowFromPoint:ptParentClientCoords:!**auto generated**!public!win32 functions-window! !
+redrawWindow:lprcUpdate:hrgnUpdate:flags:!public!win32 functions-painting and drawing! !
+registerClass:!public!win32 functions-window class! !
+registerClipboardFormat:!public!win32 functions-clipboard! !
+registerHotKey:id:fsModifiers:vk:!public!win32 functions-keyboard input! !
+registerWindowMessage:!public!win32 functions-message and message queue! !
+releaseCapture!public!win32 functions-mouse input! !
+releaseDC:!operations!public! !
+releaseDC:hDC:!public!win32 functions-device context! !
+removeMenu:uPosition:uFlags:!public!win32 functions-menu! !
+removeProp:lpString:!public!win32 functions-window property! !
+screenToClient:lpPoint:!**auto generated**!public!win32 functions-coordinate space and transformation! !
+scrollWindowEx:dx:dy:prcScroll:prcClip:hrgnUpdate:prcUpdate:flags:!**auto generated**!public!win32 functions-scroll bar! !
+sendDlgItemMessage:nIDDlgItem:msg:wParam:lParam:!public!win32 functions-dialog box! !
+sendMessage:msg:wParam:lpParam:!public!win32 functions-message and message queue! !
+sendMessage:msg:wpParam:lpParam:!public!win32 functions-message and message queue! !
+sendMessageU:msg:wParam:lParam:!public!win32 functions-message and message queue! !
+sendMessageU:msg:wParam:lpParam:!public!win32 functions-message and message queue! !
+setCapture:!public!win32 functions-mouse input! !
+setClassLong:nIndex:dwNewLong:!public!win32 functions-window class! !
+setClipboardData:hMem:!public!win32 functions-clipboard! !
+setCursorPosX:y:!public!win32 functions-cursor! !
+setDialogControlDpiChangeBehavior:mask:values:!**auto generated**!public!win32 functions-high DPI! !
+setDialogDpiChangeBehavior:mask:values:!**auto generated**!public!win32 functions-high DPI! !
+setDlgItemInt:nIDDlgItem:uValue:bSigned:!public!win32 functions-dialog box! !
+setFocus:!public!win32 functions-keyboard input! !
+setForegroundWindow:!public!win32 functions-keyboard input! !
+setLayeredWindowAttributes:lcrKey:bAlpha:dwFlags:!public!win32 functions-window! !
+setMenu:hMenu:!public!win32 functions-menu! !
+setMenuDefaultItem:uItem:fByPos:!public!win32 functions-menu! !
+setMenuInfo:lpcmi:!public!win32 functions-menu! !
+setMenuItemInfo:uItem:fByPosition:lpmii:!public!win32 functions-menu! !
+setParent:hWndNewParent:!public!win32 functions-window! !
+setProcessDPIAware!**auto generated**!public!win32 functions-high DPI! !
+setProcessDpiAwarenessContext:!**auto generated**!public!win32 functions-high DPI! !
+setProp:lpString:hData:!public!win32 functions-window property! !
+setScrollInfo:nBar:lpsi:redraw:!**auto generated**!public!win32 functions-scroll bar! !
+setThreadDpiAwarenessContext:!**auto generated**!public!win32 functions-high DPI! !
+setThreadDpiHostingBehavior:!**auto generated**!public!win32 functions-high DPI! !
+setWindowLong:nIndex:dwNewLong:!public!win32 functions-window class! !
+setWindowLongPtr:nIndex:dwNewLong:!public!win32 functions-window class! !
+setWindowPlacement:lpwndpl:!public!win32 functions-window! !
+setWindowPos:hWndInsertAfter:x:y:cx:cy:uFlags:!public!win32 functions-window! !
+setWindowULong:nIndex:dwNewLong:!public!win32 functions-window class! !
+setWindowULongPtr:nIndex:dwNewLong:!public!win32 functions-window class! !
+showCursor:!public!win32 functions-cursor! !
+showScrollBar:wBar:bShow:!**auto generated**!public!win32 functions-scroll bar! !
+systemParametersInfo:uiParam:pvParam:fWinIni:!public!win32 functions-string manipulation! !
+systemParametersInfoForDpi:uiParam:pvParam:fWinIni:dpi:!public!win32 functions-string manipulation! !
+trackMouseEvent:!public!win32 functions-mouse input! !
+trackPopupMenu:uFlags:x:y:nReserved:hWnd:prcRect:!public!win32 functions-menu! !
+translateAccelerator:haccl:lpmsg:!public!win32 functions-keyboard accelerator! !
+unregisterClass:hInstance:!public!win32 functions-window class! !
+unregisterHotKey:id:!public!win32 functions-keyboard input! !
+validate:lpRect:!public!win32 functions-painting and drawing! !
+windowFromDC:!public!win32 functions-device context! !
+windowFromPoint:!public!win32 functions-window! !
+withDpiHostingBehavior:do:!high DPI!operations!public! !
+!
+
+!UserLibrary class methodsFor!
+
+desiredDpiAwareness
+	"Answer the <DpiAwareness> to be requested when the process starts. Note that this may not be the same as the current system DPI awareness because:
+		- the desired awareness can be configured for future image starts, but cannot take effect in the current session
+		- the awareness achieved may be different to that requested, e.g. in an application with a manifest that specifies a different awareness."
+
+	^DpiAwareness fromHandle: DesiredDpiAwarenessContext!
+
+desiredDpiAwareness: aDpiAwareness
+	"Set the DPI awareness mode to be requested when this image is restarted. N.B. Windows does not support changing the DPI awareness of an entire running process, so this cannot take effect until restart."
+
+	DesiredDpiAwarenessContext := aDpiAwareness handle!
+
+dpiAwareness
+	"Answer the <DpiAwareness> context established for this Dolphin process. Note that this cannot be changed in a running session, only on restart."
+
+	^SystemDpiAwareness! !
+
+!UserLibrary class categoriesForMethods!
+desiredDpiAwareness!accessing!high DPI!public! !
+desiredDpiAwareness:!accessing!high DPI!public! !
+dpiAwareness!accessing!high DPI!public! !
+!
+
+"End of package definition"!
+

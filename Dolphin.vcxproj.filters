@@ -1,0 +1,812 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup>
+    <ClCompile Include="src\COM\ActiveXHost.cpp">
+      <Filter>COM</Filter>
+    </ClCompile>
+    <ClCompile Include="src\Interpreter\InterpreterBytecode.cpp">
+      <Filter>Interpreter</Filter>
+    </ClCompile>
+    <ClCompile Include="src\Interpreter\InterpreterBytecodeLoop.cpp">
+      <Filter>Interpreter</Filter>
+    </ClCompile>
+    <ClCompile Include="src\Interpreter\Bytecodes.cpp">
+      <Filter>Interpreter</Filter>
+    </ClCompile>
+    <ClCompile Include="src\Memory\MemoryChecker.cpp">
+      <Filter>Memory</Filter>
+    </ClCompile>
+    <ClCompile Include="src\Memory\ConstantSpace.cpp">
+      <Filter>Memory</Filter>
+    </ClCompile>
+    <ClCompile Include="src\Diagnostics\CrashDump.cpp">
+      <Filter>Diagnostics</Filter>
+    </ClCompile>
+    <ClCompile Include="src\Diagnostics\Diagnostics.cpp">
+      <Filter>Diagnostics</Filter>
+    </ClCompile>
+    <ClCompile Include="src\Diagnostics\TraceStream.cpp">
+      <Filter>Diagnostics</Filter>
+    </ClCompile>
+    <ClCompile Include="src\Diagnostics\ObjectPrinter.cpp">
+      <Filter>Diagnostics</Filter>
+    </ClCompile>
+    <ClCompile Include="src\Interpreter\VirtualMachine.cpp">
+      <Filter>Interpreter</Filter>
+    </ClCompile>
+    <ClCompile Include="src\Diagnostics\ErrorReport.cpp">
+      <Filter>Diagnostics</Filter>
+    </ClCompile>
+    <ClCompile Include="src\Diagnostics\FatalExit.cpp">
+      <Filter>Diagnostics</Filter>
+    </ClCompile>
+    <ClCompile Include="src\Diagnostics\FaultHandler.cpp">
+      <Filter>Diagnostics</Filter>
+    </ClCompile>
+    <ClCompile Include="src\Interpreter\CharacterMaps.cpp">
+      <Filter>Interpreter</Filter>
+    </ClCompile>
+    <ClCompile Include="src\Interpreter\WindowBridge.cpp">
+      <Filter>Interpreter</Filter>
+    </ClCompile>
+    <ClCompile Include="src\Interpreter\AsyncEvents.cpp">
+      <Filter>Interpreter</Filter>
+    </ClCompile>
+    <ClCompile Include="src\Interpreter\CallIn.cpp">
+      <Filter>Interpreter</Filter>
+    </ClCompile>
+    <ClCompile Include="src\Api\ImageExports.cpp">
+      <Filter>Api</Filter>
+    </ClCompile>
+    <ClCompile Include="src\Api\CompilerExports.cpp">
+      <Filter>Api</Filter>
+    </ClCompile>
+    <ClCompile Include="src\Interpreter\InterpreterExternalArgs.cpp">
+      <Filter>Interpreter</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ExternalCalls\ExternalCalls.cpp">
+      <Filter>ExternalCalls</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ExternalCalls\ProcAddressCache.cpp">
+      <Filter>ExternalCalls</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ExternalCalls\FfiCall.cpp">
+      <Filter>ExternalCalls</Filter>
+    </ClCompile>
+    <ClCompile Include="src\Common\ModuleInfo.cpp">
+      <Filter>Common</Filter>
+    </ClCompile>
+    <ClCompile Include="src\Memory\FinalizationQueues.cpp">
+      <Filter>Memory</Filter>
+    </ClCompile>
+    <ClCompile Include="src\Memory\FixedSizePool.cpp">
+      <Filter>Memory</Filter>
+    </ClCompile>
+    <ClCompile Include="src\Memory\ObjectHeap.cpp">
+      <Filter>Memory</Filter>
+    </ClCompile>
+    <ClCompile Include="src\Memory\OtePool.cpp">
+      <Filter>Memory</Filter>
+    </ClCompile>
+    <ClCompile Include="src\Memory\OtePools.cpp">
+      <Filter>Memory</Filter>
+    </ClCompile>
+    <ClCompile Include="src\Memory\OopQueue.cpp">
+      <Filter>Memory</Filter>
+    </ClCompile>
+    <ClCompile Include="src\Memory\VirtualMemoryStats.cpp">
+      <Filter>Memory</Filter>
+    </ClCompile>
+    <ClCompile Include="src\Primitives\FloatPrimitives.cpp">
+      <Filter>Primitives</Filter>
+    </ClCompile>
+    <ClCompile Include="src\Memory\GarbageCollector.cpp">
+      <Filter>Memory</Filter>
+    </ClCompile>
+    <ClCompile Include="src\Memory\ObjectMarker.cpp">
+      <Filter>Memory</Filter>
+    </ClCompile>
+    <ClCompile Include="src\Interpreter\InterpreterGarbageCollection.cpp">
+      <Filter>Interpreter</Filter>
+    </ClCompile>
+    <ClCompile Include="src\Api\VmApi.cpp">
+      <Filter>Api</Filter>
+    </ClCompile>
+    <ClCompile Include="src\Interpreter\StackResult.cpp">
+      <Filter>Interpreter</Filter>
+    </ClCompile>
+    <ClCompile Include="src\Interpreter\MethodCache.cpp">
+      <Filter>Interpreter</Filter>
+    </ClCompile>
+    <ClCompile Include="src\Interpreter\ProcessScheduler.cpp">
+      <Filter>Interpreter</Filter>
+    </ClCompile>
+    <ClCompile Include="src\Interpreter\Interpreter.cpp">
+      <Filter>Interpreter</Filter>
+    </ClCompile>
+    <ClCompile Include="src\Primitives\IntegerPrimitives.cpp">
+      <Filter>Primitives</Filter>
+    </ClCompile>
+    <ClCompile Include="src\Primitives\Primitive.cpp">
+      <Filter>Primitives</Filter>
+    </ClCompile>
+    <ClCompile Include="src\Primitives\LargeIntegerPrimitives.cpp">
+      <Filter>Primitives</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ObjectModel\StInteger.cpp">
+      <Filter>ObjectModel</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ObjectModel\StLargeInteger.cpp">
+      <Filter>ObjectModel</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ObjectModel\StCharacter.cpp">
+      <Filter>ObjectModel</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ObjectModel\StArray.cpp">
+      <Filter>ObjectModel</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ObjectModel\StString.cpp">
+      <Filter>ObjectModel</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ObjectModel\StFloat.cpp">
+      <Filter>ObjectModel</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ObjectModel\StProcess.cpp">
+      <Filter>ObjectModel</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ObjectModel\StExternal.cpp">
+      <Filter>ObjectModel</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ObjectModel\StBehavior.cpp">
+      <Filter>ObjectModel</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ObjectModel\StBlockClosure.cpp">
+      <Filter>ObjectModel</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ObjectModel\StByteArray.cpp">
+      <Filter>ObjectModel</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ObjectModel\StClassDescription.cpp">
+      <Filter>ObjectModel</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ObjectModel\StContext.cpp">
+      <Filter>ObjectModel</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ObjectModel\StMessage.cpp">
+      <Filter>ObjectModel</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ObjectModel\StStackFrame.cpp">
+      <Filter>ObjectModel</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ObjectModel\StVirtualObject.cpp">
+      <Filter>ObjectModel</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ObjectModel\Utf16StringBuffer.cpp">
+      <Filter>ObjectModel</Filter>
+    </ClCompile>
+    <ClCompile Include="src\Memory\ObjectQueries.cpp">
+      <Filter>Memory</Filter>
+    </ClCompile>
+    <ClCompile Include="src\Memory\ObjectTable.cpp">
+      <Filter>Memory</Filter>
+    </ClCompile>
+    <ClCompile Include="src\Memory\ObjectMemory.cpp">
+      <Filter>Memory</Filter>
+    </ClCompile>
+    <ClCompile Include="src\Memory\ObjectMemoryAllocation.cpp">
+      <Filter>Memory</Filter>
+    </ClCompile>
+    <ClCompile Include="src\Memory\ObjectMemoryDeallocation.cpp">
+      <Filter>Memory</Filter>
+    </ClCompile>
+    <ClCompile Include="src\Memory\ObjectMemoryResize.cpp">
+      <Filter>Memory</Filter>
+    </ClCompile>
+    <ClCompile Include="src\Primitives\OlePrimitives.cpp">
+      <Filter>Primitives</Filter>
+    </ClCompile>
+    <ClCompile Include="src\Interpreter\InterpreterPerform.cpp">
+      <Filter>Interpreter</Filter>
+    </ClCompile>
+    <ClCompile Include="src\Primitives\PrimitivesTable.cpp">
+      <Filter>Primitives</Filter>
+    </ClCompile>
+    <ClCompile Include="src\Interpreter\InterpreterProcess.cpp">
+      <Filter>Interpreter</Filter>
+    </ClCompile>
+    <ClCompile Include="src\Interpreter\ExecutionTrace.cpp">
+      <Filter>Interpreter</Filter>
+    </ClCompile>
+    <ClCompile Include="src\Interpreter\InputSampler.cpp">
+      <Filter>Interpreter</Filter>
+    </ClCompile>
+    <ClCompile Include="src\Interpreter\Registers.cpp">
+      <Filter>Interpreter</Filter>
+    </ClCompile>
+    <ClCompile Include="src\Interpreter\VmInterrupts.cpp">
+      <Filter>Interpreter</Filter>
+    </ClCompile>
+    <ClCompile Include="src\Primitives\SearchPrimitives.cpp">
+      <Filter>Primitives</Filter>
+    </ClCompile>
+    <ClCompile Include="src\Primitives\SystemPrimitives.cpp">
+      <Filter>Primitives</Filter>
+    </ClCompile>
+    <ClCompile Include="src\Primitives\ObjectPrimitives.cpp">
+      <Filter>Primitives</Filter>
+    </ClCompile>
+    <ClCompile Include="src\Primitives\LookupPrimitives.cpp">
+      <Filter>Primitives</Filter>
+    </ClCompile>
+    <ClCompile Include="src\Primitives\WindowPrimitives.cpp">
+      <Filter>Primitives</Filter>
+    </ClCompile>
+    <ClCompile Include="src\Primitives\ProcessPrimitives.cpp">
+      <Filter>Primitives</Filter>
+    </ClCompile>
+    <ClCompile Include="src\Primitives\CallbackPrimitives.cpp">
+      <Filter>Primitives</Filter>
+    </ClCompile>
+    <ClCompile Include="src\Primitives\AllocationPrimitives.cpp">
+      <Filter>Primitives</Filter>
+    </ClCompile>
+    <ClCompile Include="src\Primitives\MemoryPrimitives.cpp">
+      <Filter>Primitives</Filter>
+    </ClCompile>
+    <ClCompile Include="src\Primitives\StreamPrimitives.cpp">
+      <Filter>Primitives</Filter>
+    </ClCompile>
+    <ClCompile Include="src\Primitives\ExternalBufferPrimitives.cpp">
+      <Filter>Primitives</Filter>
+    </ClCompile>
+    <ClCompile Include="src\Primitives\StringPrimitives.cpp">
+      <Filter>Primitives</Filter>
+    </ClCompile>
+    <ClCompile Include="src\Primitives\BytePrimitives.cpp">
+      <Filter>Primitives</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ExternalCalls\ExceptionInfo.cpp">
+      <Filter>ExternalCalls</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ExternalCalls\OverlappedCall.cpp">
+      <Filter>ExternalCalls</Filter>
+    </ClCompile>
+    <ClCompile Include="src\Interpreter\VmTimer.cpp">
+      <Filter>Interpreter</Filter>
+    </ClCompile>
+    <ClCompile Include="src\Primitives\TimerPrimitives.cpp">
+      <Filter>Primitives</Filter>
+    </ClCompile>
+    <ClCompile Include="src\Interpreter\InterpreterVmReferences.cpp">
+      <Filter>Interpreter</Filter>
+    </ClCompile>
+    <ClCompile Include="src\Memory\ZeroCountTable.cpp">
+      <Filter>Memory</Filter>
+    </ClCompile>
+    <ClInclude Include="src\COM\ActiveXHost.h">
+      <Filter>COM</Filter>
+    </ClInclude>
+    <ClInclude Include="src\Interpreter\Bytecodes.h">
+      <Filter>Interpreter</Filter>
+    </ClInclude>
+    <ClInclude Include="src\Interpreter\BytecodeDisassembler.h">
+      <Filter>Interpreter</Filter>
+    </ClInclude>
+    <ClInclude Include="src\Api\ImageExports.h">
+      <Filter>Api</Filter>
+    </ClInclude>
+    <ClInclude Include="src\Api\VmApi.h">
+      <Filter>Api</Filter>
+    </ClInclude>
+    <ClInclude Include="src\Api\ObjectLayouts.h">
+      <Filter>Api</Filter>
+    </ClInclude>
+    <ClInclude Include="src\Api\ExternalCallFormat.h">
+      <Filter>Api</Filter>
+    </ClInclude>
+    <ClInclude Include="src\Common\CompilerVersion.h">
+      <Filter>Common</Filter>
+    </ClInclude>
+    <ClInclude Include="src\Common\Environment.h">
+      <Filter>Common</Filter>
+    </ClInclude>
+    <ClInclude Include="src\Common\IntrusivePtr.h">
+      <Filter>Common</Filter>
+    </ClInclude>
+    <ClInclude Include="src\Common\ModuleInfo.h">
+      <Filter>Common</Filter>
+    </ClInclude>
+    <ClInclude Include="src\Common\OteRef.h">
+      <Filter>Common</Filter>
+    </ClInclude>
+    <ClInclude Include="src\Primitives\FloatPrimitives.h">
+      <Filter>Primitives</Filter>
+    </ClInclude>
+    <ClInclude Include="src\Interpreter\Registers.h">
+      <Filter>Interpreter</Filter>
+    </ClInclude>
+    <ClInclude Include="src\Interpreter\Interpreter.h">
+      <Filter>Interpreter</Filter>
+    </ClInclude>
+    <ClInclude Include="src\Interpreter\VirtualMachine.h">
+      <Filter>Interpreter</Filter>
+    </ClInclude>
+    <ClInclude Include="src\Diagnostics\CrashDump.h">
+      <Filter>Diagnostics</Filter>
+    </ClInclude>
+    <ClInclude Include="src\Diagnostics\ErrorReport.h">
+      <Filter>Diagnostics</Filter>
+    </ClInclude>
+    <ClInclude Include="src\Diagnostics\FatalExit.h">
+      <Filter>Diagnostics</Filter>
+    </ClInclude>
+    <ClInclude Include="src\Diagnostics\FaultHandler.h">
+      <Filter>Diagnostics</Filter>
+    </ClInclude>
+    <ClInclude Include="src\Interpreter\CharacterMaps.h">
+      <Filter>Interpreter</Filter>
+    </ClInclude>
+    <ClInclude Include="src\Interpreter\StackResult.h">
+      <Filter>Interpreter</Filter>
+    </ClInclude>
+    <ClInclude Include="src\Interpreter\MethodCache.h">
+      <Filter>Interpreter</Filter>
+    </ClInclude>
+    <ClInclude Include="src\Interpreter\ProcessScheduler.h">
+      <Filter>Interpreter</Filter>
+    </ClInclude>
+    <ClInclude Include="src\Interpreter\ExecutionTrace.h">
+      <Filter>Interpreter</Filter>
+    </ClInclude>
+    <ClInclude Include="src\Interpreter\InputSampler.h">
+      <Filter>Interpreter</Filter>
+    </ClInclude>
+    <ClInclude Include="src\Interpreter\VmInterrupts.h">
+      <Filter>Interpreter</Filter>
+    </ClInclude>
+    <ClInclude Include="src\Interpreter\VmTimer.h">
+      <Filter>Interpreter</Filter>
+    </ClInclude>
+    <ClInclude Include="src\Interpreter\WindowBridge.h">
+      <Filter>Interpreter</Filter>
+    </ClInclude>
+    <ClInclude Include="src\Diagnostics\Diagnostics.h">
+      <Filter>Diagnostics</Filter>
+    </ClInclude>
+    <ClInclude Include="src\Diagnostics\ObjectPrinter.h">
+      <Filter>Diagnostics</Filter>
+    </ClInclude>
+    <ClInclude Include="src\Interpreter\AsyncEvents.h">
+      <Filter>Interpreter</Filter>
+    </ClInclude>
+    <ClInclude Include="src\Interpreter\CallIn.h">
+      <Filter>Interpreter</Filter>
+    </ClInclude>
+    <ClInclude Include="src\Interpreter\CallbackArgs.h">
+      <Filter>Interpreter</Filter>
+    </ClInclude>
+    <ClInclude Include="src\Primitives\IntegerPrimitives.h">
+      <Filter>Primitives</Filter>
+    </ClInclude>
+    <ClInclude Include="src\Common\Ist.h">
+      <Filter>Common</Filter>
+    </ClInclude>
+    <ClInclude Include="src\Common\pch.h">
+      <Filter>Common</Filter>
+    </ClInclude>
+    <ClInclude Include="src\Primitives\LargeIntegerPrimitives.h">
+      <Filter>Primitives</Filter>
+    </ClInclude>
+    <ClInclude Include="src\Memory\VirtualMemoryStats.h">
+      <Filter>Memory</Filter>
+    </ClInclude>
+    <ClInclude Include="src\Memory\ObjectMemory.h">
+      <Filter>Memory</Filter>
+    </ClInclude>
+    <ClInclude Include="src\Memory\ZeroCountTable.h">
+      <Filter>Memory</Filter>
+    </ClInclude>
+    <ClInclude Include="src\Memory\OopQueue.h">
+      <Filter>Memory</Filter>
+    </ClInclude>
+    <ClInclude Include="src\Memory\FinalizationQueues.h">
+      <Filter>Memory</Filter>
+    </ClInclude>
+    <ClInclude Include="src\Memory\FixedSizePool.h">
+      <Filter>Memory</Filter>
+    </ClInclude>
+    <ClInclude Include="src\Memory\ConstantSpace.h">
+      <Filter>Memory</Filter>
+    </ClInclude>
+    <ClInclude Include="src\Memory\GarbageCollector.h">
+      <Filter>Memory</Filter>
+    </ClInclude>
+    <ClInclude Include="src\Memory\ObjectMarker.h">
+      <Filter>Memory</Filter>
+    </ClInclude>
+    <ClInclude Include="src\Memory\MemoryChecker.h">
+      <Filter>Memory</Filter>
+    </ClInclude>
+    <ClInclude Include="src\Memory\ObjectHeap.h">
+      <Filter>Memory</Filter>
+    </ClInclude>
+    <ClInclude Include="src\Memory\ObjectQueries.h">
+      <Filter>Memory</Filter>
+    </ClInclude>
+    <ClInclude Include="src\Memory\ObjectTable.h">
+      <Filter>Memory</Filter>
+    </ClInclude>
+    <ClInclude Include="src\Memory\OtePool.h">
+      <Filter>Memory</Filter>
+    </ClInclude>
+    <ClInclude Include="src\Memory\OtePools.h">
+      <Filter>Memory</Filter>
+    </ClInclude>
+    <ClInclude Include="src\Memory\Ote.h">
+      <Filter>Memory</Filter>
+    </ClInclude>
+    <ClInclude Include="src\Primitives\PrimitiveFailureCode.h">
+      <Filter>Primitives</Filter>
+    </ClInclude>
+    <ClInclude Include="src\Primitives\Primitive.h">
+      <Filter>Primitives</Filter>
+    </ClInclude>
+    <ClInclude Include="src\Common\RcVm.h">
+      <Filter>Common</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ObjectModel\StBehavior.h">
+      <Filter>ObjectModel</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ObjectModel\StBlockClosure.h">
+      <Filter>ObjectModel</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ObjectModel\StBlockInfo.h">
+      <Filter>ObjectModel</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ObjectModel\StByteArray.h">
+      <Filter>ObjectModel</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ObjectModel\StCharacter.h">
+      <Filter>ObjectModel</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ObjectModel\StClassDescription.h">
+      <Filter>ObjectModel</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ObjectModel\StCollection.h">
+      <Filter>ObjectModel</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ObjectModel\StContext.h">
+      <Filter>ObjectModel</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ObjectModel\StExternal.h">
+      <Filter>ObjectModel</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ObjectModel\StFloat.h">
+      <Filter>ObjectModel</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ObjectModel\StHashedCollection.h">
+      <Filter>ObjectModel</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ObjectModel\SmallIntegers.h">
+      <Filter>ObjectModel</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ObjectModel\StInteger.h">
+      <Filter>ObjectModel</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ObjectModel\StLargeInteger.h">
+      <Filter>ObjectModel</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ObjectModel\StMagnitude.h">
+      <Filter>ObjectModel</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ObjectModel\StMemoryManager.h">
+      <Filter>ObjectModel</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ObjectModel\StMessage.h">
+      <Filter>ObjectModel</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ObjectModel\StMethod.h">
+      <Filter>ObjectModel</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ObjectModel\StMethodHeader.h">
+      <Filter>ObjectModel</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ObjectModel\EnumHelpers.h">
+      <Filter>ObjectModel</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ObjectModel\StArray.h">
+      <Filter>ObjectModel</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ObjectModel\StAssociation.h">
+      <Filter>ObjectModel</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ObjectModel\OteTypes.h">
+      <Filter>ObjectModel</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ObjectModel\StObject.h">
+      <Filter>ObjectModel</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ObjectModel\StProcess.h">
+      <Filter>ObjectModel</Filter>
+    </ClInclude>
+    <ClInclude Include="src\Primitives\StringPrimitives.h">
+      <Filter>Primitives</Filter>
+    </ClInclude>
+    <ClInclude Include="src\Primitives\ObjectPrimitives.h">
+      <Filter>Primitives</Filter>
+    </ClInclude>
+    <ClInclude Include="src\Primitives\PrimitivesTable.h">
+      <Filter>Primitives</Filter>
+    </ClInclude>
+    <ClInclude Include="src\Primitives\TimerPrimitives.h">
+      <Filter>Primitives</Filter>
+    </ClInclude>
+    <ClInclude Include="src\Primitives\LookupPrimitives.h">
+      <Filter>Primitives</Filter>
+    </ClInclude>
+    <ClInclude Include="src\Primitives\WindowPrimitives.h">
+      <Filter>Primitives</Filter>
+    </ClInclude>
+    <ClInclude Include="src\Primitives\ProcessPrimitives.h">
+      <Filter>Primitives</Filter>
+    </ClInclude>
+    <ClInclude Include="src\Primitives\CallbackPrimitives.h">
+      <Filter>Primitives</Filter>
+    </ClInclude>
+    <ClInclude Include="src\Primitives\SystemPrimitives.h">
+      <Filter>Primitives</Filter>
+    </ClInclude>
+    <ClInclude Include="src\Primitives\AllocationPrimitives.h">
+      <Filter>Primitives</Filter>
+    </ClInclude>
+    <ClInclude Include="src\Primitives\MemoryPrimitives.h">
+      <Filter>Primitives</Filter>
+    </ClInclude>
+    <ClInclude Include="src\Primitives\SearchPrimitives.h">
+      <Filter>Primitives</Filter>
+    </ClInclude>
+    <ClInclude Include="src\Primitives\OlePrimitives.h">
+      <Filter>Primitives</Filter>
+    </ClInclude>
+    <ClInclude Include="src\Primitives\StreamPrimitives.h">
+      <Filter>Primitives</Filter>
+    </ClInclude>
+    <ClInclude Include="src\Primitives\ExternalBufferPrimitives.h">
+      <Filter>Primitives</Filter>
+    </ClInclude>
+    <ClInclude Include="src\Primitives\BytePrimitives.h">
+      <Filter>Primitives</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ObjectModel\StStackFrame.h">
+      <Filter>ObjectModel</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ObjectModel\StStream.h">
+      <Filter>ObjectModel</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ObjectModel\StString.h">
+      <Filter>ObjectModel</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ObjectModel\StVirtualObject.h">
+      <Filter>ObjectModel</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ObjectModel\Utf16StringBuffer.h">
+      <Filter>ObjectModel</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ExternalCalls\ExternalCalls.h">
+      <Filter>ExternalCalls</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ExternalCalls\ProcAddressCache.h">
+      <Filter>ExternalCalls</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ExternalCalls\ExceptionInfo.h">
+      <Filter>ExternalCalls</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ExternalCalls\OverlappedCall.h">
+      <Filter>ExternalCalls</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ExternalCalls\FfiCall.h">
+      <Filter>ExternalCalls</Filter>
+    </ClInclude>
+    <ClInclude Include="src\Diagnostics\TraceStream.h">
+      <Filter>Diagnostics</Filter>
+    </ClInclude>
+    <ClInclude Include="src\Interpreter\VmException.h">
+      <Filter>Interpreter</Filter>
+    </ClInclude>
+    <ClInclude Include="src\Common\VmPointers.h">
+      <Filter>Common</Filter>
+    </ClInclude>
+    <Midl Include="src\COM\ActiveXHost.idl">
+      <Filter>COM</Filter>
+    </Midl>
+  </ItemGroup>
+  <ItemGroup>
+    <Filter Include="App">
+      <UniqueIdentifier>{3f6a2c1e-8b47-4d95-9e2a-5c7b1d0f4a63}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Resources">
+      <UniqueIdentifier>{a2d4e6f8-1b3c-4e5a-8c7d-9f0e1a2b3c4d}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Api">
+      <UniqueIdentifier>{ffca125e-70ca-4d45-98c5-4b8f343af7c7}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="COM">
+      <UniqueIdentifier>{4462237b-877a-4736-a427-555c21281080}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Compiler">
+      <UniqueIdentifier>{35eb6247-4f53-4605-aa04-a9310ab3235b}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Common">
+      <UniqueIdentifier>{71be0785-f9b7-4e98-a702-692d6cd8e4e0}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="ExternalCalls">
+      <UniqueIdentifier>{93bb9b47-b9c9-403b-857d-a9dc012e6954}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Image">
+      <UniqueIdentifier>{42f082ce-1a22-4317-abb7-73714b25e5d8}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Diagnostics">
+      <UniqueIdentifier>{31b50c9c-aeb4-4375-bcf2-45c41415998a}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Interpreter">
+      <UniqueIdentifier>{6715be08-f2e6-4fa5-836a-9a8ffab3d914}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Memory">
+      <UniqueIdentifier>{89af4c30-318c-4354-ad4d-9e6e2fe2fc6f}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="ObjectModel">
+      <UniqueIdentifier>{d36b9b0b-2fae-4cd6-b5a3-14fca7d5e033}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Primitives">
+      <UniqueIdentifier>{61d10fb1-e594-4ef4-a3e3-c89004b02457}</UniqueIdentifier>
+    </Filter>
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="src\Common\pch.cpp">
+      <Filter>Common</Filter>
+    </ClCompile>
+    <ClCompile Include="src\App\main.cpp">
+      <Filter>App</Filter>
+    </ClCompile>
+    <ClCompile Include="src\App\DolphinApp.cpp">
+      <Filter>App</Filter>
+    </ClCompile>
+    <ClCompile Include="src\Image\ImageFile.cpp">
+      <Filter>Image</Filter>
+    </ClCompile>
+    <ClCompile Include="src\Image\ImageFileWriter.cpp">
+      <Filter>Image</Filter>
+    </ClCompile>
+    <ClCompile Include="src\Image\ImageLoader.cpp">
+      <Filter>Image</Filter>
+    </ClCompile>
+    <ClCompile Include="src\Image\ImageSaver.cpp">
+      <Filter>Image</Filter>
+    </ClCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="src\App\DolphinApp.h">
+      <Filter>App</Filter>
+    </ClInclude>
+    <ClInclude Include="src\Image\ImageHeader.h">
+      <Filter>Image</Filter>
+    </ClInclude>
+    <ClInclude Include="src\Image\ImageFile.h">
+      <Filter>Image</Filter>
+    </ClInclude>
+    <ClInclude Include="src\Image\ImageFileWriter.h">
+      <Filter>Image</Filter>
+    </ClInclude>
+    <ClInclude Include="src\Image\ImageLoader.h">
+      <Filter>Image</Filter>
+    </ClInclude>
+    <ClInclude Include="src\Image\ImageSaver.h">
+      <Filter>Image</Filter>
+    </ClInclude>
+  </ItemGroup>
+  <ItemGroup>
+    <ResourceCompile Include="src\Res\Vm.rc">
+      <Filter>Resources</Filter>
+    </ResourceCompile>
+    <ResourceCompile Include="src\App\DolphinApp.rc">
+      <Filter>App</Filter>
+    </ResourceCompile>
+    <ResourceCompile Include="src\Compiler\Compiler.rc">
+      <Filter>Resources</Filter>
+    </ResourceCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="src\Api\Vm.def">
+      <Filter>Api</Filter>
+    </None>
+    <None Include="src\Res\Version.rc2">
+      <Filter>Resources</Filter>
+    </None>
+    <MessageTable Include="src\Res\Messages.mc">
+      <Filter>Resources</Filter>
+    </MessageTable>
+    <Image Include="src\Res\Flipper.ico">
+      <Filter>Resources</Filter>
+    </Image>
+    <Manifest Include="src\Res\Dolphin.exe.manifest">
+      <Filter>Resources</Filter>
+    </Manifest>
+    <Natvis Include="Dolphin.natvis" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="src\Compiler\Compiler.cpp">
+      <Filter>Compiler</Filter>
+    </ClCompile>
+    <ClCompile Include="src\Api\CompilerApi.cpp">
+      <Filter>Api</Filter>
+    </ClCompile>
+    <ClCompile Include="src\Compiler\CompilerSupport.cpp">
+      <Filter>Compiler</Filter>
+    </ClCompile>
+    <ClCompile Include="src\Interpreter\BytecodeDisassembler.cpp">
+      <Filter>Interpreter</Filter>
+    </ClCompile>
+    <ClCompile Include="src\Compiler\CompilerDisassembly.cpp">
+      <Filter>Compiler</Filter>
+    </ClCompile>
+    <ClCompile Include="src\Compiler\Lexer.cpp">
+      <Filter>Compiler</Filter>
+    </ClCompile>
+    <ClCompile Include="src\Compiler\LexicalScope.cpp">
+      <Filter>Compiler</Filter>
+    </ClCompile>
+    <ClCompile Include="src\Compiler\CompilerOptimizer.cpp">
+      <Filter>Compiler</Filter>
+    </ClCompile>
+    <ClCompile Include="src\Compiler\CompilerInlinedMessages.cpp">
+      <Filter>Compiler</Filter>
+    </ClCompile>
+    <ClCompile Include="src\Compiler\TempVarDecl.cpp">
+      <Filter>Compiler</Filter>
+    </ClCompile>
+    <ClCompile Include="src\Compiler\TempVarRef.cpp">
+      <Filter>Compiler</Filter>
+    </ClCompile>
+    <ClCompile Include="src\Compiler\TextMap.cpp">
+      <Filter>Compiler</Filter>
+    </ClCompile>
+    <ClCompile Include="src\Compiler\TextRange.cpp">
+      <Filter>Compiler</Filter>
+    </ClCompile>
+    <ClInclude Include="src\Compiler\Bytecode.h">
+      <Filter>Compiler</Filter>
+    </ClInclude>
+    <ClInclude Include="src\Compiler\Compiler.h">
+      <Filter>Compiler</Filter>
+    </ClInclude>
+    <ClInclude Include="src\Api\CompilerApi.h">
+      <Filter>Api</Filter>
+    </ClInclude>
+    <ClInclude Include="src\Compiler\Lexer.h">
+      <Filter>Compiler</Filter>
+    </ClInclude>
+    <ClInclude Include="src\Compiler\LexicalScope.h">
+      <Filter>Compiler</Filter>
+    </ClInclude>
+    <ClInclude Include="src\Compiler\RcCompiler.h">
+      <Filter>Compiler</Filter>
+    </ClInclude>
+    <ClInclude Include="src\Compiler\TempVarDecl.h">
+      <Filter>Compiler</Filter>
+    </ClInclude>
+    <ClInclude Include="src\Compiler\TempVarRef.h">
+      <Filter>Compiler</Filter>
+    </ClInclude>
+    <ClInclude Include="src\Compiler\TextMap.h">
+      <Filter>Compiler</Filter>
+    </ClInclude>
+    <ClInclude Include="src\Compiler\TextRange.h">
+      <Filter>Compiler</Filter>
+    </ClInclude>
+  </ItemGroup>
+  <ItemGroup>
+    <MASM Include="src\Interpreter\CallInEntries.asm">
+      <Filter>Interpreter</Filter>
+    </MASM>
+  </ItemGroup>
+</Project>

@@ -1,0 +1,111 @@
+﻿"Filed out from Dolphin Smalltalk"!
+
+COMInterfaceImp subclass: #WebView2EventSink
+	instanceVariableNames: 'source interfaceClass interface handler'
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+WebView2EventSink guid: ( GUID fromString: '{91d2998a-6d4d-4c2a-93b6-fda07f00d325}' )!
+
+WebView2EventSink comment: ''!
+
+!WebView2EventSink categoriesForClass!COM-Implementations! !
+
+!WebView2EventSink methodsFor!
+
+destroy
+	"Private - Free the interface (i.e. reduce it's reference count) without unregistering. This should only be done when the browser process has exited on failure."
+
+	interface ifNil: [ ^self ].
+	interface free.
+	interface := source := nil!
+
+free
+	source ifNil: [ ^self ].
+	self unregister.
+	source := nil!
+
+interfaceClass
+	^interfaceClass!
+
+Invoke: sender args: args
+	"Private - Invoke the Invoke() method of the COM object.
+
+		HRESULT __stdcall Invoke(
+			[in]IUnknown* sender,
+			[in]IUnknown* args);"
+
+	handler value: sender value: ( args isNull ifFalse: [ args ] ).
+	^S_OK!
+
+printOn: aPuttableStream
+	self basicPrintOn: aPuttableStream.
+	aPuttableStream
+		nextPut: $(;
+		print: interfaceClass eventName;
+		nextPut: $)!
+
+queryInterface: anInterfaceClass ifNone: exceptionHandler
+	"Answer a new interface pointer which supports the specified interface protocol
+	(usually a class). If the receiver does not support the interface, answer the
+	result of evaluating the niladic valuable, exceptionHandler."
+
+	^( anInterfaceClass inheritsFrom: ICoreWebView2EventHandler )
+		ifTrue: [ anInterfaceClass on: self implementor: self ]
+		ifFalse: [ exceptionHandler value ]!
+
+register
+	interface := self queryInterface: interfaceClass.
+	interface
+		source: source;
+		register!
+
+source
+	^source!
+
+source: anICoreWebView2EventSource interfaceClass: anICoreWebView2EventHandlerClass handler: aDyadicValuable
+	source := anICoreWebView2EventSource.
+	interfaceClass := anICoreWebView2EventHandlerClass.
+	handler := aDyadicValuable!
+
+supportedInterfaces
+	^ICoreWebView2EventHandler allSubclasses reject: [ :each | each isNonInstantiable ]!
+
+unregister
+	interface ifNil: [ ^self ].
+	interface
+		unregister;
+		free.
+	interface := nil! !
+
+!WebView2EventSink categoriesForMethods!
+destroy!private!realizing/unrealizing! !
+free!public!realizing/unrealizing! !
+interfaceClass!accessing!public! !
+Invoke:args:!COM Interfaces-ICoreWebView2EventHandler!private! !
+printOn:!printing!public! !
+queryInterface:ifNone:!accessing!accessing-interfaces!public! !
+register!initializing!public! !
+source!accessing!private! !
+source:interfaceClass:handler:!initializing!private! !
+supportedInterfaces!constants!public! !
+unregister!public!realizing/unrealizing! !
+!
+
+!WebView2EventSink class methodsFor!
+
+icon
+	^ICoreWebView2 icon!
+
+source: anICoreWebView2EventSource interfaceClass: anICoreWebView2EventHandlerClass handler: aPresenter
+	^self new
+		source: anICoreWebView2EventSource
+		interfaceClass: anICoreWebView2EventHandlerClass
+		handler: aPresenter! !
+
+!WebView2EventSink class categoriesForMethods!
+icon!constants!development!public! !
+source:interfaceClass:handler:!instance creation!public! !
+!
+

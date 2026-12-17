@@ -1,0 +1,215 @@
+﻿| package |
+package := Package name: 'Internal Bitmaps and Icons'.
+package paxVersion: 1;
+	preDeclareClassesOnLoad: false;
+	basicComment: '*The InternalIcons provided by this package rely on bitmap scaling of a single frame to the other standard icon extents. Inevitably the results of this may be unsatisfactory, especially for scaling up. Depending on the image, results of scaling down to the smaller icons sizes (especially 16@16 or 20@20) may also be poor. With the advent of high DPI support, even the standard tile icon size will very often need to be scaled up. For example at 150% the standard 48@48 internal icon bitmap will need to be scaled up to 64@64, and at 200% it will be scaled up to 96@96, with grainy results. Although results can be improved in some cases by using a larger internal bitmap to reduce the need for scaling up, scale down results may then be worse. Therefore it is recommended that InternalIcons no longer be used, and for this reason the standard image no longer depends on this package and it is no longer loaded.*
+
+*It would be useful if Dolphin''s application deployment were able to write icons into the resources of the deployed executable. This is technically possible, but has not been done because it is relatively complex and not a high priority given the existance of good workarounds. It is possible to edit icons into the standard application deployment stubs, either by adding the icons into the projects and rebuilding, or by using a tool that allows direct editing of the resources in executables. Alternatively icons can be shipped as files alongside the executable, or `TextTileIcons` can be used. Toolbars now also support a `ToolbarTextButton` that can be used with the fluent icon fonts to generate toolbar images from a standard set. These are vector images and will render clearly at any of the toolbar image sizes, and will scale neatly to any DPI. For examples of these in use seen the Plimbole and WebView2 Browser samples.*
+
+One of the most common reasons why Dolphin applications need to use external files is to make use of icon and bitmap resources. These may be required solely to present your Dolphin classes with an icon inside the browsers or for more functional reasons such as toolbar buttons etc. 
+
+This package makes use of GDI+ to load in external image files and hold them as GdiplusBitmap byte array initializers within the image. Hence the appropriate bitmap can be created at anytime without reference to the external file. Typically, the external file will be a PNG file, which can contain transparency information and is therefore capable of replacing most functionality of standard Windows ICO files. Other files, such as BMP and JPG, may also be used if alpha transparency is not required. Note, however, that currently ICO files are not allowed due to an inability to easily load the correct (large) resource from the icon file (anyone care to fix this?)
+
+USAGE:
+
+(1) If you want to install a class side #icon method for one of your classes simply go to any workspace and evaluate:
+
+MyClass createIconMethod.
+
+This will prompt for a (usually PNG) file, and then create a MyClass class>>icon method for it. If you browse this method you''ll see it answers an instance of InternalIcon instantiated from a literal byte array. Note that InternalIcons automatically reformat any image to 48@48 pixels by default.
+
+(2) If you want to add an InternalIcon to a toolbar, in the View Composer first create a ToolbarIconButton in your toolbar and locate the commandDescription/image aspect for this button. Then type and accept:
+
+InternalIcon chooseFile
+
+This will prompt you for a suitable image file (again PNG files work best) and will load the image bytes into a literal byte array from which the InternalIcon can be instantiated when required. 
+
+EFFICIENCY:
+
+Obviously, holding byte array initializers in the Dolphin image is somewhat more inefficient in terms of runtime object memory usage than demand loading external icon files. However, the PNG format in which the image bytes are held is relatively efficient and is significantly smaller than the equivalent ICO file (which often has several different resolution bitmaps within it). So although the object memory load may be greater, the overall application size will generally be smaller. This seems like a worthwhile compromise given the fact that the need to distribute separate ICO/BMP files with your application is eradicated. An additional gain is that, because the InternalIcons are represented entirely within Smalltalk methods, they can be held in an STS repository, which is not possible with external files.
+
+VISUAL RESOLUTION
+
+Unlike ICO files, InternalIcons work by holding a single high (=48@48 by default) resolution image and then rescaling this on demand to any lower resolutions that are required. This generally works rather well, since GDI+ is good at performing anti-aliased scaling. However, this doesn''t have the same flexibility of hand tailoring the lower resolution images that one gets with ICO files. Thus you might have to choose your icon images with more care in order to avoid poor results with smaller icons renditions.
+
+CAUTION:
+
+Both InternalIcons and InternalBitmaps will display their full byte array initializers if you use #displayString or #printString. If you choose to load a huge bitmap into one of these objects (which is not a good idea anyway) this could cause problems if you "Display It" in a workspace. It is for this reason that InternalIcons forcibly reformat any supplied image to a default size of 48@48 pixels. Thus, InternalIcons should never be too large to "Display It". Indeed, this is the only difference between InternalIcons and InternalBitmaps; the latter are not resized on load and so can be arbitrarily large.'.
+
+package basicPackageVersion: '0.010'.
+
+package classNames
+	add: #InternalBitmap;
+	add: #InternalIcon;
+	yourself.
+
+package methodNames
+	add: #ClassDescription -> #createBadgeMethod;
+	add: #ClassDescription -> #createIconMethod;
+	add: #ClassDescription -> #createIconMethod:fromIcon:;
+	add: #ClassDescription -> #createIconMethod:OfSize:;
+	add: #ClassDescription -> #createIconMethod:ofSize:fromFile:;
+	add: #Collection -> #printOn:upTo:;
+	add: #Collection -> #printStringUpTo:;
+	add: #GdiplusImage -> #internalize;
+	yourself.
+
+package binaryGlobalNames: (Set new
+	yourself).
+
+package globalAliases: (Set new
+	yourself).
+
+package setPrerequisites: #(
+	'..\..\Base\Dolphin'
+	'..\Base\Dolphin Basic Geometry'
+	'..\Dialogs\Common\Dolphin Common Dialogs'
+	'..\..\Base\Dolphin Message Box'
+	'..\Base\Dolphin MVP Base'
+	'..\Gdiplus\Gdiplus').
+
+package!
+
+"Class Definitions"!
+
+Object subclass: #InternalBitmap
+	instanceVariableNames: 'gdiplusBitmap'
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+InternalBitmap subclass: #InternalIcon
+	instanceVariableNames: 'tileColor'
+	classVariableNames: ''
+	poolDictionaries: 'GdiplusConstants'
+	classInstanceVariableNames: ''!
+
+"Loose Methods"!
+
+!ClassDescription methodsFor!
+
+createBadgeMethod
+	"Prompts the user for an image or icon file and builds and compiles a #badge method from it for this class"
+
+	^self createIconMethod: #badge OfSize: 96!
+
+createIconMethod
+	"Prompts the user for an image or icon file and builds and compiles an #icon method from it for this class"
+
+	^self createIconMethod: #icon OfSize: 48!
+
+createIconMethod: methodName fromIcon: anInternalIcon
+	| methodSourceStream |
+	methodSourceStream := String writeStream.
+	methodSourceStream
+		nextPutAll: methodName;
+		cr;
+		nextPutAll: '^'.
+	anInternalIcon printOn: methodSourceStream.
+	self class compile: methodSourceStream contents categories: {'public'. 'constants'}!
+
+createIconMethod: methodName OfSize: pixelSize 
+	| extent imageFileName |
+	extent := pixelSize asPoint.
+	imageFileName := FileOpenDialog showModal.
+	imageFileName ifNil: [^self].
+	^self 
+		createIconMethod: methodName
+		ofSize: extent
+		fromFile: imageFileName!
+
+createIconMethod: methodName ofSize: pixelSize fromFile: imageFileName
+	| extent internalIcon methodSourceStream |
+	extent := pixelSize asPoint.
+	(File splitExtensionFrom: imageFileName) asLowercase = 'ico'
+		ifTrue: 
+			[#todo.	"Anyone care to fix this?"
+			MessageBox
+				warning: 'Can''t currently compile from ICO files. 
+
+Why not use: 
+  http://www.converticon.com
+to convert to PNG format first?'.
+			^self].
+
+	"Let GDI+ do the image load"
+	internalIcon := InternalIcon fromFile: imageFileName extent: extent.
+	methodSourceStream := String writeStream.
+	methodSourceStream
+		nextPutAll: methodName;
+		cr;
+		nextPutAll: '
+	"Generated from:
+	self createIconMethod: ';
+		nextPutAll: methodName printString;
+		nextPutAll: ' ofSize: ';
+		nextPutAll: extent printString;
+		nextPutAll: ' fromFile: ';
+		nextPutAll: imageFileName printString;
+		nextPutAll: '.
+	"
+	^'.
+	internalIcon printOn: methodSourceStream.
+	self class compile: methodSourceStream contents categories: {'public'. 'constants'}! !
+
+!ClassDescription categoriesForMethods!
+createBadgeMethod!development!public! !
+createIconMethod!development!public! !
+createIconMethod:fromIcon:!development!public! !
+createIconMethod:OfSize:!development!public! !
+createIconMethod:ofSize:fromFile:!development!public! !
+!
+
+!Collection methodsFor!
+
+printOn: aStream upTo: maxPrintCharacters 
+	"Print a string representation of self on aStream. This method suffices for 
+	most collections, and is able to handle cyclic references."
+
+	| printed |
+	printed := Processor activeProcess _alreadyPrinted.
+	(printed includes: self) ifTrue: [^self printCyclicRefOn: aStream].
+	printed add: self.
+	
+	[| tooMany |
+	tooMany := aStream position + maxPrintCharacters.
+	self printPrefixOn: aStream.
+	self do: 
+			[:each | 
+			aStream position > tooMany 
+				ifTrue: 
+					[aStream nextPutAll: '... etc ...'.
+					^self].
+			each printOn: aStream]
+		separatedBy: [aStream space].
+	self printSuffixOn: aStream] 
+			ensure: [printed remove: self ifAbsent: []]!
+
+printStringUpTo: maxPrintCharacters 
+	"Answer a <readableString> whose characters are a description of the receiver 
+	as a developer would want to see it."
+
+	| stream |
+	stream := String writeStream: 32.
+	self printOn: stream upTo: maxPrintCharacters.
+	^stream contents! !
+
+!Collection categoriesForMethods!
+printOn:upTo:!printing!public! !
+printStringUpTo:!printing!public! !
+!
+
+!GdiplusImage methodsFor!
+
+internalize
+	"Answer a copy of the receiver created from the PNG bytes. This can be held in the image and
+	removes the need for an external file reference"
+
+	^self class fromByteArray: (self asByteArray: 'image/png')! !
+
+!GdiplusImage categoriesForMethods!
+internalize!public! !
+!
+
+"End of package definition"!
+

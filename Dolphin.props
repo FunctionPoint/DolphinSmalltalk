@@ -1,0 +1,116 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <!-- The solution and project files are in the root folder, the C++ sources in src\. Header search path for the VM
+       sources, which are grouped into subfolders of src\ -->
+  <PropertyGroup>
+    <DolphinRootDir>$(MSBuildThisFileDirectory)</DolphinRootDir>
+    <DolphinSrcDir>$(MSBuildThisFileDirectory)src\</DolphinSrcDir>
+    <DolphinIncludeDirs>$(DolphinSrcDir);$(DolphinSrcDir)Common;$(DolphinSrcDir)Interpreter;$(DolphinSrcDir)Diagnostics;$(DolphinSrcDir)Memory;$(DolphinSrcDir)Primitives;$(DolphinSrcDir)ExternalCalls;$(DolphinSrcDir)Image;$(DolphinSrcDir)ObjectModel;$(DolphinSrcDir)Api;$(DolphinSrcDir)COM;$(DolphinSrcDir)Compiler</DolphinIncludeDirs>
+  </PropertyGroup>
+  <ItemDefinitionGroup>
+    <ResourceCompile>
+      <AdditionalIncludeDirectories>$(IntDir);$(DolphinIncludeDirs)</AdditionalIncludeDirectories>
+    </ResourceCompile>
+    <Midl>
+      <OutputDirectory>$(DolphinSrcDir)COM\</OutputDirectory>
+      <AdditionalIncludeDirectories>$(DolphinIncludeDirs);%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <TargetEnvironment>X64</TargetEnvironment>
+      <GenerateStublessProxies>true</GenerateStublessProxies>
+    </Midl>
+    <ClCompile>
+      <AdditionalIncludeDirectories>$(DolphinIncludeDirs)</AdditionalIncludeDirectories>
+      <FunctionLevelLinking>true</FunctionLevelLinking>
+      <TreatWChar_tAsBuiltInType>true</TreatWChar_tAsBuiltInType>
+      <ForceConformanceInForLoopScope>true</ForceConformanceInForLoopScope>
+      <BrowseInformation>true</BrowseInformation>
+      <WarningLevel>Level3</WarningLevel>
+      <SuppressStartupBanner>true</SuppressStartupBanner>
+      <DebugInformationFormat>ProgramDatabase</DebugInformationFormat>
+      <FloatingPointModel>Fast</FloatingPointModel>
+      <AssemblerOutput>AssemblyAndSourceCode</AssemblerOutput>
+      <ForceConformanceInForLoopScope>true</ForceConformanceInForLoopScope>
+      <StringPooling>true</StringPooling>
+      <LanguageStandard>stdcpp20</LanguageStandard>
+      <!-- The sources are UTF-8, with or without a BOM, and narrow string literals are UTF-8 too -->
+      <AdditionalOptions>/utf-8 %(AdditionalOptions)</AdditionalOptions>
+      <!-- A cast that truncates a pointer (C4311, C4302) is an error: the Oop of an object comes from ToOop (see
+           src\Common\OteRef.h), and any other address takes 8 bytes -->
+      <TreatSpecificWarningsAsErrors>4311;4302;%(TreatSpecificWarningsAsErrors)</TreatSpecificWarningsAsErrors>
+    </ClCompile>
+    <Link>
+      <SuppressStartupBanner>true</SuppressStartupBanner>
+      <SubSystem>Windows</SubSystem>
+      <TargetMachine>MachineX64</TargetMachine>
+      <RandomizedBaseAddress>true</RandomizedBaseAddress>
+      <ProgramDatabaseFile />
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+      <GenerateMapFile>true</GenerateMapFile>
+      <FullProgramDatabaseFile>true</FullProgramDatabaseFile>
+      <Version>$(DolphinVersion)</Version>
+    </Link>
+  </ItemDefinitionGroup>
+  <PropertyGroup>
+    <UseOfMfc>false</UseOfMfc>
+  </PropertyGroup>
+  <!-- Debug specific: Debug and VM Debug -->
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='VM Debug|x64' Or '$(Configuration)|$(Platform)'=='Debug|x64'">
+    <ClCompile>
+      <RuntimeLibrary>MultiThreadedDebugDLL</RuntimeLibrary>
+      <!-- No STL iterator debugging: it makes the compiler very slow on large methods, and the compiler and the VM are
+           linked into one executable, so they must use the same level -->
+      <PreprocessorDefinitions>_ITERATOR_DEBUG_LEVEL=0;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <BufferSecurityCheck>true</BufferSecurityCheck>
+    </ClCompile>
+    <Link>
+      <OptimizeReferences>false</OptimizeReferences>
+      <EnableCOMDATFolding>false</EnableCOMDATFolding>
+    </Link>
+  </ItemDefinitionGroup>
+  <!-- Debug isn't optimized, for stepping through the code -->
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
+    <ClCompile>
+      <Optimization>Disabled</Optimization>
+      <InlineFunctionExpansion>Disabled</InlineFunctionExpansion>
+      <BasicRuntimeChecks>EnableFastChecks</BasicRuntimeChecks>
+    </ClCompile>
+  </ItemDefinitionGroup>
+  <!-- VM Debug is optimized but keeps the assertions and the other _DEBUG code, for booting and running tests. The
+       run-time checks (/RTC1) can't be combined with optimization. -->
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='VM Debug|x64'">
+    <ClCompile>
+      <Optimization>MaxSpeed</Optimization>
+      <InlineFunctionExpansion>AnySuitable</InlineFunctionExpansion>
+      <IntrinsicFunctions>true</IntrinsicFunctions>
+      <BasicRuntimeChecks>Default</BasicRuntimeChecks>
+    </ClCompile>
+  </ItemDefinitionGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='VM Debug|x64' Or '$(Configuration)|$(Platform)'=='Debug|x64'">
+    <WholeProgramOptimization>false</WholeProgramOptimization>
+  </PropertyGroup>
+  <!-- Release specific -->
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
+    <WholeProgramOptimization>true</WholeProgramOptimization>
+  </PropertyGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
+    <ClCompile>
+      <MultiProcessorCompilation>true</MultiProcessorCompilation>
+      <BufferSecurityCheck>false</BufferSecurityCheck>
+      <OmitFramePointers>true</OmitFramePointers>
+      <InlineFunctionExpansion>AnySuitable</InlineFunctionExpansion>
+      <IntrinsicFunctions>true</IntrinsicFunctions>
+      <Optimization>MaxSpeed</Optimization>
+      <FavorSizeOrSpeed>Speed</FavorSizeOrSpeed>
+      <WholeProgramOptimization>true</WholeProgramOptimization>
+    </ClCompile>
+    <Link>
+      <OptimizeReferences>true</OptimizeReferences>
+      <EnableCOMDATFolding>true</EnableCOMDATFolding>
+      <SetChecksum>true</SetChecksum>
+    </Link>
+  </ItemDefinitionGroup>
+  <ItemGroup Condition="'$(BuildingInsideVisualStudio)'=='true'">
+    <AvailableItemName Include="MessageTable">
+      <Targets>Mc</Targets>
+    </AvailableItemName>
+  </ItemGroup>
+</Project>

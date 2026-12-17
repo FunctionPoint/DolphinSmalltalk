@@ -1,0 +1,22 @@
+# Settings for editors (https://editorconfig.org). Visual Studio reads this file
+# itself; VS Code needs the extension "EditorConfig for VS Code".
+# The layout of the C++ code is in src\.clang-format.
+root = true
+
+# Text files have CRLF line endings
+[*]
+end_of_line = crlf
+
+# Third-party files stay as they came, but for Dolphin's own notes and scripts
+[src/ThirdParty/**]
+end_of_line = unset
+
+[src/ThirdParty/*/{README.md,*.ps1}]
+end_of_line = crlf
+
+# Test data with LF: the tests expect it, or text values in the SQL contain it
+[Smalltalk/Dolphin/Tests/*.txt]
+end_of_line = lf
+
+[Smalltalk/Dolphin/Database/{Northwind,NorthwindMySql}.sql]
+end_of_line = lf

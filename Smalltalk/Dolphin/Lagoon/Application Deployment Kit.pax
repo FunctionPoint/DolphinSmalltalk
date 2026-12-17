@@ -1,0 +1,549 @@
+﻿| package |
+package := Package name: 'Application Deployment Kit'.
+package paxVersion: 1;
+	preDeclareClassesOnLoad: false;
+	basicComment: 'Dolphin Smalltalk Application Deployment Kit. 
+Copyright (c) Object Arts Ltd, 1998-2006.
+
+This package enables applications to be deployed to stripped image files using the Lagoon deployment wizard. A stripped image is run by passing the name of its file to Dolphin.exe.
+
+For documentation evaluate:
+	SmalltalkSystem help: ''deployingapplications''
+'.
+
+package basicPackageVersion: '6.2'.
+
+package classNames
+	add: #ApplicationDeploymentWizard;
+	yourself.
+
+package methodNames
+	add: #BasicImageStripper -> #getEvents;
+	add: #BasicImageStripper -> #postCopy;
+	add: #BasicImageStripper -> #setEvents:;
+	add: #ImageStripper -> #canDeploy;
+	add: #ImageStripper -> #compileExternalStructures:;
+	add: #ImageStripper -> #defaultDpiAwareness;
+	add: #ImageStripper -> #defaultSessionManagerClass;
+	add: #ImageStripper -> #deploy;
+	add: #ImageStripper -> #dpiAwareness;
+	add: #ImageStripper -> #dpiAwareness:;
+	add: #ImageStripper -> #editCustomOptions;
+	add: #ImageStripper -> #ignoreViewReferences:;
+	add: #ImageStripper -> #imageFileName:;
+	add: #ImageStripper -> #initialize;
+	add: #ImageStripper -> #isUnattended:;
+	add: #ImageStripper -> #logReferencesToClasses:;
+	add: #ImageStripper -> #preserveAspectSetters:;
+	add: #ImageStripper -> #preStripScript:;
+	add: #ImageStripper -> #queryCommand:;
+	add: #ImageStripper -> #retainInstVarNames:;
+	add: #ImageStripper -> #rootPackage:;
+	add: #ImageStripper -> #runtimeSessionManagerClass:;
+	add: #ImageStripper -> #snapshotType:;
+	add: #ImageStripper -> #stripClassBuilder:;
+	add: #ImageStripper -> #stripClassGuids:;
+	add: #ImageStripper -> #stripClassInfo:;
+	add: #ImageStripper -> #stripDeprecatedMethods:;
+	add: #ImageStripper -> #stripDuplicateBytecodes:;
+	add: #ImageStripper -> #stripDuplicateStrings:;
+	add: #ImageStripper -> #stripRedundantClasses:;
+	add: #ImageStripper -> #stripRedundantMethods:;
+	add: #ImageStripper -> #stripRedundantPackages:;
+	add: #ImageStripper -> #stripRedundantResources:;
+	add: #ImageStripper -> #stripShouldNotImplement:;
+	add: #ImageStripper -> #stripSubclassResponsibility:;
+	add: #ImageStripper -> #writeLogFile:;
+	add: #Package -> #hasImageStripper;
+	add: #Package -> #imageStripper;
+	add: #Package -> #rehydrateImageStripper:;
+	add: #PackageSelector -> #deploy;
+	add: #VS_VERSION_INFO_HEADER -> #printOn:;
+	add: 'ImageStripper class' -> #for:;
+	add: 'ImageStripper class' -> #publishedAspectsOfInstances;
+	add: 'ImageStripper class' -> #stbConvertFrom:;
+	add: 'ImageStripper class' -> #stbVersion;
+	add: 'VersionResource class' -> #publishedAspectsOfInstances;
+	yourself.
+
+package binaryGlobalNames: (Set new
+	yourself).
+
+package globalAliases: (Set new
+	yourself).
+
+package setPrerequisites: #(
+	'..\IDE\Base\Development System'
+	'..\Base\Dolphin'
+	'..\MVP\Base\Dolphin Basic Geometry'
+	'..\MVP\Presenters\Boolean\Dolphin Boolean Presenter'
+	'..\MVP\Views\Cards\Dolphin Card Containers'
+	'..\MVP\Presenters\Choice\Dolphin Choice Presenter'
+	'..\MVP\Views\Common Controls\Dolphin Common Controls'
+	'..\MVP\Dialogs\Common\Dolphin Common Dialogs'
+	'..\MVP\Views\Control Bars\Dolphin Control Bars'
+	'..\IDE\Tools\Dolphin IDE Tools'
+	'..\MVP\Presenters\Image\Dolphin Image Presenter'
+	'..\MVP\Models\List\Dolphin List Models'
+	'..\MVP\Presenters\List\Dolphin List Presenter'
+	'..\Base\Dolphin Message Box'
+	'..\MVP\Base\Dolphin MVP Base'
+	'..\MVP\Presenters\Text\Dolphin Rich Text Presenter'
+	'..\MVP\Presenters\Text\Dolphin Text Presenter'
+	'..\MVP\Type Converters\Dolphin Type Converters'
+	'..\MVP\Models\Value\Dolphin Value Models'
+	'..\MVP\Gdiplus\Gdiplus'
+	'Lagoon Image Stripper').
+
+package!
+
+"Class Definitions"!
+
+ValueDialog subclass: #ApplicationDeploymentWizard
+	instanceVariableNames: 'imageStripperClass imageFileName imageFilePath1 imageFilePath2 rootPackage runtimeSessionManagerClass stripRedundantMethods stripDeprecatedMethods stripShouldNotImplement stripRedundantPackages stripRedundantClasses preserveAspectSetters stripDuplicateStrings stripDuplicateBytecodes stripClassInfo retainInstVarNames stripClassGuids stripClassBuilder unused stripRedundantResources compileExternalStructures writeLogFile preStripScriptWorkspace preStripScriptErrors logFileName logReferencesToClasses stepsView stripSubclassResponsibility'
+	classVariableNames: 'SaveImageOnDeploy'
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+"Loose Methods"!
+
+!BasicImageStripper methodsFor!
+
+getEvents
+	"Private - Answer the EventsCollection belonging to the receiver, or nil if the receiver
+	has no events registered for it"
+
+	^events!
+
+postCopy
+	"Apply any final flourish to the copy that may be required in order to ensure that the copy
+	does not share any state with the original. Answer the receiver."
+
+	events := nil.
+	^self!
+
+setEvents: anEventsCollectionOrNil
+	"Private - Set the EventsCollection of the receiver to be anEventsCollectionOrNil.
+	Answer the receiver."
+
+	events := anEventsCollectionOrNil! !
+
+!BasicImageStripper categoriesForMethods!
+getEvents!events!private! !
+postCopy!copying!public! !
+setEvents:!events!private! !
+!
+
+!ImageStripper methodsFor!
+
+canDeploy
+	"Answer true if the receiver is currently in a state where it can be deployed."
+
+	^(self imageFileName ifNil: [false] ifNotNil: [:name | name notEmpty]) and: [true]!
+
+compileExternalStructures: aBoolean
+	"Set the compile ExternalStructures option of the stripping process to aBoolean"
+
+	flags := flags mask: CompileStructsMask set: aBoolean!
+
+defaultDpiAwareness
+	"Answer the default DPI awareness for deployed applications. Note that for pre-existing instances of ImageStripper in legacy applications, the unaware mode is maintained, i.e. this default is only used in new instances."
+
+	^DpiAwareness perMonitor!
+
+defaultSessionManagerClass
+	"Answer the default class of SessionManager to be installed into the 
+	deployed image."
+
+	^RuntimeSessionManager!
+
+deploy
+	self canDeploy ifFalse: [self error: 'Deployment configuration incomplete'].
+	SessionManager inputState queueDeferredAction: (MessageSend receiver: self selector: #stripAndSaveWithProgress) !
+
+dpiAwareness
+	^DpiAwareness fromHandle: self dpiAwarenessContext!
+
+dpiAwareness: aDpiAwareness
+	dpiAwarenessContext := aDpiAwareness handle!
+
+editCustomOptions
+	"Open a <PublishedAspectInspector> on the version resource."
+
+	| inspector |
+	inspector := (Smalltalk at: #PublishedAspectInspector) shellOn: self.
+	inspector topShell caption: self class name , ' Properties'!
+
+ignoreViewReferences: aBoolean
+	"Set whether view resources should NOT be scanned for references to other
+	view resources."
+
+	flags := flags mask: IgnoreViewReferencesMask set: aBoolean!
+
+imageFileName: aString
+	"Set the name of the file to which the stripped image will be saved. The path is kept relative
+	to the folder of the current image."
+
+	imageFileName := FileLocator imageRelative relativePathTo: aString.
+	imageFileName notEmpty 
+		ifTrue: [imageFileName := File default: imageFileName extension: self imageFileExtension]!
+
+initialize
+	"Private - Initialize the receiver"
+
+	self
+		imageFileName: '';
+		runtimeSessionManagerClass: self defaultSessionManagerClass.
+	flags := self class defaultOptions.
+	dpiAwarenessContext := DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2!
+
+isUnattended: aBoolean 
+	"Controls whether or not any prompts for user input will be displayed during the deployment,
+	e.g. the final success message box. By default this is disabled (i.e. attended deploiyment)."
+
+	flags := flags mask: UnattendedMask set: aBoolean!
+
+logReferencesToClasses: aBoolean
+	"Set whether the remaining classes log should include references to those classes for	
+	debugging purposes."
+
+	flags := flags mask: LogReferencesMask set: aBoolean
+!
+
+preserveAspectSetters: aBoolean
+	"Sets the preserve aspect setters option of the receiver to aBoolean.
+	See comment in #preserveAspectSetters"
+
+	flags := flags mask: PreserveAspectsMask set: aBoolean!
+
+preStripScript: aString 
+	"Set the pre-image stripping script which allows for custom image stripping actions."
+
+	preStripScript := aString notEmpty ifTrue: [aString]!
+
+queryCommand: query 
+	"Private - Enter details about a potential command for the receiver 
+	into the <CommandQuery>, query."
+
+	(query canPerformAgainst: self) ifTrue: [query isEnabled: true].
+	^false	"There was no specific enablement of the command at this level"!
+
+retainInstVarNames: aBoolean
+	"Set the retain Retain Instance Variable Names option of the stripping process to aBoolean"
+
+	flags := flags mask: RetainInstVarNamesMask set: aBoolean!
+
+rootPackage: aPackageOrNil 
+	"Sets the root package associated with the receiver."
+
+	| sessionManager |
+	rootPackageName := aPackageOrNil notNil ifTrue: [aPackageOrNil name].
+	aPackageOrNil notNil ifFalse: [^self].
+	sessionManager := aPackageOrNil classes 
+				detect: [:each | each includesBehavior: SessionManager]
+				ifNone: [].
+	sessionManager notNil ifTrue: [self runtimeSessionManagerClass: sessionManager]!
+
+runtimeSessionManagerClass: aSessionManagerClass 
+	"Set the class of runtime session manager that the receiver will install into a stripped image"
+
+	aSessionManagerClass asSessionManagerClass isRuntime 
+		ifFalse: [^self error: aSessionManagerClass name , ' is not a runtime session manager'].
+	runtimeSessionManagerClass := aSessionManagerClass!
+
+snapshotType: anInteger
+	(anInteger between: -1 and: 9) 
+		ifFalse: [self error: 'snapshotType out of range (-1..9)'].
+	snapshotType := anInteger!
+
+stripClassBuilder: aBoolean
+	"Set the strip class builder option of the stripping process to aBoolean."
+
+	flags := flags mask: StripClassBuilderMask set: aBoolean!
+
+stripClassGuids: aBoolean
+	"Set whether the class GUIDs should be nulled at the end of the stripping process.
+	This is appropriate unless the application makes use of these to uniquely identify classes.
+	Note that guids of COMInterface's subclasses will not be nulled, as these are in fact the
+	IIDs of the corresponding interfaces."
+
+	flags := flags mask: ClearGuidsMask set: aBoolean!
+
+stripClassInfo: aBoolean
+	"Set the strip class info option of the stripping process to aBoolean"
+
+	flags := flags mask: StripClassInfoMask set: aBoolean!
+
+stripDeprecatedMethods: aBoolean
+	"Sets the option to remove deprecated methods during the 
+	receiver's stripping process."
+
+	flags := flags mask: StripDeprecatedMask set: aBoolean
+!
+
+stripDuplicateBytecodes: aBoolean
+	"Set the bytecode folding option of the stripping process to aBoolean."
+
+	flags := flags mask: FoldBytecodesMask set: aBoolean!
+
+stripDuplicateStrings: aBoolean
+	"Set the fold duplicate strings option of the stripping process to aBoolean"
+
+	flags := flags mask: FoldStringsMask set: aBoolean!
+
+stripRedundantClasses: aBoolean
+	"Sets the option to remove redundant classes during the receiver's stripping process
+	to aBoolean. Note that setting this to true will significantly increase the time take to 
+	strip an image"
+
+	flags := flags mask: StripClassesMask set: aBoolean!
+
+stripRedundantMethods: aBoolean
+	"Sets the option to remove redundant methods during the receiver's stripping process
+	to aBoolean. Note that setting this to true significantly increases the time take to 
+	strip an image"
+
+	flags := flags mask: StripMethodsMask set: aBoolean!
+
+stripRedundantPackages: aBoolean
+	"Sets the option to remove redundant packages during the receiver's stripping process
+	to aBoolean."
+
+	flags := flags mask: StripPackagesMask set: aBoolean
+!
+
+stripRedundantResources: aBoolean
+	"Sets the option to remove redundant resources during the receiver's stripping process
+	to aBoolean."
+
+	flags := flags mask: StripResourcesMask set: aBoolean
+!
+
+stripShouldNotImplement: aBoolean
+	"Sets the option to remove 'self shouldNotImplement' methods during the 
+	receiver's stripping process."
+
+	flags := flags mask: StripShouldNotImplMask set: aBoolean
+!
+
+stripSubclassResponsibility: aBoolean 
+	"Set/reset the option to remove those methods which consist of a 'self
+	subclassResponsibility' error report, depending on the <Boolean> argument. It should be safe
+	to remove such methods in a properly tested application, since they are intended as an
+	indication of a logic error for the developer."
+
+	flags := flags mask: RetainSubclassRespMask set: aBoolean not!
+
+writeLogFile: aBoolean
+	"Sets the option to write a log file during the receiver's stripping process
+	to aBoolean."
+
+	flags := flags mask: WriteLogMask set: aBoolean! !
+
+!ImageStripper categoriesForMethods!
+canDeploy!public!testing! !
+compileExternalStructures:!accessing!public! !
+defaultDpiAwareness!accessing!public! !
+defaultSessionManagerClass!accessing!public! !
+deploy!operations!public! !
+dpiAwareness!accessing!private! !
+dpiAwareness:!accessing!public! !
+editCustomOptions!accessing!public! !
+ignoreViewReferences:!accessing!public! !
+imageFileName:!accessing!public! !
+initialize!initializing!private! !
+isUnattended:!accessing!public! !
+logReferencesToClasses:!accessing!public! !
+preserveAspectSetters:!accessing!public! !
+preStripScript:!accessing!public! !
+queryCommand:!commands!private! !
+retainInstVarNames:!accessing!public! !
+rootPackage:!accessing!public! !
+runtimeSessionManagerClass:!accessing!public! !
+snapshotType:!accessing!public! !
+stripClassBuilder:!accessing!public! !
+stripClassGuids:!accessing!public! !
+stripClassInfo:!accessing!public! !
+stripDeprecatedMethods:!accessing!public! !
+stripDuplicateBytecodes:!accessing!public! !
+stripDuplicateStrings:!accessing!public! !
+stripRedundantClasses:!accessing!public! !
+stripRedundantMethods:!accessing!public! !
+stripRedundantPackages:!accessing!public! !
+stripRedundantResources:!accessing!public! !
+stripShouldNotImplement:!accessing!public! !
+stripSubclassResponsibility:!accessing!public! !
+writeLogFile:!accessing!public! !
+!
+
+!ImageStripper class methodsFor!
+
+for: aPackage
+	"Answers an instance of the receiver suitable for stripping aPackage"
+
+	^self new rootPackage: aPackage!
+
+publishedAspectsOfInstances
+	"Answer a <LookupTable> of the <Aspect>s published by instances of the receiver."
+
+	| aspects |
+	aspects := super publishedAspectsOfInstances.
+	#(#stripClassGuids #stripDuplicateStrings #preserveAspectSetters #retainInstVarNames #stripRedundantClasses #stripClassInfo #stripClassBuilder #stripRedundantMethods #stripDeprecatedMethods #stripShouldNotImplement #stripSubclassResponsibility #stripRedundantResources #stripRedundantPackages #compileExternalStructures #writeLogFile #stripDuplicateBytecodes #logReferencesToClasses #isUnattended)
+		do: [:each | aspects add: (Aspect boolean: each)].
+	aspects
+		add: (Aspect choice: #runtimeSessionManagerClass
+					from: (SessionManager allSubclasses select: [:e | e isRuntime]));
+		add: ((Aspect fileSave: #imageFileName)
+					isNullable: false;
+					yourself);
+		add: (Aspect multilineString: #preStripScript);
+		add: (Aspect choice: #dpiAwareness
+					from: {DpiAwareness perMonitor. DpiAwareness system. DpiAwareness gdiScaled. DpiAwareness unaware});
+		yourself.
+	^aspects!
+
+stbConvertFrom: anSTBClassFormat
+	"Convert from previous version. 
+		1: Added a retainPachydermInfo instance var (removed in v3).
+		2: Added a rootClasses instance var and the events instance var in model.
+		3: Consolidates all flags into one integer flags variable.
+		4: A flag added that is no longer used
+		5: supersentMessages and spare inst vars added
+		6: runFlags added and spare inst vars added
+		7: Saves an image file rather than an executable, so the executable's name, stub file and
+		version resource, and the flags for it, are no longer used"
+
+	^
+	[:data | 
+	| newInstance ver |
+	newInstance := self basicNew.
+	ver := anSTBClassFormat version.
+	ver < 2 
+		ifTrue: [1 to: data size do: [:i | newInstance instVarAt: i + 1 put: (data at: i)]]
+		ifFalse: [1 to: data size do: [:i | newInstance instVarAt: i put: (data at: i)]].
+	ver < 3 
+		ifTrue: 
+			["Former stripRedundantClasses boolean slot now used for flags variable to hold all booleans"
+			| stripClasses base var flags |
+			var := ImageStripper indexOfInstVar: 'flags'.
+			stripClasses := newInstance instVarAt: var.
+
+			"Initialize flags"
+			flags := self defaultOptions | StripPackagesMask.
+			stripClasses ifTrue: [flags := flags | StripClassesMask].
+			newInstance instVarAt: var put: flags.
+
+			"Convert former boolean vars to individual bits in the flags variable."
+			base := self superclass instSize.
+			#(5 6 7 8 9 10 13) 
+				with: #(#stripRedundantMethods: #preserveAspectSetters: #stripDuplicateStrings: #compileExternalStructures: #writeLogFile: #stripClassInfo: #retainInstVarNames:)
+				do: 
+					[:i :setter | 
+					newInstance perform: setter with: (newInstance instVarAt: i + base).
+					newInstance instVarAt: i + base put: nil]].
+	ver < 7 
+		ifTrue: 
+			[| nameIndex flagsIndex |
+			nameIndex := ImageStripper indexOfInstVar: 'imageFileName'.
+			(newInstance instVarAt: nameIndex) ifNotNil: 
+					[:name | 
+					name notEmpty 
+						ifTrue: [newInstance instVarAt: nameIndex put: (File path: name extension: newInstance imageFileExtension)]].
+			flagsIndex := ImageStripper indexOfInstVar: 'flags'.
+			newInstance instVarAt: flagsIndex put: ((newInstance instVarAt: flagsIndex) maskClear: 16r2300000).
+			#('_unused7' '_unused9') 
+				do: [:each | newInstance instVarAt: (ImageStripper indexOfInstVar: each) put: nil]].
+	newInstance]!
+
+stbVersion
+	"Answer the current binary filer version number for instances of the receiver."
+
+	^7! !
+
+!ImageStripper class categoriesForMethods!
+for:!instance creation!public! !
+publishedAspectsOfInstances!development!public! !
+stbConvertFrom:!binary filing!development!public! !
+stbVersion!binary filing!development!public! !
+!
+
+!Package methodsFor!
+
+hasImageStripper
+	^imageStripperBytes notNil and: [self imageStripper notNil]!
+
+imageStripper
+	"Answer an image stripper for the receiver, or nil ImageStripper class is not present.
+	Since we have to be able to load the receiver into images that do no necessarily have the 
+	ImageStripper class installed, we hold the stripper as a binary filed out ByteArray in imageStripperBytes.
+	We reconstitute this here."
+
+	^self rehydrateImageStripper: ImageStripper!
+
+rehydrateImageStripper: stripperClass 
+	| stripper |
+	stripper := imageStripperBytes notNil ifTrue: [Object fromBinaryStoreBytes: imageStripperBytes].
+	stripper isNil 
+		ifTrue: 
+			[stripper := (stripperClass new)
+						rootPackage: self;
+						stripRedundantClasses: true;
+						yourself]
+		ifFalse: 
+			["If the package has been renamed the STB'd image stripper might lose its root package"
+			stripper rootPackage isNil ifTrue: [stripper rootPackage: self]].
+	^stripper! !
+
+!Package categoriesForMethods!
+hasImageStripper!private!testing! !
+imageStripper!accessing!public! !
+rehydrateImageStripper:!accessing!private! !
+!
+
+!PackageSelector methodsFor!
+
+deploy
+	"Open a new Application Deployment Wizard on the image stripper of the current package."
+
+	ApplicationDeploymentWizard showModalOn: (self singlePackage aspectValue: #imageStripper).
+! !
+
+!PackageSelector categoriesForMethods!
+deploy!commands!public! !
+!
+
+!VersionResource class methodsFor!
+
+publishedAspectsOfInstances
+	"Answer a <LookupTable> of the <Aspect>s published by instances of the receiver."
+
+	^(super publishedAspectsOfInstances)
+		add: (Aspect string: #fileVersion);
+		add: (Aspect string: #productVersion);
+		add: (Aspect name: #stringTables);
+		add: (Aspect name: #translations);
+		yourself! !
+
+!VersionResource class categoriesForMethods!
+publishedAspectsOfInstances!constants!development!public! !
+!
+
+!VS_VERSION_INFO_HEADER methodsFor!
+
+printOn: target
+	target
+		basicPrint: self;
+		nextPut: $(;
+		nextPutAll: self key;
+		nextPutAll: ', wLength = '; print: self wLength;
+		nextPutAll: ', wValueLength='; print: self wValueLength;
+		nextPutAll: ', wType='; print: self wType;
+		nextPut: $)
+	! !
+
+!VS_VERSION_INFO_HEADER categoriesForMethods!
+printOn:!printing!public! !
+!
+
+"End of package definition"!
+

@@ -1,0 +1,69 @@
+; Vm.def: every function and variable that Dolphin.exe exports. The image calls them as an external library (VMLibrary,
+; CompilerLibrary, whose handle is the module containing the VM) or looks up their addresses (WndProc, GenericCallback,
+; VTable, ...), so the exported names (left of the =) must not change.
+;
+; Each export names the symbol it exports explicitly, so that the linker never has to match a bare name to a C++
+; function: either a plain name, which is a C function or variable of that name, or name=symbol, with the name of a C
+; function of another name or the decorated name of a C++ function. (On x64 C names aren't decorated.) A change to a
+; C++ function's signature then fails the link, and the decorated name has to be updated (it is in the map file,
+; src\obj\Dolphin\<configuration>\Dolphin.map).
+;
+; One more export isn't listed here, because its own source file exports it: in the Debug VM only, _ExecutionTrace@4
+; (Interpreter\ExecutionTrace.cpp, with a linker /EXPORT pragma), which sets the level of the interpreter's execution
+; trace.
+
+EXPORTS
+
+; The image's helpers and forwards to the VM (Api\ImageExports.cpp)
+AnswerDWORD
+AnswerQWORD
+MakeQWORD
+AnswerDQWORD
+argc
+wargv
+StdIn
+StdOut
+StdErr
+_snprintf_s
+HashBytes
+IsUserBreakRequested
+Dump
+DebugDump=DebugDumpMessage
+RegisterAsEventSource
+
+; The compiler's entry points (Api\CompilerExports.cpp)
+CompileForClass=PrimCompileForClass
+CompileForEval=PrimCompileForEval
+
+; The VM's own entry points and data, whose addresses the image uses: they can't be forwarded
+; Window and dialog procedures of the image's windows (Interpreter\CallIn.cpp, Interpreter\WindowBridge.cpp)
+WndProc=?WndProc@CallIn@@SA_JPEAUHWND__@@I_K_J@Z
+DlgProc=?DialogProc@WindowBridge@@SA_JPEAUHWND__@@I_K_J@Z
+; The entry point of the image's callback thunks (ExternalCallback, Interpreter\CallIn.cpp), and the vtable of all
+; Smalltalk COM objects, which CallIn fills in (Api\ImageExports.cpp)
+GenericCallback=CallInGenericEntry
+VTable=Vtable DATA
+; The CRT invalid parameter handler the VM installs, which VMTest compares with the installed one
+; (Diagnostics\FaultHandler.cpp)
+invalidParameterHandler=?InvalidParameterHandler@FaultHandler@@SAXPEB_W00I_K@Z
+; The ANSI code page and the replacement character the VM's string conversions use, which CharacterMaps publishes
+; (Api\ImageExports.cpp)
+AnsiCodePage DATA
+UnicodeDefaultChar DATA
+
+; ActiveX control hosting (COM\ActiveXHost.cpp)
+AxWinTerm=?AxWinTerm@@YAHXZ
+AtlAxWinInit=?AxWinInit@@YAHXZ
+
+; ICU's character properties, for the image's Character class: forwarded to
+; Windows' icu.dll, which Windows loads when the image first looks one up, so
+; the VM itself doesn't import ICU
+u_charType=icu.u_charType
+u_getUnicodeVersion=icu.u_getUnicodeVersion
+u_hasBinaryProperty=icu.u_hasBinaryProperty
+u_isalpha=icu.u_isalpha
+u_iscntrl=icu.u_iscntrl
+u_ispunct=icu.u_ispunct
+u_isgraph=icu.u_isgraph
+u_tolower=icu.u_tolower
+u_toupper=icu.u_toupper

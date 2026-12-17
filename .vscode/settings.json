@@ -1,0 +1,13 @@
+{
+	"C_Cpp.clang_format_style": "file",
+	"[cpp]": {
+		"editor.defaultFormatter": "ms-vscode.cpptools"
+	},
+	"[c]": {
+		"editor.defaultFormatter": "ms-vscode.cpptools"
+	},
+	"files.exclude": {
+		"src/obj": true,
+		".vs": true
+	}
+}

@@ -1,0 +1,239 @@
+﻿| package |
+package := Package name: 'IDB Profiler'.
+package paxVersion: 1;
+	basicComment: 'Sampling Stack Profiler
+Version 6a - May 2005
+For Version 6 of Dolphin Smalltalk
+
+(C) 2005 Ian Bartholomew
+ian@idb.me.uk
+Public Domain Freeware
+'.
+
+package basicPackageVersion: '6a'.
+
+package basicScriptAt: #preuninstall put: 'Profiler reset.
+ProfilerSampleSetManager reset'.
+
+package classNames
+	add: #ProfileBrowser;
+	add: #Profiler;
+	add: #ProfilerClassListPresenter;
+	add: #ProfilerFrame;
+	add: #ProfilerListItem;
+	add: #ProfilerListsPresenter;
+	add: #ProfilerPresenter;
+	add: #ProfilerSample;
+	add: #ProfilerSampleSet;
+	add: #ProfilerSampleSetManager;
+	add: #ProfilerSamplesPresenter;
+	add: #ProfilerSelectorListPresenter;
+	add: #ProfilerSetupDialog;
+	add: #ProfilerTallyTreePresenter;
+	add: #ProfilerTimeTreePresenter;
+	add: #ProfilerTreeNode;
+	add: #ProfilerTreesPresenter;
+	yourself.
+
+package methodNames
+	add: #ClassDescription -> #profilerIconIndex;
+	add: #CompiledMethod -> #profilerIconIndex;
+	add: #Number -> #asPercentageOf:;
+	add: #Process -> #stackDepthFrom:;
+	yourself.
+
+package binaryGlobalNames: (Set new
+	yourself).
+
+package globalAliases: (Set new
+	yourself).
+
+package setPrerequisites: #(
+	'..\..\Dolphin\IDE\Base\Development System'
+	'..\..\Dolphin\Base\Dolphin'
+	'..\..\Dolphin\MVP\Base\Dolphin Basic Geometry'
+	'..\..\Dolphin\MVP\Presenters\Boolean\Dolphin Boolean Presenter'
+	'..\..\Dolphin\MVP\Views\Cards\Dolphin Card Containers'
+	'..\..\Dolphin\MVP\Views\Common Controls\Dolphin Common Controls'
+	'..\..\Dolphin\MVP\Views\Control Bars\Dolphin Control Bars'
+	'..\..\Dolphin\MVP\Models\List\Dolphin List Models'
+	'..\..\Dolphin\MVP\Presenters\List\Dolphin List Presenter'
+	'..\..\Dolphin\Base\Dolphin Message Box'
+	'..\..\Dolphin\MVP\Base\Dolphin MVP Base'
+	'..\..\Dolphin\MVP\Presenters\Number\Dolphin Number Presenter'
+	'..\..\Dolphin\MVP\Dialogs\Progress\Dolphin Progress Dialog'
+	'..\..\Dolphin\MVP\Views\Scintilla\Dolphin Scintilla View'
+	'..\..\Dolphin\MVP\Views\Scrollbars\Dolphin Scrollbars'
+	'..\..\Dolphin\MVP\Presenters\Text\Dolphin Text Presenter'
+	'..\..\Dolphin\MVP\Icons\Dolphin Text Tile Icons'
+	'..\..\Dolphin\MVP\Models\Tree\Dolphin Tree Models'
+	'..\..\Dolphin\MVP\Presenters\Tree\Dolphin Tree Presenter'
+	'..\..\Dolphin\MVP\Type Converters\Dolphin Type Converters'
+	'..\..\Dolphin\MVP\Models\Value\Dolphin Value Models'
+	'IDB Common').
+
+package!
+
+"Class Definitions"!
+
+Object subclass: #Profiler
+	instanceVariableNames: 'samplingInterval isSampling'
+	classVariableNames: 'Default'
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+Object subclass: #ProfilerFrame
+	instanceVariableNames: 'compiledCode receiverClass ip isBlock'
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+Object subclass: #ProfilerListItem
+	instanceVariableNames: 'object tallyAll tallyActive timeAll timeActive'
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+Object subclass: #ProfilerSample
+	instanceVariableNames: 'root leaf elapsedTime'
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+Object subclass: #ProfilerSampleSet
+	instanceVariableNames: 'name root isActive samples samplingCount samplingTimeStamp samplesElapsedTime samplesClasses samplesSelectors'
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+Object subclass: #ProfilerSampleSetManager
+	instanceVariableNames: 'sampleSets'
+	classVariableNames: 'Default'
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+Presenter subclass: #ProfilerPresenter
+	instanceVariableNames: 'percentageFilter dolphinFilter selectorFilter'
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+Presenter subclass: #ProfilerSamplesPresenter
+	instanceVariableNames: 'selectorFilter filterTarget index frame'
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ProfilerPresenter subclass: #ProfilerListsPresenter
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ProfilerPresenter subclass: #ProfilerTreesPresenter
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ProfilerListsPresenter subclass: #ProfilerClassListPresenter
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ProfilerListsPresenter subclass: #ProfilerSelectorListPresenter
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ProfilerTreesPresenter subclass: #ProfilerTallyTreePresenter
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ProfilerTreesPresenter subclass: #ProfilerTimeTreePresenter
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+Dialog subclass: #ProfilerSetupDialog
+	instanceVariableNames: ''
+	classVariableNames: 'IsCollect IsOn ProfiledBlock ProfiledText ProfilingInterval SampleSetName SamplingInterval'
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+IdbToolShell subclass: #ProfileBrowser
+	instanceVariableNames: 'filterPercentSymbol filterDolphin filterSelector'
+	classVariableNames: 'ShowCounts'
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+TreeNode subclass: #ProfilerTreeNode
+	instanceVariableNames: 'tally time classes selectors'
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+"Loose Methods"!
+
+!ClassDescription methodsFor!
+
+profilerIconIndex
+	"Answer the icon idex for the receiver"
+
+	#idbAdded.
+	^self icon imageIndex! !
+
+!ClassDescription categoriesForMethods!
+profilerIconIndex!accessing!idb goodies!public! !
+!
+
+!CompiledMethod methodsFor!
+
+profilerIconIndex
+	"Answer the icon idex for the receiver's class"
+
+	#idbAdded.
+	^self methodClass icon imageIndex! !
+
+!CompiledMethod categoriesForMethods!
+profilerIconIndex!accessing!idb goodies!public! !
+!
+
+!Number methodsFor!
+
+asPercentageOf: aNumber 
+	"Answer the receiver as a percentage"
+
+	#idbAdded.
+	^(self / aNumber * 100.0) rounded! !
+
+!Number categoriesForMethods!
+asPercentageOf:!converting!idb goodies!public! !
+!
+
+!Process methodsFor!
+
+stackDepthFrom: aStackFrame
+	"Answer the number of frames on the stack below aStackFrame inclusive."
+
+	| count i |
+	i := aStackFrame asInteger.
+	count := 0.
+	[i notNil and: [(self at: i + StackFrame.MethodOffset) selector notNil]] whileTrue: 
+			[| sender |
+			sender := self at: i + StackFrame.ReturnOffset.
+			i := sender == 0 ifFalse: [sender].
+			count := count + 1].
+	^count! !
+
+!Process categoriesForMethods!
+stackDepthFrom:!accessing!idb goodies!public! !
+!
+
+"End of package definition"!
+

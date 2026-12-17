@@ -1,0 +1,41 @@
+﻿| package |
+package := Package name: 'Dolphin Collection Arithmetic'.
+package paxVersion: 1;
+	preDeclareClassesOnLoad: false;
+	basicComment: ''.
+
+package methodNames
+	add: #Collection -> #max;
+	add: #Collection -> #sum;
+	yourself.
+
+package binaryGlobalNames: (Set new
+	yourself).
+
+package globalAliases: (Set new
+	yourself).
+
+package setPrerequisites: #(
+	'Dolphin').
+
+package!
+
+"Loose Methods"!
+
+!Collection methodsFor!
+
+max
+	^ self inject: self anyOne into: [:max :each | max max: each]!
+
+sum
+	| sample |
+	sample :=self anyOne.
+	^(self inject: sample into: [:sum :each | sum + each]) - sample! !
+
+!Collection categoriesForMethods!
+max!arithmetic!public! !
+sum!arithmetic!public! !
+!
+
+"End of package definition"!
+

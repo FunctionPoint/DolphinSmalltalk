@@ -1,0 +1,128 @@
+﻿| package |
+package := Package name: 'OLE Picture'.
+package paxVersion: 1;
+	preDeclareClassesOnLoad: false;
+	basicComment: 'Dolphin Smalltalk OLE Picture component. 
+Copyright (c) Object Arts Ltd 2000-2002.
+
+This package wraps the OLE StdPicture object, a COM image object that was once useful for its ability to load and paint images of most types including JPEGS, PNGs, BMPs, etc. However, StdPicture does not play well with high DPI, so it is recommended that GDI+ images be used instead as these can also be loaded from jpegs, pngs, etc.
+
+In consideration of its limitations, this package is no longer used by nor loaded in the standard image.'.
+
+package basicPackageVersion: '6.2'.
+
+package classNames
+	add: #IPicture;
+	add: #IPictureDisp;
+	add: #OLEPicture;
+	add: #PICTDESC;
+	yourself.
+
+package methodNames
+	add: #OLEAutLibrary -> #oleCreatePictureIndirect:riid:fOwn:ppvObj:;
+	add: #OLEAutLibrary -> #oleLoadPicture:lSize:fRunmode:riid:ppvObj:;
+	add: #OLEAutLibrary -> #oleLoadPicturePath:punkCaller:dwReserved:clrReserved:riid:ppvRet:;
+	yourself.
+
+package binaryGlobalNames: (Set new
+	yourself).
+
+package globalAliases: (Set new
+	yourself).
+
+package setPrerequisites: #(
+	'..\..\Automation\ActiveX Automation'
+	'..\..\..\Base\Dolphin'
+	'..\..\..\MVP\Base\Dolphin Basic Geometry'
+	'..\..\..\MVP\Base\Dolphin MVP Base'
+	'..\..\COM\OLE COM'
+	'..\..\Structured Storage\OLE Structured Storage').
+
+package!
+
+"Class Definitions"!
+
+IUnknown subclass: #IPicture
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+IDispatch subclass: #IPictureDisp
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+OLEStructure subclass: #PICTDESC
+	instanceVariableNames: ''
+	classVariableNames: '_OffsetOf_dw1 _OffsetOf_dw2 _OffsetOf_dwSize _OffsetOf_handle _OffsetOf_picType'
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+Image subclass: #OLEPicture
+	instanceVariableNames: 'picture extent hmExtent'
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+"Loose Methods"!
+
+!OLEAutLibrary methodsFor!
+
+oleCreatePictureIndirect: pDesc riid: riid fOwn: fOwn ppvObj: ppvObj
+	"Create an OLE Picture object wrapping the bitmap/icon/metafile described by
+	the <PICTDESC>, pDesc. The graphics object will be released when the picture
+	is destroyed (i.e. on its final release) if the fOwn <boolean> is true. 
+
+		STDAPI OleCreatePictureIndirect(
+			PICTDESC* pFontDesc,
+			REFIID riid,
+			BOOL fOwn,
+			VOID** ppvObj);
+ 	"
+
+	<stdcall: hresult OleCreatePictureIndirect PICTDESC* guid* bool void**>
+	^self invalidCall: _failureCode!
+
+oleLoadPicture: pStream lSize: lSize fRunmode: fRunmode riid: riid ppvObj: ppvObj
+	"Load an OLE picture object from an IStream.
+
+		STDAPI OleLoadPicture(
+			IStream * pStream,
+			LONG lSize,
+			BOOL fRunmode,
+			REFIID riid,
+			VOID** ppvObj 
+		); 
+		"
+
+	"Avoid creating dependency on structured storage package by declaring stream as void*"
+
+	<stdcall: hresult OleLoadPicture void* sdword bool guid* void**>
+	^self invalidCall: _failureCode!
+
+oleLoadPicturePath: szURLOrPath punkCaller: punk dwReserved: dw clrReserved: clr riid: iid ppvRet: ppv
+	"Loads an OLE picture (StdPicture) object from a file. Only mentioned in the doc's, but 
+	included in olectl.h head file. Can load jpeg/gif/bmp/wmf/etc from a file or URL.
+
+		WINOLECTLAPI OleLoadPicturePath(
+			LPOLESTR  szURLorPath,
+			LPUNKNOWN punkCaller,
+			DWORD     dwReserved,
+			OLE_COLOR clrReserved,
+			REFIID    riid,
+			LPVOID *  ppvRet );
+	"
+
+	<stdcall: hresult OleLoadPicturePath lpwstr IUnknown* dword sdword guid* void**>
+	^self invalidCall: _failureCode! !
+
+!OLEAutLibrary categoriesForMethods!
+oleCreatePictureIndirect:riid:fOwn:ppvObj:!OLE Functions-OLE!public! !
+oleLoadPicture:lSize:fRunmode:riid:ppvObj:!OLE Functions-OLE!public! !
+oleLoadPicturePath:punkCaller:dwReserved:clrReserved:riid:ppvRet:!OLE Functions-OLE!public! !
+!
+
+"End of package definition"!
+

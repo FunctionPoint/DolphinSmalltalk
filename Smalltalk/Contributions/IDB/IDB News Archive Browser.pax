@@ -1,0 +1,72 @@
+| package |
+package := Package name: 'IDB News Archive Browser'.
+package paxVersion: 1;
+	basicComment: 'NewsArchive Browser
+Version 6a - May 2005
+For Version 6 of Dolphin Smalltalk
+
+(C) 2005 Ian Bartholomew
+ian@idb.me.uk
+Public Domain Freeware
+'.
+
+package basicPackageVersion: '6a'.
+
+
+package classNames
+	add: #NewsArchive;
+	add: #NewsArchiveArticle;
+	add: #NewsArchiveBrowser;
+	yourself.
+
+package binaryGlobalNames: (Set new
+	yourself).
+
+package globalAliases: (Set new
+	yourself).
+
+package setPrerequisites: (IdentitySet new
+	add: '..\..\Dolphin\IDE\Base\Development System';
+	add: '..\..\Dolphin\Base\Dolphin';
+	add: '..\..\Dolphin\MVP\Views\Common Controls\Dolphin Common Controls';
+	add: '..\..\Dolphin\MVP\Views\Control Bars\Dolphin Control Bars';
+	add: '..\..\Dolphin\MVP\Models\List\Dolphin List Models';
+	add: '..\..\Dolphin\MVP\Presenters\List\Dolphin List Presenter';
+	add: '..\..\Dolphin\MVP\Base\Dolphin MVP Base';
+	add: '..\..\Dolphin\MVP\Presenters\Number\Dolphin Number Presenter';
+	add: '..\..\Dolphin\MVP\Dialogs\Progress\Dolphin Progress Dialog';
+	add: '..\..\Dolphin\MVP\Presenters\Prompters\Dolphin Prompter';
+	add: '..\..\Dolphin\MVP\Views\Scintilla\Dolphin Scintilla View';
+	add: '..\..\Dolphin\MVP\Presenters\Text\Dolphin Text Presenter';
+	add: '..\..\Dolphin\MVP\Type Converters\Dolphin Type Converters';
+	add: '..\..\Dolphin\MVP\Models\Value\Dolphin Value Models';
+	add: 'IDB Common';
+	yourself).
+
+package!
+
+"Class Definitions"!
+
+Object subclass: #NewsArchive
+	instanceVariableNames: 'articles'
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+Object subclass: #NewsArchiveArticle
+	instanceVariableNames: 'raw from sent subject text conversation isSelected'
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+IdbToolShell subclass: #NewsArchiveBrowser
+	instanceVariableNames: 'list text status percentageLoaded'
+	classVariableNames: 'ArchiveFolder TextFont'
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+"Global Aliases"!
+
+
+"Loose Methods"!
+
+"End of package definition"!
+

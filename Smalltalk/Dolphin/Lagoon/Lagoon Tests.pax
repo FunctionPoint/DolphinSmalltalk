@@ -1,0 +1,79 @@
+﻿| package |
+package := Package name: 'Lagoon Tests'.
+package paxVersion: 1;
+	preDeclareClassesOnLoad: false;
+	basicComment: ''.
+
+package classNames
+	add: #LagoonTests;
+	add: #PackageClosureTests;
+	yourself.
+
+package methodNames
+	add: #ImageStripper -> #initializeForTests;
+	add: 'ImageStripper class' -> #newForTests;
+	yourself.
+
+package binaryGlobalNames: (Set new
+	yourself).
+
+package globalAliases: (Set new
+	yourself).
+
+package setPrerequisites: #(
+	'Application Deployment Kit'
+	'..\Base\Dolphin'
+	'..\Base\Tests\Dolphin Base Tests'
+	'..\..\Samples\Database\DumpTable\DumpTable'
+	'..\..\Samples\MVP\Etch-a-Sketch\Etch-a-Sketch'
+	'..\..\Samples\MVP\Hello World\Hello World'
+	'..\..\Samples\Console\Hello World\Hello World (Console)'
+	'Lagoon Image Stripper'
+	'..\..\Samples\MVP\Notepad\Notepad'
+	'..\..\Contributions\Refactory\Refactoring Browser\Environments\RBEnvironments'
+	'..\..\Samples\MVP\RegEdit\RegEdit'
+	'..\..\Samples\ActiveX\Web Browser\Simple Web Browser').
+
+package!
+
+"Class Definitions"!
+
+DolphinTest subclass: #LagoonTests
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+DolphinTest subclass: #PackageClosureTests
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+"Loose Methods"!
+
+!ImageStripper methodsFor!
+
+initializeForTests
+
+	notifier := DeafObject.Current.
+	logStream := WriteStream on: (String new: 256).
+	elementStack := OrderedCollection new.
+	potentialAspectGetters := IdentitySet new! !
+
+!ImageStripper categoriesForMethods!
+initializeForTests!initializing!public! !
+!
+
+!ImageStripper class methodsFor!
+
+newForTests
+
+	^self new initializeForTests! !
+
+!ImageStripper class categoriesForMethods!
+newForTests!instance creation!public! !
+!
+
+"End of package definition"!
+

@@ -1,0 +1,68 @@
+﻿"Filed out from Dolphin Smalltalk"!
+
+DolphinTest subclass: #InternetAddressTest
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+InternetAddressTest guid: ( GUID fromString: '{3d606958-5c0e-4788-a978-70bf30cf372d}' )!
+
+InternetAddressTest comment: ''!
+
+!InternetAddressTest categoriesForClass!Unclassified! !
+
+!InternetAddressTest methodsFor!
+
+testAllForHost
+	| addresses |
+	self skipUnless: [ self isOnline ].
+
+	"dns.google has two fixed and well-known IP addresses"
+	addresses := InternetAddress allForHost: 'dns.google.com'.
+	self assert: addresses size equals: 2.
+	self assert: ( addresses collect: [ :each | each ipAddress ] ) asSet
+		equals: #( #[ 8 8 4 4 ] #[ 8 8 8 8 ] ) asSet.
+
+	"google.com has only one"
+	addresses := InternetAddress allForHost: 'google.com'.
+	self assert: ( addresses anySatisfy: [ :each | each host endsWith: '1e100.net' ] )!
+
+testHost
+	| name ip |
+	self skipUnless: [ self isCiBuild not and: [ self isOnline ] ].
+	name := InternetAddress host: 'dns.google.com'.
+	ip := InternetAddress ipAddress: name ipAddress.
+	self assert: ip host equals: 'dns.google'!
+
+testIsIPString
+	self deny: ( InternetAddress isIPString: '' ).
+	self deny: ( InternetAddress isIPString: '.' ).
+	self deny: ( InternetAddress isIPString: 'a' ).
+	self deny: ( InternetAddress isIPString: 'a.' ).
+	self deny: ( InternetAddress isIPString: 'invalid' ).
+	self deny: ( InternetAddress isIPString: 'www.foo.org' ).
+	self deny: ( InternetAddress isIPString: 'www.foo.org.' ).
+	self deny: ( InternetAddress isIPString: 'www.foo.or1.' ).
+	self deny: ( InternetAddress isIPString: '1foo.or1.' ).
+	self deny: ( InternetAddress isIPString: '1.2.3.-' ).
+	self assert: ( InternetAddress isIPString: 'invalid.invalid.invalid.4invalid' ).
+	self assert: ( InternetAddress isIPString: '1.2.3.4' )
+!
+
+testLocalHost
+	| local computerName |
+	self skipIfCiBuild.
+	computerName := SessionManager current computerName asLowercase.
+	local := InternetAddress localHost.
+	self assert: local host asLowercase equals: computerName.
+	self assert: ( ( InternetAddress ipAddress: local ipAddress ) host subStrings: $. ) first asLowercase
+		equals: computerName! !
+
+!InternetAddressTest categoriesForMethods!
+testAllForHost!public!unit tests! !
+testHost!public!unit tests! !
+testIsIPString!public!unit tests! !
+testLocalHost!public!unit tests! !
+!
+

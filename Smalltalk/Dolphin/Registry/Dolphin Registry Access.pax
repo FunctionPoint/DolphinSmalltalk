@@ -1,0 +1,263 @@
+﻿| package |
+package := Package name: 'Dolphin Registry Access'.
+package paxVersion: 1;
+	preDeclareClassesOnLoad: false;
+	basicComment: 'Dolphin Smalltalk Windows Registry Access.
+Copyright (c) Object Arts Ltd, 1998-2018.
+
+This package implements collection classes that provide access to the Windows registration database as if it were a collection of nested dictionaries. Note that the structure is more complicated than a standard Smalltalk Dictionary in that the each registry key entry can have both sub-keys, and sub-values. To map this structure to a Smalltalk <abstractDictionary> the registry key entries are represented as instances of the <RegKey> class. Registry sub-key names are treated as the <readableString> "keys" of a <RegKey>, and the registry sub-keys themselves are treated as the ><RegKey>''s "values", with these in turn being represented by instances of <RegKey>. A separate <abstractDictionary> representation of the sub-values of a registry key is accessed by sending the #subValues message to a <RegKey>, yielding an instance of <RegKeyValues>. The "keys" of a <RegKeyValues> are the <readableString> value names, and the values are <Strings>, <Integer>s, and <ByteArray>s representing the actual values.
+
+Example:
+
+userRoot := RegKey userRoot.
+notes := userRoot createKey: ''Software\Object Arts\Dolphin Smalltalk 7.0\TestKey''.
+notes subValues at: ''Array'' put: {1. ''Hello world''. Character dolphin}.
+notes subValues at: ''Array''.
+notes subValues removeKey: ''Array''.
+userRoot removeKey: notes pathFromRoot.'.
+
+package basicPackageVersion: '6.0'.
+
+package classNames
+	add: #RegKey;
+	add: #RegKeyAbstract;
+	add: #RegKeyValues;
+	add: #RegQueryInfo;
+	yourself.
+
+package methodNames
+	add: #AdvApiLibrary -> #regCloseKey:;
+	add: #AdvApiLibrary -> #regConnectRegistry:hKey:phkResult:;
+	add: #AdvApiLibrary -> #regCreateKeyEx:lpSubKey:reserved:lpClass:dwOptions:samDesired:lpSecurityAttributes:phkResult:lpdwDisposition:;
+	add: #AdvApiLibrary -> #regDeleteKey:lpSubKey:;
+	add: #AdvApiLibrary -> #regDeleteValue:lpValueName:;
+	add: #AdvApiLibrary -> #regEnumKeyEx:dwIndex:lpName:lpcbName:lpReserved:lpClass:lpcbClass:lpftLastWriteTime:;
+	add: #AdvApiLibrary -> #regEnumValue:dwIndex:lpValueName:lpcbValueName:lpReserved:lpType:lpData:lpcbData:;
+	add: #AdvApiLibrary -> #regOpenKeyEx:lpSubKey:ulOptions:samDesired:phkResult:;
+	add: #AdvApiLibrary -> #regQueryInfoKey:lpClass:lpcbClass:lpReserved:lpcSubKeys:lpcbMaxSubKeyLen:lpcbMaxClassLen:lpcValues:lpcbMaxValueNameLen:lpcbMaxValueLen:lpcbSecurityDescriptor:lpftLastWriteTime:;
+	add: #AdvApiLibrary -> #regQueryValueEx:lpValueName:lpReserved:lpType:lpData:lpcbData:;
+	add: #AdvApiLibrary -> #regSetValueEx:lpValueName:reserved:dwType:lpData:cbData:;
+	yourself.
+
+package globalNames
+	add: #WinRegConstants;
+	yourself.
+
+package binaryGlobalNames: (Set new
+	yourself).
+
+package globalAliases: (Set new
+	yourself).
+
+package setPrerequisites: #(
+	'..\Base\Dolphin').
+
+package!
+
+"Class Definitions"!
+
+Object subclass: #RegQueryInfo
+	instanceVariableNames: 'keyClass subKeyCount maxSubKeyLen maxClassNameLen valueCount maxValueNameLen maxValueLen securityDescriptorLen lastWriteTime'
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+Dictionary variableSubclass: #RegKeyAbstract
+	instanceVariableNames: 'handle name rootKey parentPath keyInfo sam'
+	classVariableNames: 'AccessModes ValueTypes'
+	poolDictionaries: 'Win32Errors WinRegConstants'
+	classInstanceVariableNames: ''!
+
+RegKeyAbstract variableSubclass: #RegKey
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+RegKeyAbstract variableSubclass: #RegKeyValues
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+"Loose Methods"!
+
+!AdvApiLibrary methodsFor!
+
+regCloseKey: hKey
+	"Release the handle of the specified registry key.
+
+		LONG RegCloseKey( 
+			HKEYhKey 	// handle of key to close 
+		);"
+
+	<stdcall: sdword RegCloseKey handle>
+	^self invalidCall: _failureCode!
+
+regConnectRegistry: lpMachineName hKey: hKey phkResult: phkResult
+	"
+		LONG RegConnectRegistry( 
+			LPWSTRlpMachineName,	// address of name of remote computer 
+			HKEYhKey,			// predefined registry handle 
+			PHKEYphkResult 		// address of buffer for remote registry handle);
+	"
+
+	<stdcall: sdword RegConnectRegistryW lpwstr handle lpvoid>
+	^self invalidCall: _failureCode!
+
+regCreateKeyEx: hKey lpSubKey: lpSubKey reserved: reserved lpClass: lpClass dwOptions: dwOptions samDesired: samDesired lpSecurityAttributes: lpSecurityAttributes phkResult: phkResult lpdwDisposition: lpdwDisposition
+	"Create or opens the specified registry key. Answers appropriate Win32 extended error code.
+
+		LONG RegCreateKeyEx( 
+			HKEY hKey, 			// handle of an open key 
+			LPCWSTR lpSubKey, 		// address of subkey name 
+			DWORD Reserved, 		// reserved 
+			LPWSTR lpClass, 			// address of class string 
+			DWORD dwOptions,		// special options flag 
+			REGSAM samDesired, 		// desired security access 
+			LPSECURITY_ATTRIBUTES lpSecurityAttributes, // address of key security structure 
+			PHKEY phkResult, 		// address of buffer for opened handle 
+			LPDWORD lpdwDisposition	// address of disposition value buffer 
+		); "
+
+	<stdcall: sdword RegCreateKeyExW handle lpwstr dword lpwstr dword dword lpvoid lpvoid dword*>
+	^self invalidCall: _failureCode!
+
+regDeleteKey: hKey lpSubKey: lpSubKey
+	"Delete the specified sub-key of the key whose handle is hKey.
+
+	Note that the exact behaviour depends on the host OS:
+		Windows 95:	The RegDeleteKeyfunction deletes a subkey and all its descendants. 
+		Windows NT:	The RegDeleteKeyfunction deletes the specified subkey. 
+				The subkey to be deleted must not have subkeys. 
+
+		LONG RegDeleteKey( 
+			HKEYhKey, 		// handle of open key 
+			LPCTSTRlpSubKey	// address of name of subkey to delete 
+		);"
+
+	<stdcall: sdword RegDeleteKeyW handle lpwstr>
+	^self invalidCall: _failureCode!
+
+regDeleteValue: hKey lpValueName: lpValueName
+	"Delete the specified registry value of the key whose handle is hKey.
+
+		LONG RegDeleteValue(
+			HKEYhKey,			// handle of key 
+			LPCTSTRlpValueName	// address of value name 
+		);"
+
+	<stdcall: sdword RegDeleteValueW handle lpwstr>
+	^self invalidCall: _failureCode!
+
+regEnumKeyEx: hKey dwIndex: dwIndex lpName: lpName lpcbName: lpcbName lpReserved: lpReserved lpClass: lpClass lpcbClass: lpcbClass lpftLastWriteTime: lpftLastWriteTime
+	"Get details for the sub-key of hKey with the specified index.
+
+		LONG RegEnumKeyEx(
+			HKEY hKey, 			// handle of key to query 
+			DWORD dwIndex, 		// index of subkey to query 
+			LPWSTR lpName, 			// address of buffer for subkey name 
+			LPDWORD lpcbName, 		// address for size of subkey buffer 
+			LPDWORD lpReserved,
+			LPTSTR lpClass,			// address of buffer for class string 
+			LPDWORD lpcbClass, 		// address for size of class buffer 
+			PFILETIME lpftLastWriteTime	// address for time key last written to 
+		);"
+
+	<stdcall: sdword RegEnumKeyExW handle sdword lpwstr dword* dword* lpwstr dword* FILETIME*>
+	^self invalidCall: _failureCode!
+
+regEnumValue: hKey dwIndex: dwIndex lpValueName: lpValueName lpcbValueName: lpcbValueName lpReserved: lpReserved lpType: lpType lpData: lpData lpcbData: lpcbData
+	"
+		LONG RegEnumValue( 
+			HKEY hKey, 			// handle of key to query 
+			DWORD dwIndex, 		// index of value to query 
+			LPWSTR lpValueName, 		// address of buffer for value string 
+			LPDWORD lpcbValueName,	// address for size of value buffer 
+			LPDWORD lpReserved, 		// reserved 
+			LPDWORD lpType, 		// address of buffer for type code 
+			LPBYTE lpData, 			// address of buffer for value data 
+			LPDWORD lpcbData 		// address for size of data buffer 
+		); "
+
+	<stdcall: sdword RegEnumValueW handle dword lpwstr dword* dword* dword* lpvoid dword*>
+	^self invalidCall: _failureCode!
+
+regOpenKeyEx: hKey lpSubKey: lpSubKey ulOptions: ulOptions samDesired: samDesired phkResult: phkResult
+	"Opens the specified registry key. Answers appropriate Win32 extended error code.
+		LONG RegOpenKeyEx(
+  			HKEY hKey,		// handle of open key 
+			LPCWSTR lpSubKey,	// address of name of subkey to open 
+			DWORD ulOptions,	// reserved 
+			REGSAM samDesired,	// security access mask 
+			PHKEY phkResult 	// address of handle of open key 
+		);"
+
+	<stdcall: sdword RegOpenKeyExW handle lpwstr dword dword lpvoid>
+	^self invalidCall: _failureCode!
+
+regQueryInfoKey: hKey lpClass: lpClass lpcbClass: lpcbClass lpReserved: lpReserved lpcSubKeys: lpcSubKeys lpcbMaxSubKeyLen: lpcbMaxSubKeyLen lpcbMaxClassLen: lpcbMaxClassLen lpcValues: lpcValues lpcbMaxValueNameLen: lpcbMaxValueNameLen lpcbMaxValueLen: lpcbMaxValueLen lpcbSecurityDescriptor: lpcbSecurityDescriptor lpftLastWriteTime: lpftLastWriteTime
+	"Answer (a lot of) information about a specified registry key. 
+
+		LONG RegQueryInfoKey ( 
+			HKEY hKey, 					// handle of key to query 
+			LPTSTR lpClass, 					// address of buffer for class string 
+			LPDWORD lpcbClass, 				// address of size of class string buffer 
+			LPDWORD lpReserved, 				// reserved 
+			LPDWORD lpcSubKeys, 			// address of buffer for number of subkeys 
+			LPDWORD lpcbMaxSubKeyLen,	// address of buffer for longest subkey name length 
+			LPDWORD lpcbMaxClassLen,			// address of buffer for longest class string length 
+			LPDWORD lpcValues, 				// address of buffer for number of value entries 
+			LPDWORD lpcbMaxValueNameLen,	// address of buffer for longest value name length 
+			LPDWORD lpcbMaxValueLen, 		// address of buffer for longest value data length 
+			LPDWORD lpcbSecurityDescriptor,// address of buffer for security descriptor length 
+			PFILETIME lpftLastWriteTime			// address of buffer for last write time 
+	 ); "
+
+	<stdcall: sdword RegQueryInfoKeyW handle lpwstr dword* dword* dword* dword* dword* dword* dword* dword* dword* FILETIME*>
+	^self invalidCall: _failureCode!
+
+regQueryValueEx: kKey lpValueName: lpValueName lpReserved: lpReserved lpType: lpType lpData: lpData lpcbData: lpcbData
+	"Retrieves the type and data for a specified value name associated with an open registry key.
+		LONG RegQueryValueEx(
+			HKEY hKey,			// handle of key to query 
+			LPTSTR lpValueName,		// address of name of value to query 
+			LPDWORD lpReserved,		// reserved 
+			LPDWORD lpType,		// address of buffer for value type 
+			LPBYTE lpData,			// address of data buffer 
+			LPDWORD lpcbData 		// address of data buffer size 
+		);"
+
+	<stdcall: sdword RegQueryValueExW handle lpwstr dword* dword* lpvoid dword*>
+	^self invalidCall: _failureCode!
+
+regSetValueEx: kKey lpValueName: lpValueName reserved: dwReserved dwType: dwType lpData: lpData cbData: cbData
+	"Store the type and data for a specified value name associated with an open registry key.
+		LONG RegSetValueEx( 
+			HKEY hKey,		// handle of key
+			LPWSTR lpValueName,	// address of name of value
+			DWORD lpReserved,	// reserved 
+			DWORD lpType,		// value type 
+			CONST BYTE *lpData, 	// address of data buffer 
+			DWORD lpcbData 	// data buffer size 
+		);"
+
+	<stdcall: sdword RegSetValueExW handle lpwstr dword dword lpvoid dword>
+	^self invalidCall: _failureCode! !
+
+!AdvApiLibrary categoriesForMethods!
+regCloseKey:!public!win32 functions-registry! !
+regConnectRegistry:hKey:phkResult:!public!win32 functions-registry! !
+regCreateKeyEx:lpSubKey:reserved:lpClass:dwOptions:samDesired:lpSecurityAttributes:phkResult:lpdwDisposition:!public!win32 functions-registry! !
+regDeleteKey:lpSubKey:!public!win32 functions-registry! !
+regDeleteValue:lpValueName:!public!win32 functions-registry! !
+regEnumKeyEx:dwIndex:lpName:lpcbName:lpReserved:lpClass:lpcbClass:lpftLastWriteTime:!public!win32 functions-registry! !
+regEnumValue:dwIndex:lpValueName:lpcbValueName:lpReserved:lpType:lpData:lpcbData:!public!win32 functions-registry! !
+regOpenKeyEx:lpSubKey:ulOptions:samDesired:phkResult:!public!win32 functions-registry! !
+regQueryInfoKey:lpClass:lpcbClass:lpReserved:lpcSubKeys:lpcbMaxSubKeyLen:lpcbMaxClassLen:lpcValues:lpcbMaxValueNameLen:lpcbMaxValueLen:lpcbSecurityDescriptor:lpftLastWriteTime:!public!win32 functions-registry! !
+regQueryValueEx:lpValueName:lpReserved:lpType:lpData:lpcbData:!public!win32 functions-registry! !
+regSetValueEx:lpValueName:reserved:dwType:lpData:cbData:!public!win32 functions-registry! !
+!
+
+"End of package definition"!
+

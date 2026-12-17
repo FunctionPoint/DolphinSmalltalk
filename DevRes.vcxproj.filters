@@ -1,0 +1,889 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup>
+    <ClInclude Include="src\DevRes\RcDevRes.h" />
+  </ItemGroup>
+  <ItemGroup>
+    <Image Include="src\Res\AcceleratorPresenter.ico">
+      <Filter>Icons</Filter>
+    </Image>
+    <Image Include="src\Res\ApplicationDeploymentWizard.ico">
+      <Filter>Icons</Filter>
+    </Image>
+    <Image Include="src\Res\AspectBuffer.ico">
+      <Filter>Icons</Filter>
+    </Image>
+    <Image Include="src\Res\BasicInspector.ico">
+      <Filter>Icons</Filter>
+    </Image>
+    <Image Include="src\Res\Behavior.ico">
+      <Filter>Icons</Filter>
+    </Image>
+    <Image Include="src\Res\Blank.ico">
+      <Filter>Icons</Filter>
+    </Image>
+    <Image Include="src\Res\BlockClosure.ico">
+      <Filter>Icons</Filter>
+    </Image>
+    <Image Include="src\Res\Boolean.ico">
+      <Filter>Icons</Filter>
+    </Image>
+    <Image Include="src\Res\BrowseFolderDialog.ico">
+      <Filter>Icons</Filter>
+    </Image>
+    <Image Include="src\Res\Brush.ico">
+      <Filter>Icons</Filter>
+    </Image>
+    <Image Include="src\Res\Canvas.ico">
+      <Filter>Icons</Filter>
+    </Image>
+    <Image Include="src\Res\Category.ico">
+      <Filter>Icons</Filter>
+    </Image>
+    <Image Include="src\Res\Changed.ico">
+      <Filter>Icons</Filter>
+    </Image>
+    <Image Include="src\Res\ChoicePresenter.ico">
+      <Filter>Icons</Filter>
+    </Image>
+    <Image Include="src\Res\ClassBrowserShell.ico">
+      <Filter>Icons</Filter>
+    </Image>
+    <Image Include="src\Res\ClassComment.ico">
+      <Filter>Icons</Filter>
+    </Image>
+    <Image Include="src\Res\ClassHierarchyDiagram.ico">
+      <Filter>Icons</Filter>
+    </Image>
+    <Image Include="src\Res\ClearDocument.ico">
+      <Filter>Icons</Filter>
+    </Image>
+    <Image Include="src\Res\Clipboard.ico">
+      <Filter>Icons</Filter>
+    </Image>
+    <Image Include="src\Res\CodeMentorPlugin.ico">
+      <Filter>Icons</Filter>
+    </Image>
+    <Image Include="src\Res\Collection.ico">
+      <Filter>Icons</Filter>
+    </Image>
+    <Image Include="src\Res\CollectionPresenter.ico">
+      <Filter>Icons</Filter>
+    </Image>
+    <Image Include="src\Res\Color.ico">
+      <Filter>Icons</Filter>
+    </Image>
+    <Image Include="src\Res\ColorDialog.ico">
+      <Filter>Icons</Filter>
+    </Image>
+    <Image Include="src\Res\ColorPresenter.ico">
+      <Filter>Icons</Filter>
+    </Image>
+    <Image Include="src\Res\ColorView.ico">
+      <Filter>Icons</Filter>
+    </Image>
+    <Image Include="src\Res\Combobox.ico">
+      <Filter>Icons</Filter>
+    </Image>
+    <Image Include="src\Res\ComInter.ico">
+      <Filter>Icons</Filter>
+    </Image>
+    <Image Include="src\Res\CompileFailedMethod.ico">
+      <Filter>Icons</Filter>
+    </Image>
+    <Image Include="src\Res\Compiler.ico">
+      <Filter>Icons</Filter>
+    </Image>
+    <Image Include="src\Res\ContainerView.ico">
+      <Filter>Icons</Filter>
+    </Image>
+    <Image Include="src\Res\Date.ico">
+      <Filter>Icons</Filter>
+    </Image>
+    <Image Include="src\Res\DatePresenter.ico">
+      <Filter>Icons</Filter>
+    </Image>
+    <Image Include="src\Res\DateTimePicker.ico">
+      <Filter>Icons</Filter>
+    </Image>
+    <Image Include="src\Res\DeadObject.ico">
+      <Filter>Icons</Filter>
+    </Image>
+    <Image Include="src\Res\DeafObject.ico">
+      <Filter>Icons</Filter>
+    </Image>
+    <Image Include="src\Res\Debugger.ico">
+      <Filter>Icons</Filter>
+    </Image>
+    <Image Include="src\Res\Delay.ico">
+      <Filter>Icons</Filter>
+    </Image>
+    <Image Include="src\Res\DesktopView.ico">
+      <Filter>Icons</Filter>
+    </Image>
+    <Image Include="src\Res\Dialog.ico">
+      <Filter>Icons</Filter>
+    </Image>
+    <Image Include="src\Res\DialogView.ico">
+      <Filter>Icons</Filter>
+    </Image>
+    <Image Include="src\Res\Dictionary.ico">
+      <Filter>Icons</Filter>
+    </Image>
+    <Image Include="src\Res\DisplayIt.ico">
+      <Filter>Icons</Filter>
+    </Image>
+    <Image Include="src\Res\DocumentShell.ico">
+      <Filter>Icons</Filter>
+    </Image>
+    <Image Include="src\Res\DolphinPackage.ico">
+      <Filter>Icons</Filter>
+    </Image>
+    <Image Include="src\Res\DolphinPackageFolder.ico">
+      <Filter>Icons</Filter>
+    </Image>
+    <Image Include="src\Res\DolphinSureCertificate.ico">
+      <Filter>Icons</Filter>
+    </Image>
+    <Image Include="src\Res\DolphinSureTrustedData.ico">
+      <Filter>Icons</Filter>
+    </Image>
+    <Image Include="src\Res\DownArrow.ico">
+      <Filter>Icons</Filter>
+    </Image>
+    <Image Include="src\Res\EditCopy.ico">
+      <Filter>Icons</Filter>
+    </Image>
+    <Image Include="src\Res\EditCut.ico">
+      <Filter>Icons</Filter>
+    </Image>
+    <Image Include="src\Res\EditDelete.ico">
+      <Filter>Icons</Filter>
+    </Image>
+    <Image Include="src\Res\EditRedo.ico">
+      <Filter>Icons</Filter>
+    </Image>
+    <Image Include="src\Res\EditUndo.ico">
+      <Filter>Icons</Filter>
+    </Image>
+    <Image Include="src\Res\EnvironmentBrowserShell.ico">
+      <Filter>Icons</Filter>
+    </Image>
+    <Image Include="src\Res\EvaluateIt.ico">
+      <Filter>Icons</Filter>
+    </Image>
+    <Image Include="src\Res\Exception.ico">
+      <Filter>Icons</Filter>
+    </Image>
+    <Image Include="src\Res\Extent.ico">
+      <Filter>Icons</Filter>
+    </Image>
+    <Image Include="src\Res\ExternalStructure.ico">
+      <Filter>Icons</Filter>
+    </Image>
+    <Image Include="src\Res\FileDialog.ico">
+      <Filter>Icons</Filter>
+    </Image>
+    <Image Include="src\Res\FileOpen.ico">
+      <Filter>Icons</Filter>
+    </Image>
+    <Image Include="src\Res\FileSave.ico">
+      <Filter>Icons</Filter>
+    </Image>
+    <Image Include="src\Res\FileSystemMonitor.ico">
+      <Filter>Icons</Filter>
+    </Image>
+    <Image Include="src\Res\Find.ico">
+      <Filter>Icons</Filter>
+    </Image>
+    <Image Include="src\Res\FindDialog.ico">
+      <Filter>Icons</Filter>
+    </Image>
+    <Image Include="src\Res\FindNext.ico">
+      <Filter>Icons</Filter>
+    </Image>
+    <Image Include="src\Res\Flipper.ico">
+      <Filter>Icons</Filter>
+    </Image>
+    <Image Include="src\Res\Folder.ico">
+      <Filter>Icons</Filter>
+    </Image>
+    <Image Include="src\Res\FolderPresenter.ico">
+      <Filter>Icons</Filter>
+    </Image>
+    <Image Include="src\Res\Font.ico">
+      <Filter>Icons</Filter>
+    </Image>
+    <Image Include="src\Res\FontDialog.ico">
+      <Filter>Icons</Filter>
+    </Image>
+    <Image Include="src\Res\FontPresenter.ico">
+      <Filter>Icons</Filter>
+    </Image>
+    <Image Include="src\Res\FontView.ico">
+      <Filter>Icons</Filter>
+    </Image>
+    <Image Include="src\Res\GoSearch.ico">
+      <Filter>Icons</Filter>
+    </Image>
+    <Image Include="src\Res\GraphicsTool.ico">
+      <Filter>Icons</Filter>
+    </Image>
+    <Image Include="src\Res\GrayedClassComment.ico">
+      <Filter>Icons</Filter>
+    </Image>
+    <Image Include="src\Res\HistoryBack.ico">
+      <Filter>Icons</Filter>
+    </Image>
+    <Image Include="src\Res\HistoryForward.ico">
+      <Filter>Icons</Filter>
+    </Image>
+    <Image Include="src\Res\HotKey.ico">
+      <Filter>Icons</Filter>
+    </Image>
+    <Image Include="src\Res\Icon.ico">
+      <Filter>Icons</Filter>
+    </Image>
+    <Image Include="src\Res\IdeaSpaceBreakout.ico">
+      <Filter>Icons</Filter>
+    </Image>
+    <Image Include="src\Res\IdeaSpaceShell.ico">
+      <Filter>Icons</Filter>
+    </Image>
+    <Image Include="src\Res\IdeaSpaceShellAdd.ico">
+      <Filter>Icons</Filter>
+    </Image>
+    <Image Include="src\Res\IdeaSpaceShellAddDisabled.ico">
+      <Filter>Icons</Filter>
+    </Image>
+    <Image Include="src\Res\IDispatch.ico">
+      <Filter>Icons</Filter>
+    </Image>
+    <Image Include="src\Res\Image.ico">
+      <Filter>Icons</Filter>
+    </Image>
+    <Image Include="src\Res\ImageDoc.ico">
+      <Filter>Icons</Filter>
+    </Image>
+    <Image Include="src\Res\ImagePresenter.ico">
+      <Filter>Icons</Filter>
+    </Image>
+    <Image Include="src\Res\ImageView.ico">
+      <Filter>Icons</Filter>
+    </Image>
+    <Image Include="src\Res\InputState.ico">
+      <Filter>Icons</Filter>
+    </Image>
+    <Image Include="src\Res\Keyboard.ico">
+      <Filter>Icons</Filter>
+    </Image>
+    <Image Include="src\Res\LintError.ico">
+      <Filter>Icons</Filter>
+    </Image>
+    <Image Include="src\Res\LintInfo.ico">
+      <Filter>Icons</Filter>
+    </Image>
+    <Image Include="src\Res\LintPass.ico">
+      <Filter>Icons</Filter>
+    </Image>
+    <Image Include="src\Res\LintRule.ico">
+      <Filter>Icons</Filter>
+    </Image>
+    <Image Include="src\Res\LintWarning.ico">
+      <Filter>Icons</Filter>
+    </Image>
+    <Image Include="src\Res\ListControlView.ico">
+      <Filter>Icons</Filter>
+    </Image>
+    <Image Include="src\Res\ListModel.ico">
+      <Filter>Icons</Filter>
+    </Image>
+    <Image Include="src\Res\ListPresenter.ico">
+      <Filter>Icons</Filter>
+    </Image>
+    <Image Include="src\Res\ListViewColumn.ico">
+      <Filter>Icons</Filter>
+    </Image>
+    <Image Include="src\Res\Locale.ico">
+      <Filter>Icons</Filter>
+    </Image>
+    <Image Include="src\Res\MemoryManager.ico">
+      <Filter>Icons</Filter>
+    </Image>
+    <Image Include="src\Res\Menu.ico">
+      <Filter>Icons</Filter>
+    </Image>
+    <Image Include="src\Res\Message.ico">
+      <Filter>Icons</Filter>
+    </Image>
+    <Image Include="src\Res\MessageSendAbstract.ico">
+      <Filter>Icons</Filter>
+    </Image>
+    <Image Include="src\Res\MessageSequenceAbstract.ico">
+      <Filter>Icons</Filter>
+    </Image>
+    <Image Include="src\Res\Metaclass.ico">
+      <Filter>Icons</Filter>
+    </Image>
+    <Image Include="src\Res\MethodBrowser.ico">
+      <Filter>Icons</Filter>
+    </Image>
+    <Image Include="src\Res\MethodProtocol.ico">
+      <Filter>Icons</Filter>
+    </Image>
+    <Image Include="src\Res\MethodProtocolAnsi.ico">
+      <Filter>Icons</Filter>
+    </Image>
+    <Image Include="src\Res\MethodProtocolRo.ico">
+      <Filter>Icons</Filter>
+    </Image>
+    <Image Include="src\Res\Model.ico">
+      <Filter>Icons</Filter>
+    </Image>
+    <Image Include="src\Res\MoenTreeView.ico">
+      <Filter>Icons</Filter>
+    </Image>
+    <Image Include="src\Res\MouseTracker.ico">
+      <Filter>Icons</Filter>
+    </Image>
+    <Image Include="src\Res\Mutex.ico">
+      <Filter>Icons</Filter>
+    </Image>
+    <Image Include="src\Res\NewClass.ico">
+      <Filter>Icons</Filter>
+    </Image>
+    <Image Include="src\Res\NewMethod.ico">
+      <Filter>Icons</Filter>
+    </Image>
+    <Image Include="src\Res\NewThing.ico">
+      <Filter>Icons</Filter>
+    </Image>
+    <Image Include="src\Res\NumberPresenter.ico">
+      <Filter>Icons</Filter>
+    </Image>
+    <Image Include="src\Res\Object.ico">
+      <Filter>Icons</Filter>
+    </Image>
+    <Image Include="src\Res\Package.ico">
+      <Filter>Icons</Filter>
+    </Image>
+    <Image Include="src\Res\Panic.ico">
+      <Filter>Icons</Filter>
+    </Image>
+    <Image Include="src\Res\Pen.ico">
+      <Filter>Icons</Filter>
+    </Image>
+    <Image Include="src\Res\Position.ico">
+      <Filter>Icons</Filter>
+    </Image>
+    <Image Include="src\Res\Presenter.ico">
+      <Filter>Icons</Filter>
+    </Image>
+    <Image Include="src\Res\Process.ico">
+      <Filter>Icons</Filter>
+    </Image>
+    <Image Include="src\Res\ProcessMonitor.ico">
+      <Filter>Icons</Filter>
+    </Image>
+    <Image Include="src\Res\ProgressBar.ico">
+      <Filter>Icons</Filter>
+    </Image>
+    <Image Include="src\Res\PushButton.ico">
+      <Filter>Icons</Filter>
+    </Image>
+    <Image Include="src\Res\GroupBox.ico">
+      <Filter>Icons</Filter>
+    </Image>
+    <Image Include="src\Res\HeaderPin.bmp">
+      <Filter>Bitmaps</Filter>
+    </Image>
+    <Image Include="src\Res\LagoonLogo.bmp">
+      <Filter>Bitmaps</Filter>
+    </Image>
+    <Image Include="src\Res\Refactoring.ico">
+      <Filter>Icons</Filter>
+    </Image>
+    <Image Include="src\Res\ReferenceView.ico">
+      <Filter>Icons</Filter>
+    </Image>
+    <Image Include="src\Res\Refresh.ico">
+      <Filter>Icons</Filter>
+    </Image>
+    <Image Include="src\Res\RegKey.ico">
+      <Filter>Icons</Filter>
+    </Image>
+    <Image Include="src\Res\RegKeyAbstract.ico">
+      <Filter>Icons</Filter>
+    </Image>
+    <Image Include="src\Res\RegKeyVa.ico">
+      <Filter>Icons</Filter>
+    </Image>
+    <Image Include="src\Res\RegValue.ico">
+      <Filter>Icons</Filter>
+    </Image>
+    <Image Include="src\Res\Rename.ico">
+      <Filter>Icons</Filter>
+    </Image>
+    <Image Include="src\Res\Run.ico">
+      <Filter>Icons</Filter>
+    </Image>
+    <Image Include="src\Res\RunToCursor.ico">
+      <Filter>Icons</Filter>
+    </Image>
+    <Image Include="src\Res\ScintillaView.ico">
+      <Filter>Icons</Filter>
+    </Image>
+    <Image Include="src\Res\Scribble.ico">
+      <Filter>Icons</Filter>
+    </Image>
+    <Image Include="src\Res\ScribbleView.ico">
+      <Filter>Icons</Filter>
+    </Image>
+    <Image Include="src\Res\ScrollBar.ico">
+      <Filter>Icons</Filter>
+    </Image>
+    <Image Include="src\Res\ScrollingDecorator.ico">
+      <Filter>Icons</Filter>
+    </Image>
+    <Image Include="src\Res\SearchText.ico">
+      <Filter>Icons</Filter>
+    </Image>
+    <Image Include="src\Res\Shell.ico">
+      <Filter>Icons</Filter>
+    </Image>
+    <Image Include="src\Res\ShellView.ico">
+      <Filter>Icons</Filter>
+    </Image>
+    <Image Include="src\Res\Slider.ico">
+      <Filter>Icons</Filter>
+    </Image>
+    <Image Include="src\Res\SmalltalkSystemToolsFolder.ico">
+      <Filter>Icons</Filter>
+    </Image>
+    <Image Include="src\Res\SmalltalkToolShell.ico">
+      <Filter>Icons</Filter>
+    </Image>
+    <Image Include="src\Res\SmalltalkWorkspace.ico">
+      <Filter>Icons</Filter>
+    </Image>
+    <Image Include="src\Res\Snapshot.ico">
+      <Filter>Icons</Filter>
+    </Image>
+    <Image Include="src\Res\Sound.ico">
+      <Filter>Icons</Filter>
+    </Image>
+    <Image Include="src\Res\SourceManager.ico">
+      <Filter>Icons</Filter>
+    </Image>
+    <Image Include="src\Res\SpinButton.ico">
+      <Filter>Icons</Filter>
+    </Image>
+    <Image Include="src\Res\Splitter.ico">
+      <Filter>Icons</Filter>
+    </Image>
+    <Image Include="src\Res\StaticImage.ico">
+      <Filter>Icons</Filter>
+    </Image>
+    <Image Include="src\Res\StaticText.ico">
+      <Filter>Icons</Filter>
+    </Image>
+    <Image Include="src\Res\StepInto.ico">
+      <Filter>Icons</Filter>
+    </Image>
+    <Image Include="src\Res\StepIntoBlock.ico">
+      <Filter>Icons</Filter>
+    </Image>
+    <Image Include="src\Res\StepOut.ico">
+      <Filter>Icons</Filter>
+    </Image>
+    <Image Include="src\Res\StepOver.ico">
+      <Filter>Icons</Filter>
+    </Image>
+    <Image Include="src\Res\SystemBrowserShell.ico">
+      <Filter>Icons</Filter>
+    </Image>
+    <Image Include="src\Res\SystemDictionary.ico">
+      <Filter>Icons</Filter>
+    </Image>
+    <Image Include="src\Res\TabView.ico">
+      <Filter>Icons</Filter>
+    </Image>
+    <Image Include="src\Res\TestRunner.ico">
+      <Filter>Icons</Filter>
+    </Image>
+    <Image Include="src\Res\TextEdit.ico">
+      <Filter>Icons</Filter>
+    </Image>
+    <Image Include="src\Res\TextPresenter.ico">
+      <Filter>Icons</Filter>
+    </Image>
+    <Image Include="src\Res\Time.ico">
+      <Filter>Icons</Filter>
+    </Image>
+    <Image Include="src\Res\TimePresenter.ico">
+      <Filter>Icons</Filter>
+    </Image>
+    <Image Include="src\Res\ToggleLocalHierarchy.ico">
+      <Filter>Icons</Filter>
+    </Image>
+    <Image Include="src\Res\Tools.bmp">
+      <Filter>Icons</Filter>
+    </Image>
+    <Image Include="src\Res\ToolTip.ico">
+      <Filter>Icons</Filter>
+    </Image>
+    <Image Include="src\Res\TranscriptShell.ico">
+      <Filter>Icons</Filter>
+    </Image>
+    <Image Include="src\Res\TreeModelAbstract.ico">
+      <Filter>Icons</Filter>
+    </Image>
+    <Image Include="src\Res\TreePresenter.ico">
+      <Filter>Icons</Filter>
+    </Image>
+    <Image Include="src\Res\TreeView.ico">
+      <Filter>Icons</Filter>
+    </Image>
+    <Image Include="src\Res\TypeConverter.ico">
+      <Filter>Icons</Filter>
+    </Image>
+    <Image Include="src\Res\UnitTestPlugin.ico">
+      <Filter>Icons</Filter>
+    </Image>
+    <Image Include="src\Res\UnitTestPluginDefect.ico">
+      <Filter>Icons</Filter>
+    </Image>
+    <Image Include="src\Res\UnitTestPluginFail.ico">
+      <Filter>Icons</Filter>
+    </Image>
+    <Image Include="src\Res\UnitTestPluginNoTest.ico">
+      <Filter>Icons</Filter>
+    </Image>
+    <Image Include="src\Res\UnitTestPluginNotRun.ico">
+      <Filter>Icons</Filter>
+    </Image>
+    <Image Include="src\Res\UnitTestPluginPass.ico">
+      <Filter>Icons</Filter>
+    </Image>
+    <Image Include="src\Res\ValueAdaptor.ico">
+      <Filter>Icons</Filter>
+    </Image>
+    <Image Include="src\Res\ValueBuffer.ico">
+      <Filter>Icons</Filter>
+    </Image>
+    <Image Include="src\Res\ValueConverter.ico">
+      <Filter>Icons</Filter>
+    </Image>
+    <Image Include="src\Res\ValueConvertingControlView.ico">
+      <Filter>Icons</Filter>
+    </Image>
+    <Image Include="src\Res\ValueDialog.ico">
+      <Filter>Icons</Filter>
+    </Image>
+    <Image Include="src\Res\ValueHolder.ico">
+      <Filter>Icons</Filter>
+    </Image>
+    <Image Include="src\Res\ValueModel.ico">
+      <Filter>Icons</Filter>
+    </Image>
+    <Image Include="src\Res\ValuePresenter.ico">
+      <Filter>Icons</Filter>
+    </Image>
+    <Image Include="src\Res\VcBar.bmp">
+      <Filter>Bitmaps</Filter>
+    </Image>
+    <Image Include="src\Res\XHatch.bmp">
+      <Filter>Bitmaps</Filter>
+    </Image>
+    <Image Include="src\Res\Xml.ico">
+      <Filter>Icons</Filter>
+    </Image>
+    <Image Include="src\Res\View.ico">
+      <Filter>Icons</Filter>
+    </Image>
+    <Image Include="src\Res\ViewComposer.ico">
+      <Filter>Icons</Filter>
+    </Image>
+    <Image Include="src\Res\VisualObjectFinder.ico">
+      <Filter>Icons</Filter>
+    </Image>
+    <Image Include="src\Res\Wizard.ico">
+      <Filter>Icons</Filter>
+    </Image>
+    <Image Include="src\Res\ConsoleSessionManager.ico">
+      <Filter>Icons</Filter>
+    </Image>
+    <Image Include="src\Res\TransformationRule.ico">
+      <Filter>Icons</Filter>
+    </Image>
+    <Image Include="src\Res\WinImageList.ico">
+      <Filter>Icons</Filter>
+    </Image>
+    <Image Include="src\Res\Application.ico">
+      <Filter>Icons</Filter>
+    </Image>
+    <Image Include="src\Res\Interactor.ico">
+      <Filter>Icons</Filter>
+    </Image>
+    <Image Include="src\Res\CategoryDelete.ico">
+      <Filter>Icons</Filter>
+    </Image>
+    <Image Include="src\Res\CompiledCode.ico">
+      <Filter>Icons</Filter>
+    </Image>
+    <Image Include="src\Res\DebugInfoPlugin.ico">
+      <Filter>Icons</Filter>
+    </Image>
+    <Image Include="src\Res\DolphinSureCertificateStore.ico">
+      <Filter>Icons</Filter>
+    </Image>
+    <Image Include="src\Res\Duration.ico">
+      <Filter>Icons</Filter>
+    </Image>
+    <Image Include="src\Res\EllipsisButton.ico">
+      <Filter>Icons</Filter>
+    </Image>
+    <Image Include="src\Res\Event.ico">
+      <Filter>Icons</Filter>
+    </Image>
+    <Image Include="src\Res\ExternalLibrary.ico">
+      <Filter>Icons</Filter>
+    </Image>
+    <Image Include="src\Res\File.ico">
+      <Filter>Icons</Filter>
+    </Image>
+    <Image Include="src\Res\FileNew.ico">
+      <Filter>Icons</Filter>
+    </Image>
+    <Image Include="src\Res\FileSaveAll.ico">
+      <Filter>Icons</Filter>
+    </Image>
+    <Image Include="src\Res\FindClass.ico">
+      <Filter>Icons</Filter>
+    </Image>
+    <Image Include="src\Res\FindInFolders.ico">
+      <Filter>Icons</Filter>
+    </Image>
+    <Image Include="src\Res\FolderOpen.ico">
+      <Filter>Icons</Filter>
+    </Image>
+    <Image Include="src\Res\FolderUp.ico">
+      <Filter>Icons</Filter>
+    </Image>
+    <Image Include="src\Res\Help.ico">
+      <Filter>Icons</Filter>
+    </Image>
+    <Image Include="src\Res\LintSleep.ico">
+      <Filter>Icons</Filter>
+    </Image>
+    <Image Include="src\Res\LintWait.ico">
+      <Filter>Icons</Filter>
+    </Image>
+    <Image Include="src\Res\ListView.ico">
+      <Filter>Icons</Filter>
+    </Image>
+    <Image Include="src\Res\PoolDictionariesShell.ico">
+      <Filter>Icons</Filter>
+    </Image>
+    <Image Include="src\Res\PowerSwitch.ico">
+      <Filter>Icons</Filter>
+    </Image>
+    <Image Include="src\Res\ProcessorScheduler.ico">
+      <Filter>Icons</Filter>
+    </Image>
+    <Image Include="src\Res\ProtoObject.ico">
+      <Filter>Icons</Filter>
+    </Image>
+    <Image Include="src\Res\Question.ico">
+      <Filter>Icons</Filter>
+    </Image>
+    <Image Include="src\Res\ResourceBrowser.ico">
+      <Filter>Icons</Filter>
+    </Image>
+    <Image Include="src\Res\SelectAll.ico">
+      <Filter>Icons</Filter>
+    </Image>
+    <Image Include="src\Res\SelectHide.ico">
+      <Filter>Icons</Filter>
+    </Image>
+    <Image Include="src\Res\SelectInvert.ico">
+      <Filter>Icons</Filter>
+    </Image>
+    <Image Include="src\Res\SelectNone.ico">
+      <Filter>Icons</Filter>
+    </Image>
+    <Image Include="src\Res\SelectOpen.ico">
+      <Filter>Icons</Filter>
+    </Image>
+    <Image Include="src\Res\SelectPlay.ico">
+      <Filter>Icons</Filter>
+    </Image>
+    <Image Include="src\Res\ShowNextStatement.ico">
+      <Filter>Icons</Filter>
+    </Image>
+    <Image Include="src\Res\SlideyInneyOuteyThing.ico">
+      <Filter>Icons</Filter>
+    </Image>
+    <Image Include="src\Res\StaticPath.ico">
+      <Filter>Icons</Filter>
+    </Image>
+    <Image Include="src\Res\TestView.ico">
+      <Filter>Icons</Filter>
+    </Image>
+    <Image Include="src\Res\TextDocument.ico">
+      <Filter>Icons</Filter>
+    </Image>
+    <Image Include="src\Res\ViewLargeIcons.ico">
+      <Filter>Icons</Filter>
+    </Image>
+    <Image Include="src\Res\ClassDefinition.ico">
+      <Filter>Icons</Filter>
+    </Image>
+    <Image Include="src\Res\DiskVolumeInformation.ico">
+      <Filter>Icons</Filter>
+    </Image>
+    <Image Include="src\Res\DolphinNoXp.ico">
+      <Filter>Icons</Filter>
+    </Image>
+    <Image Include="src\Res\EditPasteLink.ico">
+      <Filter>Icons</Filter>
+    </Image>
+    <Image Include="src\Res\ExeStub.ico">
+      <Filter>Icons</Filter>
+    </Image>
+    <Image Include="src\Res\ExternalCallback.ico">
+      <Filter>Icons</Filter>
+    </Image>
+    <Image Include="src\Res\FileIn.ico">
+      <Filter>Icons</Filter>
+    </Image>
+    <Image Include="src\Res\GotoFolder.ico">
+      <Filter>Icons</Filter>
+    </Image>
+    <Image Include="src\Res\HistoryErase.ico">
+      <Filter>Icons</Filter>
+    </Image>
+    <Image Include="src\Res\HistoryList.ico">
+      <Filter>Icons</Filter>
+    </Image>
+    <Image Include="src\Res\MethodHistory.ico">
+      <Filter>Icons</Filter>
+    </Image>
+    <Image Include="src\Res\MethodHistoryErase.ico">
+      <Filter>Icons</Filter>
+    </Image>
+    <Image Include="src\Res\MethodSource.ico">
+      <Filter>Icons</Filter>
+    </Image>
+    <Image Include="src\Res\NewIdeaSpaceShell.ico">
+      <Filter>Icons</Filter>
+    </Image>
+    <Image Include="src\Res\NewPackage.ico">
+      <Filter>Icons</Filter>
+    </Image>
+    <Image Include="src\Res\NewWorkspace.ico">
+      <Filter>Icons</Filter>
+    </Image>
+    <Image Include="src\Res\OpenWorkspace.ico">
+      <Filter>Icons</Filter>
+    </Image>
+    <Image Include="src\Res\PackageBrowserShell.ico">
+      <Filter>Icons</Filter>
+    </Image>
+    <Image Include="src\Res\Preferences.ico">
+      <Filter>Icons</Filter>
+    </Image>
+    <Image Include="src\Res\PrinterCanvas.ico">
+      <Filter>Icons</Filter>
+    </Image>
+    <Image Include="src\Res\ProtectedProductSerialNumber.ico">
+      <Filter>Icons</Filter>
+    </Image>
+    <Image Include="src\Res\RegKeyDocument.ico">
+      <Filter>Icons</Filter>
+    </Image>
+    <Image Include="src\Res\RegKeySearch.ico">
+      <Filter>Icons</Filter>
+    </Image>
+    <Image Include="src\Res\ResourceIdentifier.ico">
+      <Filter>Icons</Filter>
+    </Image>
+    <Image Include="src\Res\SampleApplicationsFolder.ico">
+      <Filter>Icons</Filter>
+    </Image>
+    <Image Include="src\Res\SmalltalkOptionsFolder.ico">
+      <Filter>Icons</Filter>
+    </Image>
+    <Image Include="src\Res\SortAlgorithm.ico">
+      <Filter>Icons</Filter>
+    </Image>
+    <Image Include="src\Res\SourceBrowser.ico">
+      <Filter>Icons</Filter>
+    </Image>
+    <Image Include="src\Res\StatusBar.ico">
+      <Filter>Icons</Filter>
+    </Image>
+    <Image Include="src\Res\Toolbar.ico">
+      <Filter>Icons</Filter>
+    </Image>
+    <Image Include="src\Res\UpArrow.ico">
+      <Filter>Icons</Filter>
+    </Image>
+    <Image Include="src\Res\ViewContent.ico">
+      <Filter>Icons</Filter>
+    </Image>
+    <Image Include="src\Res\ViewDetails.ico">
+      <Filter>Icons</Filter>
+    </Image>
+    <Image Include="src\Res\ViewExtraLargeIcons.ico">
+      <Filter>Icons</Filter>
+    </Image>
+    <Image Include="src\Res\ViewList.ico">
+      <Filter>Icons</Filter>
+    </Image>
+    <Image Include="src\Res\ViewMediumSizedIcons.ico">
+      <Filter>Icons</Filter>
+    </Image>
+    <Image Include="src\Res\ViewMode.ico">
+      <Filter>Icons</Filter>
+    </Image>
+    <Image Include="src\Res\ViewSmallIcons.ico">
+      <Filter>Icons</Filter>
+    </Image>
+    <Image Include="src\Res\ViewTiles.ico">
+      <Filter>Icons</Filter>
+    </Image>
+    <Image Include="src\Res\DateAndTime.ico">
+      <Filter>Icons</Filter>
+    </Image>
+    <Image Include="src\Res\Guid.ico">
+      <Filter>Icons</Filter>
+    </Image>
+    <Image Include="src\Res\AxControlSite.ico">
+      <Filter>Icons</Filter>
+    </Image>
+    <Image Include="src\Res\DisplayMonitor.ico">
+      <Filter>Icons</Filter>
+    </Image>
+    <Image Include="src\Res\Json.ico">
+      <Filter>Icons</Filter>
+    </Image>
+    <Image Include="src\Res\PrintIt.ico" />
+    <Image Include="src\Res\TimeZone.ico" />
+    <Image Include="src\Res\EtchASketch.ico" />
+  </ItemGroup>
+  <ItemGroup>
+    <Filter Include="Icons">
+      <UniqueIdentifier>{3f5f5314-0463-47fc-bd13-89681c0609c2}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Bitmaps">
+      <UniqueIdentifier>{902049ce-4897-4858-90fd-dd356d482e3b}</UniqueIdentifier>
+    </Filter>
+  </ItemGroup>
+  <ItemGroup>
+    <ResourceCompile Include="src\DevRes\DevRes.rc" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="src\Res\Version.rc2" />
+  </ItemGroup>
+</Project>

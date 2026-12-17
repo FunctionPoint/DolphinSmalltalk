@@ -1,0 +1,33 @@
+﻿| package |
+package := Package name: 'Dolphin Random Stream Tests'.
+package paxVersion: 1;
+	preDeclareClassesOnLoad: false;
+	basicComment: ''.
+
+package classNames
+	add: #RandomTest;
+	yourself.
+
+package binaryGlobalNames: (Set new
+	yourself).
+
+package globalAliases: (Set new
+	yourself).
+
+package setPrerequisites: #(
+	'..\..\Base\Dolphin'
+	'..\..\Base\Tests\Dolphin Base Tests'
+	'Dolphin Random Stream').
+
+package!
+
+"Class Definitions"!
+
+DolphinTest subclass: #RandomTest
+	instanceVariableNames: 'gen'
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+"End of package definition"!
+

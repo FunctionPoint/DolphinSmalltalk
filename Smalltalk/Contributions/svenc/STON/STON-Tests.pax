@@ -1,0 +1,199 @@
+﻿| package |
+package := Package name: 'STON-Tests'.
+package paxVersion: 1;
+	preDeclareClassesOnLoad: false;
+	basicComment: ''.
+
+package classNames
+	add: #IdentityBag;
+	add: #STONCStyleCommentsSkipStreamTest;
+	add: #STONJSONTest;
+	add: #STONLargeWriteReadTest;
+	add: #STONReaderTest;
+	add: #STONTest;
+	add: #STONTestAssociation;
+	add: #STONTestDomainObject;
+	add: #STONTestKnownObject;
+	add: #STONTestMap;
+	add: #STONTestUser;
+	add: #STONTestUser2;
+	add: #STONTestUser3;
+	add: #STONWriteAsciiOnlyReadTest;
+	add: #STONWritePrettyPrinterReadTest;
+	add: #STONWriteReadCommentsTest;
+	add: #STONWriteReadTest;
+	add: #STONWriterTest;
+	add: #UUID;
+	yourself.
+
+package methodNames
+	add: #Date -> #translateTo:;
+	add: #Date -> #translateToUTC;
+	yourself.
+
+package binaryGlobalNames: (Set new
+	yourself).
+
+package globalAliases: (Set new
+	yourself).
+
+package setPrerequisites: #(
+	'..\..\..\Dolphin\Base\Dolphin'
+	'..\..\..\Dolphin\Base\Dolphin Anonymous Classes'
+	'..\..\..\Dolphin\MVP\Base\Dolphin Basic Geometry'
+	'..\..\..\Dolphin\Base\Dolphin Collection Arithmetic'
+	'..\..\..\Dolphin\Base\Dolphin Legacy Date & Time'
+	'..\..\..\Dolphin\MVP\Base\Dolphin MVP Base'
+	'..\..\..\Dolphin\System\STON\Dolphin STON-Legacy Date & Time'
+	'..\..\..\Dolphin\System\STON\Dolphin STON-MVP'
+	'STON-Core'
+	'..\..\Camp Smalltalk\SUnit\SUnit').
+
+package setManualPrerequisites: #(
+	'Dolphin Anonymous Classes'
+	'Dolphin Collection Arithmetic'
+	'Dolphin STON-Legacy Date & Time'
+	'Dolphin STON-MVP').
+
+package!
+
+"Class Definitions"!
+
+Object subclass: #STONTestDomainObject
+	instanceVariableNames: 'created modified integer float description color tags bytes boolean'
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+Object subclass: #STONTestKnownObject
+	instanceVariableNames: 'id description'
+	classVariableNames: 'KnownObjects'
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+Object subclass: #STONTestUser
+	instanceVariableNames: 'username password enabled'
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+Bag subclass: #IdentityBag
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+Dictionary variableSubclass: #STONTestMap
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+GUID variableByteSubclass: #UUID
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+Association subclass: #STONTestAssociation
+	instanceVariableNames: 'timestamp'
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+STONTestUser subclass: #STONTestUser2
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+STONTestUser subclass: #STONTestUser3
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+TestCase subclass: #STONCStyleCommentsSkipStreamTest
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+TestCase subclass: #STONJSONTest
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+TestCase subclass: #STONReaderTest
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+TestCase subclass: #STONTest
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+TestCase subclass: #STONWriteReadTest
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+TestCase subclass: #STONWriterTest
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+STONWriteReadTest subclass: #STONLargeWriteReadTest
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+STONWriteReadTest subclass: #STONWriteAsciiOnlyReadTest
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+STONWriteReadTest subclass: #STONWritePrettyPrinterReadTest
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+STONWriteReadTest subclass: #STONWriteReadCommentsTest
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+"Loose Methods"!
+
+!Date methodsFor!
+
+translateTo: aDuration
+	"Private - This probably isn't correct, but then Dolphin's legacy Dates are not TZ aware. This is implemented purely to make the STON tests pass."
+
+	^(DateAndTime
+		year: self year
+		day: self dayOfYear
+		offset: aDuration) asLocal asDate!
+
+translateToUTC
+	"Private - This probably isn't correct, but then Dolphin's legacy Dates are not TZ aware. This is implemented purely to make the STON tests pass."
+
+	^self translateTo: 0 seconds! !
+
+!Date categoriesForMethods!
+translateTo:!private! !
+translateToUTC!private! !
+!
+
+"End of package definition"!
+

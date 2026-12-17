@@ -1,0 +1,108 @@
+﻿| package |
+package := Package name: 'Dolphin List Presenter'.
+package paxVersion: 1;
+	preDeclareClassesOnLoad: false;
+	basicComment: 'Dolphin Smalltalk List Presenter.
+Copyright (c) Object Arts Ltd. 1997-2018. Portions Copyright (c) CGI Group (Europe) Ltd. 1997.
+
+This package is part of the Dolphin Smalltalk Model View Presenter user-interface framework.
+
+<ListPresenter> implements a presentation component that can be used to the lists of items in a <listModel> (of which protocol this package provides an implementation in the <ListModel> class) within various list-like views. The package defines a couple of of such <listView>s, based around the simple Windows ListBox and ComboBox controls. Additional packages define more complex <listView>s, such as the Windows EnhancedListView control which is in the ''Dolphin Common Controls'' package.'.
+
+package basicPackageVersion: '6.1'.
+
+package classNames
+	add: #BasicListAbstract;
+	add: #ComboBox;
+	add: #ListBox;
+	add: #ListControlView;
+	add: #ListPresenter;
+	yourself.
+
+package methodNames
+	add: #View -> #wmBeginDrag:wParam:lParam:;
+	add: 'SelectableItemsPresenter class' -> #icon;
+	yourself.
+
+package globalNames
+	add: #ComboBoxConstants;
+	add: #ListBoxConstants;
+	yourself.
+
+package binaryGlobalNames: (Set new
+	yourself).
+
+package globalAliases: (Set new
+	yourself).
+
+package setPrerequisites: #(
+	'..\..\..\Base\Dolphin'
+	'..\..\..\Base\Dolphin Additional Sort Algorithms'
+	'..\..\Base\Dolphin Basic Geometry'
+	'..\..\Models\List\Dolphin List Models'
+	'..\..\Base\Dolphin MVP Base').
+
+package!
+
+"Class Definitions"!
+
+SelectableItemsPresenter subclass: #ListPresenter
+	instanceVariableNames: 'sortBlock'
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ControlView subclass: #ListControlView
+	instanceVariableNames: 'getTextBlock'
+	classVariableNames: 'RevertSelMessage'
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ListControlView subclass: #BasicListAbstract
+	instanceVariableNames: 'lastSelIndices'
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+BasicListAbstract subclass: #ComboBox
+	instanceVariableNames: 'droppedHeight'
+	classVariableNames: 'Modes'
+	poolDictionaries: 'ComboBoxConstants'
+	classInstanceVariableNames: ''!
+
+BasicListAbstract subclass: #ListBox
+	instanceVariableNames: 'approvedSelIndices'
+	classVariableNames: 'SelectionModeMask SelectionModes'
+	poolDictionaries: 'ListBoxConstants'
+	classInstanceVariableNames: ''!
+
+"Loose Methods"!
+
+!SelectableItemsPresenter class methodsFor!
+
+icon
+	"Answers an Icon that can be used to represent this class"
+
+	^ListPresenter icon! !
+
+!SelectableItemsPresenter class categoriesForMethods!
+icon!constants!public! !
+!
+
+!View methodsFor!
+
+wmBeginDrag: message wParam: wParam lParam: lParam
+	"Private - Default handler for a WM_BEGINNDRAG notification that dragging
+	has started within child list box."
+
+	| listbox |
+	listbox := self class withHandle: lParam.
+	^listbox lbnBeginDrag: wParam.
+! !
+
+!View categoriesForMethods!
+wmBeginDrag:wParam:lParam:!event handling-win32!private! !
+!
+
+"End of package definition"!
+

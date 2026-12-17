@@ -1,0 +1,360 @@
+﻿| package |
+package := Package name: 'IDB Image Library'.
+package paxVersion: 1;
+	basicComment: 'Image Library
+Version 6a - May 2005
+For Version 6 of Dolphin Smalltalk
+
+(C) 2005 Ian Bartholomew
+ian@idb.me.uk
+Public Domain Freeware
+'.
+
+package basicPackageVersion: '6a'.
+
+package classNames
+	add: #ICONDIR;
+	add: #ICONDIRENTRY;
+	add: #ILBitmapExtentDialog;
+	add: #ILColorSelector;
+	add: #ILColorSelectorPresenter;
+	add: #ILEditingImage;
+	add: #ILEditorShell;
+	add: #ILEditorWorkspace;
+	add: #ILEditorWorkspacePresenter;
+	add: #ILExport;
+	add: #ILExportBitmap;
+	add: #ILExportCursor;
+	add: #ILExportExe;
+	add: #ILExportIcon;
+	add: #ILExtentDialog;
+	add: #ILImage;
+	add: #ILImport;
+	add: #ILImportBitmap;
+	add: #ILImportBitmapProxy;
+	add: #ILImportCursor;
+	add: #ILImportCursorProxy;
+	add: #ILImportExe;
+	add: #ILImportIcon;
+	add: #ILImportIconProxy;
+	add: #ILImportLibrary;
+	add: #ILImportStandardExe;
+	add: #ILImportToGoExe;
+	add: #ILLibrary;
+	add: #ILLibraryShell;
+	add: #ILLibraryWorkspace;
+	add: #ILLibraryWorkspacePresenter;
+	yourself.
+
+package methodNames
+	add: #Rectangle -> #containsPointInclusive:;
+	add: #Rectangle -> #increaseCornerBy:;
+	add: #ScrollingDecorator -> #scroll:toNextIn:;
+	add: 'Color class' -> #dolphinYellow;
+	add: 'Toolbar class' -> #resource_ILEditorShell_tools;
+	add: 'Toolbar class' -> #resource_ILLibraryShell_tools;
+	yourself.
+
+package binaryGlobalNames: (Set new
+	yourself).
+
+package globalAliases: (Set new
+	yourself).
+
+package setPrerequisites: #(
+	'..\..\Dolphin\Base\Dolphin'
+	'..\..\Dolphin\MVP\Base\Dolphin Basic Geometry'
+	'..\..\Dolphin\MVP\Dialogs\Common\Dolphin Common Dialogs'
+	'..\..\Dolphin\Base\Dolphin Conformant Array Fields'
+	'..\..\Dolphin\MVP\Views\Control Bars\Dolphin Control Bars'
+	'..\..\Dolphin\MVP\Models\List\Dolphin List Models'
+	'..\..\Dolphin\MVP\Presenters\List\Dolphin List Presenter'
+	'..\..\Dolphin\Base\Dolphin Message Box'
+	'..\..\Dolphin\MVP\Base\Dolphin MVP Base'
+	'..\..\Dolphin\MVP\Presenters\Number\Dolphin Number Presenter'
+	'..\..\Dolphin\MVP\Presenters\Prompters\Dolphin Prompter'
+	'..\..\Dolphin\MVP\Views\Scrollbars\Dolphin Scrollbars'
+	'..\..\Dolphin\MVP\Presenters\Text\Dolphin Text Presenter'
+	'..\..\Dolphin\MVP\Icons\Dolphin Text Tile Icons'
+	'..\..\Dolphin\MVP\Type Converters\Dolphin Type Converters'
+	'IDB Common'
+	'IDB DeviceIndependentBitmap'
+	'IDB MultipleFileOpenDialog').
+
+package!
+
+"Class Definitions"!
+
+Object subclass: #ILExport
+	instanceVariableNames: 'images colorTable bitmap'
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+Object subclass: #ILImage
+	instanceVariableNames: 'extent colorsUsed colorsUsedCount image bitmapCache hotSpot'
+	classVariableNames: 'TransparentRGB'
+	poolDictionaries: 'Win32Constants'
+	classInstanceVariableNames: ''!
+
+Object subclass: #ILImport
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+Object subclass: #ILImportBitmapProxy
+	instanceVariableNames: 'bitmapInfoHeader colorTable imageBytes'
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+Object subclass: #ILLibrary
+	instanceVariableNames: 'images selectedImages modified dum4 dum5'
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+Win32Structure subclass: #ICONDIR
+	instanceVariableNames: ''
+	classVariableNames: '_OffsetOf_idCount _OffsetOf_idEntries _OffsetOf_idReserved _OffsetOf_idType'
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+Win32Structure subclass: #ICONDIRENTRY
+	instanceVariableNames: ''
+	classVariableNames: '_OffsetOf_bColorCount _OffsetOf_bHeight _OffsetOf_bReserved _OffsetOf_bWidth _OffsetOf_dwBytesInRes _OffsetOf_dwImageOffset _OffsetOf_wBitCount _OffsetOf_wPlanes'
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ILExport subclass: #ILExportBitmap
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ILExport subclass: #ILExportIcon
+	instanceVariableNames: 'iconImages'
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ILExportIcon subclass: #ILExportCursor
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ILExportIcon subclass: #ILExportExe
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ILImage subclass: #ILEditingImage
+	instanceVariableNames: 'modified undoStack redoStack undoCollector brushCache'
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ILImport subclass: #ILImportBitmap
+	instanceVariableNames: 'bitmapFileHeader bitmap'
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ILImport subclass: #ILImportIcon
+	instanceVariableNames: 'iconDir icons'
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ILImport subclass: #ILImportLibrary
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ILImportIcon subclass: #ILImportCursor
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ILImportIcon subclass: #ILImportExe
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ILImportExe subclass: #ILImportStandardExe
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ILImportExe subclass: #ILImportToGoExe
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ILImportBitmapProxy subclass: #ILImportIconProxy
+	instanceVariableNames: 'useMaskBytes maskBytes colorBytes'
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ILImportIconProxy subclass: #ILImportCursorProxy
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+Presenter subclass: #ILColorSelectorPresenter
+	instanceVariableNames: 'selectedRGB colorSelectorView selectedColorView selectedColorText dum5'
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+Presenter subclass: #ILEditorWorkspacePresenter
+	instanceVariableNames: 'dum1 dum2 dum3 dum4 dum5'
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+Presenter subclass: #ILLibraryWorkspacePresenter
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+Dialog subclass: #ILExtentDialog
+	instanceVariableNames: 'widthPresenter heightPresenter optionsPresenter'
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ILExtentDialog subclass: #ILBitmapExtentDialog
+	instanceVariableNames: 'bitmapExtent'
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+IdbShell subclass: #ILEditorShell
+	instanceVariableNames: 'editorWorkspace colorSelector backupImage imageStatus locationStatus zoneStatus zoomStatus modifiedStatus'
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+IdbToolShell subclass: #ILLibraryShell
+	instanceVariableNames: 'libraryWorkspace libraryFilename libraryStatus imageStatus modifiedStatus'
+	classVariableNames: ''
+	poolDictionaries: 'CommonDialogConstants'
+	classInstanceVariableNames: ''!
+
+View subclass: #ILColorSelector
+	instanceVariableNames: 'colorTable dum2 dum3 dum4 dum5'
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+View subclass: #ILEditorWorkspace
+	instanceVariableNames: 'zoom location zone zoneBrushes'
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+View subclass: #ILLibraryWorkspace
+	instanceVariableNames: 'imageLayout imageLayoutRect lastSelection lastImage dum5'
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+"Loose Methods"!
+
+!Color class methodsFor!
+
+dolphinYellow
+	"Private - Answer the color used in the ILLibray to denote transparent areas"
+
+	#idbAdded.
+	^self 
+		r: 255
+		g: 255
+		b: 230! !
+
+!Color class categoriesForMethods!
+dolphinYellow!idb goodies!instance creation!public! !
+!
+
+!Rectangle methodsFor!
+
+containsPointInclusive: aPoint
+	"Private - Answer whether aPoint is contained by the receiver. Containment is
+	defined by origin point <= aPoint (inclusive), and aPoint corner point 
+	(inclusive)"
+
+	#idbAdded.
+	^origin <= aPoint and: [aPoint <= corner]!
+
+increaseCornerBy: delta
+	#idbAdded.
+	^origin corner: corner + delta! !
+
+!Rectangle categoriesForMethods!
+containsPointInclusive:!idb goodies!public!testing! !
+increaseCornerBy:!idb goodies!public!rectangle functions! !
+!
+
+!ScrollingDecorator methodsFor!
+
+scroll: aSymbol toNextIn: aCollection 
+	| range pageSize currentValue newValue |
+	range := self getScrollRange: SB_VERT.
+	pageSize := (self getScrollPage: SB_VERT) max: 1.
+	currentValue := self scrollOffset y.
+	newValue := aSymbol == #forward 
+				ifTrue: [aCollection reverse detect: [:each | each < currentValue] ifNone: [0]]
+				ifFalse: [aCollection detect: [:each | each > currentValue] ifNone: [999999]].
+	newValue := newValue max: range start.
+	newValue := newValue min: range stop - pageSize + 1.
+	newValue = currentValue ifTrue: [^self].
+	self deferLayout: 
+			[:context | 
+			self scrollOffset: self scrollOffset x @ newValue context: context.
+			self layoutManager positionScrolledViewOf: self context: context]! !
+
+!ScrollingDecorator categoriesForMethods!
+scroll:toNextIn:!event handling!idb goodies!public! !
+!
+
+!Toolbar class methodsFor!
+
+resource_ILEditorShell_tools
+	"Answer the literal data from which the 'ILEditorShell tools' resource can be reconstituted.
+	DO NOT EDIT OR RECATEGORIZE THIS METHOD.
+
+	If you wish to modify this resource evaluate:
+	ViewComposer openOn: (ResourceIdentifier class: self selector: #resource_ILEditorShell_tools)
+	"
+
+	^#(#'!!STL' 4 788558 10 ##(Smalltalk.STBViewProxy) ##(Smalltalk.Toolbar) 34 25 nil nil 34 2 8 1140853548 131137 416 nil 327686 ##(Smalltalk.Color) #default nil 519 nil 263174 ##(Smalltalk.Font) nil true 459014 ##(Smalltalk.LOGFONT) 8 #[243 255 255 255 0 0 0 0 0 0 0 0 0 0 0 0 144 1 0 0 0 0 0 0 3 2 1 34 65 114 105 97 108 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0] 328198 ##(Smalltalk.Point) 193 193 nil 416 496 8 1903898080 170 192 8 #() 170 192 34 42 49849 1246790 1 ##(Smalltalk.ToolbarBitmapButton) 416 1 1180998 4 ##(Smalltalk.CommandDescription) #drawText 8 'Text' 1 1 nil 49849 657990 3 ##(Smalltalk.DIBSection) 1 true 1572870 ##(Smalltalk.ImageRelativeFileLocator) 8 'Ian Bartholomew\Resources\ImageEditor.bmp' 2032142 ##(Smalltalk.STBExternalResourceLibraryProxy) 8 'dolphindr7.dll' nil nil 7 594 1 1 1 nil 31 49833 1246790 1 ##(Smalltalk.ToolbarSystemButton) 416 1 738 #editPaste 8 'Paste' 1 1 nil 49833 1 5 49817 706 416 1 738 459270 ##(Smalltalk.Message) #zoom: 8 #(1) 8 'Zoom x1' 1 1 nil 49817 800 9 49843 706 416 1 738 #drawLineTlBr 8 'Line TopLeft to BottomRight' 1 1 nil 49843 800 25 49827 706 416 1 738 1026 #zoomBy: 8 #(1) 8 'Zoom Up' 1 1 nil 49827 800 19 49811 706 416 1 738 #replaceImage 8 'Replace in Library' 1 1 nil 49811 800 1 49837 930 416 1 738 #editRedo 8 'Redo' 1 1 nil 49837 1 9 49821 706 416 1 738 1026 #zoom: 8 #(16) 8 'Zoom x16' 1 1 nil 49821 800 13 49847 706 416 1 738 #drawRectangle 8 'Rectangle' 1 1 nil 49847 800 29 49831 930 416 1 738 #editCopy 8 'Copy' 1 1 nil 49831 1 3 49815 706 416 1 738 #reloadImage 8 'Reload from Library' 1 1 nil 49815 800 5 49841 706 416 1 738 #drawFill 8 'Fill Zone' 1 1 nil 49841 800 23 49825 706 416 1 738 1026 #zoomBy: 8 #(-1) 8 'Zoom Down' 1 1 nil 49825 800 17 49809 706 416 1 738 #exit 8 'Exit' 1 1 nil 49809 800 7 49835 930 416 1 738 #editUndo 8 'Undo' 1 1 nil 49835 1 7 49819 706 416 1 738 1026 #zoom: 8 #(8) 8 'Zoom x8' 1 1 nil 49819 800 11 49845 706 416 1 738 #drawLineTrBl 8 'Line TopRight BottomLeft' 1 1 nil 49845 800 27 49829 930 416 1 738 #editCut 8 'Cut' 1 1 nil 49829 1 1 49813 706 416 1 738 #addImage 8 'Add to Library' 1 1 nil 49813 800 3 49839 706 416 1 738 #drawEllipse 8 'Ellipse' 1 1 nil 49839 800 21 49823 706 416 1 738 1026 #zoom: 8 #(24) 8 'Zoom x24' 1 1 nil 49823 800 15 34 24 1664 1216 1936 1488 1049158 1 ##(Smalltalk.ToolbarSeparator) 416 1 992 1760 1312 2032 1584 1136 2130 416 1 1888 1440 944 1712 1264 2130 416 1 1984 1536 1088 1840 1392 720 nil nil 1 nil 594 33 33 594 45 45 nil 656198 1 ##(Smalltalk.FlowLayout) 1 1 1 983302 ##(Smalltalk.MessageSequence) 138 144 34 2 721670 ##(Smalltalk.MessageSend) #createAt:extent: 34 2 594 3839 21 594 1021 51 416 2322 #updateSizePosted 656 416 983302 ##(Smalltalk.WINDOWPLACEMENT) 8 #[44 0 0 0 0 0 0 0 1 0 0 0 255 255 255 255 255 255 255 255 255 255 255 255 255 255 255 255 127 7 0 0 10 0 0 0 125 9 0 0 35 0 0 0] 8 #() 594 193 193 nil 27 )!
+
+resource_ILLibraryShell_tools
+	"Answer the literal data from which the 'ILLibraryShell tools' resource can be reconstituted.
+	DO NOT EDIT OR RECATEGORIZE THIS METHOD.
+
+	If you wish to modify this resource evaluate:
+	ViewComposer openOn: (ResourceIdentifier class: self selector: #resource_ILLibraryShell_tools)
+	"
+
+	^#(#'!!STL' 4 788558 10 ##(Smalltalk.STBViewProxy) ##(Smalltalk.Toolbar) 34 25 nil nil 34 2 8 1140853548 131137 416 nil 327686 ##(Smalltalk.Color) #default nil 519 nil 263174 ##(Smalltalk.Font) nil true 459014 ##(Smalltalk.LOGFONT) 8 #[243 255 255 255 0 0 0 0 0 0 0 0 0 0 0 0 144 1 0 0 0 0 0 0 3 2 1 34 65 114 105 97 108 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0] 328198 ##(Smalltalk.Point) 193 193 nil 416 496 8 1903898080 170 192 8 #() 170 192 34 18 53533 1246790 1 ##(Smalltalk.ToolbarBitmapButton) 416 1 1180998 4 ##(Smalltalk.CommandDescription) #editImage 8 'Edit Image' 1 1 nil 53533 657990 3 ##(Smalltalk.DIBSection) 1 true 1572870 ##(Smalltalk.ImageRelativeFileLocator) 8 'Ian Bartholomew\Resources\ImageLibrary.bmp' 2032142 ##(Smalltalk.STBExternalResourceLibraryProxy) 8 'dolphindr7.dll' nil nil 7 594 1 1 1 nil 3 53529 1246790 1 ##(Smalltalk.ToolbarSystemButton) 416 1 738 #saveLibrary 8 'Save Library' 1 1 nil 53529 1 17 53543 706 416 1 738 #moveToEnd 8 'Move to End' 1 1 nil 53543 800 11 53539 706 416 1 738 #moveUp 8 'Move Up' 1 1 nil 53539 800 7 53535 706 416 1 738 #deleteImage 8 'Delete Image' 1 1 nil 53535 800 13 53531 706 416 1 738 #addImage 8 'New Image' 1 1 nil 53531 800 1 53527 930 416 1 738 #openLibrary 8 'Open Library' 1 1 nil 53527 1 15 53541 706 416 1 738 #moveDown 8 'Move Down' 1 1 nil 53541 800 9 53537 706 416 1 738 #moveToStart 8 'Move to Start' 1 1 nil 53537 800 5 34 11 1184 944 1049158 1 ##(Smalltalk.ToolbarSeparator) 416 1 1136 720 1088 1346 416 1 1280 1040 1232 992 nil nil 1 nil 594 33 33 594 45 45 nil 656198 1 ##(Smalltalk.FlowLayout) 1 1 1 983302 ##(Smalltalk.MessageSequence) 138 144 34 2 721670 ##(Smalltalk.MessageSend) #createAt:extent: 34 2 594 3839 21 594 451 51 416 1522 #updateSizePosted 656 416 983302 ##(Smalltalk.WINDOWPLACEMENT) 8 #[44 0 0 0 0 0 0 0 1 0 0 0 255 255 255 255 255 255 255 255 255 255 255 255 255 255 255 255 127 7 0 0 10 0 0 0 96 8 0 0 35 0 0 0] 8 #() 594 193 193 nil 27 )! !
+
+!Toolbar class categoriesForMethods!
+resource_ILEditorShell_tools!public!resources-views! !
+resource_ILLibraryShell_tools!public!resources-views! !
+!
+
+"End of package definition"!
+

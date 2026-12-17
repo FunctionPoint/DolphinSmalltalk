@@ -1,0 +1,448 @@
+<?xml version="1.0" encoding="utf-8"?> 
+<AutoVisualizer xmlns="http://schemas.microsoft.com/vstudio/debugger/natvis/2010">
+  <!-- An Oop that refers to an object table entry (src\Common\OteRef.h): shown as a pointer to the entry. An expression can't use
+       its operators, so the types below compare and convert the m_oop itself -->
+  <Type Name="OteRef&lt;*&gt;">
+    <DisplayString Condition="m_oop == 0">nullptr</DisplayString>
+    <DisplayString>{($T1*)(OopBase::m_address+m_oop)}</DisplayString>
+    <SmartPointer Usage="Minimal">($T1*)(OopBase::m_address+m_oop)</SmartPointer>
+    <Expand>
+      <ExpandedItem Condition="m_oop != 0">*($T1*)(OopBase::m_address+m_oop)</ExpandedItem>
+    </Expand>
+  </Type>
+  <!-- Classes and metaclasses -->
+  <Type Name="TypedOte&lt;St::Behavior&gt;">
+    <DisplayString Condition="(unsigned __int64)this == OopBase::m_address+Pointers.Nil.m_oop">nil</DisplayString>
+    <DisplayString Condition="m_flags.free">**a Freed Behavior**</DisplayString>
+    <DisplayString Condition="!m_flags.free &amp;&amp; m_oteClass.m_oop == Pointers.ClassMetaclass.m_oop">{(St::MetaClass*)m_location,na}</DisplayString>
+    <DisplayString>{(St::Class*)m_location,na}</DisplayString>
+    <Expand>
+      <ExpandedItem Condition="!m_flags.free &amp;&amp; m_oteClass.m_oop != Pointers.ClassMetaclass.m_oop">(TypedOte&lt;St::Class&gt;*)this</ExpandedItem>
+      <ExpandedItem Condition="!m_flags.free &amp;&amp; m_oteClass.m_oop == Pointers.ClassMetaclass.m_oop">(St::MetaClass*)m_location</ExpandedItem>
+    </Expand>
+  </Type>
+  <Type Name="InstanceSpecification">
+    <DisplayString Condition="pointers &amp;&amp; indexable">variableSubclass with {fixedFields,d} field(s), mourner={(bool)mourner}}</DisplayString>
+    <DisplayString Condition="pointers">subclass with {fixedFields,d} field(s), mourner={(bool)mourner}</DisplayString>
+    <DisplayString Condition="!pointers">variableByteSubclass, mourner={(bool)mourner}, indirect={(bool)indirect}, nullTerm={(bool)nullTerminated}</DisplayString>
+    <Expand HideRawView="false"></Expand>
+  </Type>
+  <Type Name="TypedOte&lt;St::Class&gt;">
+    <DisplayString Condition="(unsigned __int64)this == OopBase::m_address+Pointers.Nil.m_oop">nil</DisplayString>
+    <DisplayString Condition="m_flags.free">**a Freed Class**</DisplayString>
+    <DisplayString Condition="!m_flags.free">{m_location,na}</DisplayString>
+    <Expand>
+      <ExpandedItem>m_location</ExpandedItem>
+      <!--Class instance variables-->
+      <ArrayItems>
+        <Size>((m_size&amp;0x7FFFFFFF)-sizeof(St::Class))>>2</Size>
+        <ValuePointer>(OteRef&lt;TypedOte&lt;St::Object&gt; &gt;*)((char*)m_location+sizeof(St::Class))</ValuePointer>
+      </ArrayItems>
+    </Expand>
+  </Type>
+  <Type Name="St::Class">
+    <DisplayString>{m_name->m_location->m_characters,nasb}</DisplayString>
+  </Type>
+  <!-- MetaClassOte is not used in VM
+  <Type Name="TypedOte&lt;St::MetaClass&gt;">
+    <DisplayString>{m_location->m_instanceClass,na} class</DisplayString>
+  </Type>-->
+  <Type Name="St::MetaClass">
+    <DisplayString>{m_instanceClass,na} class</DisplayString>
+  </Type>
+  <!--Strings and Symbols-->
+  <Type Name="TypedOte&lt;St::AnsiString&gt;">
+    <DisplayString Condition="(unsigned __int64)this == OopBase::m_address+Pointers.Nil.m_oop">nil</DisplayString>
+    <DisplayString Condition="m_flags.free">**a Freed String**</DisplayString>
+    <DisplayString Condition="!m_flags.free">{m_location,na} (size {m_size})</DisplayString>
+    <Expand HideRawView="true">
+      <ExpandedItem>m_location</ExpandedItem>
+    </Expand>
+  </Type>
+  <Type Name="St::AnsiString">
+    <DisplayString Condition="(unsigned __int64)this == OopBase::m_address+Pointers.Nil.m_oop">nil</DisplayString>
+    <DisplayString>{m_characters,s}</DisplayString>
+    <Expand HideRawView="true"></Expand>
+  </Type>
+  <Type Name="TypedOte&lt;St::Symbol&gt;">
+    <DisplayString Condition="(unsigned __int64)this == OopBase::m_address+Pointers.Nil.m_oop">nil</DisplayString>
+    <DisplayString Condition="m_flags.free">**a Freed Symbol**</DisplayString>
+    <DisplayString Condition="!m_flags.free">{m_location,na}</DisplayString>
+    <Expand HideRawView="true">
+      <ExpandedItem>m_location</ExpandedItem>
+    </Expand>
+  </Type>
+  <Type Name="St::Symbol">
+    <DisplayString>#{m_characters,nasb}</DisplayString>
+    <Expand HideRawView="true"></Expand>
+  </Type>
+  <Type Name="TypedOte&lt;St::Utf16String&gt;">
+    <DisplayString Condition="(unsigned __int64)this == OopBase::m_address+Pointers.Nil.m_oop">nil</DisplayString>
+    <DisplayString Condition="m_flags.free">**a Freed Utf16String**</DisplayString>
+    <DisplayString Condition="!m_flags.free">{m_location,su} (size {(m_size&amp;0x7fffffff)/2})</DisplayString>
+    <Expand HideRawView="true">
+      <ExpandedItem>m_location</ExpandedItem>
+    </Expand>
+  </Type>
+  <Type Name="St::Utf16String">
+    <DisplayString Condition="(unsigned __int64)this == OopBase::m_address+Pointers.Nil.m_oop">nil</DisplayString>
+    <DisplayString >{m_characters,su}</DisplayString>
+    <Expand HideRawView="0"></Expand>
+  </Type>
+  <Type Name="TypedOte&lt;St::Utf8String&gt;">
+    <DisplayString Condition="(unsigned __int64)this == OopBase::m_address+Pointers.Nil.m_oop">nil</DisplayString>
+    <DisplayString Condition="m_flags.free">**a Freed Utf16String**</DisplayString>
+    <DisplayString Condition="!m_flags.free">{m_location,s8} (size {m_size&amp;0x7fffffff})</DisplayString>
+    <Expand HideRawView="true">
+      <ExpandedItem>m_location</ExpandedItem>
+    </Expand>
+  </Type>
+  <Type Name="St::Utf8String">
+    <DisplayString Condition="(unsigned __int64)this == OopBase::m_address+Pointers.Nil.m_oop">nil</DisplayString>
+    <DisplayString >{m_characters,s8}</DisplayString>
+    <Expand HideRawView="0"></Expand>
+  </Type>
+  <!--Other scalar values-->
+  <Type Name="TypedOte&lt;St::Float&gt;">
+    <DisplayString Condition="(unsigned __int64)this == OopBase::m_address+Pointers.Nil.m_oop">nil</DisplayString>
+    <DisplayString Condition="m_flags.free">**a Freed Float**</DisplayString>
+    <DisplayString>{m_location->m_fValue,f}</DisplayString>
+    <Expand HideRawView="true"></Expand>   
+  </Type>
+  <Type Name="TypedOte&lt;St::Character&gt;">
+    <DisplayString Condition="(unsigned __int64)this == OopBase::m_address+Pointers.Nil.m_oop">nil</DisplayString>
+    <DisplayString Condition="m_flags.free">**a Freed Character**</DisplayString>
+    <DisplayString>{m_location->m_code>>1,c}</DisplayString>
+    <Expand HideRawView="false"></Expand>   
+  </Type>
+  
+  <!-- Arrays -->
+  <Type Name="TypedOte&lt;St::Array&gt;">
+    <DisplayString Condition="(unsigned __int64)this == OopBase::m_address+Pointers.Nil.m_oop">nil</DisplayString>
+    <DisplayString>an Array[{(m_size &amp; 0x7FFFFFF)>>2}]</DisplayString>
+    <Expand>
+      <ArrayItems>
+        <Size>(m_size &amp; 0x7FFFFFF)>>2</Size>
+        <ValuePointer>(OteRef&lt;TypedOte&lt;St::Object&gt; &gt;*)(m_location->m_elements)</ValuePointer>
+      </ArrayItems>
+    </Expand>
+  </Type>
+  
+  <!--Processes, Semaphores, etc -->
+  <Type Name="TypedOte&lt;St::Process&gt;">
+  <!--<Type Name="ProcessOte">-->
+    <DisplayString Condition="(unsigned __int64)this == OopBase::m_address+Pointers.Nil.m_oop">nil</DisplayString>
+    <DisplayString Condition="m_flags.free">**a Freed Process**</DisplayString>
+    <DisplayString>{m_location,na}</DisplayString>
+    <Expand>
+      <ExpandedItem>m_location</ExpandedItem>
+      <!--<Item Name="myList">m_location->m_myList</Item>-->
+      <Synthetic Name="stack">
+        <Expand>
+          <!--<Item Name="size">((m_size&amp;0x7FFFFFFF)-sizeof(St::Process))>>2</Item>-->
+          <ArrayItems>
+            <Size>((m_size&amp;0x7FFFFFFF)-sizeof(St::Process))>>2</Size>
+            <ValuePointer>(OteRef&lt;TypedOte&lt;St::Object&gt; &gt;*)&amp;m_location->m_stack</ValuePointer>
+          </ArrayItems>
+        </Expand>
+      </Synthetic>
+    </Expand>
+  </Type>
+  <Type Name="St::Process">
+    <DisplayString Condition="m_myList.m_oop != Pointers.Nil.m_oop">a Process({(m_name),na}, Priority={m_priority>>1}, Callbacks={m_callbackDepth>>1}, waiting)</DisplayString>
+    <DisplayString>a Process({m_name,na}, Priority={m_priority>>1}, Callbacks={m_callbackDepth>>1})</DisplayString>
+    <Expand>
+      <Item Name="myList">m_myList</Item>
+      <Item Name="m_fpControl">(Ote*)(OopBase::m_address+m_fpControl),na</Item>
+      <Item Name="exceptionEnvironment">(Ote*)(OopBase::m_address+m_exceptionEnvironment.m_oop),na</Item>
+      <!-- The frames, which hold each other's stack index (Process::FrameAt) -->
+      <CustomListItems>
+        <Variable Name="frame" InitialValue="m_suspendedFrame" />
+        <Loop Condition="(frame&amp;1) &amp;&amp; frame != 1">
+          <Item Name="[{frame>>1}]">(St::StackFrame*)((char*)m_stack-6+(unsigned __int64)frame*2)</Item>
+          <Exec>frame = ((St::StackFrame*)((char*)m_stack-6+(unsigned __int64)frame*2))->m_caller</Exec>
+        </Loop>
+      </CustomListItems>
+      <!--primitiveFailureCode primitiveFailureData fpeMask threadSync thread exceptionEnvironment _alreadyPrinted debugger -->
+    </Expand>
+  </Type>
+  <Type Name="TypedOte&lt;St::LinkedList&gt;">
+    <DisplayString Condition="(unsigned __int64)this == OopBase::m_address+Pointers.Nil.m_oop">nil</DisplayString>
+    <DisplayString>{m_location,na}</DisplayString>
+    <Expand>
+      <ExpandedItem>m_location</ExpandedItem>
+    </Expand>
+  </Type>
+  <Type Name="St::LinkedList">
+    <DisplayString>a LinkedList</DisplayString>
+    <Expand>
+      <LinkedListItems>
+        <HeadPointer>(TypedOte&lt;St::Process&gt;*)(OopBase::m_address+m_firstLink.m_oop)</HeadPointer>
+        <NextPointer>(TypedOte&lt;St::Process&gt;*)m_location->m_nextLink</NextPointer>
+        <ValueNode>this</ValueNode>
+      </LinkedListItems>
+    </Expand>
+  </Type>
+  <Type Name="TypedOte&lt;St::Semaphore&gt;">
+    <DisplayString Condition="(unsigned __int64)this == OopBase::m_address+Pointers.Nil.m_oop">nil</DisplayString>
+    <DisplayString>{m_location,na}</DisplayString>
+    <Expand>
+      <ExpandedItem>m_location</ExpandedItem>
+    </Expand>
+  </Type>
+  <Type Name="St::Semaphore">
+    <DisplayString>a Semaphore(signals={m_excessSignals>>1}, waiting: {m_firstLink})</DisplayString>
+  </Type>
+  <Type Name="TypedOte&lt;St::Context&gt;">
+    <DisplayString Condition="(unsigned __int64)this == OopBase::m_address+Pointers.Nil.m_oop">nil</DisplayString>
+    <DisplayString Condition="m_flags.free">**a Freed Context**</DisplayString>
+    <DisplayString>{m_location,na}</DisplayString>
+    <Expand>
+      <ExpandedItem>m_location</ExpandedItem>
+      <ArrayItems>
+        <Size>((m_size&amp;0x7FFFFFFF) - sizeof(St::Context))>>2</Size>
+        <ValuePointer>(OteRef&lt;TypedOte&lt;St::Object&gt; &gt;*)&amp;(m_location->m_tempFrame)</ValuePointer>
+      </ArrayItems>
+    </Expand>
+  </Type>
+  <Type Name="St::Context">
+    <DisplayString Condition="m_block.m_oop != Pointers.Nil.m_oop">a Context for {m_block,na}</DisplayString>
+    <DisplayString>a Context</DisplayString>
+    <Expand>
+      <Item Name="outer" Condition="!(m_frame&amp;1)">m_outer</Item>
+    </Expand>
+  </Type>
+  <Type Name="St::StackFrame">
+    <!-- Omit the calling frame since the debugger will expand the list and show this as the address of each element anyway -->
+    <DisplayString Condition="!(m_environment&amp;1) &amp;&amp; ((TypedOte&lt;St::Object&gt;*)(OopBase::m_address+m_environment))->m_oteClass.m_oop==Pointers.ClassBlockClosure.m_oop">{{{(TypedOte&lt;St::BlockClosure&gt;*)(OopBase::m_address+m_environment),na}, ip {m_ip>>1}, sp {m_sp>>1}, bp {m_bp>>1}}</DisplayString>
+    <DisplayString>{{{m_method,na} &#64; {m_ip>>1}, sp {m_sp>>1}, bp {m_bp>>1}}}</DisplayString>
+    <Expand>
+      <Item Name="block" Condition="!(m_environment&amp;1) &amp;&amp; ((Ote*)(OopBase::m_address+m_environment))->m_oteClass.m_oop==Pointers.ClassBlockClosure.m_oop">(TypedOte&lt;St::BlockClosure&gt;*)(OopBase::m_address+m_environment)</Item>
+      <Item Name="context" Condition="!(m_environment&amp;1) &amp;&amp; ((Ote*)(OopBase::m_address+m_environment))->m_oteClass.m_oop!=Pointers.ClassBlockClosure.m_oop">(Ote*)(OopBase::m_address+m_environment)</Item>
+      <Item Name="method" Condition="(m_environment&amp;1) || ((Ote*)(OopBase::m_address+m_environment))->m_oteClass.m_oop!=Pointers.ClassBlockClosure.m_oop">m_method</Item>
+    </Expand>
+  </Type>
+  <!-- CompiledCode -->
+  <Type Name="TypedOte&lt;St::CompiledMethod&gt;">
+    <DisplayString Condition="(unsigned __int64)this == OopBase::m_address+Pointers.Nil.m_oop">nil</DisplayString>
+    <DisplayString>{m_location,na}</DisplayString>
+    <Expand>
+      <ExpandedItem>m_location</ExpandedItem>
+      <ArrayItems>
+        <Size>((m_size&amp;0x7FFFFFFF) - sizeof(St::CompiledMethod))>>2</Size>
+        <ValuePointer>(OteRef&lt;TypedOte&lt;St::Object&gt; &gt;*)&amp;(m_location->m_aLiterals)</ValuePointer>
+      </ArrayItems>
+    </Expand>
+  </Type>
+  <Type Name="CompiledCodeObj">
+    <DisplayString>{(Ote*)(OopBase::m_address+m_methodClass.m_oop)}>>{((TypedOte&lt;St::Symbol&gt;*)(OopBase::m_address+m_selector.m_oop))->m_location->m_characters,nasb}</DisplayString>
+    <Expand>
+      <Item Name="header">m_header</Item>
+      <Item Name="bytecodes">(Ote*)(OopBase::m_address+m_byteCodes)</Item>
+    </Expand>
+  </Type>
+  <Type Name="St::CompiledMethod">
+    <DisplayString>{m_methodClass}>>{m_selector->m_location->m_characters,nasb}</DisplayString>
+    <Expand>
+      <Item Name="header">m_header</Item>
+      <Item Name="bytecodes">(Ote*)(OopBase::m_address+m_byteCodes)</Item>
+    </Expand>
+  </Type>
+  <Type Name="St::StMethodHeader">
+     <!-- Note that envTempCount is number of temps + 1 (value of 1 marks methods as requiring a Context for far ^-returns from blocks)-->
+    <DisplayString Condition="envTempCount!=0">{{needsContext with {(int)envTempCount-1} temps, stackTemps={(int)stackTempCount}, args={(int)argumentCount}, primitive={(int)primitiveIndex}}}</DisplayString>
+    <DisplayString>{{stackTemps={(int)stackTempCount}, args={(int)argumentCount}, primitive={(int)primitiveIndex}}}</DisplayString>
+    <Expand HideRawView="true"></Expand>
+  </Type>
+  <Type Name="TypedOte&lt;St::BlockClosure&gt;">
+    <DisplayString Condition="(unsigned __int64)this == OopBase::m_address+Pointers.Nil.m_oop">nil</DisplayString>
+    <DisplayString>{m_location,na}</DisplayString>
+    <Expand>
+      <ExpandedItem>m_location</ExpandedItem>
+      <ArrayItems>
+        <Size>((m_size&amp;0x7FFFFFFF) - sizeof(St::BlockClosure))>>2</Size>
+        <ValuePointer>(OteRef&lt;TypedOte&lt;St::Object&gt; &gt;*)&amp;(m_location->m_copiedValues)</ValuePointer>
+      </ArrayItems>
+    </Expand>
+  </Type>
+  <Type Name="St::BlockClosure">
+    <DisplayString>[] @ {m_initialIp>>1} in {m_method}</DisplayString>
+    <Expand>
+      <Item Name="outer" Condition="m_outer.m_oop != Pointers.Nil.m_oop">(Ote*)(OopBase::m_address+m_outer.m_oop)</Item>
+      <Item Name="method">(Ote*)(OopBase::m_address+m_method.m_oop)</Item>
+      <Item Name="initialIp">(Ote*)(OopBase::m_address+m_initialIp),na</Item>
+      <Item Name="info">m_info</Item>
+      <Item Name="receiver">(Ote*)(OopBase::m_address+m_receiver)</Item>
+    </Expand>
+  </Type>
+  <Type Name="BlockInfo">
+    <DisplayString>{{args={(int)argumentCount}, stackTemps={(int)stackTempsCount}, envTemps={(int)envTempsCount}}}</DisplayString>
+  </Type>
+  <Type Name="TypedOte&lt;St::Message&gt;>">
+    <DisplayString Condition="(unsigned __int64)this == OopBase::m_address+Pointers.Nil.m_oop">nil</DisplayString>
+    <DisplayString Condition="m_flags.free">**a Freed Message**</DisplayString>
+    <DisplayString>{m_location,na}</DisplayString>
+    <Expand HideRawView="true">
+      <ExpandedItem>m_location</ExpandedItem>
+    </Expand>
+  </Type>
+  <Type Name="St::Message">
+    <DisplayString>a Message</DisplayString>
+    <Expand HideRawView="true">
+      <Item Name="selector">m_selector</Item>
+      <Item Name="args">m_args</Item>
+    </Expand>
+  </Type>
+  
+  <!-- Variables/Associations -->
+  <Type Name="TypedOte&lt;St::VariableBinding&gt;">
+    <DisplayString Condition="(unsigned __int64)this == OopBase::m_address+Pointers.Nil.m_oop">nil</DisplayString>
+    <DisplayString Condition="m_flags.free">**a Freed VariableBinding**</DisplayString>
+    <DisplayString>{m_location,na}</DisplayString>
+    <Expand HideRawView="true">
+      <ExpandedItem>m_location</ExpandedItem>
+    </Expand>
+  </Type>
+  <Type Name="St::VariableBinding">
+    <DisplayString>{(Ote*)(OopBase::m_address+m_key.m_oop)} -> {(Ote*)(OopBase::m_address+m_value)}</DisplayString>
+    <Expand HideRawView="true">
+      <Item Name="key">m_key</Item>
+      <Item Name="value">(Ote*)(OopBase::m_address+m_value)</Item>
+    </Expand>
+  </Type>
+
+  <!-- FFI types -->
+  <Type Name="TypedOte&lt;St::ExternalHandle&gt;">
+    <DisplayString Condition="(unsigned __int64)this == OopBase::m_address+Pointers.Nil.m_oop">nil</DisplayString>
+    <DisplayString Condition="m_flags.free">**a Freed ExternalHandle**</DisplayString>
+    <DisplayString Condition="!m_flags.free">{m_location,nax}</DisplayString>
+    <Expand HideRawView="true"></Expand>
+  </Type>
+  <Type Name="St::ExternalHandle">
+    <DisplayString>an ExternalHandle({*(void**)m_bytes,x})</DisplayString>
+    <Expand HideRawView="true"></Expand>
+  </Type>
+    <Type Name="TypedOte&lt;St::ExternalAddress&gt;">
+    <DisplayString Condition="(unsigned __int64)this == OopBase::m_address+Pointers.Nil.m_oop">nil</DisplayString>
+    <DisplayString Condition="m_flags.free">**a Freed ExternalAddress**</DisplayString>
+    <DisplayString Condition="!m_flags.free">{m_location,nax}</DisplayString>
+    <Expand HideRawView="true"></Expand>
+  </Type>
+  <Type Name="St::ExternalAddress">
+    <DisplayString>an ExternalAddress({*(void**)m_bytes,x})</DisplayString>
+    <Expand HideRawView="true"></Expand>
+  </Type>
+  
+  <!-- Generic OTEs -->
+  <Type Name="TypedOte&lt;*&gt;" Inheritable="true">
+     <!-- SmallInteger -->
+    <DisplayString Condition="((unsigned __int64)this)&amp;1">{((int)((unsigned __int64)this-OopBase::m_address))>>1,na} (SmallInteger)</DisplayString>
+    <!-- Free'd object -->
+    <DisplayString Condition="m_flags.free">**a Freed Object**</DisplayString>
+    <!-- Pseudo vars -->
+    <DisplayString Condition="(unsigned __int64)this == OopBase::m_address+Pointers.Nil.m_oop">nil</DisplayString>
+    <DisplayString Condition="(unsigned __int64)this == OopBase::m_address+Pointers.True.m_oop">true</DisplayString>
+    <DisplayString Condition="(unsigned __int64)this == OopBase::m_address+Pointers.False.m_oop">false</DisplayString>
+    <!-- Common types with debug visualization -->
+    <DisplayString Condition="m_oteClass.m_oop == Pointers.ClassSymbol.m_oop">{(TypedOte&lt;St::Symbol&gt;*)this,na}</DisplayString>
+    <DisplayString Condition="m_oteClass.m_oop == Pointers.ClassUtf16String.m_oop">{(TypedOte&lt;St::Utf16String&gt;*)this,na}</DisplayString>
+    <DisplayString Condition="m_oteClass.m_oop == Pointers.ClassUtf8String.m_oop">{(TypedOte&lt;St::Utf8String&gt;*)this,na}</DisplayString>
+    <DisplayString Condition="m_oteClass.m_oop == Pointers.ClassAnsiString.m_oop">{(TypedOte&lt;St::AnsiString&gt;*)this,na}</DisplayString>
+    <DisplayString Condition="m_oteClass.m_oop == Pointers.ClassArray.m_oop">{(TypedOte&lt;St::Array&gt;*)this,na}</DisplayString>
+    <DisplayString Condition="m_oteClass.m_oop == Pointers.ClassCompiledMethod.m_oop">{(TypedOte&lt;St::CompiledMethod&gt;*)this,na}</DisplayString>
+    <DisplayString Condition="m_oteClass.m_oop == Pointers.ClassBlockClosure.m_oop">{(TypedOte&lt;St::BlockClosure&gt;*)this,na}</DisplayString>
+    <DisplayString Condition="m_oteClass.m_oop == Pointers.ClassContext.m_oop">{(TypedOte&lt;St::Context&gt;*)this,na}</DisplayString>
+    <DisplayString Condition="m_oteClass.m_oop == Pointers.ClassVariableBinding.m_oop">{(TypedOte&lt;St::VariableBinding&gt;*)this,na}</DisplayString>
+    <DisplayString Condition="m_oteClass.m_oop == Pointers.ClassMessage.m_oop">{(TypedOte&lt;St::Message&gt;*)this,na}</DisplayString>
+    <DisplayString Condition="m_oteClass.m_oop == Pointers.ClassMetaclass.m_oop">{(TypedOte&lt;St::Behavior&gt;*)this,na}</DisplayString>
+    <DisplayString Condition="m_oteClass->m_oteClass.m_oop == Pointers.ClassMetaclass.m_oop">{(TypedOte&lt;St::Class&gt;*)this,na}</DisplayString>
+    <DisplayString Condition="m_oteClass.m_oop == Pointers.ClassProcess.m_oop">{(TypedOte&lt;St::Process&gt;*)this,na}</DisplayString>
+    <DisplayString Condition="m_oteClass.m_oop == Pointers.ClassSemaphore.m_oop">{(TypedOte&lt;St::Semaphore&gt;*)this,na}</DisplayString>
+    <DisplayString Condition="m_oteClass.m_oop == Pointers.ClassCharacter.m_oop">{(TypedOte&lt;St::Character&gt;*)this,na}</DisplayString>
+    <DisplayString Condition="m_oteClass.m_oop == Pointers.ClassFloat.m_oop">{(TypedOte&lt;St::Float&gt;*)this,na}</DisplayString>
+    <DisplayString Condition="m_oteClass.m_oop == Pointers.ClassExternalHandle.m_oop">{(TypedOte&lt;St::ExternalHandle&gt;*)this,na}</DisplayString>
+    <DisplayString Condition="m_oteClass.m_oop == Pointers.ClassExternalAddress.m_oop">{(TypedOte&lt;St::ExternalAddress&gt;*)this,na}</DisplayString>
+    <DisplayString Condition="m_oteClass.m_oop == Pointers.ClassGUID.m_oop">{(GUID*)m_location,na}</DisplayString>
+    <DisplayString Condition="m_flags.pointer">{(TypedOte&lt;St::VariantObject&gt;*)this,na}</DisplayString>
+    <DisplayString Condition="!m_flags.pointer">{(TypedOte&lt;St::VariantByteObject&gt;*)this,na}</DisplayString>
+    <DisplayString>a {m_oteClass,na}</DisplayString>
+    
+    <Expand HideRawView="true">
+      <!--Expand recognised classes by casting to the custom visualization defined above-->
+      <ExpandedItem Condition="!m_flags.free&amp;&amp; m_oteClass.m_oop == Pointers.ClassAnsiString.m_oop">(TypedOte&lt;St::AnsiString&gt;*)this</ExpandedItem>
+      <ExpandedItem Condition="!m_flags.free&amp;&amp; m_oteClass.m_oop == Pointers.ClassUtf8String.m_oop">(TypedOte&lt;St::Utf8String&gt;*)this</ExpandedItem>
+      <ExpandedItem Condition="!m_flags.free&amp;&amp; m_oteClass.m_oop == Pointers.ClassUtf16String.m_oop">(TypedOte&lt;St::Utf16String&gt;*)this</ExpandedItem>
+      <ExpandedItem Condition="!m_flags.free&amp;&amp; m_oteClass.m_oop == Pointers.ClassSymbol.m_oop">(TypedOte&lt;St::Symbol&gt;*)this</ExpandedItem>
+      <ExpandedItem Condition="!m_flags.free&amp;&amp; m_oteClass.m_oop == Pointers.ClassArray.m_oop">(TypedOte&lt;St::Array&gt;*)this</ExpandedItem>
+      <ExpandedItem Condition="!m_flags.free&amp;&amp; (m_oteClass.m_oop == Pointers.ClassCompiledMethod.m_oop || m_oteClass.m_oop == Pointers.ClassCompiledExpression.m_oop)">(TypedOte&lt;St::CompiledMethod&gt;*)this</ExpandedItem>
+      <ExpandedItem Condition="!m_flags.free&amp;&amp; m_oteClass.m_oop == Pointers.ClassBlockClosure.m_oop">(TypedOte&lt;St::BlockClosure&gt;*)this</ExpandedItem>
+      <ExpandedItem Condition="!m_flags.free&amp;&amp; m_oteClass.m_oop == Pointers.ClassContext.m_oop">(TypedOte&lt;St::Context&gt;*)this</ExpandedItem>
+      <ExpandedItem Condition="!m_flags.free&amp;&amp; m_oteClass.m_oop == Pointers.ClassVariableBinding.m_oop">(TypedOte&lt;St::VariableBinding&gt;*)this</ExpandedItem>
+      <ExpandedItem Condition="!m_flags.free&amp;&amp; m_oteClass.m_oop == Pointers.ClassMessage.m_oop">(TypedOte&lt;St::Message&gt;*)this</ExpandedItem>
+      <ExpandedItem Condition="!m_flags.free&amp;&amp; m_oteClass.m_oop == Pointers.ClassMetaclass.m_oop">(TypedOte&lt;St::Behavior&gt;*)this</ExpandedItem>
+      <ExpandedItem Condition="!m_flags.free&amp;&amp; m_oteClass->m_oteClass.m_oop == Pointers.ClassMetaclass.m_oop">(TypedOte&lt;St::Class&gt;*)this</ExpandedItem>
+      <ExpandedItem Condition="!m_flags.free&amp;&amp; m_oteClass.m_oop == Pointers.ClassSemaphore->m_location->m_superclass.m_oop">(TypedOte&lt;St::LinkedList&gt;*)this</ExpandedItem>
+      <ExpandedItem Condition="!m_flags.free&amp;&amp; m_oteClass.m_oop == Pointers.ClassSemaphore.m_oop">(TypedOte&lt;St::Semaphore&gt;*)this</ExpandedItem>
+      <ExpandedItem Condition="!m_flags.free&amp;&amp; m_oteClass.m_oop == Pointers.ClassProcess.m_oop">(TypedOte&lt;St::Process&gt;*)this</ExpandedItem>
+      <ExpandedItem Condition="!m_flags.free&amp;&amp; m_oteClass.m_oop == Pointers.ClassCharacter.m_oop">(TypedOte&lt;St::Character&gt;*)this</ExpandedItem>
+      
+      <!--Fallback expansion for all pointer classes without a custom representation-->
+      <!--Note that unlike DisplayString, all expansions with matching conditions matches are used, not just the first.-->
+      <ExpandedItem Condition="!m_flags.free &amp;&amp; m_flags.pointer
+        &amp;&amp; (unsigned __int64)this != OopBase::m_address+Pointers.Nil.m_oop
+        &amp;&amp; (unsigned __int64)this != OopBase::m_address+Pointers.True.m_oop
+        &amp;&amp; (unsigned __int64)this != OopBase::m_address+Pointers.False.m_oop
+        &amp;&amp; m_oteClass.m_oop != Pointers.ClassArray.m_oop 
+        &amp;&amp; m_oteClass.m_oop != Pointers.ClassVariableBinding.m_oop
+        &amp;&amp; m_oteClass.m_oop != Pointers.ClassCompiledMethod.m_oop 
+        &amp;&amp; m_oteClass.m_oop != Pointers.ClassCompiledExpression.m_oop 
+        &amp;&amp; m_oteClass.m_oop != Pointers.ClassBlockClosure.m_oop 
+        &amp;&amp; m_oteClass.m_oop != Pointers.ClassContext.m_oop 
+        &amp;&amp; m_oteClass.m_oop != Pointers.ClassProcess.m_oop 
+        &amp;&amp; m_oteClass.m_oop != Pointers.ClassSemaphore->m_location->m_superclass.m_oop
+        &amp;&amp; m_oteClass.m_oop != Pointers.ClassSemaphore.m_oop 
+        &amp;&amp; m_oteClass.m_oop != Pointers.ClassMetaclass.m_oop
+        &amp;&amp; m_oteClass->m_oteClass.m_oop != Pointers.ClassMetaclass.m_oop
+        &amp;&amp; m_oteClass.m_oop != Pointers.ClassCharacter.m_oop
+        ">(TypedOte&lt;St::VariantObject&gt;*)this</ExpandedItem>
+      <!--Fallback expansion for all byte classes without a custom representation-->
+      <ExpandedItem Condition="m_flags.free==0 &amp;&amp; m_flags.pointer==0
+        &amp;&amp; m_oteClass.m_oop != Pointers.ClassUtf16String.m_oop 
+        &amp;&amp; m_oteClass.m_oop != Pointers.ClassUtf8String.m_oop 
+        &amp;&amp; m_oteClass.m_oop != Pointers.ClassAnsiString.m_oop 
+        &amp;&amp; m_oteClass.m_oop != Pointers.ClassSymbol.m_oop
+        &amp;&amp; m_oteClass.m_oop != Pointers.ClassFloat.m_oop
+        &amp;&amp; m_oteClass.m_oop != Pointers.ClassExternalHandle.m_oop
+        &amp;&amp; m_oteClass.m_oop != Pointers.ClassExternalAddress.m_oop
+        &amp;&amp; m_oteClass.m_oop != Pointers.ClassGUID.m_oop
+      ">(TypedOte&lt;St::VariantByteObject&gt;*)this</ExpandedItem>
+    </Expand>
+  </Type>
+  <Type Name="OteFlags">
+    <DisplayString Condition="pointer">{(Spaces)space,en}, weak={(bool)weakOrZ}, finalizable={(bool)finalize}, mark={mark}</DisplayString>
+    <DisplayString>{{bytes, space={(Spaces)space,en}, nullTerminated={(bool)weakOrZ}, finalizable={(bool)finalize}}}</DisplayString>
+    <Expand HideRawView="true"></Expand>
+  </Type>
+  <Type Name="TypedOte&lt;St::VariantByteObject&gt;">
+    <DisplayString Condition="m_flags.weakOrZ">a {m_oteClass}[{m_size&amp;0x7FFFFFFF}+1]</DisplayString>
+    <DisplayString>a {m_oteClass}[{m_size&amp;0x7FFFFFFF}]</DisplayString>
+    <Expand HideRawView="true">
+      <ArrayItems>
+        <Size>(m_size&amp;0x7FFFFFFF)</Size>
+        <ValuePointer>m_location->m_fields,x</ValuePointer>
+      </ArrayItems>
+    </Expand>
+  </Type>
+  <Type Name="TypedOte&lt;St::VariantObject&gt;">
+    <DisplayString Condition="!m_flags.weakOrZ&amp;&amp;!m_flags.finalize">a {m_oteClass} {{{(m_size&amp;0x7FFFFFFF)>>2} field(s), {(Spaces)m_flags.space,en}, refs={(int)m_count}}</DisplayString>
+    <DisplayString Condition="!m_flags.weakOrZ&amp;&amp;m_flags.finalize">a {m_oteClass} {{{(m_size&amp;0x7FFFFFFF)>>2} field(s), {(Spaces)m_flags.space,en}, finalizable, refs={(int)m_count}}</DisplayString>
+    <DisplayString Condition="m_flags.weakOrZ&amp;&amp;!m_flags.finalize">a {m_oteClass} {{{(m_size&amp;0x7FFFFFFF)>>2} field(s), {(Spaces)m_flags.space,en}, weak, refs={(int)m_count}}</DisplayString>
+    <DisplayString Condition="m_flags.weakOrZ&amp;&amp;m_flags.finalize">a {m_oteClass} {{{(m_size&amp;0x7FFFFFFF)>>2} field(s), {(Spaces)m_flags.space,en}, weak, finalizable, refs={(int)m_count}}</DisplayString>
+    <Expand>
+      <ArrayItems>
+        <Size>(m_size&amp;0x7FFFFFFF)>>2</Size>
+        <ValuePointer>(OteRef&lt;TypedOte&lt;St::Object&gt; &gt;*)&amp;m_location->m_fields</ValuePointer>
+      </ArrayItems>
+    </Expand>
+  </Type>
+  </AutoVisualizer>

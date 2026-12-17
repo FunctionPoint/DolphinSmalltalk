@@ -1,0 +1,184 @@
+﻿| package |
+package := Package name: 'Dolphin Control Bars'.
+package paxVersion: 1;
+	preDeclareClassesOnLoad: false;
+	basicComment: 'Dolphin Smalltalk Control Bars.
+Copyright (c) Object Arts Ltd, 1997-2002. Portions Copyright (c) CGI Group (Europe) Ltd, 1996.
+
+This package contains MVP View wrappers for the Windows "control bar" controls (e.g. the Status Bar and Tool Bar)'.
+
+package basicPackageVersion: '6.2'.
+
+package classNames
+	add: #ControlBarAbstract;
+	add: #NMMOUSE;
+	add: #NMTBCUSTOMDRAW;
+	add: #NMTOOLBARW;
+	add: #StatusBar;
+	add: #StatusBarItem;
+	add: #StatusBarItemAbstract;
+	add: #StatusBarNullItem;
+	add: #TBADDBITMAP;
+	add: #TBBUTTON;
+	add: #TBBUTTONINFOW;
+	add: #TBMETRICS;
+	add: #Toolbar;
+	add: #ToolbarBitmapButton;
+	add: #ToolbarButton;
+	add: #ToolbarIconButton;
+	add: #ToolbarItem;
+	add: #ToolbarSeparator;
+	add: #ToolbarSystemButton;
+	add: #ToolbarTextButton;
+	add: #ToolButton;
+	yourself.
+
+package globalNames
+	add: #StatusBarConstants;
+	add: #ToolbarConstants;
+	yourself.
+
+package binaryGlobalNames: (Set new
+	yourself).
+
+package globalAliases: (Set new
+	yourself).
+
+package setPrerequisites: #(
+	'..\..\..\Base\Dolphin'
+	'..\..\Base\Dolphin Basic Geometry'
+	'..\Common Controls\Dolphin Common Controls'
+	'..\..\Base\Dolphin MVP Base').
+
+package!
+
+"Class Definitions"!
+
+Object subclass: #StatusBarItemAbstract
+	instanceVariableNames: 'style width parentView model'
+	classVariableNames: 'BorderStyles'
+	poolDictionaries: 'StatusBarConstants'
+	classInstanceVariableNames: ''!
+
+Object subclass: #ToolbarItem
+	instanceVariableNames: 'toolbar'
+	classVariableNames: ''
+	poolDictionaries: 'ToolbarConstants'
+	classInstanceVariableNames: ''!
+
+Win32Structure subclass: #TBADDBITMAP
+	instanceVariableNames: ''
+	classVariableNames: '_OffsetOf_hInst _OffsetOf_nID'
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+Win32Structure subclass: #TBBUTTON
+	instanceVariableNames: ''
+	classVariableNames: '_OffsetOf_dwData _OffsetOf_fsState _OffsetOf_fsStyle _OffsetOf_iBitmap _OffsetOf_idCommand _OffsetOf_iString'
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+Win32Structure subclass: #TBBUTTONINFOW
+	instanceVariableNames: ''
+	classVariableNames: '_OffsetOf_cchText _OffsetOf_cx _OffsetOf_dwMask _OffsetOf_dwSize _OffsetOf_fsState _OffsetOf_fsStyle _OffsetOf_idCommand _OffsetOf_iImage _OffsetOf_lParam _OffsetOf_pszText'
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+Win32Structure subclass: #TBMETRICS
+	instanceVariableNames: ''
+	classVariableNames: '_OffsetOf_cxBarPad _OffsetOf_cxButtonSpacing _OffsetOf_cxPad _OffsetOf_cyBarPad _OffsetOf_cyButtonSpacing _OffsetOf_cyPad _OffsetOf_dwMask _OffsetOf_dwSize'
+	poolDictionaries: 'ToolbarConstants'
+	classInstanceVariableNames: ''!
+
+NMHDR subclass: #NMMOUSE
+	instanceVariableNames: ''
+	classVariableNames: '_OffsetOf_dwHitInfo _OffsetOf_dwItemData _OffsetOf_dwItemSpec _OffsetOf_pt'
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+NMHDR subclass: #NMTOOLBARW
+	instanceVariableNames: ''
+	classVariableNames: '_OffsetOf_cchText _OffsetOf_iItem _OffsetOf_pszText _OffsetOf_tbButton'
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+NMCUSTOMDRAW subclass: #NMTBCUSTOMDRAW
+	instanceVariableNames: ''
+	classVariableNames: '_OffsetOf_clrBtnFace _OffsetOf_clrBtnHighlight _OffsetOf_clrHighlightHotTrack _OffsetOf_clrMark _OffsetOf_clrText _OffsetOf_clrTextHighlight _OffsetOf_hbrLines _OffsetOf_hbrMonoDither _OffsetOf_hpenLines _OffsetOf_iListGap _OffsetOf_nHLStringBkMode _OffsetOf_nStringBkMode _OffsetOf_rcText'
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+StatusBarItemAbstract subclass: #StatusBarItem
+	instanceVariableNames: 'getTextBlock getImageBlock getTipTextBlock'
+	classVariableNames: ''
+	poolDictionaries: 'Win32Constants'
+	classInstanceVariableNames: ''!
+
+StatusBarItemAbstract subclass: #StatusBarNullItem
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ToolbarItem subclass: #ToolbarButton
+	instanceVariableNames: 'style commandDescription commandId textcolor font'
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ToolbarItem subclass: #ToolbarSeparator
+	instanceVariableNames: 'width'
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ToolbarButton subclass: #ToolbarBitmapButton
+	instanceVariableNames: 'bitmap bitmapIndex'
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ToolbarButton subclass: #ToolbarIconButton
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ToolbarButton subclass: #ToolbarSystemButton
+	instanceVariableNames: 'bitmapId bitmapIndex'
+	classVariableNames: 'BitmapButtons Bitmaps HistoryButtons StandardButtons ViewButtons'
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ToolbarButton subclass: #ToolbarTextButton
+	instanceVariableNames: 'buttonText'
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+AbstractNonReferenceDelegatingView subclass: #ToolButton
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ControlView subclass: #ControlBarAbstract
+	instanceVariableNames: 'names _tipText _unused17'
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ControlBarAbstract subclass: #StatusBar
+	instanceVariableNames: '_unused18 parts leftOverSeparator layoutManager'
+	classVariableNames: ''
+	poolDictionaries: 'StatusBarConstants'
+	classInstanceVariableNames: ''!
+
+ControlBarAbstract subclass: #Toolbar
+	instanceVariableNames: 'textcolor idMap items bitmapsStart insets tbFlags indent imageSize buttonSize _unused27 layoutManager'
+	classVariableNames: 'FluentIconFonts FluentIconsMask ImageSizes IsScalableMask LabelsMask NotScalableMask ScalableMask'
+	poolDictionaries: 'ToolbarConstants'
+	classInstanceVariableNames: ''!
+
+"End of package definition"!
+

@@ -1,0 +1,33 @@
+﻿| package |
+package := Package name: 'Windows Service Manager Tests'.
+package paxVersion: 1;
+	preDeclareClassesOnLoad: false;
+	basicComment: ''.
+
+package classNames
+	add: #ServiceManagerTest;
+	yourself.
+
+package binaryGlobalNames: (Set new
+	yourself).
+
+package globalAliases: (Set new
+	yourself).
+
+package setPrerequisites: #(
+	'..\..\Base\Dolphin'
+	'..\..\Base\Tests\Dolphin Base Tests'
+	'Windows Service Manager').
+
+package!
+
+"Class Definitions"!
+
+DolphinTest subclass: #ServiceManagerTest
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+"End of package definition"!
+

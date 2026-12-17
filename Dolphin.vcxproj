@@ -1,0 +1,500 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Dolphin.exe: the development system, with the VM built in, without a DLL, class factory or COM
+     registration. This project lists all the VM's sources (below; until 2026-11-28 they were in a shared items
+     project, src\VMLib\VmLib.vcxitems); the application code (finding and mapping the image file) is in src\App\.
+     The Smalltalk compiler's sources (src\Compiler\) are built here too (until 2026-11-30 they were a static library,
+     Compiler.vcxproj). Like the VM's, they include the precompiled header pch.h first, but then Environment.h
+     and Api\VmApi.h instead of the VM's Ist.h, which keeps the VM's internal headers out (they don't define VM, as Ist.h
+     does). -->
+<Project DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup Label="ProjectConfigurations">
+    <ProjectConfiguration Include="Debug|x64">
+      <Configuration>Debug</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="VM Debug|x64">
+      <Configuration>VM Debug</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Release|x64">
+      <Configuration>Release</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+  </ItemGroup>
+  <PropertyGroup Label="Globals">
+    <VCProjectVersion>18.0</VCProjectVersion>
+    <ProjectName>Dolphin</ProjectName>
+    <ProjectGuid>{6C3B5F0E-2D8A-4B71-9E4C-7A1D2F8B9C30}</ProjectGuid>
+    <RootNamespace>Dolphin</RootNamespace>
+    <WindowsTargetPlatformVersion>10.0</WindowsTargetPlatformVersion>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
+  <PropertyGroup>
+    <ConfigurationType>Application</ConfigurationType>
+    <PlatformToolset>v145</PlatformToolset>
+    <UseOfMfc>false</UseOfMfc>
+    <CharacterSet>Unicode</CharacterSet>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'" Label="Configuration">
+    <WholeProgramOptimization>true</WholeProgramOptimization>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='VM Debug|x64'" Label="Configuration">
+    <WholeProgramOptimization>false</WholeProgramOptimization>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'" Label="Configuration">
+    <WholeProgramOptimization>false</WholeProgramOptimization>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
+  <ImportGroup Label="ExtensionSettings">
+    <Import Project="$(ProjectDir)Dolphin.props" />
+    <!-- ml64, for the callback and COM vtable entry points (src\Interpreter\CallInEntries.asm), the only assembler -->
+    <Import Project="$(VCTargetsPath)\BuildCustomizations\masm.props" />
+  </ImportGroup>
+  <ImportGroup Label="Shared">
+  </ImportGroup>
+  <ImportGroup Label="PropertySheets">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+  </ImportGroup>
+  <PropertyGroup Label="UserMacros" />
+  <PropertyGroup>
+    <OutDir>$(DolphinRootDir)bin\</OutDir>
+    <IntDir>$(DolphinSrcDir)obj\$(MSBuildProjectName)\$(Configuration)\</IntDir>
+    <TargetName>Dolphin</TargetName>
+    <IgnoreImportLibrary>true</IgnoreImportLibrary>
+    <LinkIncremental>false</LinkIncremental>
+    <GenerateManifest>true</GenerateManifest>
+    <EmbedManifest>true</EmbedManifest>
+  </PropertyGroup>
+  <PropertyGroup>
+    <!-- F5: run bin\Dolphin.exe with the root folder as working directory. With no image argument it opens Dolphin.img
+         there or, failing that, Image\Dolphin.img. The IDE treats the parent of the executable's bin\ folder as its
+         installation directory (for Resources\, and the package paths). -->
+    <DebuggerFlavor>WindowsLocalDebugger</DebuggerFlavor>
+    <!-- Not $(TargetFileName): it isn't defined yet at this point in the project, so it would expand to empty. -->
+    <LocalDebuggerCommand>$(DolphinRootDir)bin\$(TargetName)$(TargetExt)</LocalDebuggerCommand>
+    <LocalDebuggerWorkingDirectory>$(DolphinRootDir)</LocalDebuggerWorkingDirectory>
+  </PropertyGroup>
+  <ItemDefinitionGroup>
+    <ClCompile>
+      <PrecompiledHeader>Use</PrecompiledHeader>
+      <PrecompiledHeaderFile>pch.h</PrecompiledHeaderFile>
+      <PrecompiledHeaderOutputFile>$(IntDir)$(TargetName).pch</PrecompiledHeaderOutputFile>
+    </ClCompile>
+    <ResourceCompile>
+      <Culture>0x0809</Culture>
+    </ResourceCompile>
+    <Link>
+            <OutputFile>$(TargetPath)</OutputFile>
+      <SubSystem>Windows</SubSystem>
+      <!-- The VM runs Smalltalk on the main thread -->
+      <StackReserveSize>8388608</StackReserveSize>
+      <IgnoreSpecificDefaultLibraries>rpcndr.lib;%(IgnoreSpecificDefaultLibraries)</IgnoreSpecificDefaultLibraries>
+      <ModuleDefinitionFile>src\Api\Vm.def</ModuleDefinitionFile>
+      <!-- libffi, for the external call primitives (src\ExternalCalls\FfiCall.cpp); see src\ThirdParty\libffi\README.md -->
+      <AdditionalDependencies>$(DolphinSrcDir)ThirdParty\libffi\lib\ffi.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <DataExecutionPrevention />
+      <!-- With the randomized base address (Dolphin.props) this puts everything the process allocates far above
+           4 GB (high entropy ASLR), so an address that is cut to 32 bits fails at once -->
+      <LargeAddressAware>true</LargeAddressAware>
+    </Link>
+    <Manifest>
+      <!-- Ensure that link generate manifest generation merges the project specific manifest, otherwise it is just overwritten -->
+      <InputResourceManifests>$(TargetPath);#1</InputResourceManifests>
+    </Manifest>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
+    <Midl>
+      <PreprocessorDefinitions>NDEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <MinimumTargetSystem />
+    </Midl>
+    <ClCompile>
+      <!-- /QIntel-jcc-erratum keeps jumps off 32-byte boundaries, where they are slow on Intel Skylake processors: without
+           it, the speed of the bytecode loop depends on where its code happens to land -->
+      <AdditionalOptions>/Gw /QIntel-jcc-erratum %(AdditionalOptions)</AdditionalOptions>
+      <PreprocessorDefinitions>NDEBUG;_CTYPE_DISABLE_MACROS;WIN32;_WINDOWS;WIN32_LEAN_AND_MEAN;WIN32_EXTRA_LEAN;STRICT;_ATL_NO_MP_HEAP;_HAS_EXCEPTIONS=0;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <WarningLevel>Level4</WarningLevel>
+      <ExceptionHandling>false</ExceptionHandling>
+    </ClCompile>
+    <ResourceCompile>
+      <PreprocessorDefinitions>NDEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+    </ResourceCompile>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='VM Debug|x64'">
+    <Midl>
+      <PreprocessorDefinitions>_DEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <TargetEnvironment>X64</TargetEnvironment>
+      <GenerateStublessProxies>true</GenerateStublessProxies>
+      <MinimumTargetSystem />
+    </Midl>
+    <ClCompile>
+      <PreprocessorDefinitions>_DEBUG;_CTYPE_DISABLE_MACROS;WIN32;_WINDOWS;WIN32_LEAN_AND_MEAN;WIN32_EXTRA_LEAN;STRICT;_ATL_NO_MP_HEAP;_HAS_EXCEPTIONS=0;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <ExceptionHandling />
+      <TreatWChar_tAsBuiltInType>true</TreatWChar_tAsBuiltInType>
+      <BrowseInformation>true</BrowseInformation>
+      <WarningLevel>Level4</WarningLevel>
+      <SuppressStartupBanner>true</SuppressStartupBanner>
+      <BasicRuntimeChecks>Default</BasicRuntimeChecks>
+      <Optimization>MaxSpeed</Optimization>
+      <InlineFunctionExpansion>AnySuitable</InlineFunctionExpansion>
+      <IntrinsicFunctions>true</IntrinsicFunctions>
+      <RuntimeLibrary>MultiThreadedDebugDLL</RuntimeLibrary>
+    </ClCompile>
+    <ResourceCompile>
+      <PreprocessorDefinitions>_DEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+    </ResourceCompile>
+    <Link>
+      <TargetMachine>MachineX64</TargetMachine>
+      <MapExports>true</MapExports>
+    </Link>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
+    <Midl>
+      <PreprocessorDefinitions>_DEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <TargetEnvironment>X64</TargetEnvironment>
+      <GenerateStublessProxies>true</GenerateStublessProxies>
+      <MinimumTargetSystem />
+    </Midl>
+    <ClCompile>
+      <PreprocessorDefinitions>_DEBUG;_CTYPE_DISABLE_MACROS;WIN32;_WINDOWS;WIN32_LEAN_AND_MEAN;WIN32_EXTRA_LEAN;STRICT;_ATL_NO_MP_HEAP;_HAS_EXCEPTIONS=0;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <ExceptionHandling />
+      <TreatWChar_tAsBuiltInType>true</TreatWChar_tAsBuiltInType>
+      <BrowseInformation>true</BrowseInformation>
+      <WarningLevel>Level4</WarningLevel>
+      <SuppressStartupBanner>true</SuppressStartupBanner>
+      <BasicRuntimeChecks>EnableFastChecks</BasicRuntimeChecks>
+      <Optimization>Disabled</Optimization>
+      <RuntimeLibrary>MultiThreadedDebugDLL</RuntimeLibrary>
+      <InlineFunctionExpansion>Disabled</InlineFunctionExpansion>
+    </ClCompile>
+    <ResourceCompile>
+      <PreprocessorDefinitions>_DEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+    </ResourceCompile>
+    <Link>
+      <TargetMachine>MachineX64</TargetMachine>
+      <MapExports>true</MapExports>
+      <OptimizeReferences>false</OptimizeReferences>
+      <EnableCOMDATFolding>false</EnableCOMDATFolding>
+    </Link>
+  </ItemDefinitionGroup>
+  <!-- The VM's sources -->
+  <ItemGroup>
+    <ClCompile Include="src\COM\ActiveXHost.cpp" />
+    <ClCompile Include="src\Interpreter\InterpreterBytecode.cpp" />
+    <ClCompile Include="src\Interpreter\InterpreterBytecodeLoop.cpp" />
+    <ClCompile Include="src\Interpreter\Bytecodes.cpp" />
+    <ClCompile Include="src\Memory\MemoryChecker.cpp" />
+    <ClCompile Include="src\Memory\ConstantSpace.cpp" />
+    <ClCompile Include="src\Diagnostics\CrashDump.cpp" />
+    <ClCompile Include="src\Diagnostics\Diagnostics.cpp" />
+    <ClCompile Include="src\Diagnostics\TraceStream.cpp" />
+    <ClCompile Include="src\Diagnostics\ObjectPrinter.cpp" />
+    <ClCompile Include="src\Interpreter\VirtualMachine.cpp" />
+    <ClCompile Include="src\Diagnostics\ErrorReport.cpp" />
+    <ClCompile Include="src\Diagnostics\FatalExit.cpp" />
+    <ClCompile Include="src\Diagnostics\FaultHandler.cpp" />
+    <ClCompile Include="src\Interpreter\CharacterMaps.cpp" />
+    <ClCompile Include="src\Interpreter\WindowBridge.cpp" />
+    <ClCompile Include="src\Interpreter\AsyncEvents.cpp" />
+    <ClCompile Include="src\Interpreter\CallIn.cpp" />
+    <ClCompile Include="src\Common\ModuleInfo.cpp" />
+    <ClCompile Include="src\Api\ImageExports.cpp" />
+    <ClCompile Include="src\Api\CompilerExports.cpp" />
+    <ClCompile Include="src\Interpreter\InterpreterExternalArgs.cpp" />
+    <ClCompile Include="src\Memory\FinalizationQueues.cpp" />
+    <ClCompile Include="src\Memory\FixedSizePool.cpp" />
+    <ClCompile Include="src\Memory\ObjectHeap.cpp" />
+    <ClCompile Include="src\Memory\OtePool.cpp" />
+    <ClCompile Include="src\Memory\OtePools.cpp" />
+    <ClCompile Include="src\Memory\OopQueue.cpp" />
+    <ClCompile Include="src\Memory\VirtualMemoryStats.cpp" />
+    <ClCompile Include="src\Primitives\FloatPrimitives.cpp" />
+    <ClCompile Include="src\Memory\GarbageCollector.cpp" />
+    <ClCompile Include="src\Memory\ObjectMarker.cpp" />
+    <ClCompile Include="src\Interpreter\InterpreterGarbageCollection.cpp" />
+    <ClCompile Include="src\Api\VmApi.cpp" />
+    <ClCompile Include="src\Interpreter\Interpreter.cpp" />
+    <ClCompile Include="src\Primitives\IntegerPrimitives.cpp" />
+    <ClCompile Include="src\Primitives\Primitive.cpp" />
+    <ClCompile Include="src\Primitives\LargeIntegerPrimitives.cpp" />
+    <ClCompile Include="src\ObjectModel\StInteger.cpp" />
+    <ClCompile Include="src\ObjectModel\StLargeInteger.cpp" />
+    <ClCompile Include="src\ObjectModel\StCharacter.cpp" />
+    <ClCompile Include="src\ObjectModel\StArray.cpp" />
+    <ClCompile Include="src\ObjectModel\StString.cpp" />
+    <ClCompile Include="src\ObjectModel\StFloat.cpp" />
+    <ClCompile Include="src\ObjectModel\StProcess.cpp" />
+    <ClCompile Include="src\ObjectModel\StExternal.cpp" />
+    <ClCompile Include="src\ObjectModel\StBehavior.cpp" />
+    <ClCompile Include="src\ObjectModel\StBlockClosure.cpp" />
+    <ClCompile Include="src\ObjectModel\StByteArray.cpp" />
+    <ClCompile Include="src\ObjectModel\StClassDescription.cpp" />
+    <ClCompile Include="src\ObjectModel\StContext.cpp" />
+    <ClCompile Include="src\ObjectModel\StMessage.cpp" />
+    <ClCompile Include="src\ObjectModel\StStackFrame.cpp" />
+    <ClCompile Include="src\ObjectModel\StVirtualObject.cpp" />
+    <ClCompile Include="src\ObjectModel\Utf16StringBuffer.cpp" />
+    <ClCompile Include="src\Memory\ObjectQueries.cpp" />
+    <ClCompile Include="src\Memory\ObjectTable.cpp" />
+    <ClCompile Include="src\Memory\ObjectMemory.cpp" />
+    <ClCompile Include="src\Memory\ObjectMemoryAllocation.cpp" />
+    <ClCompile Include="src\Memory\ObjectMemoryDeallocation.cpp" />
+    <ClCompile Include="src\Memory\ObjectMemoryResize.cpp" />
+    <ClCompile Include="src\Primitives\OlePrimitives.cpp" />
+    <ClCompile Include="src\Interpreter\InterpreterPerform.cpp" />
+    <ClCompile Include="src\Primitives\PrimitivesTable.cpp" />
+    <ClCompile Include="src\Interpreter\InterpreterProcess.cpp" />
+    <ClCompile Include="src\Interpreter\ExecutionTrace.cpp" />
+    <ClCompile Include="src\Interpreter\InputSampler.cpp" />
+    <ClCompile Include="src\Interpreter\Registers.cpp" />
+    <ClCompile Include="src\Interpreter\VmInterrupts.cpp" />
+    <ClCompile Include="src\Interpreter\StackResult.cpp" />
+    <ClCompile Include="src\Interpreter\MethodCache.cpp" />
+    <ClCompile Include="src\Interpreter\ProcessScheduler.cpp" />
+    <ClCompile Include="src\Primitives\SearchPrimitives.cpp" />
+    <ClCompile Include="src\Primitives\SystemPrimitives.cpp" />
+    <ClCompile Include="src\Primitives\ObjectPrimitives.cpp" />
+    <ClCompile Include="src\Primitives\LookupPrimitives.cpp" />
+    <ClCompile Include="src\Primitives\WindowPrimitives.cpp" />
+    <ClCompile Include="src\Primitives\ProcessPrimitives.cpp" />
+    <ClCompile Include="src\Primitives\CallbackPrimitives.cpp" />
+    <ClCompile Include="src\Primitives\AllocationPrimitives.cpp" />
+    <ClCompile Include="src\Primitives\MemoryPrimitives.cpp" />
+    <ClCompile Include="src\Primitives\StreamPrimitives.cpp" />
+    <ClCompile Include="src\Primitives\ExternalBufferPrimitives.cpp" />
+    <ClCompile Include="src\Primitives\StringPrimitives.cpp" />
+    <ClCompile Include="src\Primitives\BytePrimitives.cpp" />
+    <ClCompile Include="src\ExternalCalls\ExceptionInfo.cpp" />
+    <ClCompile Include="src\ExternalCalls\OverlappedCall.cpp" />
+    <ClCompile Include="src\Interpreter\VmTimer.cpp" />
+    <ClCompile Include="src\Primitives\TimerPrimitives.cpp" />
+    <ClCompile Include="src\Interpreter\InterpreterVmReferences.cpp" />
+    <ClCompile Include="src\Memory\ZeroCountTable.cpp" />
+    <ClCompile Include="src\ExternalCalls\ExternalCalls.cpp" />
+    <ClCompile Include="src\ExternalCalls\ProcAddressCache.cpp" />
+    <ClCompile Include="src\ExternalCalls\FfiCall.cpp">
+      <!-- The only file that includes ffi.h; it includes none of the VM's other headers, so it doesn't use the
+           precompiled header -->
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <AdditionalIncludeDirectories>$(DolphinSrcDir)ThirdParty\libffi\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+    </ClCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="src\COM\ActiveXHost.h" />
+    <ClInclude Include="src\Interpreter\Bytecodes.h" />
+    <ClInclude Include="src\Interpreter\BytecodeDisassembler.h" />
+    <ClInclude Include="src\Api\ImageExports.h" />
+    <ClInclude Include="src\Api\VmApi.h" />
+    <ClInclude Include="src\Api\ObjectLayouts.h" />
+    <ClInclude Include="src\Api\ExternalCallFormat.h" />
+    <ClInclude Include="src\Common\CompilerVersion.h" />
+    <ClInclude Include="src\Common\Environment.h" />
+    <ClInclude Include="src\ExternalCalls\FfiCall.h" />
+    <ClInclude Include="src\Primitives\FloatPrimitives.h" />
+    <ClInclude Include="src\Interpreter\Registers.h" />
+    <ClInclude Include="src\Interpreter\Interpreter.h" />
+    <ClInclude Include="src\Interpreter\VirtualMachine.h" />
+    <ClInclude Include="src\Diagnostics\ErrorReport.h" />
+    <ClInclude Include="src\Diagnostics\CrashDump.h" />
+    <ClInclude Include="src\Diagnostics\FatalExit.h" />
+    <ClInclude Include="src\Diagnostics\FaultHandler.h" />
+    <ClInclude Include="src\Interpreter\CharacterMaps.h" />
+    <ClInclude Include="src\Interpreter\StackResult.h" />
+    <ClInclude Include="src\Interpreter\MethodCache.h" />
+    <ClInclude Include="src\Interpreter\ProcessScheduler.h" />
+    <ClInclude Include="src\Interpreter\ExecutionTrace.h" />
+    <ClInclude Include="src\Interpreter\InputSampler.h" />
+    <ClInclude Include="src\Interpreter\VmInterrupts.h" />
+    <ClInclude Include="src\Interpreter\VmTimer.h" />
+    <ClInclude Include="src\Interpreter\WindowBridge.h" />
+    <ClInclude Include="src\Diagnostics\Diagnostics.h" />
+    <ClInclude Include="src\Diagnostics\ObjectPrinter.h" />
+    <ClInclude Include="src\Interpreter\AsyncEvents.h" />
+    <ClInclude Include="src\Interpreter\CallIn.h" />
+    <ClInclude Include="src\Interpreter\CallbackArgs.h" />
+    <ClInclude Include="src\Common\IntrusivePtr.h" />
+    <ClInclude Include="src\Common\ModuleInfo.h" />
+    <ClInclude Include="src\Common\OteRef.h" />
+    <ClInclude Include="src\Primitives\IntegerPrimitives.h" />
+    <ClInclude Include="src\Common\Ist.h" />
+    <ClInclude Include="src\Common\pch.h" />
+    <ClInclude Include="src\Primitives\LargeIntegerPrimitives.h" />
+    <ClInclude Include="src\Memory\VirtualMemoryStats.h" />
+    <ClInclude Include="src\Memory\ObjectMemory.h" />
+    <ClInclude Include="src\Memory\ZeroCountTable.h" />
+    <ClInclude Include="src\Memory\OopQueue.h" />
+    <ClInclude Include="src\Memory\FinalizationQueues.h" />
+    <ClInclude Include="src\Memory\FixedSizePool.h" />
+    <ClInclude Include="src\Memory\ConstantSpace.h" />
+    <ClInclude Include="src\Memory\GarbageCollector.h" />
+    <ClInclude Include="src\Memory\ObjectMarker.h" />
+    <ClInclude Include="src\Memory\MemoryChecker.h" />
+    <ClInclude Include="src\Memory\ObjectHeap.h" />
+    <ClInclude Include="src\Memory\ObjectQueries.h" />
+    <ClInclude Include="src\Memory\ObjectTable.h" />
+    <ClInclude Include="src\Memory\OtePool.h" />
+    <ClInclude Include="src\Memory\OtePools.h" />
+    <ClInclude Include="src\Memory\Ote.h" />
+    <ClInclude Include="src\Primitives\PrimitiveFailureCode.h" />
+    <ClInclude Include="src\Primitives\Primitive.h" />
+    <ClInclude Include="src\Common\RcVm.h" />
+    <ClInclude Include="src\ObjectModel\StBehavior.h" />
+    <ClInclude Include="src\ObjectModel\StBlockClosure.h" />
+    <ClInclude Include="src\ObjectModel\StBlockInfo.h" />
+    <ClInclude Include="src\ObjectModel\StByteArray.h" />
+    <ClInclude Include="src\ObjectModel\StCharacter.h" />
+    <ClInclude Include="src\ObjectModel\StClassDescription.h" />
+    <ClInclude Include="src\ObjectModel\StCollection.h" />
+    <ClInclude Include="src\ObjectModel\StContext.h" />
+    <ClInclude Include="src\ObjectModel\StExternal.h" />
+    <ClInclude Include="src\ObjectModel\StFloat.h" />
+    <ClInclude Include="src\ObjectModel\StHashedCollection.h" />
+    <ClInclude Include="src\ObjectModel\SmallIntegers.h" />
+    <ClInclude Include="src\ObjectModel\StInteger.h" />
+    <ClInclude Include="src\ObjectModel\StLargeInteger.h" />
+    <ClInclude Include="src\ObjectModel\StMagnitude.h" />
+    <ClInclude Include="src\ObjectModel\StMemoryManager.h" />
+    <ClInclude Include="src\ObjectModel\StMessage.h" />
+    <ClInclude Include="src\ObjectModel\StMethod.h" />
+    <ClInclude Include="src\ObjectModel\StMethodHeader.h" />
+    <ClInclude Include="src\ObjectModel\EnumHelpers.h" />
+    <ClInclude Include="src\ObjectModel\StArray.h" />
+    <ClInclude Include="src\ObjectModel\StAssociation.h" />
+    <ClInclude Include="src\ObjectModel\OteTypes.h" />
+    <ClInclude Include="src\ObjectModel\StObject.h" />
+    <ClInclude Include="src\ObjectModel\StProcess.h" />
+    <ClInclude Include="src\Primitives\StringPrimitives.h" />
+    <ClInclude Include="src\Primitives\ObjectPrimitives.h" />
+    <ClInclude Include="src\Primitives\PrimitivesTable.h" />
+    <ClInclude Include="src\Primitives\TimerPrimitives.h" />
+    <ClInclude Include="src\Primitives\LookupPrimitives.h" />
+    <ClInclude Include="src\Primitives\WindowPrimitives.h" />
+    <ClInclude Include="src\Primitives\ProcessPrimitives.h" />
+    <ClInclude Include="src\Primitives\CallbackPrimitives.h" />
+    <ClInclude Include="src\Primitives\SystemPrimitives.h" />
+    <ClInclude Include="src\Primitives\AllocationPrimitives.h" />
+    <ClInclude Include="src\Primitives\MemoryPrimitives.h" />
+    <ClInclude Include="src\Primitives\SearchPrimitives.h" />
+    <ClInclude Include="src\Primitives\OlePrimitives.h" />
+    <ClInclude Include="src\Primitives\StreamPrimitives.h" />
+    <ClInclude Include="src\Primitives\ExternalBufferPrimitives.h" />
+    <ClInclude Include="src\Primitives\BytePrimitives.h" />
+    <ClInclude Include="src\ObjectModel\StStackFrame.h" />
+    <ClInclude Include="src\ObjectModel\StStream.h" />
+    <ClInclude Include="src\ObjectModel\StString.h" />
+    <ClInclude Include="src\ObjectModel\StVirtualObject.h" />
+    <ClInclude Include="src\ObjectModel\Utf16StringBuffer.h" />
+    <ClInclude Include="src\ExternalCalls\ExternalCalls.h" />
+    <ClInclude Include="src\ExternalCalls\ProcAddressCache.h" />
+    <ClInclude Include="src\ExternalCalls\ExceptionInfo.h" />
+    <ClInclude Include="src\ExternalCalls\OverlappedCall.h" />
+    <ClInclude Include="src\Diagnostics\TraceStream.h" />
+    <ClInclude Include="src\Interpreter\VmException.h" />
+    <ClInclude Include="src\Common\VmPointers.h" />
+  </ItemGroup>
+  <ItemGroup>
+    <MASM Include="src\Interpreter\CallInEntries.asm" />
+  </ItemGroup>
+  <ItemGroup>
+    <Midl Include="src\COM\ActiveXHost.idl">
+      <WarningLevel>3</WarningLevel>
+      <TargetEnvironment>X64</TargetEnvironment>
+      <TypeLibraryName>ActiveXHost.tlb</TypeLibraryName>
+      <HeaderFileName>ActiveXHost_h.h</HeaderFileName>
+      <DllDataFileName>axdlldata.c</DllDataFileName>
+      <ProxyFileName>ActiveXHost_p.c</ProxyFileName>
+    </Midl>
+  </ItemGroup>
+  <!-- The executable's own sources: the application (src\App\) and the VM's start-up -->
+  <ItemGroup>
+    <ClCompile Include="src\Common\pch.cpp">
+      <PrecompiledHeader>Create</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="src\App\main.cpp" />
+    <ClCompile Include="src\App\DolphinApp.cpp" />
+    <ClCompile Include="src\Image\ImageFile.cpp" />
+    <ClCompile Include="src\Image\ImageFileWriter.cpp" />
+    <ClCompile Include="src\Image\ImageLoader.cpp" />
+    <ClCompile Include="src\Image\ImageSaver.cpp" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="src\App\DolphinApp.h" />
+    <ClInclude Include="src\Image\ImageHeader.h" />
+    <ClInclude Include="src\Image\ImageFile.h" />
+    <ClInclude Include="src\Image\ImageFileWriter.h" />
+    <ClInclude Include="src\Image\ImageLoader.h" />
+    <ClInclude Include="src\Image\ImageSaver.h" />
+  </ItemGroup>
+  <ItemGroup>
+    <ResourceCompile Include="src\Res\Vm.rc" />
+    <ResourceCompile Include="src\App\DolphinApp.rc" />
+    <ResourceCompile Include="src\Compiler\Compiler.rc" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="src\Api\Vm.def" />
+    <None Include="src\Res\Version.rc2" />
+    <MessageTable Include="src\Res\Messages.mc" />
+    <Image Include="src\Res\Flipper.ico" />
+  </ItemGroup>
+  <ItemGroup>
+    <Manifest Include="src\Res\Dolphin.exe.manifest">
+      <FileType>Manifest</FileType>
+      <!-- At the time this manifest is built, the .exe won't contain any manifest resource to merge with -->
+      <InputResourceManifests />
+      <SubType>Designer</SubType>
+    </Manifest>
+  </ItemGroup>
+  <ItemGroup Label="Compiler">
+    <ClCompile Include="src\Compiler\Compiler.cpp" />
+    <ClCompile Include="src\Api\CompilerApi.cpp" />
+    <ClCompile Include="src\Compiler\CompilerSupport.cpp" />
+    <ClCompile Include="src\Interpreter\BytecodeDisassembler.cpp">
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|x64'">true</ExcludedFromBuild>
+    </ClCompile>
+    <ClCompile Include="src\Compiler\CompilerDisassembly.cpp">
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|x64'">true</ExcludedFromBuild>
+    </ClCompile>
+    <ClCompile Include="src\Compiler\Lexer.cpp" />
+    <ClCompile Include="src\Compiler\LexicalScope.cpp" />
+    <ClCompile Include="src\Compiler\CompilerOptimizer.cpp" />
+    <ClCompile Include="src\Compiler\CompilerInlinedMessages.cpp" />
+    <ClCompile Include="src\Compiler\TempVarDecl.cpp" />
+    <ClCompile Include="src\Compiler\TempVarRef.cpp" />
+    <ClCompile Include="src\Compiler\TextMap.cpp" />
+    <ClCompile Include="src\Compiler\TextRange.cpp" />
+    <ClInclude Include="src\Compiler\Bytecode.h" />
+    <ClInclude Include="src\Compiler\Compiler.h" />
+    <ClInclude Include="src\Api\CompilerApi.h" />
+    <ClInclude Include="src\Compiler\Lexer.h" />
+    <ClInclude Include="src\Compiler\LexicalScope.h" />
+    <ClInclude Include="src\Compiler\RcCompiler.h" />
+    <ClInclude Include="src\Compiler\TempVarDecl.h" />
+    <ClInclude Include="src\Compiler\TempVarRef.h" />
+    <ClInclude Include="src\Compiler\TextMap.h" />
+    <ClInclude Include="src\Compiler\TextRange.h" />
+  </ItemGroup>
+  <ItemGroup>
+    <Natvis Include="Dolphin.natvis" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="DevRes.vcxproj">
+      <Project>{fab6154d-5e54-4967-b55d-f5aee5dc18f0}</Project>
+      <ReferenceOutputAssembly>false</ReferenceOutputAssembly>
+      <LinkLibraryDependencies>false</LinkLibraryDependencies>
+    </ProjectReference>
+  </ItemGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
+  <!-- Third-party DLLs that Dolphin loads at run time are not built here: copy them from src\ThirdParty\ into bin\ next to
+       Dolphin.exe. Scintilla.dll and Lexilla.dll (the editor and its lexers) are built from source by
+       src\ThirdParty\Scintilla\BuildScintilla.ps1; WebView2Loader.dll is Microsoft's, fetched by
+       src\ThirdParty\WebView2\UpdateWebView2Loader.ps1. -->
+  <ItemGroup>
+    <DolphinThirdPartyDll Include="$(DolphinSrcDir)ThirdParty\Scintilla\*.dll;$(DolphinSrcDir)ThirdParty\WebView2\*.dll" />
+  </ItemGroup>
+  <Target Name="CopyThirdPartyDlls" AfterTargets="Build" Inputs="@(DolphinThirdPartyDll)" Outputs="@(DolphinThirdPartyDll->'$(OutDir)%(Filename)%(Extension)')">
+    <Copy SourceFiles="@(DolphinThirdPartyDll)" DestinationFolder="$(OutDir)" SkipUnchangedFiles="true" />
+  </Target>
+  <ImportGroup Label="ExtensionTargets">
+    <Import Project="$(ProjectDir)Dolphin.targets" />
+    <Import Project="$(VCTargetsPath)\BuildCustomizations\masm.targets" />
+  </ImportGroup>
+</Project>

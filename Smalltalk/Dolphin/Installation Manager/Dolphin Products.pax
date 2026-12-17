@@ -1,0 +1,33 @@
+﻿| package |
+package := Package name: 'Dolphin Products'.
+package paxVersion: 1;
+	preDeclareClassesOnLoad: false;
+	basicComment: 'Dolphin Smalltalk Product Description'.
+
+package basicPackageVersion: '6.1.27'.
+
+package classNames
+	add: #DolphinProduct;
+	yourself.
+
+package binaryGlobalNames: (Set new
+	yourself).
+
+package globalAliases: (Set new
+	yourself).
+
+package setPrerequisites: #(
+	'..\Base\Dolphin').
+
+package!
+
+"Class Definitions"!
+
+Object subclass: #DolphinProduct
+	instanceVariableNames: 'versionMask'
+	classVariableNames: 'Current'
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+"End of package definition"!
+

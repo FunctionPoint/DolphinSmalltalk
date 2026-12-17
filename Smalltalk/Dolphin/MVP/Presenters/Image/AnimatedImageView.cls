@@ -1,0 +1,81 @@
+﻿"Filed out from Dolphin Smalltalk"!
+
+DoubleBufferedView subclass: #AnimatedImageView
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+AnimatedImageView guid: ( GUID fromString: '{63997d2b-abca-455e-917b-8cf248b11e63}' )!
+
+AnimatedImageView comment: ''!
+
+!AnimatedImageView categoriesForClass!Unclassified! !
+
+!AnimatedImageView methodsFor!
+
+connectModel
+	"Connect the receiver to its model, wiring events, etc.
+	ValueConvertingControlViews expect to be connected to a model that obeys the
+	ValueModel protocol; i.e. it must generate a #value event when the value it is wrapping 
+	is replaced."
+
+	self model ifNotNil: 
+			[ :m | 
+			m 
+				when: #valueChanged
+				send: #onModelChanged
+				to: self ]!
+
+initialize	
+	super initialize.!
+
+render
+	"Private - Render the background image"
+
+	| canvas image |
+	canvas := self canvas.
+	canvas backcolor: self backcolor; erase.
+	image := self value.
+	image notNil ifTrue: [ image drawOn: canvas ].
+	canvas free.	"useful to avoid build up of finalizable garbage"
+	super render!
+
+value
+	"Answer the receiver's model value"
+
+	^self model value!
+
+value: anObject
+	"Set the receiver's model value to anObject"
+
+	self model value: anObject! !
+
+!AnimatedImageView categoriesForMethods!
+connectModel!models!public! !
+initialize!private! !
+render!operations!private! !
+value!accessing!public! !
+value:!accessing!public! !
+!
+
+!AnimatedImageView class methodsFor!
+
+defaultModel
+	^nil asValue!
+
+resource_Default_view
+	"Answer the literal data from which the 'Default view' resource can be reconstituted.
+	DO NOT EDIT OR RECATEGORIZE THIS METHOD.
+
+	If you wish to modify this resource evaluate:
+	ViewComposer openOn: (ResourceIdentifier class: self selector: #resource_Default_view)
+	"
+
+	^#( #'!!STL' 4 788558 11 ##( Smalltalk.STBViewProxy ) ##( Smalltalk.AnimatedImageView ) 34 14 nil nil 34 2 8 1409286144 1 416 721990 2 ##( Smalltalk.ValueHolder ) nil false 1310726 ##( Smalltalk.EqualitySearchPolicy ) nil 327686 ##( Smalltalk.Color ) #white nil 5 nil nil nil 416 nil true 983302 ##( Smalltalk.MessageSequence ) 138 144 34 1 721670 ##( Smalltalk.MessageSend ) #createWindow: 34 1 787462 ##( Smalltalk.CreateWindow ) 262406 ##( Smalltalk.RECT ) 8 #[ 127 7 0 0 10 0 0 0 250 7 0 0 110 0 0 0 ] 193 448 8 '' 416 1 8 #() 328198 ##( Smalltalk.Point ) 193 193 nil 27 )! !
+
+!AnimatedImageView class categoriesForMethods!
+defaultModel!models!public! !
+resource_Default_view!public!resources-views! !
+!
+

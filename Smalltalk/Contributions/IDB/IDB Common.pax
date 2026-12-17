@@ -1,0 +1,107 @@
+﻿| package |
+package := Package name: 'IDB Common'.
+package paxVersion: 1;
+	basicComment: 'Common classes and methods for IDB Goodies
+Version 7c - January 2016
+For Version 7 of Dolphin Smalltalk
+
+(C) 2006 Ian Bartholomew
+ian@idb.me.uk
+Public Domain Freeware
+
+7c - January 2016
+	- Fixup to access resources under D7 (not compatible wth D6)
+
+6b - October 2005
+	- removed #idbHelp
+
+'.
+
+package basicPackageVersion: '7c'.
+
+package classNames
+	add: #IdbShell;
+	add: #IdbToolShell;
+	yourself.
+
+package methodNames
+	add: #ClassDescription -> #idbDefaultIconName;
+	add: #SessionManager -> #idbDocumentationFolder;
+	add: #SessionManager -> #idbPackageFolder;
+	add: #SessionManager -> #idbResourcesFolder;
+	yourself.
+
+package binaryGlobalNames: (Set new
+	yourself).
+
+package globalAliases: (Set new
+	yourself).
+
+package setPrerequisites: #(
+	'..\..\Dolphin\IDE\Base\Development System'
+	'..\..\Dolphin\Base\Dolphin'
+	'..\..\Dolphin\MVP\Base\Dolphin MVP Base'
+	'..\..\Dolphin\ActiveX\Shell\Windows Shell').
+
+package!
+
+"Class Definitions"!
+
+SmalltalkToolShell subclass: #IdbShell
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+IdbShell subclass: #IdbToolShell
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+"Loose Methods"!
+
+!ClassDescription methodsFor!
+
+idbDefaultIconName
+	"Answers the default icon name for the receiver. Overrrrrridden to point into 
+	the /packages/idb folder."
+
+	#idbAdded.
+	^File
+		composePath: SessionManager current idbResourcesFolder
+		stem: self name
+		extension: 'ico'! !
+
+!ClassDescription categoriesForMethods!
+idbDefaultIconName!constants!idb goodies!public! !
+!
+
+!SessionManager methodsFor!
+
+idbDocumentationFolder
+	"Answers the folder where all the idb goodies files are located"
+
+	#idbAdded.
+	^FileLocator installRelative localFileSpecFor: 'Smalltalk\Contributions\Idb\Documentation'!
+
+idbPackageFolder
+	"Answers the folder where all the idb goodies files are located"
+
+	#idbAdded.
+	^FileLocator installRelative localFileSpecFor: 'Smalltalk\Contributions\Idb'!
+
+idbResourcesFolder
+	"Answers the folder where all the idb goodies files are located"
+
+	#idbAdded.
+	^FileLocator installRelative localFileSpecFor: 'Smalltalk\Contributions\Idb\Resources'! !
+
+!SessionManager categoriesForMethods!
+idbDocumentationFolder!accessing!idb goodies!public! !
+idbPackageFolder!accessing!idb goodies!public! !
+idbResourcesFolder!accessing!idb goodies!public! !
+!
+
+"End of package definition"!
+

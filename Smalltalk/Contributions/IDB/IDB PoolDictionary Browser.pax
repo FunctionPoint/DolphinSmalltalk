@@ -1,0 +1,62 @@
+| package |
+package := Package name: 'IDB PoolDictionary Browser'.
+package paxVersion: 1;
+	basicComment: 'Browser for PoolConstantDictionaries
+Version 6a - May 2005
+For Version 6 of Dolphin Smalltalk
+
+(C) 2005 Ian Bartholomew
+ian@idb.me.uk
+Public Domain Freeware
+'.
+
+package basicPackageVersion: '6a'.
+
+
+package classNames
+	add: #PoolDictionaryBrowser;
+	add: #PoolItemDialog;
+	yourself.
+
+package binaryGlobalNames: (Set new
+	yourself).
+
+package globalAliases: (Set new
+	yourself).
+
+package setPrerequisites: (IdentitySet new
+	add: '..\..\Dolphin\IDE\Base\Development System';
+	add: '..\..\Dolphin\Base\Dolphin';
+	add: '..\..\Dolphin\MVP\Views\Common Controls\Dolphin Common Controls';
+	add: '..\..\Dolphin\MVP\Dialogs\Common\Dolphin Common Dialogs';
+	add: '..\..\Dolphin\MVP\Models\List\Dolphin List Models';
+	add: '..\..\Dolphin\MVP\Presenters\List\Dolphin List Presenter';
+	add: '..\..\Dolphin\MVP\Base\Dolphin MVP Base';
+	add: '..\..\Dolphin\MVP\Presenters\Prompters\Dolphin Prompter';
+	add: '..\..\Dolphin\MVP\Presenters\Text\Dolphin Text Presenter';
+	add: '..\..\Dolphin\MVP\Type Converters\Dolphin Type Converters';
+	add: 'IDB Common';
+	yourself).
+
+package!
+
+"Class Definitions"!
+
+Dialog subclass: #PoolItemDialog
+	instanceVariableNames: 'key value'
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+IdbToolShell subclass: #PoolDictionaryBrowser
+	instanceVariableNames: 'poolList itemList'
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+"Global Aliases"!
+
+
+"Loose Methods"!
+
+"End of package definition"!
+

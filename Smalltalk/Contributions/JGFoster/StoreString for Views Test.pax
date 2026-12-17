@@ -1,0 +1,40 @@
+| package |
+package := Package name: 'StoreString for Views Test'.
+package paxVersion: 1;
+	basicComment: ''.
+
+
+package classNames
+	add: #StoreStringForViewsTest;
+	yourself.
+
+package binaryGlobalNames: (Set new
+	yourself).
+
+package globalAliases: (Set new
+	yourself).
+
+package setPrerequisites: (IdentitySet new
+	add: '..\..\Dolphin\Base\Dolphin';
+	add: '..\..\Dolphin\Base\Tests\Dolphin Base Tests';
+	add: '..\..\Dolphin\System\Filer\Dolphin Literal Filer';
+	add: '..\..\Dolphin\MVP\Base\Dolphin MVP Base';
+	yourself).
+
+package!
+
+"Class Definitions"!
+
+DolphinTest subclass: #StoreStringForViewsTest
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+"Global Aliases"!
+
+
+"Loose Methods"!
+
+"End of package definition"!
+

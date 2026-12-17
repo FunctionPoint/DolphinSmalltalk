@@ -1,0 +1,28 @@
+﻿| package |
+package := Package name: 'Dolphin STON'.
+package paxVersion: 1;
+	preDeclareClassesOnLoad: false;
+	basicComment: 'Empty package to support loading of packages naming Dolphin STON as a pre-requisite.
+
+Manual dependencies should be updated to reference the Dolphin STON-Core, MVP, etc, packages as required.'.
+
+package binaryGlobalNames: (Set new
+	yourself).
+
+package globalAliases: (Set new
+	yourself).
+
+package setPrerequisites: #(
+	'Dolphin STON-Core'
+	'Dolphin STON-Legacy Date & Time'
+	'Dolphin STON-MVP').
+
+package setManualPrerequisites: #(
+	'Dolphin STON-Core'
+	'Dolphin STON-Legacy Date & Time'
+	'Dolphin STON-MVP').
+
+package!
+
+"End of package definition"!
+

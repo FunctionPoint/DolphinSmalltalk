@@ -1,0 +1,196 @@
+﻿| package |
+package := Package name: 'Dolphin Rich Text Presenter'.
+package paxVersion: 1;
+	preDeclareClassesOnLoad: false;
+	basicComment: 'Dolphin Smalltalk RichTextEdit View.
+Copyright (c) Object Arts Ltd. 1997-2018. Portions Copyright (c) CGI Group (Europe) Ltd. 1997.
+
+A RichTextPresenter is a <TextPresenter> specialised for the display of RTF. The default view is a wrapper around the satndard Windows RichEdit control (RichTextEdit).'.
+
+package basicPackageVersion: '6.1'.
+
+package classNames
+	add: #CHARFORMAT2W;
+	add: #EDITSTREAM;
+	add: #ENLINK;
+	add: #FORMATRANGE;
+	add: #GETTEXTEX;
+	add: #PARAFORMAT;
+	add: #RichText;
+	add: #RichTextEdit;
+	add: #RichTextPresenter;
+	yourself.
+
+package methodNames
+	add: #Clipboard -> #getRichText;
+	add: #Clipboard -> #getRichTextIfNone:;
+	add: #String -> #asRichText;
+	add: #TextEdit -> #richText;
+	add: #TextEdit -> #richTextClass;
+	add: #TextEdit -> #selectionRichText:;
+	add: #TextEdit -> #selectionRtf:;
+	add: #View -> #richText;
+	yourself.
+
+package globalNames
+	add: #RichEditConstants;
+	yourself.
+
+package binaryGlobalNames: (Set new
+	yourself).
+
+package globalAliases: (Set new
+	yourself).
+
+package setPrerequisites: #(
+	'..\..\..\Base\Dolphin'
+	'..\..\Base\Dolphin Basic Geometry'
+	'..\..\Dialogs\Common\Dolphin Common Dialogs'
+	'..\..\Base\Dolphin MVP Base'
+	'Dolphin Text Presenter'
+	'..\..\Type Converters\Dolphin Type Converters').
+
+package!
+
+"Class Definitions"!
+
+Object subclass: #RichText
+	instanceVariableNames: 'rtf'
+	classVariableNames: 'Converter ConverterMutex'
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+Win32Structure subclass: #CHARFORMAT2W
+	instanceVariableNames: ''
+	classVariableNames: '_OffsetOf_bAnimation _OffsetOf_bCharSet _OffsetOf_bPitchAndFamily _OffsetOf_bRevAuthor _OffsetOf_bUnderlineColor _OffsetOf_bUnderlyineType _OffsetOf_crBackColor _OffsetOf_crTextColor _OffsetOf_dwCookie _OffsetOf_dwEffects _OffsetOf_dwMask _OffsetOf_dwSize _OffsetOf_lcid _OffsetOf_sSpacing _OffsetOf_sStyle _OffsetOf_szFaceName _OffsetOf_wKerning _OffsetOf_wWeight _OffsetOf_yHeight _OffsetOf_yOffset'
+	poolDictionaries: 'CommonDialogConstants RichEditConstants'
+	classInstanceVariableNames: ''!
+
+Win32Structure subclass: #EDITSTREAM
+	instanceVariableNames: ''
+	classVariableNames: '_OffsetOf_dwCookie _OffsetOf_dwError _OffsetOf_pfnCallback'
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+Win32Structure subclass: #FORMATRANGE
+	instanceVariableNames: ''
+	classVariableNames: '_OffsetOf_cpMax _OffsetOf_cpMin _OffsetOf_hdc _OffsetOf_hdcTarget _OffsetOf_rc _OffsetOf_rcPage'
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+Win32Structure subclass: #GETTEXTEX
+	instanceVariableNames: ''
+	classVariableNames: '_OffsetOf_cb _OffsetOf_codepage _OffsetOf_flags _OffsetOf_lpDefaultChar _OffsetOf_lpUsedDefChar'
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+Win32Structure subclass: #PARAFORMAT
+	instanceVariableNames: ''
+	classVariableNames: '_OffsetOf_cTabCount _OffsetOf_dwMask _OffsetOf_dwSize _OffsetOf_dxOffset _OffsetOf_dxRightIndent _OffsetOf_dxStartIndent _OffsetOf_rgxTabs _OffsetOf_wAlignment _OffsetOf_wEffects _OffsetOf_wNumbering'
+	poolDictionaries: 'RichEditConstants'
+	classInstanceVariableNames: ''!
+
+NMHDR subclass: #ENLINK
+	instanceVariableNames: ''
+	classVariableNames: '_OffsetOf_chrg _OffsetOf_lParam _OffsetOf_msg _OffsetOf_wParam'
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+TextPresenter subclass: #RichTextPresenter
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: 'CommonDialogConstants RichEditConstants'
+	classInstanceVariableNames: ''!
+
+MultilineTextEdit subclass: #RichTextEdit
+	instanceVariableNames: 'streamIn winStruct'
+	classVariableNames: 'AutoUrlDetectionMask Library ParagraphAlignmentMap StreamingDescriptor StreamInIndex'
+	poolDictionaries: 'CommonDialogConstants RichEditConstants'
+	classInstanceVariableNames: ''!
+
+"Loose Methods"!
+
+!Clipboard methodsFor!
+
+getRichText
+        "Answer a <RichText> containing the the Rich Text contents 
+	of the clipboard. If no rich text is currently available, raise 
+	an exception."
+
+	^self getRichTextIfNone: [self errorFormatNotAvailable: #RichText]!
+
+getRichTextIfNone: exceptionHandler
+	"Answer a <readableString> containing the the Rich Text contents 
+	of the clipboard. If no rich text is currently available, the answers the
+	result of evaluating the <niladicValuable> exceptionHandler."
+
+	^self getRegisteredFormat: #RichText ifNone: exceptionHandler! !
+
+!Clipboard categoriesForMethods!
+getRichText!accessing!public! !
+getRichTextIfNone:!accessing!public! !
+!
+
+!String methodsFor!
+
+asRichText
+	"Answer the receiver converted to a RichText instance"
+
+	^RichText fromString: self! !
+
+!String categoriesForMethods!
+asRichText!converting!public! !
+!
+
+!TextEdit methodsFor!
+
+richText
+	"Answer a RichText containing the rich text contents of the receiver.
+	May be overridden by subclasses which actually contain rich text."
+
+	^self richTextClass fromString: self plainText!
+
+richTextClass
+	"Private - Answer the class of <readableString> used to wrap rich text."
+
+	^RichText
+!
+
+selectionRichText: aRichText
+	"Private - Replace the selected text in the receiver with the RTF 
+	string, aRichText.
+	This is the backend of a double-dispatch protocol between TextEdits and 
+	RichText/Strings."
+
+	self selectionPlainText: aRichText asString
+	!
+
+selectionRtf: aString
+	"Private - Replace the selected text in the receiver with the RTF 
+	string, aString.
+	This is the backend of a double-dispatch protocol between TextEdits and 
+	RichText/Strings."
+
+	! !
+
+!TextEdit categoriesForMethods!
+richText!accessing!public! !
+richTextClass!accessing!private! !
+selectionRichText:!private!selection! !
+selectionRtf:!private!selection! !
+!
+
+!View methodsFor!
+
+richText
+	"Answer a RichText containing the rich text contents of the receiver.
+	May be overridden by subclasses which actually contain rich text."
+
+	^self plainText asRichText! !
+
+!View categoriesForMethods!
+richText!accessing!public! !
+!
+
+"End of package definition"!
+

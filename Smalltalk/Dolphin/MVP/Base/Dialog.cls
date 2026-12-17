@@ -1,0 +1,227 @@
+﻿"Filed out from Dolphin Smalltalk"!
+
+Shell subclass: #Dialog
+	instanceVariableNames: 'confirmed ownerView'
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+Dialog guid: ( GUID fromString: '{87b4c69a-026e-11d3-9fd7-00a0cc3e4a32}' )!
+
+Dialog isAbstract: true!
+
+Dialog comment: 'Dialog is an abstract <dialogPresenter> superclass for allowing model data to be displayed and edited within a top-level modal dialog window. The fact that a Dialog is modal means that any changes made to the displayed data are usually buffered and not written directly back to the model until they are explicitly applied. This happens, usually after clicking an OK button. Hence a user has the opportunity of cancelling out of a Dialog without any changes being made to the underlying model.
+
+When designing a <dialogPresenter> it is necessary to make an initial decision as to how the model data should be edited. If the model is a mutable object, in that it is legal (and sensible) to modify it in place using its aspect accessors, then it is sensible to treat it as a simple <dialogPresenter> and it can be subclassed directly from Dialog itself. If, on the other hand, the model is to be immutable then the dialog should be implemented as a <valueDialogPresenter> and, most likely, be subclassed from the ValueDialog class. The decision made here can often be quite subtle. On the one hand, making changes to a mutable object seems the most direct approach, however, a <valueDialogPresenter> can often be more flexible because it can be connected to anything that supports the <valueModel> protocol. Often the choice comes down to this: If the identity of the underlying model data must remain unchanged then use a standard <dialogPresenter>. If this is not the case then a <valueDialogPresenter> will be more suitable.
+
+From this point let us consider the operation of a standard <dialogPresenter>. When the dialog is created, and given a subject model on which to operate, an <AspectBuffer> is created onto this subject. This is used to buffer the changes to any of the subject''s aspects so that they do not affect the original data directly. It is this <AspectBuffer> that is used as the actual model for the <dialogPresenter>. Interestingly, the use of an <AspectBuffer> imposes an additional factor in the decision to use a standard <dialogPresenter> rather than a <valueDialogPresenter>, this being, that the subject model must be capable of being cloned correctly using #copy. For more details see the comment for AspectBuffer itself.
+
+Instance Variables:
+	confirmed		<boolean> indicating whether the dialog has been confirmed and the changes applied.
+	ownerView	<topView> which owns the dialog and is suspended waiting for it to complete.
+
+'!
+
+!Dialog categoriesForClass!MVP-Presenters!MVP-Resources-Dialogs! !
+
+!Dialog methodsFor!
+
+answer
+	"Answer the model if the receiver was confirmed (with #apply, #ok) or nil otherwise"
+
+	^self isConfirmed
+		ifTrue: [ self model subject ]
+		ifFalse: [ nil ]!
+
+apply
+	"Apply the changes cached in the receiver back to the original model. This can be used to
+	dynamically see the effect of the changes without closing the dialog. More often
+	it is sent by the #ok method just before closing the associated view."
+
+	"First ensure that any changes cached in the view with focus (if any) are flushed"
+
+	self flushChanges.
+	self model apply.
+	confirmed := true!
+
+bufferedModelFor: aSubjectModel
+	"Private - Answers a buffer suitable for the receiver on aSubjectModel. This will become the
+	actual model to which the receiver is bound. May be overridden by subclasses that
+	wish to use a different buffering scheme."
+
+	^AspectBuffer subject: aSubjectModel.
+
+
+	!
+
+cancel
+	"Close the receiver without applying the changes back to the original model"
+
+	self view close.
+!
+
+createView: aResourceNameString
+	"Private - Creates and connects a view for the receiver from the resource identified
+	by aResourceNameString. Answers the new view created"
+
+	self view: ( self class loadViewResource: aResourceNameString
+				inContext: ( STBViewContext
+						parent: ( parentPresenter ifNil: [ View desktop ] ifNotNil: [ parentPresenter view ] )
+						owner: ownerView ) ).
+	^self view!
+
+flushChanges
+	"Private - First ensure that any changes cached in the view with focus (if any) are flushed"
+
+	| focus |
+	focus := View focus.
+	focus isNil ifFalse: [ focus updateModel ]!
+
+initialize
+	"Private - Initialize the receiver"
+
+	super initialize.
+	self ownerView: View activeOrDesktop.
+	confirmed := false!
+
+isConfirmed
+	"Answer true if the receiver has been confirmed and changes have been applied
+	to the associated model. Can be sent after the dialog view has closed
+	to determine (usually) if the Ok button was pressed."
+
+	^confirmed!
+
+model: aSubjectModel 
+	"Set the model of the receiver to be a buffer onto aSubjectModel."
+
+	| actualModel |
+	actualModel := aSubjectModel notNil ifTrue: [ self bufferedModelFor: aSubjectModel ].
+	super model: actualModel!
+
+ok
+	"Close the receiver and apply the changes cached in the receiver back to the model"
+
+	self apply.
+	self view close.
+!
+
+ownerView
+	"Answer the view that is parent/owner of the receiver"
+
+	^ownerView
+!
+
+ownerView: aView
+	"Private - Set the view that is parent/owner of the receiver"
+
+	ownerView := aView.
+!
+
+revert
+	"Revert the changes cached in the receiver and go back to the data in the original subject."
+
+	self model revert
+!
+
+show
+	"Shows the view of the receiver"
+
+	self view showModeless!
+
+showModal
+	"Show the receiver's view as a modal dialog.
+	Answer the model if the receiver was confirmed (with #apply, #okay) or nil otherwise"
+
+	self showModalView.
+	^self answer!
+
+showModalView
+	self view showModal!
+
+showShell
+	"Show the receiver a modeless dialog"
+
+	self show!
+
+subject
+	"Answer the original model onto which the receiver was created"
+	
+	^self model subject! !
+
+!Dialog categoriesForMethods!
+answer!accessing!public! !
+apply!commands!public! !
+bufferedModelFor:!accessing!private! !
+cancel!commands!public! !
+createView:!operations!private! !
+flushChanges!commands!private! !
+initialize!initializing!private! !
+isConfirmed!public!testing! !
+model:!accessing!public! !
+ok!commands!public! !
+ownerView!accessing!public! !
+ownerView:!accessing!not an aspect!private! !
+revert!commands!public! !
+show!operations!public! !
+showModal!public!realizing/unrealizing! !
+showModalView!private!realizing/unrealizing! !
+showShell!operations!public! !
+subject!accessing!public! !
+!
+
+Dialog methodProtocol: #dialogPresenter attributes: #( #readOnly ) selectors: #( #apply #cancel #caption #caption: #clearCommandHistory #ensureVisible #hasCommandHistory #hasCommandHistory: #ok #onAboutToDisplayMenu: #onAboutToDisplaySystemMenu: #onActionPerformed #onCloseRequested #onIdleEntered #onInputMaskRequired: #onKeyPressed: #onKeyReleased: #onKeyTyped: #onKillFocus #onLeftButtonDoubleClicked: #onLeftButtonPressed: #onLeftButtonReleased: #onMouseMoved: #onPositionChanged: #onPositionChanging: #onRightButtonDoubleClicked: #onRightButtonPressed: #onRightButtonReleased: #onSetFocus #onTipTextRequired: #onViewClosed #onViewMinimized: #onViewOpened #onViewRestored: #parentPresenter #performAction #redo #revert #setFocus #show #topShell #undo #updateCaption #view )!
+
+!Dialog class methodsFor!
+
+icon
+	"Answers an Icon that can be used to represent this class"
+
+	^##( self ) defaultIcon!
+
+resource_Default_view
+	"Answer the literal data from which the 'Default view' resource can be reconstituted.
+	DO NOT EDIT OR RECATEGORIZE THIS METHOD.
+
+	If you wish to modify this resource evaluate:
+	ViewComposer openOn: (ResourceIdentifier class: self selector: #resource_Default_view)
+	"
+
+	^#( #'!!STL' 4 788558 11 ##( Smalltalk.STBViewProxy ) ##( Smalltalk.DialogView ) 34 34 nil nil 8 #( 13107200 65536 ) 416 nil 655878 ##( Smalltalk.ThemeColor ) #dialog nil 133 nil nil nil 416 788230 ##( Smalltalk.BorderLayout ) 1 1 nil 410 ##( Smalltalk.ReferenceView ) 34 14 nil 416 34 2 8 1140850688 131073 528 nil nil nil 5 nil nil nil 528 1180230 1 ##( Smalltalk.ResourceIdentifier ) ##( Smalltalk.Presenter ) #resource_OK_Cancel_button_block nil 983302 ##( Smalltalk.MessageSequence ) 138 144 34 1 721670 ##( Smalltalk.MessageSend ) #createWindow: 34 1 787462 ##( Smalltalk.CreateWindow ) 262406 ##( Smalltalk.RECT ) 8 #[ 10 0 0 0 211 0 0 0 234 0 0 0 246 0 0 0 ] 193 560 8 '' 528 3 8 #() 328198 ##( Smalltalk.Point ) 193 193 nil 27 nil nil nil 170 192 832 590342 ##( Smalltalk.Rectangle ) 850 21 21 850 21 21 nil nil nil nil 11089 nil nil nil nil 1 nil 193 590598 ##( Smalltalk.Semaphore ) nil nil 1 nil 8 2006356512 nil nil nil nil 626 138 144 34 2 690 #createWindow: 34 1 786950 ##( Smalltalk.CreateDialog ) 898 850 1 1 850 521 591 193 416 690 #setWindowText: 34 1 8 '' 416 1 34 1 528 850 193 193 nil 29 )!
+
+showModal
+	"Creates a default instance of the receiver with a default view	and displays it modal 
+	to the current active window. 
+	Answers the result of the dialog if confirmed or nil otherwise"
+
+	^self create showModal!
+
+showModal: aDialogResourceNameString
+	"Creates an instance of the receiver with a view identified by aResourceNameString
+	and displays it modal to the current	active window. 
+	Answers the result of dialog if confirmed or nil otherwise"
+
+	^( self create: aDialogResourceNameString ) showModal!
+
+showModal: aDialogResourceNameString on: aModel
+	"Creates an instance of the receiver with a view identified by aResourceNameString
+	and connected to aModel. The view is displayed modal to the current active window. 
+	Answers the result of dialog if confirmed or nil otherwise"
+
+	^( self create: aDialogResourceNameString on: aModel ) showModal!
+
+showModalOn: aModel
+	"Creates an instance of the receiver with a default view and connected to aModel. 
+	The view is displayed modal to the current active window. 
+	Answers the result of dialog if confirmed or nil otherwise"
+
+	^( self createOn: aModel ) showModal! !
+
+!Dialog class categoriesForMethods!
+icon!constants!public! !
+resource_Default_view!public!resources-views! !
+showModal!instance creation!public! !
+showModal:!instance creation!public! !
+showModal:on:!instance creation!public! !
+showModalOn:!instance creation!public! !
+!
+

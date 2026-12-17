@@ -1,0 +1,38 @@
+﻿| package |
+package := Package name: 'IDB Printer Tests'.
+package paxVersion: 1;
+	basicComment: ''.
+
+package classNames
+	add: #PrinterTest;
+	yourself.
+
+package binaryGlobalNames: (Set new
+	yourself).
+
+package globalAliases: (Set new
+	yourself).
+
+package setPrerequisites: #(
+	'..\IDB Printer'
+	'..\..\Camp Smalltalk\SUnit\OA SUnit Extensions'
+	'..\..\Camp Smalltalk\SUnit\SUnit'
+	'..\..\..\Dolphin\Base\Dolphin'
+	'..\..\..\Dolphin\MVP\Dialogs\Common\Dolphin Common Dialogs'
+	'..\..\..\Dolphin\MVP\Dialogs\Common\Dolphin Common Print Dialog'
+	'..\..\..\Dolphin\MVP\Base\Dolphin MVP Base'
+	'..\..\..\Dolphin\MVP\Presenters\Text\Dolphin Rich Text Presenter'
+	'..\..\..\Dolphin\MVP\Presenters\Text\Dolphin Text Presenter'
+	'..\..\..\Dolphin\MVP\Views\Scintilla\Dolphin Scintilla View').
+
+package!
+
+"Class Definitions"!
+
+TestCase subclass: #PrinterTest
+	instanceVariableNames: 'printer shell'
+	classVariableNames: ''
+	poolDictionaries: 'PrintDialogConstants PrintingConstants'
+	classInstanceVariableNames: ''!
+
+"End of package definition"!

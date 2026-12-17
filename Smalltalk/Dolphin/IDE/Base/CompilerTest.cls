@@ -1,0 +1,1690 @@
+﻿"Filed out from Dolphin Smalltalk"!
+
+DolphinTest subclass: #CompilerTest
+	instanceVariableNames: 'defaultCompileFlags'
+	classVariableNames: 'TempInstrs'
+	poolDictionaries: 'CompilerFlags OpcodePool SmalltalkParseErrorCodes'
+	classInstanceVariableNames: ''!
+
+CompilerTest guid: ( GUID fromString: '{5aff22bd-5d99-4b24-9b1d-c8d1ede77213}' )!
+
+CompilerTest comment: ''!
+
+!CompilerTest categoriesForClass!Unclassified! !
+
+!CompilerTest methodsFor!
+
+assertBlocksOptimized: compiled
+	| literals |
+	self deny: compiled method needsContext.
+	literals := compiled method literals.
+	self deny: ( literals anySatisfy: [ :each | each isKindOf: BlockClosure ] ).
+	self
+		deny: ( compiled method messages anySatisfy: [ :each | StProgramNode optimizedSelectors includes: each ] )!
+
+checkCompileError: ex range: anInterval code: anInteger line: lineInteger source: aString
+	^ex errorCode = anInteger and: [ ex range = anInterval ]!
+
+compilationErrorClass
+	^Compiler errorClass!
+
+compilationWarningClass
+	^CompilerWarningNotification!
+
+compileExpression: aString 
+	^self compileExpression: aString in: UndefinedObject!
+
+compileExpression: aString in: class 
+	| result |
+	self shouldnt: 
+			[ result := Compiler 
+						compileExpression: aString
+						in: class
+						flags: defaultCompileFlags ]
+		raise: self compilationErrorClass.
+	^result!
+
+compileMethod: aString in: aClass 
+	^Compiler 
+		compile: aString
+		in: aClass
+		flags: defaultCompileFlags!
+
+defaultCompileFlags
+	^defaultCompileFlags!
+
+evalTestMethod: aCompiledMethod 
+	^self evalTestMethod: aCompiledMethod withArgs: #()!
+
+evalTestMethod: aCompiledMethod withArgs: anArray 
+	^aCompiledMethod value: DolphinCompilerTestMethods new withArguments: anArray!
+
+evaluateExpression: aString 
+	^Compiler evaluate: aString!
+
+getTestMethod: aSymbol 
+	| oldMethod result method |
+	oldMethod := DolphinCompilerTestMethods compiledMethodAt: aSymbol.
+	self shouldnt: [ result := self compileMethod: oldMethod getSource in: DolphinCompilerTestMethods ]
+		raise: self compilationErrorClass.
+	method := result method.
+	method selector: aSymbol.
+	method
+		sourceDescriptor: oldMethod sourceDescriptor;
+		isPrivate: oldMethod isPrivate;
+		isImmutable: true.	"The method has not actually changed, so it is inappropriate to issue a #methodUpdated: event"
+	^method!
+
+messageFromError: ex
+	^ex errorMessage!
+
+scan: aString class: aNumberClass
+	| expected result |
+	expected := Number readFrom: aString readStream.
+	result := self evaluateExpression: aString.
+	self assert: result class identicalTo: aNumberClass.
+	self assert: result equals: expected!
+
+scanNonNumericEnd: aString class: aNumberClass 
+	| expected stream extra |
+	stream := aString readStream.
+	expected := Number readFrom: stream.
+	extra := stream upToEnd.
+	self 
+		should: [ self evaluateExpression: aString ]
+		raise: MessageNotUnderstood
+		matching: 
+			[ :ex | 
+			ex receiver class == aNumberClass 
+				and: [ ex receiver = expected and: [ extra beginsWith: ex selector ] ] ]!
+
+scanScaledDecimal: each
+	| result1 expected |
+	expected := Number readFrom: each readStream.
+	result1 := self evaluateExpression: each.
+	self assert: result1 class identicalTo: ScaledDecimal.
+	self assert: result1 scale equals: expected scale.
+	^self assert: result1 equals: expected!
+
+scanSmallIntegerNonNumericEnd: aString 
+	self scanNonNumericEnd: aString class: SmallInteger!
+
+setInteractiveCompile
+	defaultCompileFlags := defaultCompileFlags | Interactive!
+
+setUp
+	super setUp.
+	defaultCompileFlags := Interactive!
+
+shortPushOne
+	| shortPushOne |
+	shortPushOne := ShortPushImmediate + ( 1 - -1 ).
+	^shortPushOne!
+
+test1054
+	| method |
+	method := ( self compileExpression: '1' ) method.
+	self assert: method byteCodes equals: ( ByteArray with: self shortPushOne with: ReturnFromMessage ).
+	method := ( self compileMethod: 'a ^1' in: UndefinedObject ) method.
+	self assert: method byteCodes equals: ( ByteArray with: self shortPushOne with: ReturnFromMessage )!
+
+testBlockTempsMap
+	"#1461"
+	| result map max |
+	result := Compiler 
+				debugInfoForExpression: '[#(1 2 3) do: [:each | each = 2 ifTrue: [Error signal]]] on: Error do: [:ex | self halt]'
+				in: Object
+				evaluationPools: #()
+				debug: false.
+	map := result tempsMap.
+	max := result method byteCodes size.
+	map do: 
+			[ :each | 
+			| i |
+			i := each key.
+			i isInteger 
+				ifFalse: 
+					[ self assert: ( i start between: 1 and: max ).
+					i := i stop ].
+			self assert: ( i between: 1 and: max ) ]!
+
+testBlockWithAllTempTypes
+	| method block1 value2 value1 |
+	method := self getTestMethod: #testBlockWithAllTempTypes.
+	self assert: method needsContext.
+	self assert: method envTempCount equals: 2.
+	self assert: method stackTempCount equals: 2.
+	block1 := method value: DolphinCompilerTestMethods new withArguments: #().
+	self assert: block1 isKindOf: BlockClosure.
+	"Should only be one copied values, 0 temps and args"
+	self assert: block1 argumentCount equals: 2.
+	self assert: block1 stackTempCount equals: 1.
+	self assert: block1 localCount equals: 4.
+	self assert: block1 envTempCount equals: 1.
+	self assert: block1 size equals: 1.
+	self assert: ( block1 outer at: 1 ) equals: 1.
+	self assertIsNil: ( block1 outer at: 2 ).
+	value1 := block1 value: 3 value: 5.
+	self assert: value1 equals: 160.
+	self assert: ( block1 outer at: 1 ) equals: 2.
+	self assert: ( block1 outer at: 2 ) isKindOf: BlockClosure.
+	self assert: ( block1 outer at: 2 ) value identicalTo: #abc.
+	self assert: ( block1 outer at: 2 ) outer isKindOf: self methodContextClass.
+	self assert: ( block1 outer at: 2 ) outer size equals: 1.
+	self assert: ( ( block1 outer at: 2 ) outer at: 1 ) identicalTo: #abc.
+	"Run it again. Because of the shared temps we should get a different result"
+	value2 := block1 value: 3 value: 5.
+	self assert: value2 equals: value1 * 20!
+
+testBraceArrays
+	| text array |
+	self assert: ( self evaluateExpression: '{}' ) equals: #().
+	self assert: ( self evaluateExpression: '{{{ {}. {{}. 1}. {2. {}} }}}' )
+		equals: #( #( #( #() #( #() 1 ) #( 2 #() ) ) ) ).
+	self assert: ( self
+				evaluateExpression: '| stringConst | stringConst := ''12345''. {SmallInteger maximum. stringConst.1.2345.{2 log. Object}}' )
+		equals: ( Array
+				with: SmallInteger maximum
+				with: '12345'
+				with: 1.2345
+				with: ( Array with: 2 log with: Object ) ).
+	text := String writeStream.
+	array := Array writeStream.
+	text nextPut: ${.
+	500 timesRepeat: 
+			[ | g |
+			g := GUID newUnique.
+			array nextPut: g.
+			g storeOn: text.
+			text nextPut: $. ].
+	text nextPut: $}.
+	array := array contents.
+	text := text contents.
+	self assert: ( Compiler evaluate: text ) equals: array!
+
+testByteArraysInLiteralArrays
+	"#980"
+
+	| compiled text |
+	text := '#(#[])'.
+	self shouldnt: [ compiled := self compileExpression: text ] raise: Compiler notificationClass.
+	self assert: ( compiled method value: nil ) equals: ( Array with: #[] ).
+	text := '#(1 #[0])'.
+	self shouldnt: [ compiled := self compileExpression: text ] raise: Compiler notificationClass.
+	self assert: ( compiled method value: nil ) equals: ( Array with: 1 with: #[ 0 ] ).
+	text := '#(1 #[0 255] 2)'.
+	self shouldnt: [ compiled := self compileExpression: text ] raise: Compiler notificationClass.
+	self assert: ( compiled method value: nil )
+		equals: ( Array
+				with: 1
+				with: #[ 0 255 ]
+				with: 2 )!
+
+testCharacterScanning
+	| result |
+	0 to: 127
+		do: 
+			[ :i |
+			| ch |
+			ch := Character value: i.
+			result := self evaluateExpression: ch printString.
+			self assert: result identicalTo: ch.
+			result := self evaluateExpression: '$\x' , ( i printStringBase: 16 ).
+			self assert: result identicalTo: ch ].
+	128 to: 255
+		do: 
+			[ :i |
+			| ch |
+			ch := Character value: i.
+			result := self evaluateExpression: ch printString.
+			self assert: result equals: ch.
+			result := self evaluateExpression: '$\x' , ( i printStringBase: 16 ).
+			self assert: result equals: ch ].
+	result := self evaluateExpression: '$\x4E2D'.
+	self assert: result isKindOf: Character.
+	self assert: result codePoint equals: 16r4E2D.
+	result := self evaluateExpression: '$\.'.
+	self assert: result identicalTo: ( Character value: 92 ).
+	result := self evaluateExpression: '$\codePoint'.
+	self assert: result identicalTo: 92.
+	self
+		should: [ self evaluateExpression: '$\xAG' ]
+		raise: MessageNotUnderstood
+		matching: [ :ex | ex tag = ( Message selector: #G ) ]!
+
+testCompiledMethodByteCodes
+	"The compiler allocates a method's byte codes, and packs those of a short method into a SmallInteger (the first
+	byte must be odd), unless it is a debug method."
+
+	| method |
+	method := ( self compileMethod: 'foo' in: Object ) method.
+	self assert: method isPacked.
+	self assert: method byteCodes size equals: 1.
+	method := ( self compileMethod: 'foo ^#bar' in: Object ) method.
+	self assert: method isPacked.
+	method := ( self compileMethod: 'foo: a bar: b | x y | x := a + 1. y := b * 2. ^x printString , y printString'
+				in: Object ) method.
+	self deny: method isPacked.
+	self assert: method byteCodes class identicalTo: ByteArray.
+	self assert: method byteCodes size > 4.
+	self assert: method byteCodes isImmutable.
+	method := ( Compiler
+				compile: 'foo'
+				in: Object
+				flags: defaultCompileFlags | DebugMethod ) method.
+	self assert: method isDebugMethod.
+	self deny: method isPacked.
+	self assert: method byteCodes isImmutable!
+
+testCompiledMethodHeader
+	"The compiler fills in a new method's header, selector and class, and makes the method an instance of the class
+	asked for: a CompiledMethod for a method, a CompiledExpression for an expression."
+
+	| method |
+	method := ( self compileMethod: 'foo: a bar: b | x y | x := a + 1. y := b * 2. ^x printString , y printString'
+				in: Object ) method.
+	self assert: method class identicalTo: CompiledMethod.
+	self assert: method argumentCount equals: 2.
+	self assert: method stackTempCount equals: 2.
+	self deny: method needsContext.
+	"The selector is a string; the image makes it a Symbol when it installs the method"
+	self assert: method selector equals: 'foo:bar:'.
+	self assert: method methodClass identicalTo: Object.
+	method := ( self compileMethod: 'foo | x | x := 1. ^[ x := x + 1 ]' in: Object class ) method.
+	self assert: method needsContext.
+	self assert: method envTempCount equals: 1.
+	self assert: method methodClass identicalTo: Object class.
+	method := ( self compileExpression: '3 + 4' ) method.
+	self assert: method class identicalTo: CompiledExpression.
+	self assert: method argumentCount equals: 0.
+	self assert: method methodClass identicalTo: UndefinedObject!
+
+testCompiledMethodLiteralFrame
+	"The compiler allocates a new method with a literal frame that holds exactly its literals: those its byte codes
+	refer to, in order, then those of code it optimised away."
+
+	| source method |
+	method := ( self compileMethod: 'foo' in: Object ) method.
+	self assert: method literalCount equals: 0.
+	source := WriteStream on: String new.
+	source nextPutAll: 'foo ^{'.
+	1 to: 300 do: [ :i | source nextPutAll: '#lit'; print: i; nextPutAll: '. ' ].
+	source nextPut: $}.
+	method := ( self compileMethod: source contents in: Object ) method.
+	self assert: method literalCount equals: 302.
+	self assert: ( method literals at: 1 ) identicalTo: #lit1.
+	self assert: ( method literals at: 300 ) identicalTo: #lit300.
+	self assert: ( ( method literals copyFrom: 1 to: 300 ) allSatisfy: [ :each | each isSymbol ] ).
+	method := ( self compileMethod: 'foo false ifTrue: [ ^#zork ]. ^1' in: Object ) method.
+	self assert: ( method literals includes: #zork ).
+	self assert: method literalCount equals: method literals size!
+
+testCompileTimeExpressions
+	| result |
+	self shouldnt: [ result := self evaluateExpression: '##()' ] raise: self compilationErrorClass.
+	self assert: result equals: UndefinedObject.
+	#( '1' '1+2' 'nil' 'true' 'false' 'Smalltalk.Object' ) do: 
+			[ :each |
+			| expected |
+			expected := self evaluateExpression: each.
+			self shouldnt: [ result := self evaluateExpression: '##(' , each , ')' ]
+				raise: self compilationErrorClass.
+			self assert: result equals: expected ].
+	( Array with: self with: self class ) do: 
+			[ :each |
+			result := ( self compileExpression: '##(self)' in: each class ) method value: each.
+			self assert: result equals: each class instanceClass ]!
+
+testConstExpressionReferences
+	"Test that references in a compile-time evaluated expression are retained in the literal frame 
+	of the method (#1011)."
+
+	| method |
+	method := ( self compileExpression: '##(#x , #y)' ) method.
+	self assert: ( method value: nil withArguments: #() ) equals: 'xy'.
+	self assert: ( method refersToLiteral: #x ).
+	self assert: ( method refersToLiteral: #y ).
+	self deny: ( method refersToLiteral: #z )!
+
+testCopyingBlocks1
+	| method |
+	method := self getTestMethod: #testCopyingBlocks1.
+	self assert: method stackTempCount equals: 1.
+	self deny: method needsContext.
+	self assert: ( method value: DolphinCompilerTestMethods new withArguments: #() ) equals: Array new!
+
+testCopyingBlocks2
+	| method |
+	method := self getTestMethod: #testCopyingBlocks2.
+	self deny: method needsContext.
+	self assert: method stackTempCount equals: 1.
+	self assert: ( method value: DolphinCompilerTestMethods new withArguments: #() ) equals: 'abc'!
+
+testDecrementPushTempOptimisation
+	| disasm expr expected |
+	expr := ( self compileExpression: '| j | 5 to: 1  by: -1 do: [:i | j := i]. j' ) method.
+	disasm := expr disassembly.
+	expected := 'Normal, 0 args, 2 stack temps, <1d> literals
+
+	1	Push 5
+	3	Store Temp[1]
+	4	Push 1
+	5	Dup
+	6	Push Temp[1]
+	7	Jump +6 to 14
+	8	Push Temp[1]
+	9	Pop Temp[0]
+	10	Dup
+	11	Decrement & Push Temp[1]
+	14	Special Send #>
+	15	Jump If False -9 to 8
+	17	Pop
+	18	Pop; Push Temp[0]
+	19	Return '
+				expandMacrosWith: expr literalCount.
+	self assert: disasm equals: expected.
+	self assert: ( expr value: nil ) equals: 1.
+	expr := ( self
+				compileExpression: '| t1 t2 t3 t4 t5 t6 t7 j | t1 := t2 := t3 := t4 := t5 := t6 := t7 := 1. 5 to: 1 by: -1 do: [:i | j := i]. j' )
+					method.
+	disasm := expr disassembly.
+	expected := 'Normal, 0 args, 9 stack temps, <1d> literals
+
+	1	Push 1
+	2	Store Temp[6]
+	4	Store Temp[5]
+	6	Store Temp[4]
+	8	Store Temp[3]
+	9	Store Temp[2]
+	10	Store Temp[1]
+	11	Pop Temp[0]
+	12	Push 5
+	14	Store Temp[8]
+	16	Push 1
+	17	Dup
+	18	Push Temp[8]
+	20	Jump +7 to 28
+	21	Push Temp[8]
+	23	Pop Temp[7]
+	24	Dup
+	25	Decrement & Push Temp[8]
+	28	Special Send #>
+	29	Jump If False -10 to 21
+	31	Pop
+	32	Pop
+	33	Push Temp[7]
+	34	Return '
+				expandMacrosWith: expr literalCount.
+	self assert: disasm equals: expected.
+	self assert: ( expr value: nil ) equals: 1.
+	"Overflow"
+	expr := ( self compileExpression: '| i | i := SmallInteger minimum. i class. i := i - 1. i*1' )
+				method.
+	self assert: ( expr value: nil ) equals: SmallInteger minimum - 1.
+	"Non-small integer decremented"
+	expr := ( self compileExpression: '| i | i := 200 factorial. i class. i := i - 1. i*1' ) method.
+	self assert: ( expr value: nil ) equals: 200 factorial - 1.
+	"Non-integer decremented"
+	expr := ( self compileExpression: '| i | i := -1.0. i class. i := i - 1. i*1' ) method.
+	self assert: ( expr value: nil ) equals: -1.0 - 1.
+	"Non-number incremented"
+	expr := ( self compileExpression: '| i | i := ''a''. i class. i := i - 1. i*1' ) method.
+	self should: [ expr value: nil ] raise: MessageNotUnderstood!
+
+testDecrementTempOptimisation
+	| disasm expr expected |
+	expr := ( self compileExpression: '| i | i := 5. [i < 1] whileFalse: [i := i - 1]. i' ) method.
+	disasm := expr disassembly.
+	expected := 'Normal, 0 args, 1 stack temps, <1d> literals
+
+	1	Push 5
+	3	Pop Temp[0]
+	4	Push Temp[0]
+	5	Push 1
+	6	Special Send #%<
+	7	Jump If True +5 to 14
+	9	Decrement Temp[0]
+	12	Jump -10 to 4
+	14	Push Temp[0]
+	15	Return '
+				expandMacrosWith: expr literalCount.
+	self assert: disasm equals: expected.
+	self assert: ( expr value: nil ) equals: 0.
+	expr := ( self
+				compileExpression: '| t1 t2 t3 t4 t5 t6 t7 t8 i | t1 := t2 := t3 := t4 := t5 := t6 := t7 := t8 := 1. i := 5. [i < 1] whileFalse: [i := i - 1]. i' )
+					method.
+	disasm := expr disassembly.
+	expected := 'Normal, 0 args, 9 stack temps, <1d> literals
+
+	1	Push 1
+	2	Store Temp[7]
+	4	Store Temp[6]
+	6	Store Temp[5]
+	8	Store Temp[4]
+	10	Store Temp[3]
+	11	Store Temp[2]
+	12	Store Temp[1]
+	13	Pop Temp[0]
+	14	Push 5
+	16	Pop Temp[8]
+	18	Push Temp[8]
+	20	Push 1
+	21	Special Send #%<
+	22	Jump If True +5 to 29
+	24	Decrement Temp[8]
+	27	Jump -11 to 18
+	29	Push Temp[8]
+	31	Return '
+				expandMacrosWith: expr literalCount.
+	self assert: disasm equals: expected.
+	"DiffBrowser  compare: disasm with: expected."
+	self assert: ( expr value: nil ) equals: 0.
+	"Overflow"
+	expr := ( self compileExpression: '| i | i := SmallInteger minimum. i class. i := i - 1. 5 class. i' )
+				method.
+	self assert: ( expr value: nil ) equals: SmallInteger minimum - 1.
+	"Non-small integer decremented"
+	expr := ( self compileExpression: '| i | i := 200 factorial. i class. i := i - 1. 5 class. i' )
+				method.
+	self assert: ( expr value: nil ) equals: 200 factorial - 1.
+	"Non-integer decremented"
+	expr := ( self compileExpression: '| i | i := -1.0. i class. i := i - 1. 5 class. i' ) method.
+	self assert: ( expr value: nil ) equals: -1.0 - 1.
+	"Non-number incremented"
+	expr := ( self compileExpression: '| i | i := ''a''. i class. i := i - 1. 5 class. i' ) method.
+	self should: [ expr value: nil ] raise: MessageNotUnderstood!
+
+testEmpty
+	| method |
+	method := ( Compiler
+				compile: 'nothing'
+				in: UndefinedObject
+				flags: 0 ) method.
+	self assert: method byteCodes equals: ( ByteArray with: ReturnSelf )!
+
+testEmptyIfInLoop
+	"See #401. Due to an optimization bug, this gives an error in D5"
+
+	self
+		assert: ( ( self compileExpression: '1 to: 10 do: [:each | each = 1 ifTrue: []]' ) method value: nil
+				withArguments: #() )
+		equals: 1!
+
+testFarReturnFromBlock
+	| method block |
+	method := ( self compileExpression: '[^1]' ) method.
+	self assert: method needsContext.
+	block := method value: nil withArguments: #().
+	self denyIsNil: block outer.
+	"self assert: block receiver isNil"
+	self
+		should: [ block value ]
+		raise: Error
+		matching: [ :ex | ex description beginsWith: 'Cannot return' ].
+	method := ( self compileExpression: '[^self]' in: self class ) method.
+	self assert: method needsContext.
+	block := method value: self withArguments: #().
+	self denyIsNil: block outer.
+	self assert: block receiver identicalTo: self.
+	self
+		should: [ block value ]
+		raise: Error
+		matching: [ :ex | ex description beginsWith: 'Cannot return' ].
+	method := ( self compileExpression: '[[^true] whileTrue]' ) method.
+	self assert: method needsContext.
+	block := method value: nil withArguments: #().
+	self deny: block outer isNil.
+	self
+		should: [ block value ]
+		raise: Error
+		matching: [ :ex | ex description beginsWith: 'Cannot return' ]!
+
+testFloatScanning
+	Float reset.
+	#( '5.1234' '0.0' '0.5' '1.2e1' '1.2d2' '1.2e-1' '1.2e+1' '1.2d-2' '1.2d+2' '1.0e308' '1.0e+308' '2.2250738585072014e-308' '1.7976931348623158e308' '1.7976931348623158e+308' '0.5e0' '0.5d0' '0.5q0' '0.5e+0' '0.5d+0' '0.5q+0' '0.5e-0' '0.5d-0' '0.5q-0' )
+		do: [ :each | self scan: each class: Float ].
+
+	"Test termination on non-numeric character - these expressions are in error"
+	#( '5.1234a' '0.5e' '1.5e2e3' '1.5e2e-3' '1.5e-Integer zero' )
+		do: [ :each | self scanNonNumericEnd: each class: Float ].
+	#( '1.5e-' '1.5e+' ) do: 
+			[ :each |
+			self
+				should: [ self evaluateExpression: each ]
+				raise: self compilationErrorClass
+				matching: [ :ex | ( self messageFromError: ex ) = 'invalid expression start' ] ].
+
+	"Integer terminated by a period, not a float"
+	self scan: '5.' class: SmallInteger.
+
+	"Period as statement separator with following statement an undeclared identifier"
+	#( #( '5.F' 'F' ) #( '1.7976931348623158+e308' 'e308' ) ) do: 
+			[ :each |
+			self
+				should: [ self evaluateExpression: each first ]
+				raise: self compilationErrorClass
+				matching: 
+					[ :ex |
+					| start |
+					start := each first indexOfSubCollection: each second.
+					ex errorCode = CErrUndeclared and: [ ex range = ( start to: start + each second size - 1 ) ] ] ].
+	"#2219"
+	self assert: 10.0 ** -316 equals: ( self evaluateExpression: '1.0e-316' )
+	"308 to: -316
+		by: -1
+		do: [:each | self assert: (self evaluateExpression: ('1.0e<d>' expandMacrosWith: each)) - (10.0 ** each)]"!
+
+testIfNil
+	| compiled |
+	compiled := self compileExpression: 'key ifNil: [value]' in: Association.
+	self assert: ( compiled method value: nil -> 2 ) equals: 2.
+	self assert: ( compiled method value: 1 -> 2 ) equals: 1.
+	self deny: ( compiled method messages includes: 'ifNil:' asSymbol ).
+	self assertBlocksOptimized: compiled!
+
+testIfNilifNotNil
+	| compiled |
+	compiled := self compileExpression: 'key ifNil: [value+1] ifNotNil: [:x | 1+x]' in: Association.
+	self assert: ( compiled method value: nil -> 1 withArguments: #() ) equals: 2.
+	self assert: ( compiled method value: 5 -> nil withArguments: #() ) equals: 6.
+	self assertBlocksOptimized: compiled!
+
+testIfNilifNotNilNoArg
+	| compiled |
+	compiled := self compileExpression: 'key ifNil: [value] ifNotNil: [key+2]' in: Association.
+	self assert: ( compiled method value: nil -> 4 withArguments: #() ) equals: 4.
+	self assert: ( compiled method value: 1 -> 4 withArguments: #() ) equals: 3.
+	self assertBlocksOptimized: compiled!
+
+testIfNilifNotNilNoArgUnused
+	| compiled expected actual |
+	compiled := self compileExpression: 'key ifNil: [value+3] ifNotNil: [value+2]. value'
+				in: Association.
+	self assert: ( compiled method value: nil -> 4 withArguments: #() ) equals: 4.
+	self assert: ( compiled method value: 1 -> 4 withArguments: #() ) equals: 4.
+	self assertBlocksOptimized: compiled!
+
+testIfNilifNotNilUnused
+	| compiled |
+	compiled := self compileExpression: 'key ifNil: [value+1] ifNotNil: [:x | 1+x]. value'
+				in: Association.
+	self assert: ( compiled method value: nil -> 1 withArguments: #() ) equals: 1.
+	self assert: ( compiled method value: 5 -> 1 withArguments: #() ) equals: 1.
+	self assertBlocksOptimized: compiled!
+
+testIfNilUnused
+	| compiled |
+	compiled := self compileExpression: 'key ifNil: [2]. value' in: Association.
+	self assert: ( compiled method value: nil -> 1 ) equals: 1.
+	self assert: ( compiled method value: 1 -> 2 ) equals: 2.
+	self deny: ( compiled method messages includes: 'ifNil:' asSymbol ).
+	self assertBlocksOptimized: compiled!
+
+testIfNotNil
+	| compiled |
+	compiled := self compileExpression: 'key ifNotNil: [:x | x + 2]' in: Association.
+	self assert: ( compiled method value: 1 -> nil ) equals: 3.
+	self assertIsNil: ( compiled method value: nil -> 1 ).
+	self assertBlocksOptimized: compiled!
+
+testIfNotNilifNil
+	| compiled |
+	compiled := self compileExpression: 'key ifNotNil: [:x | x + 2] ifNil: [3]' in: Association.
+	self assert: ( compiled method value: 5 -> nil ) equals: 7.
+	self assert: ( compiled method value: nil -> 5 ) equals: 3.
+	self assertBlocksOptimized: compiled!
+
+testIfNotNilifNilNoArg
+	| compiled |
+	compiled := self compileExpression: 'key ifNotNil: [key] ifNil: [value]' in: Association.
+	self assert: ( compiled method value: 1 -> 2 ) equals: 1.
+	self assert: ( compiled method value: nil -> 2 ) equals: 2.
+	self assertBlocksOptimized: compiled!
+
+testIfNotNilifNilNoArgUnused
+	| compiled |
+	compiled := self compileExpression: 'key ifNotNil: [key+1] ifNil: [value+1]. self' in: Association.
+	self assert: ( compiled method value: 1 -> 2 ) equals: 1 -> 2.
+	self assert: ( compiled method value: nil -> 2 ) equals: nil -> 2.
+	self assertBlocksOptimized: compiled!
+
+testIfNotNilifNilUnused
+	| compiled |
+	compiled := self compileExpression: 'key ifNotNil: [:x | x + 2] ifNil: [3]. value' in: Association.
+	self assert: ( compiled method value: 5 -> 8 ) equals: 8.
+	self assert: ( compiled method value: nil -> 5 ) equals: 5.
+	self assertBlocksOptimized: compiled!
+
+testIfNotNilNoArg
+	| compiled |
+	compiled := self compileExpression: 'key ifNotNil: [1+2]' in: Association.
+	self assert: ( compiled method value: 4 -> nil ) equals: 3.
+	self assertIsNil: ( compiled method value: nil -> 1 ).
+	self assertBlocksOptimized: compiled!
+
+testIfNotNilNoArgUnused
+	| compiled |
+	compiled := self compileExpression: 'key ifNotNil: [key+1]. value' in: Association.
+	self assert: ( compiled method value: 1 -> 5 ) equals: 5.
+	self assert: ( compiled method value: nil -> 10 ) equals: 10.
+	self assertBlocksOptimized: compiled!
+
+testIfNotNilUnused
+	| compiled |
+	compiled := self compileExpression: 'key ifNotNil: [:x | x + 2]. value' in: Association.
+	self assert: ( compiled method value: 1 -> 10 ) equals: 10.
+	self assert: ( compiled method value: nil -> 11 ) equals: 11.
+	self assertBlocksOptimized: compiled!
+
+testImmutableLiterals
+	| method |
+	method := self getTestMethod: #testImmutableLiterals.
+	method literalReferencesDo: [ :each | self assert: each isImmutable ]!
+
+testIncrementDecrementOptimisation
+	"See #1184"
+
+	| method debugMap debugMethod map i |
+	#( '1 - 1' '1+-1' ) do: 
+			[ :each |
+			method := ( self compileExpression: each ) method.
+			self assert: ( method value: nil withArguments: #() ) equals: 0.
+			self assert: method byteCodes
+				equals: ( ByteArray
+						with: self shortPushOne
+						with: Decrement
+						with: ReturnFromMessage ).
+			debugMethod := method asDebugMethod.
+			self assert: debugMethod byteCodes
+				equals: ( ByteArray
+						with: self shortPushOne
+						with: Break
+						with: Decrement
+						with: Break
+						with: ReturnFromMessage ).
+			map := method debugInfo textMap.
+			debugMap := debugMethod debugInfo textMap.
+			self assert: map size equals: 2.
+			self assert: debugMap size equals: map size.
+			self assert: ( map collect: [ :e | e key ] ) asArray equals: #( 2 3 ).
+			self assert: ( debugMap collect: [ :e | e key ] ) asArray equals: #( 3 5 ) ].
+	#( '1 + 1' '1 - -1' ) do: 
+			[ :each |
+			method := ( self compileExpression: each ) method.
+			self assert: ( method value: nil withArguments: #() ) equals: 2.
+			self assert: method byteCodes
+				equals: ( ByteArray
+						with: self shortPushOne
+						with: Increment
+						with: ReturnFromMessage ).
+			debugMethod := method asDebugMethod.
+			self assert: debugMethod byteCodes
+				equals: ( ByteArray
+						with: self shortPushOne
+						with: Break
+						with: Increment
+						with: Break
+						with: ReturnFromMessage ).
+			map := method debugInfo textMap.
+			debugMap := debugMethod debugInfo textMap.
+			self assert: map size equals: 2.
+			self assert: debugMap size equals: map size.
+			self assert: ( map collect: [ :e | e key ] ) asArray equals: #( 2 3 ).
+			self assert: ( debugMap collect: [ :e | e key ] ) asArray equals: #( 3 5 ) ].
+	"Check correct optimisation in debug method, and also debug text mapping syncs up "
+	method := self getTestMethod: #testIncrementOptimisationMNU.
+	self assert: ( method byteCodes at: 5 ) equals: Increment.
+	self assert: ( method byteCodes at: 6 ) equals: ShortPopTemp + 1.
+	self should: [ self evalTestMethod: method ] raise: MessageNotUnderstood.
+	"Check debug frame re-mapping for increments that result in actual Send+ (split instruction)"
+	map := method debugInfo textMap.
+	debugMethod := method asDebugMethod.
+	debugMap := debugMethod debugInfo textMap.
+	self assert: map size equals: debugMap size.
+	i := StackFrame findIP: 5 inTextMap: map.
+	self assert: ( map at: i ) key equals: 5.
+	self assert: ( map at: i ) value equals: ( debugMap at: i ) value.
+	self assert: ( debugMethod byteCodes at: ( debugMap at: i ) key ) equals: Increment.
+	i := StackFrame findIP: 6 inTextMap: map.
+	self assert: ( map at: i ) key equals: 6.
+	self assert: ( map at: i ) value equals: ( debugMap at: i ) value.
+	self assert: ( debugMethod byteCodes at: ( debugMap at: i ) key ) equals: ShortPopTemp + 1!
+
+testIncrementPushTempOptimisation
+	| disasm method map debugMethod debugMap i |
+	method := self getTestMethod: #testIncrementPushTempOptimisation.
+	disasm := method disassembly.
+	self assert: disasm
+		equals: 'Normal, 0 args, 2 stack temps, 0 literals
+
+	1	Push 1
+	2	Store Temp[0]
+	3	Special Send #class
+	4	Pop
+	5	Increment & Push Temp[0]
+	8	Store Temp[1]
+	9	Special Send #class
+	10	Pop; Push Temp[1]
+	11	Return '.
+	self assert: ( self evalTestMethod: method ) equals: 2.
+
+	"Need to be careful that optimisations like this (which combine instructions) map correctly to debug methods. In this case the optimised instruction
+	is composed of a prefix, followed by the Store instruction. The debug method does not have the optimisation, but the text map for the release version
+	must have an entry for both parts of the instruction."
+	debugMethod := method asDebugMethod.
+	map := method debugInfo textMap.
+	self assert: ( method byteCodes at: 5 ) equals: IncPushTemp.
+	self assert: ( method byteCodes at: 6 ) equals: StoreTemp.
+	self assert: ( method byteCodes at: 7 ) equals: 0.	"temp 0"
+	i := StackFrame findIP: 5 inTextMap: map.
+	self assert: ( map at: i ) key equals: 5.
+	self assert: ( method getSource copyFrom: ( map at: i ) value start to: ( map at: i ) value stop )
+		equals: 'i + 1'.
+	"Check debug frame re-mapping for increments that result in actual Send+ (split instruction)"
+	debugMap := debugMethod debugInfo textMap.
+	self assert: ( map at: i ) value equals: ( debugMap at: i ) value.
+	self assert: ( debugMethod byteCodes at: ( debugMap at: i ) key ) equals: Increment.
+	i := StackFrame findIP: 6 inTextMap: map.
+	self assert: ( map at: i ) key equals: 6.
+	self assert: ( map at: i ) value equals: ( debugMap at: i ) value.
+	self assert: ( debugMethod byteCodes at: ( debugMap at: i ) key ) equals: ShortStoreTemp + 0.
+
+	"Longer temp offset"
+	method := self getTestMethod: #testIncrementPushTempOptimisationLong.
+	self assert: ( method byteCodes at: 25 ) equals: IncPushTemp.
+	self assert: ( self evalTestMethod: method ) equals: 5.
+	"Overflow"
+	method := self getTestMethod: #testIncrementPushTempOptimisationOverflow.
+	self assert: ( method byteCodes at: 6 ) equals: IncPushTemp.
+	self assert: ( self evalTestMethod: method ) equals: SmallInteger maximum + 1.
+	"Non-small integer incremented"
+	method := self getTestMethod: #testIncrementPushTempOptimisationLargeInt.
+	self assert: ( method byteCodes at: 8 ) equals: IncPushTemp.
+	self assert: ( self evalTestMethod: method ) equals: 200 factorial + 1.
+	"Non-integer incremented"
+	method := self getTestMethod: #testIncrementPushTempOptimisationFloat.
+	self assert: ( method byteCodes at: 5 ) equals: IncPushTemp.
+	self assert: ( self evalTestMethod: method ) equals: 1.0 + 1.
+	"Non-number incremented"
+	method := self getTestMethod: #testIncrementPushTempOptimisationMNU.
+	self assert: ( method byteCodes at: 5 ) equals: IncPushTemp.
+	self should: [ method value: nil ] raise: MessageNotUnderstood!
+
+testIncrementTempOptimisation
+	| disasm method map debugMethod debugMap i expected |
+	method := self getTestMethod: #testIncrementTempOptimisation.
+	disasm := method disassembly.
+	expected := 'Normal, 0 args, 1 stack temps, <1d> literals
+
+	1	Push 1
+	2	Pop Temp[0]
+	3	Push Temp[0]
+	4	Push 5
+	6	Special Send #>
+	7	Jump If True +5 to 14
+	9	Increment Temp[0]
+	12	Jump -11 to 3
+	14	Push Temp[0]
+	15	Return '
+				expandMacrosWith: method literalCount.
+	self assert: disasm equals: expected.
+	self assert: ( self evalTestMethod: method ) equals: 6.
+	method := self getTestMethod: #testIncrementTempOptimisationLong.
+	self assert: ( method byteCodes at: 24 ) equals: IncTemp.
+	self assert: ( self evalTestMethod: method ) equals: 6.
+	"Overflow"
+	method := self getTestMethod: #testIncrementTempOptimisationOverflow.
+	self assert: ( method byteCodes at: 6 ) equals: IncTemp.
+	self assert: ( self evalTestMethod: method ) equals: SmallInteger maximum + 1.
+	"Non-small integer incremented"
+	method := self getTestMethod: #testIncrementTempOptimisationLargeInt.
+	self assert: ( method byteCodes at: 8 ) equals: IncTemp.
+	self assert: ( self evalTestMethod: method ) equals: 200 factorial + 1.
+	"Non-integer incremented"
+	method := self getTestMethod: #testIncrementTempOptimisationFloat.
+	self assert: ( method byteCodes at: 5 ) equals: IncTemp.
+	self assert: ( self evalTestMethod: method ) equals: 1.0 + 1.
+	"Non-number incremented"
+	method := self getTestMethod: #testIncrementTempOptimisationMNU.
+	self assert: ( method byteCodes at: 5 ) equals: IncTemp.
+	self assert: ( method byteCodes at: 6 ) equals: PopTemp.
+	self assert: ( method byteCodes at: 7 ) equals: 0.	"temp 0"
+	self should: [ self evalTestMethod: method ] raise: MessageNotUnderstood.
+	"Check debug frame re-mapping for increments that result in actual Send+ (split instruction)"
+	map := method debugInfo textMap.
+	debugMethod := method asDebugMethod.
+	debugMap := debugMethod debugInfo textMap.
+	i := StackFrame findIP: 5 inTextMap: map.
+	self assert: ( map at: i ) key equals: 5.
+	self assert: ( map at: i ) value equals: ( debugMap at: i ) value.
+	self assert: ( debugMethod byteCodes at: ( debugMap at: i ) key ) equals: Increment.
+	i := StackFrame findIP: 6 inTextMap: map.
+	self assert: ( map at: i ) key equals: 6.
+	self assert: ( map at: i ) value equals: ( debugMap at: i ) value.
+	self assert: ( debugMethod byteCodes at: ( debugMap at: i ) key ) equals: ShortPopTemp + 0!
+
+testIntegerScanning
+	"Test Number>>readFrom: with Integers"
+
+	| source |
+	#( '0' '-0' '1' '-1' '-1.' '123.' '123 ' '1073741823' '-1073741824' '1e1' '1e+1' '1073741823e0' '1073741823e-0' '-1073741823e-0' )
+		do: [ :each | self scan: each class: SmallInteger ].
+	#( '1e-1' '1e-307' ) do: 
+			[ :each |
+			| result expected |
+			expected := Number readFrom: each readStream.
+			result := self evaluateExpression: each.
+			self assert: result class identicalTo: Fraction.
+			self assert: result equals: expected ].
+	#( '1073741824' '-1073741825' '2147483647' '2147483649' '-2147483648' '-2147483649' '1e308' )
+		do: [ :each | self scan: each class: LargeInteger ].
+	#( '0A' '-0A' '123e' '1e1e2' '1e+-2' ) do: [ :each | self scanNonNumericEnd: each class: SmallInteger ].
+
+	"Initially appears to be negative exponent"
+	source := '123e-'.
+	self
+		should: [ self evaluateExpression: source ]
+		raise: self compilationErrorClass
+		matching: [ :ex | ( self messageFromError: ex ) = 'invalid expression start' ]!
+
+testIntegerScanningBoundaries
+	#( 0 1 15 16 31 32 63 64 65 ) do: 
+			[ :eachPower |
+			| values x |
+			values := OrderedCollection new: 6.
+			x := 1 bitShift: eachPower.
+			values
+				add: ( x + 1 ) negated;
+				add: ( x - 1 ) negated;
+				add: x negated;
+				add: x - 1;
+				add: x;
+				add: x + 1.
+			values do: 
+					[ :eachVal |
+					self assert: ( self evaluateExpression: eachVal printString ) equals: eachVal.
+					"Now test again with a radix prefix"
+					#( 2 10 16 36 )
+						do: [ :eachRadix | ( self evaluateExpression: ( eachVal printStringRadix: eachRadix ) ) = eachVal ] ] ]!
+
+testLiteralArray
+	self assert: ( Compiler evaluate: '#(-)' ) equals: ( Array with: #- ).
+	self assert: ( Compiler evaluate: '#(-1)' ) equals: ( Array with: -1 ).
+	self assert: ( Compiler evaluate: '#(-a)' ) equals: ( Array with: #- with: #a ).
+	self assert: ( Compiler evaluate: '#(- 1)' ) equals: ( Array with: #- with: 1 )!
+
+testLiteralStringEncoding
+	"The compiler should produce AnsiString instances for literals that are entirely Ascii, otherwise UTF-8."
+
+	{'abc' asAnsiString.
+		'1234' asAnsiString.
+		$£ asUtf8String.
+		( Character codePoint: 128 ) asUtf8String.
+		Character dolphin asUtf8String.
+		Character byteCharacterSet copyFrom: 2 to: 128} do: 
+				[ :each |
+				| actual array |
+				actual := Compiler evaluate: each printString.
+				self assert: actual equals: each.
+				self assert: actual isKindOf: each class.
+				array := '#(' , each printString , ')'.
+				actual := ( Compiler evaluate: array ) first.
+				self assert: actual equals: each.
+				self assert: actual isKindOf: each class ]!
+
+testMutable
+	| class mutator inst |
+	class := CompilerTestClasses current testClass.
+	mutator := class compile: 'iv1_mutable: op <mutable> iv1 := op'.
+	inst := class new.
+	self assert: mutator extraIndex equals: 49.
+	inst perform: mutator selector with: 123.
+	self assert: ( inst perform: #iv1 ) equals: 123!
+
+testNestedCopyingBlocks
+	| method value value2 |
+	method := self getTestMethod: #testNestedCopyingBlocks.
+	self deny: method needsContext.
+	self assert: method stackTempCount equals: 1.
+	value := method value: DolphinCompilerTestMethods new withArguments: #().
+	self assert: value isKindOf: BlockClosure.
+	"Should only be one copied values, 0 temps and args"
+	self assert: value tempCount equals: 1.
+	self assert: value argumentCount equals: 0.
+	self assert: value stackTempCount equals: 0.
+	self assert: value size equals: 1.
+	value2 := value value.
+	self assert: value2 isKindOf: BlockClosure.
+	"Should only be one copied values, 0 temps and args"
+	self assert: value2 tempCount equals: 1.
+	self assert: value2 argumentCount equals: 0.
+	self assert: value2 stackTempCount equals: 0.
+	self assert: value2 size equals: 1.
+	self assert: value2 value equals: 'abcabc'!
+
+testNestedWhileTrueAtStartOfCleanBlock
+	"Nested optimized blocks where the block occurs before the message are a tricky case
+	for the compiler"
+
+	| method block |
+	method := self getTestMethod: #testNestedWhileTrueAtStartOfCleanBlock.
+	block := method value: DolphinCompilerTestMethods new withArguments: #().
+	self assert: ( method literals identityIncludes: block ).
+	self deny: block identicalTo: [].
+	"Block should start immediately after a short push const and return stack top"
+	self assert: block initialIP equals: 3!
+
+testRadixInteger
+	2 to: 36
+		do: 
+			[ :eachRadix |
+			0 to: eachRadix * 2 - 1
+				by: 3
+				do: [ :eachVal | ( self evaluateExpression: ( eachVal printStringRadix: eachRadix ) ) = eachVal ] ].
+	0 to: 35
+		do: 
+			[ :eachRadix |
+			| suffix |
+			"Test invalid radix integers cause an MNU of #rN"
+			suffix := String with: $r with: ( Character digitValue: eachRadix ).
+			self
+				should: 
+					[ | expr |
+					expr := eachRadix printString , suffix.
+					self evaluateExpression: expr ]
+				raise: MessageNotUnderstood
+				matching: [ :ex | ( ex receiver = eachRadix and: [ ex selector = suffix ] ) ifFalse: [ false ] ifTrue: [ true ] ] ]!
+
+testReturnFromOptimizedBlock
+	| compiled lowerText upperText |
+	compiled := self getTestMethod: #testReturnFromOptimizedBlock.
+	self assert: compiled needsContext.
+	"Note that the far returns in the optimized ifTrue: blocks can replaced with a normal returns"
+	lowerText := compiled disassembly.
+	upperText := 'Normal, 0 args, 0 env temps, <1d> literals, needs context
+
+	1	Push 1
+	2	Push 2
+	3	Special Send #>
+	4	Jump If False +2 to 7
+	5	Push 1
+	6	Return 
+	7	Block Copy, 0 args, needs self, needs outer, skip +2 to 16
+	14	Push Self
+	15	Far Return
+	16	Pop
+	17	Push 2
+	18	Push 1
+	19	Special Send #%<
+	20	Jump If False +18 to 40
+	22	Push 1
+	23	Push 2
+	24	Special Send #>
+	25	Jump If False +1 to 27
+	26	Return nil
+	27	Block Copy, 0 args, needs self, needs outer, skip +2 to 36
+	34	Push Self
+	35	Far Return
+	36	Special Send #value
+	37	Pop
+	38	Jump -39 to 1
+	40	Return nil'
+				expandMacrosWith: compiled literalCount.
+	self assert: lowerText equals: upperText
+	"
+DiffBrowser show
+	compare: lowerText id: 'Actual'
+	and: upperText id: 'Expected'
+"!
+
+testReturnImmediate
+	"#397"
+
+	| method |
+	#( -128 -2 3 127 ) do: 
+			[ :each |
+			method := ( self compileExpression: ( each printStringRadix: 2 ) ) method.
+			self assert: method extraIndex equals: 5.
+			self assert: method byteCodes
+				equals: ( ByteArray
+						with: Nop
+						with: PushImmediate
+						with: ( each bitAnd: 16rFF )
+						with: ReturnFromMessage ) ].
+	#( 2r1111111111 2r11111111111 2r111111111111 2r1111111111111 2r11111111111111 2r111111111111111 -2r111111111111111 16r3FFFFFFF -16r40000000 )
+		do: 
+			[ :each |
+			method := ( self compileExpression: ( each printStringRadix: 2 ) ) method.
+			self assert: method extraIndex equals: 5.
+			self assert: method byteCodes equals: ( ByteArray with: ShortPushConst + 0 with: ReturnFromMessage ) ]!
+
+testReturnPseudoVar
+	| method |
+	#( true false nil ) keysAndValuesDo: 
+			[ :eachKey :eachValue |
+			| selector bytecodes retInstr |
+			selector := ( 'testReturn' , eachValue printString capitalized ) asSymbol.
+			method := self getTestMethod: selector.
+			retInstr := ReturnSelf + eachKey.
+			bytecodes := retInstr odd
+						ifTrue: [ ByteArray with: retInstr ]
+						ifFalse: [ ByteArray with: Nop with: retInstr ].
+			self assert: method byteCodes equals: bytecodes.
+			self assert: ( method value: DolphinCompilerTestMethods new withArguments: #() ) equals: eachValue ]!
+
+testScanningScaledDecimals
+	"Test Number>>readFrom: with ScaledDecimals"
+
+	| string result expected |
+	#( '123s' '123s2' '123.0s' '123.12s' '123.12s2' '123.12s3' )
+		do: [ :each | self scanScaledDecimal: each ].
+	string := '123s-2'.
+	expected := Number readFrom: string readStream.
+	result := self evaluateExpression: string.
+	self assert: result class identicalTo: ScaledDecimal.
+	self assert: result scale equals: 0.
+	self assert: result equals: 121.
+	#( '123se' '123.0se' '123.0s2e' ) do: [ :each | self scanNonNumericEnd: each class: ScaledDecimal ].
+	self
+		should: [ self evaluateExpression: '123.s' ]
+		raise: self compilationErrorClass
+		matching: [ :ex | ex errorCode = CErrUndeclared and: [ ex range = ( 5 to: 5 ) ] ]!
+
+testScope
+	| compiled text |
+	text := '[ | a b |
+	a := b := 1.
+	a 
+		ifNil: [b ifNotNil: [:arg | arg "do nothing"]]
+		ifNotNil: [:arg | arg "do nothing"]]'.
+	self shouldnt: [ compiled := self compileExpression: text ] raise: Compiler notificationClass.
+	"Temps cannot be reused"
+	"	self assert: compiled method tempCount == 4."
+	self assert: ( compiled method value: nil withArguments: #() ) tempCount identicalTo: 4.
+	text := '[ | a |
+	a := 1.
+	a ifNotNil: [:arg | arg "do nothing"].
+	a ifNotNil: [:arg | arg "do nothing"]]'.
+	self shouldnt: [ compiled := self compileExpression: text ] raise: Compiler notificationClass.
+	"	self assert: compiled method tempCount == 3."
+	self assert: ( compiled method value: nil withArguments: #() ) tempCount identicalTo: 3.
+	compiled := nil.
+	text := '[|a|
+	a ifNotNil: [:arg | "do nothing" ].
+	arg ifNil: [self halt]]'.
+	self
+		should: 
+			[ Compiler
+				compileExpression: text
+				in: UndefinedObject
+				flags: defaultCompileFlags ]
+		raise: self compilationErrorClass
+		matching: [ :ex | ex errorCode = CErrUndeclared ]!
+
+testSharedOuterTemps
+	#( #testSharedOuterTemps1 #testSharedOuterTemps2 ) do: 
+			[ :selector |
+			| value value2 method |
+			method := self getTestMethod: selector.
+			self assert: method needsContext.
+			self assert: method envTempCount equals: 1.
+			value := method value: DolphinCompilerTestMethods new withArguments: #().
+			self assert: value isKindOf: BlockClosure.
+			"Should only be 0 copied values, temps and args"
+			self assert: value size equals: 0.
+			self assert: value tempCount equals: 0.
+			self assert: value argumentCount equals: 0.
+			self assert: value stackTempCount equals: 0.
+			value2 := value value.
+			self assert: value2 isKindOf: BlockClosure.
+			"Should only be 0 copied values, temps and args"
+			self assert: value2 size equals: 0.
+			self assert: value2 tempCount equals: 0.
+			self assert: value2 argumentCount equals: 0.
+			self assert: value2 stackTempCount equals: 0.
+			self assert: value2 value equals: 2 ]!
+
+testSpecialLiteralsAsUnarySelectors
+	"nil, true and false should all be valid as method selectors"
+
+	| method |
+	#( nil true false ) do: 
+			[ :each |
+			self
+				shouldnt: [ method := self compileMethod: ( '<1p> ^super <1p>' expandMacrosWith: each ) in: self class ]
+				raise: self compilationErrorClass.
+			self denyIsNil: method ]!
+
+testSymbolScanning
+	#( '#a' '#a1' '#a:' '#a1:' '#a:b:' '#a_:_:' '#a1:b2:' '#|' '#||' '#|||' '#_' '#_a' '#-' '#--' '#''£''' '#''你好''' '#''🐬''' ) do: 
+			[ :each |
+			| sym bracketed chars |
+			sym := self evaluateExpression: each.
+			self denyIsNil: sym.
+			chars := ( each copyFrom: 2 ) copyWithout: $'.
+			self assert: sym equals: chars.
+			bracketed := '(' , each , ')'.
+			sym := self evaluateExpression: bracketed.
+			self denyIsNil: sym.
+			self assert: sym equals: chars ].
+	#( '#2' '#;' '#:' ) do: 
+			[ :each |
+			self should: [ self evaluateExpression: each ] raise: self compilationErrorClass.
+			self assertIsNil: ( self evaluateExpression: each ) ].
+	#( '#a:a' '#a:ab' '#ab:a' '#ab:ab' ) do: 
+			[ :each |
+			self
+				should: [ self evaluateExpression: each ]
+				raise: MessageNotUnderstood
+				matching: 
+					[ :ex |
+					| colon |
+					colon := each indexOf: $:.
+					ex receiver == ( each copyFrom: 2 to: colon ) asSymbol
+						and: [ ex selector == ( each copyFrom: colon + 1 ) asSymbol ] ] ]!
+
+testTempMaps
+	"Check that the temp maps for all the test methods are consistent with the bytecodes."
+
+	| env specials |
+	env := BrowserEnvironment new.
+	specials := OrderedCollection new.
+	"Full block nested in optimized block"
+	specials add: AXMethodName >> #printSignatureOn:.
+	"Inlined return in a whileFalse control structure"
+	specials add: Base64Codec >> #nextBase64From:.
+	"Inlined returns in ifTrue/ifFalse optimised to ifNil"
+	specials add: Behavior >> #whichClassIncludesSelector:.
+	"Inlined returns in ifTrue/ifFalse stgructure"
+	specials add: Boolean >> #&.
+	"Full block nested in otherwise clean block"
+	specials add: BrowserEnvironment >> #numberSelectors.
+	"Full block nested in multiple levels of optimized blocks"
+	specials add: CompiledCode >> #byteCodes:.
+	"Clean and copying blocks as the values of optimized blocks"
+	specials add: ListViewColumn >> #rowSortBlock.
+	"Full block nested in multiple other blocks"
+	specials add: TestResult >> #debugCase:.
+	"Optimized blocks assigning temps inside full blocks"
+	specials add: Date >> #monthsSince:.
+	"Test case for continuations"
+	specials add: ContinuationTest >> #testBlockVars.
+	"Clean block in otherwise empty clean block"
+	specials add: EventsCollection >> #triggerEvent:with:with:.
+	( env forClasses: ( Array with: DolphinCompilerTestMethods ) ) | ( env forMethods: specials )
+		methodsDo: [ :each | self verifyTempsMapOf: each ]!
+
+testTempPairing
+	| prefix method pairs pair |
+	prefix := '
+	| t0 t1 t2 t3 t4 t5 t6 t7 t8 t9 t10 t11 t12 t13 t14 t15 t16 | 
+	t0 := 0. t1 := 1. t2 := 2. t3 := 3. t4 := 4. t5 := 5. t6 := 6. t7 := 7.
+	t8 := 8. t9 := 9. t10 := 10. t11 := 11. t12 := 12. t13 := 13. t14 := 14. t15 := 15. t16 := 16. '.
+
+	"short push + short push"
+	method := ( self compileExpression: prefix , ' t6 - t7' ) method.
+	pairs := method byteCodeSegments select: [ :each | each first = PushTempPair ].
+	self assert: pairs size equals: 1.
+	pair := pairs first.
+	self assert: pair last equals: ( 6 << 4 ) + 7.
+	self assert: ( method value: nil withArguments: #() ) equals: 6 - 7.
+
+	"short push + long push"
+	method := ( self compileExpression: prefix , ' t7 - t8' ) method.
+	pairs := method byteCodeSegments select: [ :each | each first = PushTempPair ].
+	self assert: pairs size equals: 1.
+	pair := pairs first.
+	self assert: pair last equals: ( 7 << 4 ) + 8.
+	self assert: ( method value: nil withArguments: #() ) equals: 7 - 8.
+
+	"long push + short push"
+	method := ( self compileExpression: prefix , ' t8 - t7' ) method.
+	pairs := method byteCodeSegments select: [ :each | each first = PushTempPair ].
+	self assert: pairs size equals: 1.
+	pair := pairs first.
+	self assert: pair last equals: ( 8 << 4 ) + 7.
+	self assert: ( method value: nil withArguments: #() ) equals: 8 - 7.
+
+	"long push + long push"
+	method := ( self compileExpression: prefix , ' t8 - t10' ) method.
+	pairs := method byteCodeSegments select: [ :each | each first = PushTempPair ].
+	self assert: pairs size equals: 1.
+	pair := pairs first.
+	self assert: pair last equals: ( 8 << 4 ) + 10.
+	self assert: ( method value: nil withArguments: #() ) equals: 8 - 10.
+
+	"short + long (out of range)"
+	method := ( self compileExpression: prefix , ' t7 - t16' ) method.
+	pairs := method byteCodeSegments select: [ :each | each first = PushTempPair ].
+	self assert: pairs isEmpty.
+	self assert: ( method value: nil withArguments: #() ) equals: 7 - 16.
+
+	"long + long (out of range)"
+	method := ( self compileExpression: prefix , ' t8 - t16' ) method.
+	pairs := method byteCodeSegments select: [ :each | each first = PushTempPair ].
+	self assert: pairs isEmpty.
+	self assert: ( method value: nil withArguments: #() ) equals: 8 - 16.
+
+	"long (out of range) + short"
+	method := ( self compileExpression: prefix , ' t16 - t7' ) method.
+	pairs := method byteCodeSegments select: [ :each | each first = PushTempPair ].
+	self assert: pairs isEmpty.
+	self assert: ( method value: nil withArguments: #() ) equals: 16 - 7.
+
+	"long (out of range) + long"
+	method := ( self compileExpression: prefix , ' t16 - t8' ) method.
+	pairs := method byteCodeSegments select: [ :each | each first = PushTempPair ].
+	self assert: pairs isEmpty.
+	self assert: ( method value: nil withArguments: #() ) equals: 16 - 8!
+
+testTextMapOfEmptyBlock
+	| block method debugMethod |
+	block := Compiler evaluate: '| x | x := []. x'.
+	self assert: block identicalTo: VMLibrary default emptyBlock.
+	method := block method.
+	self assert: method byteCodes
+		equals: ( ByteArray
+				with: ShortPushConst + 0
+				with: ReturnFromMessage
+				with: ShortPushNil
+				with: ReturnFromBlock ).
+	debugMethod := block method asDebugMethod.
+	self assert: debugMethod byteCodes
+		equals: ( ByteArray
+				with: ShortPushConst + 0
+				with: Break
+				with: ReturnFromMessage ) , ( ByteArray
+							with: ShortPushNil
+							with: Break
+							with: ReturnFromBlock ).
+	self assert: debugMethod textMap size equals: method textMap size.
+	2 to: 4
+		do: 
+			[ :ip |
+			| debugIp |
+			debugIp := StackFrame findIP: ip inTextMap: method textMap.
+			self assert: ( debugMethod byteCodes at: ( debugMethod textMap at: debugIp ) key )
+				equals: ( method byteCodes at: ip ) ]!
+
+testTextMapsOfCleanBlocks
+	#( '[:a|a > 5 ifTrue: [''Many''] ifFalse: [a printString]]' '[1]' '[]' )
+		do: [ :each | self verifyTextMapsOf: ( self compileExpression: each ) method ]!
+
+testTimesRepeat
+	"This is erroneous, but compiler does not detect that, just looks for literal zero arg block, which is OK I think"
+
+	| result method src warnings |
+	result := self compileExpression: '5 timesRepeat: []'.
+	method := result method.
+	self denyIsNil: method.
+	self deny: method needsContext.
+	self deny: ( method byteCodeSegments anySatisfy: [ :each | each first = BlockCopy ] ).
+	self assert: ( method value: nil withArguments: #() ) equals: 5.
+	self
+		shouldnt: [ result := self compileExpression: '| a | a := 0. 10 + (5 timesRepeat: [a := a + 1]). a' ]
+		raise: self compilationWarningClass.
+	method := result method.
+	self denyIsNil: method.
+	self deny: method needsContext.
+	self deny: ( method byteCodeSegments anySatisfy: [ :each | each first = BlockCopy ] ).
+	self assert: ( method value: nil withArguments: #() ) equals: 5.
+
+	"Test case which cannot be inlined"
+	src := '| aBlock i | i := 0. aBlock := [i := i + 1]. 5 timesRepeat: aBlock. i.'.
+	warnings := OrderedCollection new.
+	[ result := self compileExpression: src ] on: self compilationWarningClass
+		do: 
+			[ :ex |
+			warnings add: ex.
+			ex resume ].
+	self
+		assert: ( warnings anySatisfy: 
+					[ :each |
+					each errorCode = CWarnExpectNiladicBlockArg
+						and: [ ( src copyFrom: each range start to: each range stop ) = 'timesRepeat:' ] ] ).
+	method := result method.
+	self denyIsNil: method.
+	self assert: method needsContext.
+	self assert: ( method byteCodeSegments anySatisfy: [ :each | each first = BlockCopy ] ).
+	self assert: ( method value: nil withArguments: #() ) equals: 5.
+
+	"Test 0 iterations, which compiler can remove (should come down to just a Return Zero, or at least return literal constant zero"
+	self shouldnt: [ result := self compileExpression: '0 timesRepeat: [Sound bell]' ]
+		raise: self compilationWarningClass.
+	method := result method.
+	self denyIsNil: method.
+	self assert: method isPacked.
+	self assert: method byteCodes
+		equals: ( ByteArray
+				with: Nop
+				with: ShortPushZero
+				with: ReturnFromMessage ).
+	self assert: ( method value: nil withArguments: #() ) equals: 0.
+
+	"Test 0 iterations, which compiler can remove (should come down to just a Return Zero, or at least return literal constant zero"
+	self shouldnt: [ result := self compileExpression: '-1 timesRepeat: [Sound bell]' ]
+		raise: self compilationWarningClass.
+	method := result method.
+	self denyIsNil: method.
+	self assert: method isPacked.
+	self assert: ( method value: nil withArguments: #() ) equals: -1!
+
+testTimesRepeatResult
+	#( 0 1 2 127 16383 32767 32768 ) do: 
+			[ :each |
+			self
+				assert: ( ( self compileExpression: ( '<1p> timesRepeat: []' expandMacrosWith: each ) ) method value: nil
+						withArguments: #() )
+				equals: each.
+			self
+				assert: ( ( self
+						compileExpression: ( '| i | i := 0. <1p> timesRepeat: [i := i + 1]. i' expandMacrosWith: each ) )
+							method value: nil withArguments: #() )
+				equals: each ]!
+
+testToByDo
+	| result method src |
+	#( 0 1 2 3 ) do: 
+			[ :i |
+			result := self
+						compileExpression: ( '| a | a := OrderedCollection new. <1d> to: 2 by: 1 do: [:i | a add: i]. a'
+								expandMacrosWith: i ).
+			method := result method.
+			self denyIsNil: method.
+			self deny: method needsContext.
+			self assert: ( method value: nil withArguments: #() ) equals: ( i to: 2 ) asOrderedCollection.
+			result := self
+						compileExpression: ( '| a | a := OrderedCollection new. <1d> to: 1 by: -1 do: [:i | a add: i]. a'
+								expandMacrosWith: i ).
+			method := result method.
+			self denyIsNil: method.
+			self deny: method needsContext.
+			self assert: ( method value: nil withArguments: #() ) equals: ( i to: 1 by: -1 ) asOrderedCollection ].
+	src := '| aBlock i | i := 0. aBlock := [:each | i := i + each]. 1 to: 5 by: 2 do: aBlock. i'.
+	self
+		should: [ result := self compileExpression: src ]
+		raise: self compilationWarningClass
+		matching: 
+			[ :ex |
+			ex errorCode = CWarnExpectMonadicBlockArg
+				and: [ ( src copyFrom: ex range start to: ex range stop ) = 'aBlock' ] ]!
+
+testToByDoWithFloatSteps
+	( Array with: ( 1 to: 2 by: 0.5 ) with: ( 1 to: 0 by: -0.5 ) ) do: 
+			[ :each |
+			| result method text |
+			text := String writeStream.
+			text
+				nextPutAll: '| a | a := OrderedCollection new. ';
+				print: each start;
+				nextPutAll: ' to: ';
+				print: each stop;
+				nextPutAll: ' by: ';
+				print: each step;
+				nextPutAll: ' do: [:i | a add: i]. a'.
+			result := self compileExpression: text contents.
+			method := result method.
+			self assert: ( method value: nil withArguments: #() ) equals: each asOrderedCollection ]!
+
+testWhileFalse
+	"Test #whileFalse."
+
+	"Test for empty condition block removed as the compiler now treats this as an error."
+
+	| result method |
+
+	"Test a simple counting loop"
+	result := self compileExpression: '| i | i := 0. [i := i + 1. i > 10] whileFalse. i'.
+	method := result method.
+	self denyIsNil: method.
+	self deny: method needsContext.
+	self deny: ( method byteCodeSegments anySatisfy: [ :each | each first = BlockCopy ] ).
+	self assert: ( method value: nil withArguments: #() ) equals: 11.
+
+	"Test case which cannot be inlined"
+	result := self
+				compileExpression: '| i block | i := 0. block := [i := i + 1. i > 10]. block whileFalse. i'.
+	method := result method.
+	self denyIsNil: method.
+	self assert: method needsContext.
+	self assert: ( method byteCodeSegments anySatisfy: [ :each | each first = BlockCopy ] ).
+	self assert: ( method value: nil withArguments: #() ) equals: 11!
+
+testWhileTrue
+	"Test for empty condition block removed as the compiler now treats this as an error."
+
+	| result method |
+	result := self compileExpression: '| i | i := 0. [i := i + 1. i <= 10] whileTrue. i'.
+	method := result method.
+	self denyIsNil: method.
+	self deny: method needsContext.
+	self deny: ( method byteCodeSegments anySatisfy: [ :each | each first = BlockCopy ] ).
+	self assert: ( method value: nil withArguments: #() ) equals: 11.
+
+	"Test case which cannot be inlined"
+	result := self
+				compileExpression: '| i block | i := 0. block := [i := i + 1. i <= 10]. block whileTrue. i'.
+	method := result method.
+	self denyIsNil: method.
+	self assert: method needsContext.
+	self assert: ( method byteCodeSegments anySatisfy: [ :each | each first = BlockCopy ] ).
+	self assert: ( method value: nil withArguments: #() ) equals: 11!
+
+testWriteAccessor
+	| class inst |
+	class := CompilerTestClasses current testClass.
+	inst := class new.
+	class instVarNames do: 
+			[ :each |
+			| accessor selector |
+			selector := ( each , ':' ) asSymbol.
+			accessor := class compiledMethodAt: selector.
+			self assert: accessor extraIndex equals: 7.
+			inst perform: selector with: each.
+			self assert: ( inst perform: each asSymbol ) equals: each ]!
+
+verifyTempsMapOf: aCompiledMethod
+	| dispatcher info ipRange tempsMap emptyBlock method |
+	info := aCompiledMethod getDebugInfo.
+	"Use the recompiled method as we want to check the current compiler, not what was compiled into the image"
+	method := info method.
+	"First check that all ip's are covered by the method scope"
+	ipRange := 1 to: method byteCodes size.
+	tempsMap := info tempsMap.
+	self assert: tempsMap first key equals: ipRange.
+	"All temps map entries should be for ip's that represent some subset of the method's ip's"
+	tempsMap do: 
+			[ :each |
+			self assert: ( each key start == 0
+						or: [ ( ipRange includes: each key start ) and: [ ipRange includes: each key stop ] ] ) ].
+	dispatcher := method byteCodeDispatcher.
+	[ dispatcher atEnd ] whileFalse: 
+			[ | ip |
+			ip := dispatcher ip.
+			dispatcher nextInstructionDo: 
+					[ :instr :args |
+					TempInstrs at: instr
+						ifPresent: 
+							[ :val |
+							| temps actual |
+							temps := info tempsAtIp: ip.
+							actual := val value: args.
+							self assert: ( temps
+										anySatisfy: [ :tempInfo | tempInfo second == actual key and: [ tempInfo last == actual value ] ] ) ] ] ].
+	"Check that there is a temps map entry for the initalIP of each clean block in the literal frame"
+	emptyBlock := VMLibrary default emptyBlock.
+	method literalsDo: 
+			[ :each |
+			( ( each isKindOf: BlockClosure ) and: [ each ~~ emptyBlock ] )
+				ifTrue: 
+					[ each method == method
+						ifTrue: 
+							[ | initialIP |
+							initialIP := each initialIP.
+							self assert: ( tempsMap anySatisfy: [ :temps | temps key start == initialIP ] ) ]
+						ifFalse: 
+							[ Transcript
+								nextPutAll: 'Ignoring literal block of ';
+								print: method;
+								nextPutAll: ' defined in ';
+								print: each method;
+								nextPutAll: ': ';
+								print: each;
+								cr ] ] ]!
+
+verifyTextMapsOf: each
+	| debugTextMap debugMethod textMap |
+	debugMethod := each asDebugMethod.
+	"If fails then the method failed to compile"
+	self denyIsNil: debugMethod.
+	textMap := each debugInfo textMap.
+	debugTextMap := debugMethod textMap.
+	"The text maps should contain exactly the same number of entries, and the text range for each entry should be the same"
+	self assert: debugTextMap size equals: textMap size.
+	textMap with: debugTextMap do: [ :a :b | self assert: a value equals: b value ].
+	^debugTextMap do: 
+			[ :assoc |
+			| byte ip |
+			ip := assoc key.
+			ip == 0
+				ifFalse: 
+					[ byte := debugMethod byteCodes at: ip.
+					self deny: byte equals: 0 ] ]! !
+
+!CompilerTest categoriesForMethods!
+assertBlocksOptimized:!helpers!private! !
+checkCompileError:range:code:line:source:!helpers!private! !
+compilationErrorClass!constants!private! !
+compilationWarningClass!constants!private! !
+compileExpression:!helpers!private! !
+compileExpression:in:!helpers!private! !
+compileMethod:in:!helpers!private! !
+defaultCompileFlags!helpers!private! !
+evalTestMethod:!helpers!private! !
+evalTestMethod:withArgs:!helpers!private! !
+evaluateExpression:!helpers!private! !
+getTestMethod:!private! !
+messageFromError:!helpers!private! !
+scan:class:!helpers!private! !
+scanNonNumericEnd:class:!helpers!private! !
+scanScaledDecimal:!helpers!private! !
+scanSmallIntegerNonNumericEnd:!helpers!private! !
+setInteractiveCompile!helpers!private! !
+setUp!helpers!private! !
+shortPushOne!helpers!private! !
+test1054!public!unit tests! !
+testBlockTempsMap!public!unit tests! !
+testBlockWithAllTempTypes!public!unit tests! !
+testBraceArrays!public!unit tests! !
+testByteArraysInLiteralArrays!public!unit tests! !
+testCharacterScanning!public!unit tests! !
+testCompiledMethodByteCodes!public!unit tests! !
+testCompiledMethodHeader!public!unit tests! !
+testCompiledMethodLiteralFrame!public!unit tests! !
+testCompileTimeExpressions!public!unit tests! !
+testConstExpressionReferences!public!unit tests! !
+testCopyingBlocks1!public!unit tests! !
+testCopyingBlocks2!public!unit tests! !
+testDecrementPushTempOptimisation!public!unit tests! !
+testDecrementTempOptimisation!public!unit tests! !
+testEmpty!public!unit tests! !
+testEmptyIfInLoop!public!unit tests! !
+testFarReturnFromBlock!public!unit tests! !
+testFloatScanning!public!unit tests! !
+testIfNil!public!unit tests! !
+testIfNilifNotNil!public!unit tests! !
+testIfNilifNotNilNoArg!public!unit tests! !
+testIfNilifNotNilNoArgUnused!public!unit tests! !
+testIfNilifNotNilUnused!public!unit tests! !
+testIfNilUnused!public!unit tests! !
+testIfNotNil!public!unit tests! !
+testIfNotNilifNil!public!unit tests! !
+testIfNotNilifNilNoArg!public!unit tests! !
+testIfNotNilifNilNoArgUnused!public!unit tests! !
+testIfNotNilifNilUnused!public!unit tests! !
+testIfNotNilNoArg!public!unit tests! !
+testIfNotNilNoArgUnused!public!unit tests! !
+testIfNotNilUnused!public! !
+testImmutableLiterals!public!unit tests! !
+testIncrementDecrementOptimisation!public!unit tests! !
+testIncrementPushTempOptimisation!public!unit tests! !
+testIncrementTempOptimisation!public!unit tests! !
+testIntegerScanning!public!unit tests! !
+testIntegerScanningBoundaries!public!unit tests! !
+testLiteralArray!public!unit tests! !
+testLiteralStringEncoding!public!unit tests! !
+testMutable!public!unit tests!unit tests-known failures! !
+testNestedCopyingBlocks!public!unit tests! !
+testNestedWhileTrueAtStartOfCleanBlock!public!unit tests! !
+testRadixInteger!public!unit tests! !
+testReturnFromOptimizedBlock!public!unit tests! !
+testReturnImmediate!exceptions!public!unit tests! !
+testReturnPseudoVar!public!unit tests! !
+testScanningScaledDecimals!public!unit tests! !
+testScope!public!unit tests! !
+testSharedOuterTemps!public!unit tests! !
+testSpecialLiteralsAsUnarySelectors!public! !
+testSymbolScanning!public!unit tests! !
+testTempMaps!public!unit tests! !
+testTempPairing!public!unit tests! !
+testTextMapOfEmptyBlock!public! !
+testTextMapsOfCleanBlocks!public!unit tests! !
+testTimesRepeat!public!unit tests! !
+testTimesRepeatResult!public!unit tests! !
+testToByDo!public!unit tests! !
+testToByDoWithFloatSteps!public!unit tests! !
+testWhileFalse!public!unit tests! !
+testWhileTrue!public!unit tests! !
+testWriteAccessor!public!unit tests!unit tests-known failures! !
+verifyTempsMapOf:!helpers!private! !
+verifyTextMapsOf:!helpers!private!unit tests-long running! !
+!
+
+!CompilerTest class methodsFor!
+
+buildSuiteFromSelectors
+	^super buildSuiteFromSelectors!
+
+initialize
+	| accessOuterTemp accessContextTemp accessStackTemp accessOuter1Temp |
+	TempInstrs := IdentityDictionary new.
+	accessStackTemp := [ :args | 0 -> ( args last + 1 ) ].
+	accessContextTemp := [ :args | 1 -> ( args last + 1 ) ].
+	accessOuter1Temp := [ :args | 2 -> ( args last + 1 ) ].
+	accessOuterTemp := [ :args | ( args last bitShift: -5 ) + 1 -> ( ( args last bitAnd: 16r1F ) + 1 ) ].
+	TempInstrs
+		at: #decPushTemp:temp: put: accessStackTemp;
+		at: #decTemp:temp: put: accessStackTemp;
+		at: #incPushTemp:temp: put: accessStackTemp;
+		at: #incTemp:temp: put: accessStackTemp;
+		at: #popPushTemp: put: accessStackTemp;
+		at: #pushSelfAndTemp: put: accessStackTemp;
+		at: #popTemp: put: accessStackTemp;
+		at: #pushTemp: put: accessStackTemp;
+		at: #shortPopPushTemp: put: accessStackTemp;
+		at: #shortPopTemp: put: accessStackTemp;
+		at: #shortPushTemp: put: accessStackTemp;
+		at: #pushTempPair: put: [ :args | 0 -> ( ( args last bitAnd: 16rF ) + 1 ) ];
+		at: #sendTempZeroArgs: put: [ :args | 0 -> ( ( args last bitShift: -5 ) + 1 ) ];
+		at: #shortPushTemp: put: accessStackTemp;
+		at: #shortPushSelfAndTemp: put: accessStackTemp;
+		at: #shortStoreTemp: put: accessStackTemp;
+		at: #popContextTemp: put: accessContextTemp;
+		at: #shortPopOuterTemp: put: accessContextTemp;
+		at: #pushContextTemp: put: accessContextTemp;
+		at: #popOuterTemp: put: accessOuterTemp;
+		at: #pushOuterTemp: put: accessOuterTemp;
+		at: #storeOuterTemp: put: accessOuterTemp;
+		at: #shortPopOuterTemp: put: accessOuter1Temp;
+		at: #shortPushOuterTemp: put: accessOuter1Temp;
+		yourself!
+
+resources
+	^Array with: CompilerTestClasses! !
+
+!CompilerTest class categoriesForMethods!
+buildSuiteFromSelectors!Building Suites!public! !
+initialize!public!unit tests-long running! !
+resources!Accessing!public! !
+!
+

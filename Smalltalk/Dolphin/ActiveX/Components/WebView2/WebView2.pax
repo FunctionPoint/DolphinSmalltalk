@@ -1,0 +1,2267 @@
+﻿| package |
+package := Package name: 'WebView2'.
+package paxVersion: 1;
+	basicComment: '# Dolphin Smalltalk WebView2 Integration
+Copyright © Object Arts Ltd et al, 2022
+
+This package contains an integration of the Edge browser into Dolphin using the [WebView2 SDK](https://docs.microsoft.com/en-us/microsoft-edge/webview2).
+
+It requires that the WebView2 runtime is installed. See the above page for the (complicated) distribution options.
+If the runtime is not installed, then the view will display a link to the Microsoft page so the user can download and install if they wish.
+
+The interface classes match version 1.0.4370.26 of the WebView2 NuGet package, up to `ICoreWebView2_29`. They have a form of their own, which is simpler than what the type library analyzer generates:
+- only the private raw methods
+- `EventRegistrationToken` passed as `sqword`, and `COREWEBVIEW2_COLOR` as `dword`
+- handlers subclass `ICoreWebView2CompletedHandler` or `ICoreWebView2EventHandler` (with `#Invoke:`, `#Invoke:arg:` or `#Invoke:args:`), event arguments subclass `ICoreWebView2EventArgs`, and the other interfaces `ICoreWebView2Interface`.
+
+So never regenerate the existing classes, as that would lose these customisations. They don''t need it: COM interfaces never change once published. For the interfaces of a newer SDK, generate only the new classes and give them the same form.
+
+`CORE_WEBVIEW_TARGET_PRODUCT_VERSION` is the version that the view itself needs, not that of the SDK, so that older WebView2 runtimes work too.
+
+A simple example use is shown below, but the view is also used in the class browser Code Mentor plugin, in the IDE extension that builds and display a table of key bindings for each tool, and in the `Simple Web Browser` and `Autoplay` samples.
+
+## Example
+
+```
+wv := URLPresenter show: ''WebView2''.
+wv value: ''https://github.com/DolphinSmalltalk/Dolphin''.
+
+"Can also display HTML loaded from a string"
+wv view canNavigateToStrings: true.
+wv model value: ''<html><body>Hello World!!</body></html>''
+
+wv topShell destroy.
+```
+'.
+
+package classNames
+	add: #COREWEBVIEW2_PHYSICAL_KEY_STATUS;
+	add: #ICoreWebView2;
+	add: #ICoreWebView2_10;
+	add: #ICoreWebView2_11;
+	add: #ICoreWebView2_12;
+	add: #ICoreWebView2_13;
+	add: #ICoreWebView2_14;
+	add: #ICoreWebView2_15;
+	add: #ICoreWebView2_16;
+	add: #ICoreWebView2_17;
+	add: #ICoreWebView2_18;
+	add: #ICoreWebView2_19;
+	add: #ICoreWebView2_2;
+	add: #ICoreWebView2_20;
+	add: #ICoreWebView2_21;
+	add: #ICoreWebView2_22;
+	add: #ICoreWebView2_23;
+	add: #ICoreWebView2_24;
+	add: #ICoreWebView2_25;
+	add: #ICoreWebView2_26;
+	add: #ICoreWebView2_27;
+	add: #ICoreWebView2_28;
+	add: #ICoreWebView2_29;
+	add: #ICoreWebView2_3;
+	add: #ICoreWebView2_4;
+	add: #ICoreWebView2_5;
+	add: #ICoreWebView2_6;
+	add: #ICoreWebView2_7;
+	add: #ICoreWebView2_8;
+	add: #ICoreWebView2_9;
+	add: #ICoreWebView2AcceleratorKeyPressedEventArgs;
+	add: #ICoreWebView2AcceleratorKeyPressedEventArgs2;
+	add: #ICoreWebView2AcceleratorKeyPressedEventHandler;
+	add: #ICoreWebView2AddScriptToExecuteOnDocumentCreatedCompletedHandler;
+	add: #ICoreWebView2BasicAuthenticationRequestedEventArgs;
+	add: #ICoreWebView2BasicAuthenticationRequestedEventHandler;
+	add: #ICoreWebView2BasicAuthenticationResponse;
+	add: #ICoreWebView2BrowserExtension;
+	add: #ICoreWebView2BrowserExtensionEnableCompletedHandler;
+	add: #ICoreWebView2BrowserExtensionList;
+	add: #ICoreWebView2BrowserExtensionRemoveCompletedHandler;
+	add: #ICoreWebView2BrowserProcessExitedEventArgs;
+	add: #ICoreWebView2BrowserProcessExitedEventHandler;
+	add: #ICoreWebView2BytesReceivedChangedEventHandler;
+	add: #ICoreWebView2CallDevToolsProtocolMethodCompletedHandler;
+	add: #ICoreWebView2CapturePreviewCompletedHandler;
+	add: #ICoreWebView2Certificate;
+	add: #ICoreWebView2ClearBrowsingDataCompletedHandler;
+	add: #ICoreWebView2ClearServerCertificateErrorActionsCompletedHandler;
+	add: #ICoreWebView2ClientCertificate;
+	add: #ICoreWebView2ClientCertificateCollection;
+	add: #ICoreWebView2ClientCertificateRequestedEventArgs;
+	add: #ICoreWebView2ClientCertificateRequestedEventHandler;
+	add: #ICoreWebView2Collection;
+	add: #ICoreWebView2CompletedHandler;
+	add: #ICoreWebView2CompositionController;
+	add: #ICoreWebView2CompositionController2;
+	add: #ICoreWebView2CompositionController3;
+	add: #ICoreWebView2CompositionController4;
+	add: #ICoreWebView2CompositionController5;
+	add: #ICoreWebView2ContainsFullScreenElementChangedEventHandler;
+	add: #ICoreWebView2ContentLoadingEventArgs;
+	add: #ICoreWebView2ContentLoadingEventHandler;
+	add: #ICoreWebView2ContextMenuItem;
+	add: #ICoreWebView2ContextMenuItemCollection;
+	add: #ICoreWebView2ContextMenuRequestedEventArgs;
+	add: #ICoreWebView2ContextMenuRequestedEventHandler;
+	add: #ICoreWebView2ContextMenuTarget;
+	add: #ICoreWebView2Controller;
+	add: #ICoreWebView2Controller2;
+	add: #ICoreWebView2Controller3;
+	add: #ICoreWebView2Controller4;
+	add: #ICoreWebView2ControllerOptions;
+	add: #ICoreWebView2ControllerOptions2;
+	add: #ICoreWebView2ControllerOptions3;
+	add: #ICoreWebView2ControllerOptions4;
+	add: #ICoreWebView2Cookie;
+	add: #ICoreWebView2CookieList;
+	add: #ICoreWebView2CookieManager;
+	add: #ICoreWebView2CrashReport;
+	add: #ICoreWebView2CreateCoreWebView2CompositionControllerCompletedHandler;
+	add: #ICoreWebView2CreateCoreWebView2ControllerCompletedHandler;
+	add: #ICoreWebView2CreateCoreWebView2EnvironmentCompletedHandler;
+	add: #ICoreWebView2CursorChangedEventHandler;
+	add: #ICoreWebView2CustomItemSelectedEventHandler;
+	add: #ICoreWebView2CustomSchemeRegistration;
+	add: #ICoreWebView2DedicatedWorker;
+	add: #ICoreWebView2DedicatedWorkerCreatedEventArgs;
+	add: #ICoreWebView2DedicatedWorkerCreatedEventHandler;
+	add: #ICoreWebView2DedicatedWorkerDedicatedWorkerCreatedEventHandler;
+	add: #ICoreWebView2DedicatedWorkerDestroyingEventHandler;
+	add: #ICoreWebView2DedicatedWorkerWebMessageReceivedEventHandler;
+	add: #ICoreWebView2Deferral;
+	add: #ICoreWebView2DevToolsProtocolEventReceivedEventArgs;
+	add: #ICoreWebView2DevToolsProtocolEventReceivedEventArgs2;
+	add: #ICoreWebView2DevToolsProtocolEventReceivedEventHandler;
+	add: #ICoreWebView2DevToolsProtocolEventReceiver;
+	add: #ICoreWebView2DocumentTitleChangedEventHandler;
+	add: #ICoreWebView2DOMContentLoadedEventArgs;
+	add: #ICoreWebView2DOMContentLoadedEventHandler;
+	add: #ICoreWebView2DownloadOperation;
+	add: #ICoreWebView2DownloadStartingEventArgs;
+	add: #ICoreWebView2DownloadStartingEventHandler;
+	add: #ICoreWebView2DragStartingEventArgs;
+	add: #ICoreWebView2DragStartingEventHandler;
+	add: #ICoreWebView2Environment;
+	add: #ICoreWebView2Environment10;
+	add: #ICoreWebView2Environment11;
+	add: #ICoreWebView2Environment12;
+	add: #ICoreWebView2Environment13;
+	add: #ICoreWebView2Environment14;
+	add: #ICoreWebView2Environment15;
+	add: #ICoreWebView2Environment2;
+	add: #ICoreWebView2Environment3;
+	add: #ICoreWebView2Environment4;
+	add: #ICoreWebView2Environment5;
+	add: #ICoreWebView2Environment6;
+	add: #ICoreWebView2Environment7;
+	add: #ICoreWebView2Environment8;
+	add: #ICoreWebView2Environment9;
+	add: #ICoreWebView2EnvironmentOptions;
+	add: #ICoreWebView2EnvironmentOptions2;
+	add: #ICoreWebView2EnvironmentOptions3;
+	add: #ICoreWebView2EnvironmentOptions4;
+	add: #ICoreWebView2EnvironmentOptions5;
+	add: #ICoreWebView2EnvironmentOptions6;
+	add: #ICoreWebView2EnvironmentOptions7;
+	add: #ICoreWebView2EnvironmentOptions8;
+	add: #ICoreWebView2EstimatedEndTimeChangedEventHandler;
+	add: #ICoreWebView2EventArgs;
+	add: #ICoreWebView2EventHandler;
+	add: #ICoreWebView2ExecuteScriptCompletedHandler;
+	add: #ICoreWebView2ExecuteScriptResult;
+	add: #ICoreWebView2ExecuteScriptWithResultCompletedHandler;
+	add: #ICoreWebView2FaviconChangedEventHandler;
+	add: #ICoreWebView2File;
+	add: #ICoreWebView2FileSystemHandle;
+	add: #ICoreWebView2Find;
+	add: #ICoreWebView2FindActiveMatchIndexChangedEventHandler;
+	add: #ICoreWebView2FindMatchCountChangedEventHandler;
+	add: #ICoreWebView2FindOptions;
+	add: #ICoreWebView2FindStartCompletedHandler;
+	add: #ICoreWebView2FocusChangedEventHandler;
+	add: #ICoreWebView2FocusGainedEventHandler;
+	add: #ICoreWebView2FocusLostEventHandler;
+	add: #ICoreWebView2Frame;
+	add: #ICoreWebView2Frame2;
+	add: #ICoreWebView2Frame3;
+	add: #ICoreWebView2Frame4;
+	add: #ICoreWebView2Frame5;
+	add: #ICoreWebView2Frame6;
+	add: #ICoreWebView2Frame7;
+	add: #ICoreWebView2Frame8;
+	add: #ICoreWebView2FrameChildFrameCreatedEventHandler;
+	add: #ICoreWebView2FrameContentLoadingEventHandler;
+	add: #ICoreWebView2FrameCreatedEventArgs;
+	add: #ICoreWebView2FrameCreatedEventHandler;
+	add: #ICoreWebView2FrameDedicatedWorkerCreatedEventHandler;
+	add: #ICoreWebView2FrameDestroyedEventHandler;
+	add: #ICoreWebView2FrameDOMContentLoadedEventHandler;
+	add: #ICoreWebView2FrameInfo;
+	add: #ICoreWebView2FrameInfo2;
+	add: #ICoreWebView2FrameInfoCollection;
+	add: #ICoreWebView2FrameInfoCollectionIterator;
+	add: #ICoreWebView2FrameNameChangedEventHandler;
+	add: #ICoreWebView2FrameNavigationCompletedEventHandler;
+	add: #ICoreWebView2FrameNavigationStartingEventHandler;
+	add: #ICoreWebView2FramePermissionRequestedEventHandler;
+	add: #ICoreWebView2FrameScreenCaptureStartingEventHandler;
+	add: #ICoreWebView2FrameWebMessageReceivedEventHandler;
+	add: #ICoreWebView2GetCookiesCompletedHandler;
+	add: #ICoreWebView2GetFaviconCompletedHandler;
+	add: #ICoreWebView2GetNonDefaultPermissionSettingsCompletedHandler;
+	add: #ICoreWebView2GetProcessExtendedInfosCompletedHandler;
+	add: #ICoreWebView2GetServiceWorkerRegistrationsCompletedHandler;
+	add: #ICoreWebView2GetSharedWorkersCompletedHandler;
+	add: #ICoreWebView2HistoryChangedEventHandler;
+	add: #ICoreWebView2HttpHeadersCollection;
+	add: #ICoreWebView2HttpHeadersCollectionIterator;
+	add: #ICoreWebView2HttpRequestHeaders;
+	add: #ICoreWebView2HttpResponseHeaders;
+	add: #ICoreWebView2Interface;
+	add: #ICoreWebView2IsDefaultDownloadDialogOpenChangedEventHandler;
+	add: #ICoreWebView2IsDocumentPlayingAudioChangedEventHandler;
+	add: #ICoreWebView2IsMutedChangedEventHandler;
+	add: #ICoreWebView2IterableCollection;
+	add: #ICoreWebView2LaunchingExternalUriSchemeEventArgs;
+	add: #ICoreWebView2LaunchingExternalUriSchemeEventHandler;
+	add: #ICoreWebView2MoveFocusRequestedEventArgs;
+	add: #ICoreWebView2MoveFocusRequestedEventHandler;
+	add: #ICoreWebView2NavigationCompletedEventArgs;
+	add: #ICoreWebView2NavigationCompletedEventArgs2;
+	add: #ICoreWebView2NavigationCompletedEventHandler;
+	add: #ICoreWebView2NavigationStartingEventArgs;
+	add: #ICoreWebView2NavigationStartingEventArgs2;
+	add: #ICoreWebView2NavigationStartingEventArgs3;
+	add: #ICoreWebView2NavigationStartingEventHandler;
+	add: #ICoreWebView2NewBrowserVersionAvailableEventHandler;
+	add: #ICoreWebView2NewWindowRequestedEventArgs;
+	add: #ICoreWebView2NewWindowRequestedEventArgs2;
+	add: #ICoreWebView2NewWindowRequestedEventArgs3;
+	add: #ICoreWebView2NewWindowRequestedEventHandler;
+	add: #ICoreWebView2NonClientRegionChangedEventArgs;
+	add: #ICoreWebView2NonClientRegionChangedEventHandler;
+	add: #ICoreWebView2Notification;
+	add: #ICoreWebView2NotificationCloseRequestedEventHandler;
+	add: #ICoreWebView2NotificationReceivedEventArgs;
+	add: #ICoreWebView2NotificationReceivedEventHandler;
+	add: #ICoreWebView2ObjectCollection;
+	add: #ICoreWebView2ObjectCollectionView;
+	add: #ICoreWebView2PermissionRequestedEventArgs;
+	add: #ICoreWebView2PermissionRequestedEventArgs2;
+	add: #ICoreWebView2PermissionRequestedEventArgs3;
+	add: #ICoreWebView2PermissionRequestedEventHandler;
+	add: #ICoreWebView2PermissionSetting;
+	add: #ICoreWebView2PermissionSettingCollectionView;
+	add: #ICoreWebView2PointerInfo;
+	add: #ICoreWebView2PrintCompletedHandler;
+	add: #ICoreWebView2PrintSettings;
+	add: #ICoreWebView2PrintSettings2;
+	add: #ICoreWebView2PrintToPdfCompletedHandler;
+	add: #ICoreWebView2PrintToPdfStreamCompletedHandler;
+	add: #ICoreWebView2ProcessExtendedInfo;
+	add: #ICoreWebView2ProcessExtendedInfoCollection;
+	add: #ICoreWebView2ProcessFailedEventArgs;
+	add: #ICoreWebView2ProcessFailedEventArgs2;
+	add: #ICoreWebView2ProcessFailedEventArgs3;
+	add: #ICoreWebView2ProcessFailedEventArgs4;
+	add: #ICoreWebView2ProcessFailedEventHandler;
+	add: #ICoreWebView2ProcessInfo;
+	add: #ICoreWebView2ProcessInfoCollection;
+	add: #ICoreWebView2ProcessInfosChangedEventHandler;
+	add: #ICoreWebView2Profile;
+	add: #ICoreWebView2Profile2;
+	add: #ICoreWebView2Profile3;
+	add: #ICoreWebView2Profile4;
+	add: #ICoreWebView2Profile5;
+	add: #ICoreWebView2Profile6;
+	add: #ICoreWebView2Profile7;
+	add: #ICoreWebView2Profile8;
+	add: #ICoreWebView2Profile9;
+	add: #ICoreWebView2ProfileAddBrowserExtensionCompletedHandler;
+	add: #ICoreWebView2ProfileDeletedEventHandler;
+	add: #ICoreWebView2ProfileGetBrowserExtensionsCompletedHandler;
+	add: #ICoreWebView2RasterizationScaleChangedEventHandler;
+	add: #ICoreWebView2RegionRectCollectionView;
+	add: #ICoreWebView2SaveAsUIShowingEventArgs;
+	add: #ICoreWebView2SaveAsUIShowingEventHandler;
+	add: #ICoreWebView2SaveFileSecurityCheckStartingEventArgs;
+	add: #ICoreWebView2SaveFileSecurityCheckStartingEventHandler;
+	add: #ICoreWebView2ScreenCaptureStartingEventArgs;
+	add: #ICoreWebView2ScreenCaptureStartingEventHandler;
+	add: #ICoreWebView2ScriptDialogOpeningEventArgs;
+	add: #ICoreWebView2ScriptDialogOpeningEventHandler;
+	add: #ICoreWebView2ScriptException;
+	add: #ICoreWebView2Sequence;
+	add: #ICoreWebView2ServerCertificateErrorDetectedEventArgs;
+	add: #ICoreWebView2ServerCertificateErrorDetectedEventHandler;
+	add: #ICoreWebView2ServiceWorker;
+	add: #ICoreWebView2ServiceWorkerActivatedEventArgs;
+	add: #ICoreWebView2ServiceWorkerActivatedEventHandler;
+	add: #ICoreWebView2ServiceWorkerDestroyingEventHandler;
+	add: #ICoreWebView2ServiceWorkerManager;
+	add: #ICoreWebView2ServiceWorkerRegisteredEventArgs;
+	add: #ICoreWebView2ServiceWorkerRegisteredEventHandler;
+	add: #ICoreWebView2ServiceWorkerRegistration;
+	add: #ICoreWebView2ServiceWorkerRegistrationCollectionView;
+	add: #ICoreWebView2ServiceWorkerRegistrationUnregisteringEventHandler;
+	add: #ICoreWebView2ServiceWorkerWebMessageReceivedEventHandler;
+	add: #ICoreWebView2SetPermissionStateCompletedHandler;
+	add: #ICoreWebView2Settings;
+	add: #ICoreWebView2Settings2;
+	add: #ICoreWebView2Settings3;
+	add: #ICoreWebView2Settings4;
+	add: #ICoreWebView2Settings5;
+	add: #ICoreWebView2Settings6;
+	add: #ICoreWebView2Settings7;
+	add: #ICoreWebView2Settings8;
+	add: #ICoreWebView2Settings9;
+	add: #ICoreWebView2SharedBuffer;
+	add: #ICoreWebView2SharedWorker;
+	add: #ICoreWebView2SharedWorkerCollectionView;
+	add: #ICoreWebView2SharedWorkerCreatedEventArgs;
+	add: #ICoreWebView2SharedWorkerCreatedEventHandler;
+	add: #ICoreWebView2SharedWorkerDestroyingEventHandler;
+	add: #ICoreWebView2SharedWorkerManager;
+	add: #ICoreWebView2ShowSaveAsUICompletedHandler;
+	add: #ICoreWebView2SourceChangedEventArgs;
+	add: #ICoreWebView2SourceChangedEventHandler;
+	add: #ICoreWebView2StateChangedEventHandler;
+	add: #ICoreWebView2StatusBarTextChangedEventHandler;
+	add: #ICoreWebView2StringCollection;
+	add: #ICoreWebView2TrySuspendCompletedHandler;
+	add: #ICoreWebView2WebMessageReceivedEventArgs;
+	add: #ICoreWebView2WebMessageReceivedEventArgs2;
+	add: #ICoreWebView2WebMessageReceivedEventHandler;
+	add: #ICoreWebView2WebResourceRequest;
+	add: #ICoreWebView2WebResourceRequestedEventArgs;
+	add: #ICoreWebView2WebResourceRequestedEventArgs2;
+	add: #ICoreWebView2WebResourceRequestedEventHandler;
+	add: #ICoreWebView2WebResourceResponse;
+	add: #ICoreWebView2WebResourceResponseReceivedEventArgs;
+	add: #ICoreWebView2WebResourceResponseReceivedEventHandler;
+	add: #ICoreWebView2WebResourceResponseView;
+	add: #ICoreWebView2WebResourceResponseViewGetContentCompletedHandler;
+	add: #ICoreWebView2WindowCloseRequestedEventHandler;
+	add: #ICoreWebView2WindowFeatures;
+	add: #ICoreWebView2ZoomFactorChangedEventHandler;
+	add: #URLPresenter;
+	add: #WebView2CompletionHandler;
+	add: #WebView2EnvironmentOptions;
+	add: #WebView2EventSink;
+	add: #WebView2Loader;
+	add: #WebView2View;
+	yourself.
+
+package globalNames
+	add: #WebView2Constants;
+	yourself.
+
+package binaryGlobalNames: (Set new
+	yourself).
+
+package globalAliases: (Set new
+	yourself).
+
+package setPrerequisites: #(
+	'..\..\Automation\ActiveX Automation'
+	'..\..\..\Base\Dolphin'
+	'..\..\..\MVP\Base\Dolphin Basic Geometry'
+	'..\..\..\MVP\Base\Dolphin MVP Base'
+	'..\..\..\Registry\Dolphin Registry Access'
+	'..\..\..\MVP\Views\SysLink\Dolphin SysLink Control'
+	'..\..\..\MVP\Type Converters\Dolphin Type Converters'
+	'..\..\..\MVP\Models\Value\Dolphin Value Models'
+	'..\..\COM\OLE COM'
+	'..\..\Persist\OLE Persistence and Data Transfer'
+	'..\..\Structured Storage\OLE Structured Storage'
+	'..\..\Shell\Windows Shell').
+
+package!
+
+"Class Definitions"!
+
+COMInterfaceImp subclass: #WebView2CompletionHandler
+	instanceVariableNames: 'completionBlock'
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+COMInterfaceImp subclass: #WebView2EnvironmentOptions
+	instanceVariableNames: 'additionalBrowserArguments flags locale browserVersion'
+	classVariableNames: 'AllowSSOMask CustomCrashReportingMask ExclusiveUserDataFolderAccessMask'
+	poolDictionaries: 'WebView2Constants'
+	classInstanceVariableNames: ''!
+
+COMInterfaceImp subclass: #WebView2EventSink
+	instanceVariableNames: 'source interfaceClass interface handler'
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ExternalLibrary subclass: #WebView2Loader
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ExternalStructure subclass: #COREWEBVIEW2_PHYSICAL_KEY_STATUS
+	instanceVariableNames: ''
+	classVariableNames: '_OffsetOf_IsExtendedKey _OffsetOf_IsKeyReleased _OffsetOf_IsMenuKeyDown _OffsetOf_RepeatCount _OffsetOf_ScanCode _OffsetOf_WasKeyDown'
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+IUnknown subclass: #ICoreWebView2Interface
+	instanceVariableNames: ''
+	classVariableNames: 'ResourceLib'
+	poolDictionaries: 'WebView2Constants'
+	classInstanceVariableNames: ''!
+
+ICoreWebView2Interface subclass: #ICoreWebView2
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: 'WebView2Constants'
+	classInstanceVariableNames: ''!
+
+ICoreWebView2Interface subclass: #ICoreWebView2BasicAuthenticationResponse
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ICoreWebView2Interface subclass: #ICoreWebView2BrowserExtension
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ICoreWebView2Interface subclass: #ICoreWebView2BrowserExtensionList
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ICoreWebView2Interface subclass: #ICoreWebView2Certificate
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ICoreWebView2Interface subclass: #ICoreWebView2Collection
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ICoreWebView2Interface subclass: #ICoreWebView2CompletedHandler
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ICoreWebView2Interface subclass: #ICoreWebView2CompositionController
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ICoreWebView2Interface subclass: #ICoreWebView2ContextMenuItem
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ICoreWebView2Interface subclass: #ICoreWebView2ContextMenuTarget
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ICoreWebView2Interface subclass: #ICoreWebView2Controller
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ICoreWebView2Interface subclass: #ICoreWebView2ControllerOptions
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ICoreWebView2Interface subclass: #ICoreWebView2Cookie
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ICoreWebView2Interface subclass: #ICoreWebView2CookieManager
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ICoreWebView2Interface subclass: #ICoreWebView2CrashReport
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ICoreWebView2Interface subclass: #ICoreWebView2CustomSchemeRegistration
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ICoreWebView2Interface subclass: #ICoreWebView2DedicatedWorker
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ICoreWebView2Interface subclass: #ICoreWebView2Deferral
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ICoreWebView2Interface subclass: #ICoreWebView2DevToolsProtocolEventReceiver
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ICoreWebView2Interface subclass: #ICoreWebView2DownloadOperation
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ICoreWebView2Interface subclass: #ICoreWebView2Environment
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ICoreWebView2Interface subclass: #ICoreWebView2EnvironmentOptions
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ICoreWebView2Interface subclass: #ICoreWebView2EnvironmentOptions2
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ICoreWebView2Interface subclass: #ICoreWebView2EnvironmentOptions3
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ICoreWebView2Interface subclass: #ICoreWebView2EnvironmentOptions4
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ICoreWebView2Interface subclass: #ICoreWebView2EnvironmentOptions5
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ICoreWebView2Interface subclass: #ICoreWebView2EnvironmentOptions6
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ICoreWebView2Interface subclass: #ICoreWebView2EnvironmentOptions7
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ICoreWebView2Interface subclass: #ICoreWebView2EnvironmentOptions8
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ICoreWebView2Interface subclass: #ICoreWebView2EventArgs
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ICoreWebView2Interface subclass: #ICoreWebView2EventHandler
+	instanceVariableNames: 'source token'
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ICoreWebView2Interface subclass: #ICoreWebView2ExecuteScriptResult
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ICoreWebView2Interface subclass: #ICoreWebView2File
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ICoreWebView2Interface subclass: #ICoreWebView2FileSystemHandle
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ICoreWebView2Interface subclass: #ICoreWebView2Find
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ICoreWebView2Interface subclass: #ICoreWebView2FindOptions
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ICoreWebView2Interface subclass: #ICoreWebView2Frame
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ICoreWebView2Interface subclass: #ICoreWebView2FrameInfo
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ICoreWebView2Interface subclass: #ICoreWebView2FrameInfoCollectionIterator
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ICoreWebView2Interface subclass: #ICoreWebView2HttpHeadersCollectionIterator
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ICoreWebView2Interface subclass: #ICoreWebView2Notification
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ICoreWebView2Interface subclass: #ICoreWebView2ObjectCollectionView
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ICoreWebView2Interface subclass: #ICoreWebView2PermissionSetting
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ICoreWebView2Interface subclass: #ICoreWebView2PermissionSettingCollectionView
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ICoreWebView2Interface subclass: #ICoreWebView2PointerInfo
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ICoreWebView2Interface subclass: #ICoreWebView2PrintSettings
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ICoreWebView2Interface subclass: #ICoreWebView2ProcessExtendedInfo
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ICoreWebView2Interface subclass: #ICoreWebView2ProcessExtendedInfoCollection
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ICoreWebView2Interface subclass: #ICoreWebView2ProcessInfo
+	instanceVariableNames: ''
+	classVariableNames: 'KindNames'
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ICoreWebView2Interface subclass: #ICoreWebView2Profile
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ICoreWebView2Interface subclass: #ICoreWebView2RegionRectCollectionView
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ICoreWebView2Interface subclass: #ICoreWebView2ScriptException
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ICoreWebView2Interface subclass: #ICoreWebView2ServiceWorker
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ICoreWebView2Interface subclass: #ICoreWebView2ServiceWorkerManager
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ICoreWebView2Interface subclass: #ICoreWebView2ServiceWorkerRegistration
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ICoreWebView2Interface subclass: #ICoreWebView2ServiceWorkerRegistrationCollectionView
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ICoreWebView2Interface subclass: #ICoreWebView2Settings
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ICoreWebView2Interface subclass: #ICoreWebView2SharedBuffer
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ICoreWebView2Interface subclass: #ICoreWebView2SharedWorker
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ICoreWebView2Interface subclass: #ICoreWebView2SharedWorkerCollectionView
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ICoreWebView2Interface subclass: #ICoreWebView2SharedWorkerManager
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ICoreWebView2Interface subclass: #ICoreWebView2WebResourceRequest
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ICoreWebView2Interface subclass: #ICoreWebView2WebResourceResponse
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ICoreWebView2Interface subclass: #ICoreWebView2WebResourceResponseView
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ICoreWebView2Interface subclass: #ICoreWebView2WindowFeatures
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ICoreWebView2 subclass: #ICoreWebView2_2
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ICoreWebView2_2 subclass: #ICoreWebView2_3
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ICoreWebView2_3 subclass: #ICoreWebView2_4
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ICoreWebView2_4 subclass: #ICoreWebView2_5
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ICoreWebView2_5 subclass: #ICoreWebView2_6
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ICoreWebView2_6 subclass: #ICoreWebView2_7
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ICoreWebView2_7 subclass: #ICoreWebView2_8
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ICoreWebView2_8 subclass: #ICoreWebView2_9
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ICoreWebView2_9 subclass: #ICoreWebView2_10
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ICoreWebView2_10 subclass: #ICoreWebView2_11
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ICoreWebView2_11 subclass: #ICoreWebView2_12
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ICoreWebView2_12 subclass: #ICoreWebView2_13
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ICoreWebView2_13 subclass: #ICoreWebView2_14
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ICoreWebView2_14 subclass: #ICoreWebView2_15
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ICoreWebView2_15 subclass: #ICoreWebView2_16
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ICoreWebView2_16 subclass: #ICoreWebView2_17
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ICoreWebView2_17 subclass: #ICoreWebView2_18
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ICoreWebView2_18 subclass: #ICoreWebView2_19
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ICoreWebView2_19 subclass: #ICoreWebView2_20
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ICoreWebView2_20 subclass: #ICoreWebView2_21
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ICoreWebView2_21 subclass: #ICoreWebView2_22
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ICoreWebView2_22 subclass: #ICoreWebView2_23
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ICoreWebView2_23 subclass: #ICoreWebView2_24
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ICoreWebView2_24 subclass: #ICoreWebView2_25
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ICoreWebView2_25 subclass: #ICoreWebView2_26
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ICoreWebView2_26 subclass: #ICoreWebView2_27
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ICoreWebView2_27 subclass: #ICoreWebView2_28
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ICoreWebView2_28 subclass: #ICoreWebView2_29
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ICoreWebView2Certificate subclass: #ICoreWebView2ClientCertificate
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ICoreWebView2Collection subclass: #ICoreWebView2IterableCollection
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ICoreWebView2Collection subclass: #ICoreWebView2Sequence
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ICoreWebView2IterableCollection subclass: #ICoreWebView2FrameInfoCollection
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ICoreWebView2IterableCollection subclass: #ICoreWebView2HttpHeadersCollection
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ICoreWebView2HttpHeadersCollection subclass: #ICoreWebView2HttpRequestHeaders
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ICoreWebView2HttpHeadersCollection subclass: #ICoreWebView2HttpResponseHeaders
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ICoreWebView2Sequence subclass: #ICoreWebView2ClientCertificateCollection
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ICoreWebView2Sequence subclass: #ICoreWebView2ContextMenuItemCollection
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ICoreWebView2Sequence subclass: #ICoreWebView2CookieList
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ICoreWebView2Sequence subclass: #ICoreWebView2ProcessInfoCollection
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ICoreWebView2Sequence subclass: #ICoreWebView2StringCollection
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ICoreWebView2CompletedHandler subclass: #ICoreWebView2AddScriptToExecuteOnDocumentCreatedCompletedHandler
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ICoreWebView2CompletedHandler subclass: #ICoreWebView2BrowserExtensionEnableCompletedHandler
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ICoreWebView2CompletedHandler subclass: #ICoreWebView2BrowserExtensionRemoveCompletedHandler
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ICoreWebView2CompletedHandler subclass: #ICoreWebView2CallDevToolsProtocolMethodCompletedHandler
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ICoreWebView2CompletedHandler subclass: #ICoreWebView2CapturePreviewCompletedHandler
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ICoreWebView2CompletedHandler subclass: #ICoreWebView2ClearBrowsingDataCompletedHandler
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ICoreWebView2CompletedHandler subclass: #ICoreWebView2ClearServerCertificateErrorActionsCompletedHandler
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ICoreWebView2CompletedHandler subclass: #ICoreWebView2CreateCoreWebView2CompositionControllerCompletedHandler
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ICoreWebView2CompletedHandler subclass: #ICoreWebView2CreateCoreWebView2ControllerCompletedHandler
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ICoreWebView2CompletedHandler subclass: #ICoreWebView2CreateCoreWebView2EnvironmentCompletedHandler
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ICoreWebView2CompletedHandler subclass: #ICoreWebView2ExecuteScriptCompletedHandler
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ICoreWebView2CompletedHandler subclass: #ICoreWebView2ExecuteScriptWithResultCompletedHandler
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ICoreWebView2CompletedHandler subclass: #ICoreWebView2FindStartCompletedHandler
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ICoreWebView2CompletedHandler subclass: #ICoreWebView2GetCookiesCompletedHandler
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ICoreWebView2CompletedHandler subclass: #ICoreWebView2GetFaviconCompletedHandler
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ICoreWebView2CompletedHandler subclass: #ICoreWebView2GetNonDefaultPermissionSettingsCompletedHandler
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ICoreWebView2CompletedHandler subclass: #ICoreWebView2GetProcessExtendedInfosCompletedHandler
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ICoreWebView2CompletedHandler subclass: #ICoreWebView2GetServiceWorkerRegistrationsCompletedHandler
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ICoreWebView2CompletedHandler subclass: #ICoreWebView2GetSharedWorkersCompletedHandler
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ICoreWebView2CompletedHandler subclass: #ICoreWebView2PrintCompletedHandler
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ICoreWebView2CompletedHandler subclass: #ICoreWebView2PrintToPdfCompletedHandler
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ICoreWebView2CompletedHandler subclass: #ICoreWebView2PrintToPdfStreamCompletedHandler
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ICoreWebView2CompletedHandler subclass: #ICoreWebView2ProfileAddBrowserExtensionCompletedHandler
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ICoreWebView2CompletedHandler subclass: #ICoreWebView2ProfileGetBrowserExtensionsCompletedHandler
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ICoreWebView2CompletedHandler subclass: #ICoreWebView2SetPermissionStateCompletedHandler
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ICoreWebView2CompletedHandler subclass: #ICoreWebView2ShowSaveAsUICompletedHandler
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ICoreWebView2CompletedHandler subclass: #ICoreWebView2TrySuspendCompletedHandler
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ICoreWebView2CompletedHandler subclass: #ICoreWebView2WebResourceResponseViewGetContentCompletedHandler
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ICoreWebView2CompositionController subclass: #ICoreWebView2CompositionController2
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ICoreWebView2CompositionController2 subclass: #ICoreWebView2CompositionController3
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ICoreWebView2CompositionController3 subclass: #ICoreWebView2CompositionController4
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ICoreWebView2CompositionController4 subclass: #ICoreWebView2CompositionController5
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ICoreWebView2Controller subclass: #ICoreWebView2Controller2
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ICoreWebView2Controller2 subclass: #ICoreWebView2Controller3
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ICoreWebView2Controller3 subclass: #ICoreWebView2Controller4
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ICoreWebView2ControllerOptions subclass: #ICoreWebView2ControllerOptions2
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ICoreWebView2ControllerOptions2 subclass: #ICoreWebView2ControllerOptions3
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ICoreWebView2ControllerOptions3 subclass: #ICoreWebView2ControllerOptions4
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ICoreWebView2Environment subclass: #ICoreWebView2Environment2
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ICoreWebView2Environment2 subclass: #ICoreWebView2Environment3
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ICoreWebView2Environment3 subclass: #ICoreWebView2Environment4
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ICoreWebView2Environment4 subclass: #ICoreWebView2Environment5
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ICoreWebView2Environment5 subclass: #ICoreWebView2Environment6
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ICoreWebView2Environment6 subclass: #ICoreWebView2Environment7
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ICoreWebView2Environment7 subclass: #ICoreWebView2Environment8
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ICoreWebView2Environment8 subclass: #ICoreWebView2Environment9
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ICoreWebView2Environment9 subclass: #ICoreWebView2Environment10
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ICoreWebView2Environment10 subclass: #ICoreWebView2Environment11
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ICoreWebView2Environment11 subclass: #ICoreWebView2Environment12
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ICoreWebView2Environment12 subclass: #ICoreWebView2Environment13
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ICoreWebView2Environment13 subclass: #ICoreWebView2Environment14
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ICoreWebView2Environment14 subclass: #ICoreWebView2Environment15
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ICoreWebView2EventArgs subclass: #ICoreWebView2AcceleratorKeyPressedEventArgs
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ICoreWebView2EventArgs subclass: #ICoreWebView2BasicAuthenticationRequestedEventArgs
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ICoreWebView2EventArgs subclass: #ICoreWebView2BrowserProcessExitedEventArgs
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ICoreWebView2EventArgs subclass: #ICoreWebView2ClientCertificateRequestedEventArgs
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ICoreWebView2EventArgs subclass: #ICoreWebView2ContentLoadingEventArgs
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ICoreWebView2EventArgs subclass: #ICoreWebView2ContextMenuRequestedEventArgs
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ICoreWebView2EventArgs subclass: #ICoreWebView2DedicatedWorkerCreatedEventArgs
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ICoreWebView2EventArgs subclass: #ICoreWebView2DevToolsProtocolEventReceivedEventArgs
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ICoreWebView2EventArgs subclass: #ICoreWebView2DOMContentLoadedEventArgs
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ICoreWebView2EventArgs subclass: #ICoreWebView2DownloadStartingEventArgs
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ICoreWebView2EventArgs subclass: #ICoreWebView2DragStartingEventArgs
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ICoreWebView2EventArgs subclass: #ICoreWebView2FrameCreatedEventArgs
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ICoreWebView2EventArgs subclass: #ICoreWebView2LaunchingExternalUriSchemeEventArgs
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ICoreWebView2EventArgs subclass: #ICoreWebView2MoveFocusRequestedEventArgs
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ICoreWebView2EventArgs subclass: #ICoreWebView2NavigationCompletedEventArgs
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ICoreWebView2EventArgs subclass: #ICoreWebView2NavigationStartingEventArgs
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ICoreWebView2EventArgs subclass: #ICoreWebView2NewWindowRequestedEventArgs
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ICoreWebView2EventArgs subclass: #ICoreWebView2NonClientRegionChangedEventArgs
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ICoreWebView2EventArgs subclass: #ICoreWebView2NotificationReceivedEventArgs
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ICoreWebView2EventArgs subclass: #ICoreWebView2PermissionRequestedEventArgs
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ICoreWebView2EventArgs subclass: #ICoreWebView2ProcessFailedEventArgs
+	instanceVariableNames: 'handled'
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ICoreWebView2EventArgs subclass: #ICoreWebView2SaveAsUIShowingEventArgs
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ICoreWebView2EventArgs subclass: #ICoreWebView2SaveFileSecurityCheckStartingEventArgs
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ICoreWebView2EventArgs subclass: #ICoreWebView2ScreenCaptureStartingEventArgs
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ICoreWebView2EventArgs subclass: #ICoreWebView2ScriptDialogOpeningEventArgs
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ICoreWebView2EventArgs subclass: #ICoreWebView2ServerCertificateErrorDetectedEventArgs
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ICoreWebView2EventArgs subclass: #ICoreWebView2ServiceWorkerActivatedEventArgs
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ICoreWebView2EventArgs subclass: #ICoreWebView2ServiceWorkerRegisteredEventArgs
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ICoreWebView2EventArgs subclass: #ICoreWebView2SharedWorkerCreatedEventArgs
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ICoreWebView2EventArgs subclass: #ICoreWebView2SourceChangedEventArgs
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ICoreWebView2EventArgs subclass: #ICoreWebView2WebMessageReceivedEventArgs
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ICoreWebView2EventArgs subclass: #ICoreWebView2WebResourceRequestedEventArgs
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ICoreWebView2EventArgs subclass: #ICoreWebView2WebResourceResponseReceivedEventArgs
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ICoreWebView2AcceleratorKeyPressedEventArgs subclass: #ICoreWebView2AcceleratorKeyPressedEventArgs2
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ICoreWebView2DevToolsProtocolEventReceivedEventArgs subclass: #ICoreWebView2DevToolsProtocolEventReceivedEventArgs2
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ICoreWebView2NavigationCompletedEventArgs subclass: #ICoreWebView2NavigationCompletedEventArgs2
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ICoreWebView2NavigationStartingEventArgs subclass: #ICoreWebView2NavigationStartingEventArgs2
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ICoreWebView2NavigationStartingEventArgs2 subclass: #ICoreWebView2NavigationStartingEventArgs3
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ICoreWebView2NewWindowRequestedEventArgs subclass: #ICoreWebView2NewWindowRequestedEventArgs2
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ICoreWebView2NewWindowRequestedEventArgs2 subclass: #ICoreWebView2NewWindowRequestedEventArgs3
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ICoreWebView2PermissionRequestedEventArgs subclass: #ICoreWebView2PermissionRequestedEventArgs2
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ICoreWebView2PermissionRequestedEventArgs2 subclass: #ICoreWebView2PermissionRequestedEventArgs3
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ICoreWebView2ProcessFailedEventArgs subclass: #ICoreWebView2ProcessFailedEventArgs2
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ICoreWebView2ProcessFailedEventArgs2 subclass: #ICoreWebView2ProcessFailedEventArgs3
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ICoreWebView2ProcessFailedEventArgs3 subclass: #ICoreWebView2ProcessFailedEventArgs4
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ICoreWebView2WebMessageReceivedEventArgs subclass: #ICoreWebView2WebMessageReceivedEventArgs2
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ICoreWebView2WebResourceRequestedEventArgs subclass: #ICoreWebView2WebResourceRequestedEventArgs2
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ICoreWebView2EventHandler subclass: #ICoreWebView2AcceleratorKeyPressedEventHandler
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ICoreWebView2EventHandler subclass: #ICoreWebView2BasicAuthenticationRequestedEventHandler
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ICoreWebView2EventHandler subclass: #ICoreWebView2BrowserProcessExitedEventHandler
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ICoreWebView2EventHandler subclass: #ICoreWebView2BytesReceivedChangedEventHandler
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ICoreWebView2EventHandler subclass: #ICoreWebView2ClientCertificateRequestedEventHandler
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ICoreWebView2EventHandler subclass: #ICoreWebView2ContainsFullScreenElementChangedEventHandler
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ICoreWebView2EventHandler subclass: #ICoreWebView2ContentLoadingEventHandler
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ICoreWebView2EventHandler subclass: #ICoreWebView2ContextMenuRequestedEventHandler
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ICoreWebView2EventHandler subclass: #ICoreWebView2CursorChangedEventHandler
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ICoreWebView2EventHandler subclass: #ICoreWebView2CustomItemSelectedEventHandler
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ICoreWebView2EventHandler subclass: #ICoreWebView2DedicatedWorkerCreatedEventHandler
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ICoreWebView2EventHandler subclass: #ICoreWebView2DedicatedWorkerDedicatedWorkerCreatedEventHandler
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ICoreWebView2EventHandler subclass: #ICoreWebView2DedicatedWorkerDestroyingEventHandler
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ICoreWebView2EventHandler subclass: #ICoreWebView2DedicatedWorkerWebMessageReceivedEventHandler
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ICoreWebView2EventHandler subclass: #ICoreWebView2DevToolsProtocolEventReceivedEventHandler
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ICoreWebView2EventHandler subclass: #ICoreWebView2DocumentTitleChangedEventHandler
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ICoreWebView2EventHandler subclass: #ICoreWebView2DOMContentLoadedEventHandler
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ICoreWebView2EventHandler subclass: #ICoreWebView2DownloadStartingEventHandler
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ICoreWebView2EventHandler subclass: #ICoreWebView2DragStartingEventHandler
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ICoreWebView2EventHandler subclass: #ICoreWebView2EstimatedEndTimeChangedEventHandler
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ICoreWebView2EventHandler subclass: #ICoreWebView2FaviconChangedEventHandler
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ICoreWebView2EventHandler subclass: #ICoreWebView2FindActiveMatchIndexChangedEventHandler
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ICoreWebView2EventHandler subclass: #ICoreWebView2FindMatchCountChangedEventHandler
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ICoreWebView2EventHandler subclass: #ICoreWebView2FocusChangedEventHandler
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ICoreWebView2EventHandler subclass: #ICoreWebView2FrameChildFrameCreatedEventHandler
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ICoreWebView2EventHandler subclass: #ICoreWebView2FrameContentLoadingEventHandler
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ICoreWebView2EventHandler subclass: #ICoreWebView2FrameCreatedEventHandler
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ICoreWebView2EventHandler subclass: #ICoreWebView2FrameDedicatedWorkerCreatedEventHandler
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ICoreWebView2EventHandler subclass: #ICoreWebView2FrameDestroyedEventHandler
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ICoreWebView2EventHandler subclass: #ICoreWebView2FrameDOMContentLoadedEventHandler
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ICoreWebView2EventHandler subclass: #ICoreWebView2FrameNameChangedEventHandler
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ICoreWebView2EventHandler subclass: #ICoreWebView2FrameNavigationCompletedEventHandler
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ICoreWebView2EventHandler subclass: #ICoreWebView2FrameNavigationStartingEventHandler
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ICoreWebView2EventHandler subclass: #ICoreWebView2FramePermissionRequestedEventHandler
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ICoreWebView2EventHandler subclass: #ICoreWebView2FrameScreenCaptureStartingEventHandler
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ICoreWebView2EventHandler subclass: #ICoreWebView2FrameWebMessageReceivedEventHandler
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ICoreWebView2EventHandler subclass: #ICoreWebView2HistoryChangedEventHandler
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ICoreWebView2EventHandler subclass: #ICoreWebView2IsDefaultDownloadDialogOpenChangedEventHandler
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ICoreWebView2EventHandler subclass: #ICoreWebView2IsDocumentPlayingAudioChangedEventHandler
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ICoreWebView2EventHandler subclass: #ICoreWebView2IsMutedChangedEventHandler
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ICoreWebView2EventHandler subclass: #ICoreWebView2LaunchingExternalUriSchemeEventHandler
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ICoreWebView2EventHandler subclass: #ICoreWebView2MoveFocusRequestedEventHandler
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ICoreWebView2EventHandler subclass: #ICoreWebView2NavigationCompletedEventHandler
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ICoreWebView2EventHandler subclass: #ICoreWebView2NavigationStartingEventHandler
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ICoreWebView2EventHandler subclass: #ICoreWebView2NewBrowserVersionAvailableEventHandler
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ICoreWebView2EventHandler subclass: #ICoreWebView2NewWindowRequestedEventHandler
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ICoreWebView2EventHandler subclass: #ICoreWebView2NonClientRegionChangedEventHandler
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ICoreWebView2EventHandler subclass: #ICoreWebView2NotificationCloseRequestedEventHandler
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ICoreWebView2EventHandler subclass: #ICoreWebView2NotificationReceivedEventHandler
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ICoreWebView2EventHandler subclass: #ICoreWebView2PermissionRequestedEventHandler
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ICoreWebView2EventHandler subclass: #ICoreWebView2ProcessFailedEventHandler
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ICoreWebView2EventHandler subclass: #ICoreWebView2ProcessInfosChangedEventHandler
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ICoreWebView2EventHandler subclass: #ICoreWebView2ProfileDeletedEventHandler
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ICoreWebView2EventHandler subclass: #ICoreWebView2RasterizationScaleChangedEventHandler
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ICoreWebView2EventHandler subclass: #ICoreWebView2SaveAsUIShowingEventHandler
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ICoreWebView2EventHandler subclass: #ICoreWebView2SaveFileSecurityCheckStartingEventHandler
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ICoreWebView2EventHandler subclass: #ICoreWebView2ScreenCaptureStartingEventHandler
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ICoreWebView2EventHandler subclass: #ICoreWebView2ScriptDialogOpeningEventHandler
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ICoreWebView2EventHandler subclass: #ICoreWebView2ServerCertificateErrorDetectedEventHandler
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ICoreWebView2EventHandler subclass: #ICoreWebView2ServiceWorkerActivatedEventHandler
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ICoreWebView2EventHandler subclass: #ICoreWebView2ServiceWorkerDestroyingEventHandler
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ICoreWebView2EventHandler subclass: #ICoreWebView2ServiceWorkerRegisteredEventHandler
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ICoreWebView2EventHandler subclass: #ICoreWebView2ServiceWorkerRegistrationUnregisteringEventHandler
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ICoreWebView2EventHandler subclass: #ICoreWebView2ServiceWorkerWebMessageReceivedEventHandler
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ICoreWebView2EventHandler subclass: #ICoreWebView2SharedWorkerCreatedEventHandler
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ICoreWebView2EventHandler subclass: #ICoreWebView2SharedWorkerDestroyingEventHandler
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ICoreWebView2EventHandler subclass: #ICoreWebView2SourceChangedEventHandler
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ICoreWebView2EventHandler subclass: #ICoreWebView2StateChangedEventHandler
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ICoreWebView2EventHandler subclass: #ICoreWebView2StatusBarTextChangedEventHandler
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ICoreWebView2EventHandler subclass: #ICoreWebView2WebMessageReceivedEventHandler
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ICoreWebView2EventHandler subclass: #ICoreWebView2WebResourceRequestedEventHandler
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ICoreWebView2EventHandler subclass: #ICoreWebView2WebResourceResponseReceivedEventHandler
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ICoreWebView2EventHandler subclass: #ICoreWebView2WindowCloseRequestedEventHandler
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ICoreWebView2EventHandler subclass: #ICoreWebView2ZoomFactorChangedEventHandler
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ICoreWebView2FocusChangedEventHandler subclass: #ICoreWebView2FocusGainedEventHandler
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ICoreWebView2FocusChangedEventHandler subclass: #ICoreWebView2FocusLostEventHandler
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ICoreWebView2Frame subclass: #ICoreWebView2Frame2
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ICoreWebView2Frame2 subclass: #ICoreWebView2Frame3
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ICoreWebView2Frame3 subclass: #ICoreWebView2Frame4
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ICoreWebView2Frame4 subclass: #ICoreWebView2Frame5
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ICoreWebView2Frame5 subclass: #ICoreWebView2Frame6
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ICoreWebView2Frame6 subclass: #ICoreWebView2Frame7
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ICoreWebView2Frame7 subclass: #ICoreWebView2Frame8
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ICoreWebView2FrameInfo subclass: #ICoreWebView2FrameInfo2
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ICoreWebView2ObjectCollectionView subclass: #ICoreWebView2ObjectCollection
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ICoreWebView2PrintSettings subclass: #ICoreWebView2PrintSettings2
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ICoreWebView2Profile subclass: #ICoreWebView2Profile2
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ICoreWebView2Profile2 subclass: #ICoreWebView2Profile3
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ICoreWebView2Profile3 subclass: #ICoreWebView2Profile4
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ICoreWebView2Profile4 subclass: #ICoreWebView2Profile5
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ICoreWebView2Profile5 subclass: #ICoreWebView2Profile6
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ICoreWebView2Profile6 subclass: #ICoreWebView2Profile7
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ICoreWebView2Profile7 subclass: #ICoreWebView2Profile8
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ICoreWebView2Profile8 subclass: #ICoreWebView2Profile9
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ICoreWebView2Settings subclass: #ICoreWebView2Settings2
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ICoreWebView2Settings2 subclass: #ICoreWebView2Settings3
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ICoreWebView2Settings3 subclass: #ICoreWebView2Settings4
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ICoreWebView2Settings4 subclass: #ICoreWebView2Settings5
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ICoreWebView2Settings5 subclass: #ICoreWebView2Settings6
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ICoreWebView2Settings6 subclass: #ICoreWebView2Settings7
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ICoreWebView2Settings7 subclass: #ICoreWebView2Settings8
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ICoreWebView2Settings8 subclass: #ICoreWebView2Settings9
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ValuePresenter subclass: #URLPresenter
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ValueConvertingControlView subclass: #WebView2View
+	instanceVariableNames: 'settingsFlags unavailableLink webviewEnvironment webviewController webview eventHandlers'
+	classVariableNames: 'CanNavigateToStrings DisableBrowserAcceleratorKeysMask DisableBuiltInErrorPageMask DisableDefaultContextMenuMask DisableDefaultScriptDialogsMask DisableDevToolsMask DisableExternalDropsMask DisableGeneralAutofillMask DisableHostObjectsMask DisablePasswordAutosaveMask DisablePinchZoomMask DisableScriptMask DisableSSOMask DisableStatusBarMask DisableSwipeNavigationMask DisableWebmessageMask DisableZoomControlMask EnableCustomErrorReportingMask'
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+"End of package definition"!
+

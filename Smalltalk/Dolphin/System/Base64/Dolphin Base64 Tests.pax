@@ -1,0 +1,34 @@
+﻿| package |
+package := Package name: 'Dolphin Base64 Tests'.
+package paxVersion: 1;
+	preDeclareClassesOnLoad: false;
+	basicComment: ''.
+
+package classNames
+	add: #Base64CodecTest;
+	yourself.
+
+package binaryGlobalNames: (Set new
+	yourself).
+
+package globalAliases: (Set new
+	yourself).
+
+package setPrerequisites: #(
+	'..\..\Base\Dolphin'
+	'..\..\Base\Tests\Dolphin Base Tests'
+	'Dolphin Base64'
+	'..\Random\Dolphin Random Stream').
+
+package!
+
+"Class Definitions"!
+
+DolphinTest subclass: #Base64CodecTest
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+"End of package definition"!
+

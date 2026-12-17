@@ -1,0 +1,73 @@
+{
+	// Builds Dolphin.slnx (in the root folder) with the MSBuild of the Build Tools for Visual Studio 2026, which
+	// Build.cmd finds, exactly as the IDE does: every project builds
+	// into bin\, intermediates go to src\obj\<project>\<configuration>\. bin\ holds whatever was built last.
+	"version": "2.0.0",
+	"options": {
+		"cwd": "${workspaceFolder}"
+	},
+	"tasks": [
+		{
+			"label": "Build Debug",
+			"type": "process",
+			"command": "cmd.exe",
+			"args": ["/c", ".vscode\\Build.cmd", "Dolphin.slnx", "/t:Build", "/p:Configuration=Debug", "/p:Platform=x64", "/m", "/nologo", "/v:minimal", "/nodeReuse:false", "/p:GenerateFullPaths=true"],
+			"group": { "kind": "build", "isDefault": true },
+			"problemMatcher": "$msCompile"
+		},
+		{
+			"label": "Build Release",
+			"type": "process",
+			"command": "cmd.exe",
+			"args": ["/c", ".vscode\\Build.cmd", "Dolphin.slnx", "/t:Build", "/p:Configuration=Release", "/p:Platform=x64", "/m", "/nologo", "/v:minimal", "/nodeReuse:false", "/p:GenerateFullPaths=true"],
+			"group": "build",
+			"problemMatcher": "$msCompile"
+		},
+		{
+			"label": "Build VM Debug",
+			"type": "process",
+			"command": "cmd.exe",
+			"args": ["/c", ".vscode\\Build.cmd", "Dolphin.slnx", "/t:Build", "/p:Configuration=VM Debug", "/p:Platform=x64", "/m", "/nologo", "/v:minimal", "/nodeReuse:false", "/p:GenerateFullPaths=true"],
+			"group": "build",
+			"problemMatcher": "$msCompile"
+		},
+		{
+			"label": "Rebuild",
+			"type": "process",
+			"command": "cmd.exe",
+			"args": ["/c", ".vscode\\Build.cmd", "Dolphin.slnx", "/t:Rebuild", "/p:Configuration=${input:configuration}", "/p:Platform=x64", "/m", "/nologo", "/v:minimal", "/nodeReuse:false", "/p:GenerateFullPaths=true"],
+			"group": "build",
+			"problemMatcher": "$msCompile"
+		},
+		{
+			"label": "Clean",
+			"type": "process",
+			"command": "cmd.exe",
+			"args": ["/c", ".vscode\\Build.cmd", "Dolphin.slnx", "/t:Clean", "/p:Configuration=${input:configuration}", "/p:Platform=x64", "/m", "/nologo", "/v:minimal", "/nodeReuse:false"],
+			"problemMatcher": []
+		},
+		{
+			"label": "Generate IntelliSense compile commands",
+			"type": "process",
+			"command": "pwsh",
+			"args": ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", "${workspaceFolder}\\.vscode\\GenerateCompileCommands.ps1"],
+			"problemMatcher": []
+		},
+		{
+			"label": "Boot Dolphin.img",
+			"type": "process",
+			"command": "cmd.exe",
+			"args": ["/c", "Image\\BootImage.cmd"],
+			"problemMatcher": []
+		}
+	],
+	"inputs": [
+		{
+			"id": "configuration",
+			"type": "pickString",
+			"description": "Solution configuration",
+			"options": ["Debug", "Release", "VM Debug"],
+			"default": "Debug"
+		}
+	]
+}

@@ -1,0 +1,101 @@
+﻿| package |
+package := Package name: 'Dolphin Card Containers'.
+package paxVersion: 1;
+	preDeclareClassesOnLoad: false;
+	basicComment: 'Dolphin Smalltalk Card Containers.
+Copyright (c) Object Arts Ltd. 1997-2005. Portions Copyright (c) CGI Group (Europe) Ltd. 1997.'.
+
+package basicPackageVersion: '6.1'.
+
+package classNames
+	add: #AbstractCardContainer;
+	add: #CardContainer;
+	add: #CardLabel;
+	add: #CardLayout;
+	add: #WizardCardContainer;
+	yourself.
+
+package methodNames
+	add: 'Presenter class' -> #resource_Card_container;
+	add: 'Presenter class' -> #resource_Wizard_card_container;
+	yourself.
+
+package binaryGlobalNames: (Set new
+	yourself).
+
+package globalAliases: (Set new
+	yourself).
+
+package setPrerequisites: #(
+	'..\..\..\Base\Dolphin'
+	'..\..\Base\Dolphin Basic Geometry'
+	'..\Common Controls\Dolphin Common Controls'
+	'..\..\Models\List\Dolphin List Models'
+	'..\..\Presenters\List\Dolphin List Presenter'
+	'..\..\Base\Dolphin MVP Base').
+
+package!
+
+"Class Definitions"!
+
+Object subclass: #CardLabel
+	instanceVariableNames: 'text iconBlock helpId'
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+LayoutManager subclass: #CardLayout
+	instanceVariableNames: 'names currentCard events _unused4 _unused5'
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ContainerView subclass: #AbstractCardContainer
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+AbstractCardContainer subclass: #CardContainer
+	instanceVariableNames: 'tabs'
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+AbstractCardContainer subclass: #WizardCardContainer
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+"Loose Methods"!
+
+!Presenter class methodsFor!
+
+resource_Card_container
+	"Answer the literal data from which the 'Card container' resource can be reconstituted.
+	DO NOT EDIT OR RECATEGORIZE THIS METHOD.
+
+	If you wish to modify this resource evaluate:
+	ViewComposer openOn: (ResourceIdentifier class: self selector: #resource_Card_container)
+	"
+
+	^#(#'!!STL' 4 788558 11 ##(Smalltalk.STBViewProxy) ##(Smalltalk.CardContainer) 34 16 nil nil 34 2 8 1409286144 131073 416 nil 327686 ##(Smalltalk.Color) #default nil 5 nil nil nil 416 656710 1 ##(Smalltalk.CardLayout) 138 144 8 #() nil nil nil nil 170 192 560 nil 410 ##(Smalltalk.TabViewXP) 34 28 nil 416 34 2 8 1140916736 1 592 590662 2 ##(Smalltalk.ListModel) 138 144 560 nil 1310726 ##(Smalltalk.IdentitySearchPolicy) 482 #face3d nil 1 nil nil nil 592 nil 8 1758664336 459270 ##(Smalltalk.Message) #displayString 8 #() ##(Smalltalk.IconicListAbstract) 1049926 1 ##(Smalltalk.IconImageManager) nil nil nil nil nil #noIcons nil nil nil nil nil 983302 ##(Smalltalk.MessageSequence) 138 144 34 2 721670 ##(Smalltalk.MessageSend) #createWindow: 34 1 787462 ##(Smalltalk.CreateWindow) 262406 ##(Smalltalk.RECT) 8 #[0 0 0 0 0 0 0 0 94 1 0 0 250 0 0 0] 193 624 8 '' 592 914 #tcmSetExtendedStyle:dwExStyle: 8 #(-1 0) 592 3 8 #() 328198 ##(Smalltalk.Point) 193 193 nil 27 850 138 144 34 1 914 #createWindow: 34 1 962 994 8 #[127 7 0 0 10 0 0 0 221 8 0 0 4 1 0 0] 193 448 8 '' 416 1 34 1 592 1106 193 193 nil 27 )!
+
+resource_Wizard_card_container
+	"Answer the literal data from which the 'Wizard card container' resource can be reconstituted.
+	DO NOT EDIT OR RECATEGORIZE THIS METHOD.
+
+	If you wish to modify this resource evaluate:
+	ViewComposer openOn: (ResourceIdentifier class: self selector: #resource_Wizard_card_container)
+	"
+
+	^#(#'!!STL' 4 788558 11 ##(Smalltalk.STBViewProxy) ##(Smalltalk.WizardCardContainer) 34 15 nil nil 34 2 8 1140850688 131073 416 nil 327686 ##(Smalltalk.Color) #default nil 7 nil nil nil 416 656710 1 ##(Smalltalk.CardLayout) 138 144 8 #() nil nil nil nil 170 192 560 nil 983302 ##(Smalltalk.MessageSequence) 138 144 34 1 721670 ##(Smalltalk.MessageSend) #createWindow: 34 1 787462 ##(Smalltalk.CreateWindow) 262406 ##(Smalltalk.RECT) 8 #[127 7 0 0 10 0 0 0 221 8 0 0 4 1 0 0] 193 448 8 '' 416 3 8 #() 328198 ##(Smalltalk.Point) 193 193 nil 27 )! !
+
+!Presenter class categoriesForMethods!
+resource_Card_container!public!resources-views! !
+resource_Wizard_card_container!public!resources-views! !
+!
+
+"End of package definition"!
+

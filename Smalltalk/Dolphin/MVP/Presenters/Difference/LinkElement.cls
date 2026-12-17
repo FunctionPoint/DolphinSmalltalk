@@ -1,0 +1,27 @@
+﻿"Filed out from Dolphin Smalltalk"!
+
+Link subclass: #LinkElement
+	instanceVariableNames: 'value'
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+LinkElement guid: ( GUID fromString: '{76b4e91d-d04d-4362-a0a8-57269ebf4ca1}' )!
+
+LinkElement comment: 'I am a link which knows its next link and also has a value.'!
+
+!LinkElement categoriesForClass!Collections-Support!IDB Goodies! !
+
+!LinkElement methodsFor!
+
+value
+	^value!
+
+value: aValue
+	value := aValue! !
+
+!LinkElement categoriesForMethods!
+value!accessing!public! !
+value:!accessing!public! !
+!
+

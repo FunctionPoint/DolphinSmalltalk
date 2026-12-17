@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <!-- Version header. The product version is set here; change it when releasing a new version.
+       Override from the command line if needed, e.g. msbuild /p:DolphinVersionTag=7.2.4 -->
+  <PropertyGroup>
+    <VersionHeader>$(IntDir)Version.h</VersionHeader>
+    <DolphinVersionTag Condition="'$(DolphinVersionTag)' == ''">7.5.0</DolphinVersionTag>
+  </PropertyGroup>
+
+  <Target Name="GenerateVersionHeader" BeforeTargets="BeforeResourceCompile">
+    <PropertyGroup>
+	    <DolphinVersion>2016.$([System.Text.RegularExpressions.Regex]::Match($(DolphinVersionTag), '(?:v)?(\d+\.\d+.\d+)').Groups.get_Item(1))</DolphinVersion>
+    </PropertyGroup>
+    <Message Importance="Normal" Text="Building Dolphin version $(DolphinVersion)" />
+    <Message Importance="High" Text="Generating version.h for version $(DolphinVersionTag) ($(DolphinVersion))" />
+    <ItemGroup>
+      <VersionHeaderLines Include="// This file generated on $([System.DateTime]::Now)" />
+      <VersionHeaderLines Include="#define DOLPHIN_ASSEMBLY_VERSION &quot;$(DolphinVersion)&quot;" />
+      <VersionHeaderLines Include="#define DOLPHIN_VERINFO_VERSION $(DolphinVersion.Replace('.',','))" />
+      <VersionHeaderLines Include='#define DOLPHIN_COPYRIGHT "Copyright © Object Arts Ltd 1997-2024."'/>
+      <VersionHeaderLines Include="#ifdef _DEBUG" />
+      <VersionHeaderLines Include="  #define DOLPHIN_PRODUCT_VERSION &quot;$(DolphinVersionTag) (Debug)&quot;" />
+      <VersionHeaderLines Include="#else" />
+      <VersionHeaderLines Include="  #define DOLPHIN_PRODUCT_VERSION &quot;$(DolphinVersionTag)&quot;" />
+      <VersionHeaderLines Include="#endif" />
+    </ItemGroup>
+    <WriteLinesToFile Overwrite="true" File="$(VersionHeader)" Lines="@(VersionHeaderLines)" />
+    <ItemGroup>
+      <Manifest>
+        <AssemblyIdentity>ObjectArts.DolphinSmalltalk.Dolphin, version=$(DolphinVersion), processorArchitecture=amd64, type=win32</AssemblyIdentity>
+      </Manifest>
+    </ItemGroup>
+  </Target>
+  <Target Name='CleanVersionHeader' AfterTargets='AfterClean'>
+    <Delete Files='$(VersionHeader)'/>
+  </Target>
+  <Target Name="Mc"
+          Inputs="@(MessageTable)"
+          Outputs="@(MessageTable->'$(IntDir)%(Filename).rc');@(MessageTable->'$(IntDir)%(Filename).h');@(MessageTable->'$(IntDir)%(Filename)_MSG00001.bin')"
+          BeforeTargets="BeforeResourceCompile">
+    <Message Text="Building message table %(MessageTable.Filename).mc" Importance="Normal" />
+    <Exec Command='mc -b -r "$(IntDir)\" -h "$(IntDir)\" "%(MessageTable.FullPath)"'
+                   Outputs="@(MessageTable->'$(IntDir)%(Filename).rc');@(MessageTable->'$(IntDir)%(Filename).h');@(MessageTable->'$(IntDir)%(Filename)_MSG00001.bin')"/>
+  </Target>
+  <ItemDefinitionGroup>
+    <ResourceCompile>
+      <AdditionalIncludeDirectories>$(IntDir);$(DolphinIncludeDirs);$(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+    </ResourceCompile>
+    <ClCompile>
+      <AdditionalIncludeDirectories>$(DolphinIncludeDirs)</AdditionalIncludeDirectories>
+      <StringPooling>true</StringPooling>
+      <FunctionLevelLinking>true</FunctionLevelLinking>
+      <TreatWChar_tAsBuiltInType>true</TreatWChar_tAsBuiltInType>
+      <ForceConformanceInForLoopScope>true</ForceConformanceInForLoopScope>
+      <BrowseInformation>false</BrowseInformation>
+      <WarningLevel>Level3</WarningLevel>
+      <SuppressStartupBanner>true</SuppressStartupBanner>
+      <DebugInformationFormat>ProgramDatabase</DebugInformationFormat>
+    </ClCompile>
+    <Link>
+      <ProgramDatabaseFile>$(OutDir)$(TargetName).pdb</ProgramDatabaseFile>
+      <!-- Only .exe, .dll and .pdb files go to bin\; import libraries and map files stay with the intermediate files -->
+      <ImportLibrary>$(IntDir)$(TargetName).lib</ImportLibrary>
+      <MapFileName>$(IntDir)$(TargetName).map</MapFileName>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+    </Link>
+  	<Manifest>
+	</Manifest>
+  </ItemDefinitionGroup>
+</Project>

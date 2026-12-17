@@ -1,0 +1,73 @@
+{
+	// IntelliSense takes each source file's settings from compile_commands.<Configuration>.json, which
+	// GenerateCompileCommands.ps1 makes from MSBuild's own compiler command lines (task "Generate IntelliSense compile
+	// commands"; rerun it after changing project settings or adding files). The settings below are only a fallback,
+	// for files that aren't in the compile commands: the headers, when IntelliSense parses one on its own. They follow
+	// Dolphin.props and Dolphin.vcxproj (the include folders of DolphinIncludeDirs, in its order, and the defines), and
+	// force in what every VM source includes first: the precompiled header pch.h, then Ist.h. The compiler
+	// is just cl.exe: the extension finds the installed Visual Studio or Build Tools itself. Pick the configuration in the
+	// status bar.
+	"env": {
+		"dolphinIncludePath": [
+			"${workspaceFolder}/src",
+			"${workspaceFolder}/src/Common",
+			"${workspaceFolder}/src/Interpreter",
+			"${workspaceFolder}/src/Diagnostics",
+			"${workspaceFolder}/src/Memory",
+			"${workspaceFolder}/src/Primitives",
+			"${workspaceFolder}/src/ExternalCalls",
+			"${workspaceFolder}/src/Image",
+			"${workspaceFolder}/src/ObjectModel",
+			"${workspaceFolder}/src/Api",
+			"${workspaceFolder}/src/COM",
+			"${workspaceFolder}/src/Compiler"
+		],
+		"dolphinDefines": [
+			"_CTYPE_DISABLE_MACROS", "WIN32", "_WINDOWS", "WIN32_LEAN_AND_MEAN", "WIN32_EXTRA_LEAN", "STRICT",
+			"_ATL_NO_MP_HEAP", "_HAS_EXCEPTIONS=0", "_ITERATOR_DEBUG_LEVEL=0", "UNICODE", "_UNICODE"
+		],
+		"dolphinForcedInclude": [
+			"${workspaceFolder}/src/Common/pch.h",
+			"${workspaceFolder}/src/Common/Ist.h"
+		]
+	},
+	"configurations": [
+		{
+			"name": "Debug",
+			"compileCommands": "${workspaceFolder}/.vscode/compile_commands.Debug.json",
+			"compilerPath": "cl.exe",
+			"intelliSenseMode": "windows-msvc-x64",
+			"cStandard": "c17",
+			"cppStandard": "c++20",
+			"windowsSdkVersion": "10.0.26100.0",
+			"includePath": ["${dolphinIncludePath}"],
+			"defines": ["${dolphinDefines}", "_DEBUG"],
+			"forcedInclude": ["${dolphinForcedInclude}"]
+		},
+		{
+			"name": "Release",
+			"compileCommands": "${workspaceFolder}/.vscode/compile_commands.Release.json",
+			"compilerPath": "cl.exe",
+			"intelliSenseMode": "windows-msvc-x64",
+			"cStandard": "c17",
+			"cppStandard": "c++20",
+			"windowsSdkVersion": "10.0.26100.0",
+			"includePath": ["${dolphinIncludePath}"],
+			"defines": ["${dolphinDefines}", "NDEBUG"],
+			"forcedInclude": ["${dolphinForcedInclude}"]
+		},
+		{
+			"name": "VM Debug",
+			"compileCommands": "${workspaceFolder}/.vscode/compile_commands.VMDebug.json",
+			"compilerPath": "cl.exe",
+			"intelliSenseMode": "windows-msvc-x64",
+			"cStandard": "c17",
+			"cppStandard": "c++20",
+			"windowsSdkVersion": "10.0.26100.0",
+			"includePath": ["${dolphinIncludePath}"],
+			"defines": ["${dolphinDefines}", "_DEBUG"],
+			"forcedInclude": ["${dolphinForcedInclude}"]
+		}
+	],
+	"version": 4
+}

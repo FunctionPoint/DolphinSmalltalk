@@ -1,0 +1,45 @@
+﻿| package |
+package := Package name: 'Dolphin Command-line Parser'.
+package paxVersion: 1;
+	preDeclareClassesOnLoad: false;
+	basicComment: ''.
+
+package classNames
+	add: #CommandLine;
+	add: #CommandLineError;
+	add: #CommandLineOption;
+	yourself.
+
+package binaryGlobalNames: (Set new
+	yourself).
+
+package globalAliases: (Set new
+	yourself).
+
+package setPrerequisites: #(
+	'Dolphin').
+
+package!
+
+"Class Definitions"!
+
+Object subclass: #CommandLine
+	instanceVariableNames: 'arguments argv optArg optIndex optOpt optionPrefixChars options parsingArgStream parsingErrors parsingRules'
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+Object subclass: #CommandLineOption
+	instanceVariableNames: 'name isArgumentAllowed isArgumentRequired block'
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+Notification subclass: #CommandLineError
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+"End of package definition"!
+

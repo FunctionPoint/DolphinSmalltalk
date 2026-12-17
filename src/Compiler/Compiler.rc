@@ -1,0 +1,16 @@
+// Compiler.rc: the Smalltalk compiler's strings (IDs in RcCompiler.h), built
+// into Dolphin.exe with the VM's (Res\Vm.rc) and the application's
+// (App\DolphinApp.rc). Compiler.cpp loads them with LoadStringA.
+
+#include "RcCompiler.h"
+#include "winres.h"
+
+LANGUAGE LANG_ENGLISH, SUBLANG_ENGLISH_UK
+#pragma code_page(1252)
+
+STRINGTABLE
+BEGIN
+    IDR_COMPILER            "Dolphin Compiler"
+    IDS_P_NOT_A_CLASS         "not a class (%s)"
+    IDP_AUTO_DEFINE_GLOBAL  "Define '%s' as a global variable?"
+END

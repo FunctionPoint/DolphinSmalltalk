@@ -1,0 +1,465 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup Label="ProjectConfigurations">
+    <ProjectConfiguration Include="Debug|x64">
+      <Configuration>Debug</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="VM Debug|x64">
+      <Configuration>VM Debug</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Release|x64">
+      <Configuration>Release</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+  </ItemGroup>
+  <PropertyGroup Label="Globals">
+    <VCProjectVersion>18.0</VCProjectVersion>
+    <ProjectGuid>{FAB6154D-5E54-4967-B55D-F5AEE5DC18F0}</ProjectGuid>
+    <RootNamespace>DevRes</RootNamespace>
+    <WindowsTargetPlatformVersion>10.0</WindowsTargetPlatformVersion>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'" Label="Configuration">
+    <ConfigurationType>DynamicLibrary</ConfigurationType>
+    <UseOfMfc>false</UseOfMfc>
+    <PlatformToolset>v145</PlatformToolset>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='VM Debug|x64'" Label="Configuration">
+    <ConfigurationType>DynamicLibrary</ConfigurationType>
+    <PlatformToolset>v145</PlatformToolset>
+    <UseOfMfc>false</UseOfMfc>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'" Label="Configuration">
+    <ConfigurationType>DynamicLibrary</ConfigurationType>
+    <PlatformToolset>v145</PlatformToolset>
+    <UseOfMfc>false</UseOfMfc>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
+  <ImportGroup Label="ExtensionSettings">
+    <Import Project="$(ProjectDir)Dolphin.props" />
+  </ImportGroup>
+  <ImportGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'" Label="PropertySheets">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+  </ImportGroup>
+  <ImportGroup Condition="'$(Configuration)|$(Platform)'=='VM Debug|x64'" Label="PropertySheets">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+  </ImportGroup>
+  <ImportGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'" Label="PropertySheets">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+  </ImportGroup>
+  <PropertyGroup Label="UserMacros" />
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
+    <OutDir>$(DolphinRootDir)bin\</OutDir>
+    <IntDir>$(DolphinSrcDir)obj\$(MSBuildProjectName)\$(Configuration)\</IntDir>
+    <IgnoreImportLibrary>true</IgnoreImportLibrary>
+    <LinkIncremental>false</LinkIncremental>
+    <TargetName>DolphinDR</TargetName>
+    <GenerateManifest>false</GenerateManifest>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='VM Debug|x64'">
+    <OutDir>$(DolphinRootDir)bin\</OutDir>
+    <IntDir>$(DolphinSrcDir)obj\$(MSBuildProjectName)\$(Configuration)\</IntDir>
+    <IgnoreImportLibrary>true</IgnoreImportLibrary>
+    <LinkIncremental>true</LinkIncremental>
+    <TargetName>DolphinDR</TargetName>
+    <PreBuildEventUseInBuild />
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
+    <OutDir>$(DolphinRootDir)bin\</OutDir>
+    <IntDir>$(DolphinSrcDir)obj\$(MSBuildProjectName)\$(Configuration)\</IntDir>
+    <IgnoreImportLibrary>true</IgnoreImportLibrary>
+    <LinkIncremental>true</LinkIncremental>
+    <TargetName>DolphinDR</TargetName>
+    <PreBuildEventUseInBuild />
+  </PropertyGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
+    <ResourceCompile>
+      <PreprocessorDefinitions>NDEBUG</PreprocessorDefinitions>
+      <Culture>0x0809</Culture>
+    </ResourceCompile>
+    <Link>
+      <AdditionalOptions>/MACHINE:X64 %(AdditionalOptions)</AdditionalOptions>
+      <OutputFile>$(TargetPath)</OutputFile>
+      <EnableCOMDATFolding>true</EnableCOMDATFolding>
+      <DataExecutionPrevention />
+      <GenerateDebugInformation>false</GenerateDebugInformation>
+      <ProgramDatabaseFile />
+      <NoEntryPoint>true</NoEntryPoint>
+      <AdditionalDependencies />
+      <IgnoreAllDefaultLibraries>true</IgnoreAllDefaultLibraries>
+    </Link>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='VM Debug|x64'">
+    <ResourceCompile>
+      <PreprocessorDefinitions>_DEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <Culture>0x0809</Culture>
+    </ResourceCompile>
+    <Link>
+      <AdditionalOptions>/MACHINE:X64 /NOENTRY %(AdditionalOptions)</AdditionalOptions>
+      <OutputFile>$(TargetPath)</OutputFile>
+      <SuppressStartupBanner>true</SuppressStartupBanner>
+      <SubSystem>Windows</SubSystem>
+      <OptimizeReferences>false</OptimizeReferences>
+      <EnableCOMDATFolding>false</EnableCOMDATFolding>
+      <EntryPointSymbol>DllMain</EntryPointSymbol>
+      <RandomizedBaseAddress>true</RandomizedBaseAddress>
+      <DataExecutionPrevention>
+      </DataExecutionPrevention>
+      <ImportLibrary>.\WinDLL/DolphinDR006.lib</ImportLibrary>
+      <ImageHasSafeExceptionHandlers />
+      <IgnoreSpecificDefaultLibraries>
+      </IgnoreSpecificDefaultLibraries>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+      <GenerateMapFile>true</GenerateMapFile>
+      <MapExports>true</MapExports>
+      <IgnoreAllDefaultLibraries>true</IgnoreAllDefaultLibraries>
+      <AdditionalDependencies>kernel32.lib</AdditionalDependencies>
+      <NoEntryPoint>true</NoEntryPoint>
+    </Link>
+    <PreBuildEvent>
+      <Command>
+      </Command>
+    </PreBuildEvent>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
+    <ResourceCompile>
+      <PreprocessorDefinitions>_DEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <Culture>0x0809</Culture>
+    </ResourceCompile>
+    <Link>
+      <AdditionalOptions>/MACHINE:X64 /NOENTRY %(AdditionalOptions)</AdditionalOptions>
+      <OutputFile>$(TargetPath)</OutputFile>
+      <SuppressStartupBanner>true</SuppressStartupBanner>
+      <SubSystem>Windows</SubSystem>
+      <OptimizeReferences>false</OptimizeReferences>
+      <EnableCOMDATFolding>false</EnableCOMDATFolding>
+      <EntryPointSymbol>DllMain</EntryPointSymbol>
+      <RandomizedBaseAddress>true</RandomizedBaseAddress>
+      <DataExecutionPrevention>
+      </DataExecutionPrevention>
+      <ImportLibrary>.\WinDLL/DolphinDR006.lib</ImportLibrary>
+      <ImageHasSafeExceptionHandlers>
+      </ImageHasSafeExceptionHandlers>
+      <IgnoreSpecificDefaultLibraries>
+      </IgnoreSpecificDefaultLibraries>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+      <GenerateMapFile>true</GenerateMapFile>
+      <MapExports>true</MapExports>
+      <IgnoreAllDefaultLibraries>true</IgnoreAllDefaultLibraries>
+      <AdditionalDependencies>kernel32.lib</AdditionalDependencies>
+      <NoEntryPoint>true</NoEntryPoint>
+    </Link>
+    <PreBuildEvent>
+      <Command>
+      </Command>
+    </PreBuildEvent>
+  </ItemDefinitionGroup>
+  <ItemGroup>
+    <ResourceCompile Include="src\DevRes\DevRes.rc" />
+  </ItemGroup>
+  <ItemGroup>
+    <Image Include="src\Res\AcceleratorPresenter.ico" />
+    <Image Include="src\Res\Application.ico" />
+    <Image Include="src\Res\ApplicationDeploymentWizard.ico" />
+    <Image Include="src\Res\AspectBuffer.ico" />
+    <Image Include="src\Res\AxControlSite.ico" />
+    <Image Include="src\Res\BasicInspector.ico" />
+    <Image Include="src\Res\Behavior.ico" />
+    <Image Include="src\Res\Blank.ico" />
+    <Image Include="src\Res\BlockClosure.ico" />
+    <Image Include="src\Res\Boolean.ico" />
+    <Image Include="src\Res\BrowseFolderDialog.ico" />
+    <Image Include="src\Res\Brush.ico" />
+    <Image Include="src\Res\Canvas.ico" />
+    <Image Include="src\Res\Category.ico" />
+    <Image Include="src\Res\CategoryDelete.ico" />
+    <Image Include="src\Res\Changed.ico" />
+    <Image Include="src\Res\ChoicePresenter.ico" />
+    <Image Include="src\Res\ClassBrowserShell.ico" />
+    <Image Include="src\Res\ClassComment.ico" />
+    <Image Include="src\Res\ClassDefinition.ico" />
+    <Image Include="src\Res\ClassHierarchyDiagram.ico" />
+    <Image Include="src\Res\ClearDocument.ico" />
+    <Image Include="src\Res\Clipboard.ico" />
+    <Image Include="src\Res\CompiledCode.ico" />
+    <Image Include="src\Res\ConsoleSessionManager.ico" />
+    <Image Include="src\Res\CodeMentorPlugin.ico" />
+    <Image Include="src\Res\Collection.ico" />
+    <Image Include="src\Res\CollectionPresenter.ico" />
+    <Image Include="src\Res\Color.ico" />
+    <Image Include="src\Res\ColorDialog.ico" />
+    <Image Include="src\Res\ColorPresenter.ico" />
+    <Image Include="src\Res\ColorView.ico" />
+    <Image Include="src\Res\Combobox.ico" />
+    <Image Include="src\Res\ComInter.ico" />
+    <Image Include="src\Res\CompileFailedMethod.ico" />
+    <Image Include="src\Res\Compiler.ico" />
+    <Image Include="src\Res\ContainerView.ico" />
+    <Image Include="src\Res\Date.ico" />
+    <Image Include="src\Res\DateAndTime.ico" />
+    <Image Include="src\Res\DatePresenter.ico" />
+    <Image Include="src\Res\DateTimePicker.ico" />
+    <Image Include="src\Res\DeadObject.ico" />
+    <Image Include="src\Res\DeafObject.ico" />
+    <Image Include="src\Res\Debugger.ico" />
+    <Image Include="src\Res\DebugInfoPlugin.ico" />
+    <Image Include="src\Res\Delay.ico" />
+    <Image Include="src\Res\DesktopView.ico" />
+    <Image Include="src\Res\Dialog.ico" />
+    <Image Include="src\Res\DialogView.ico" />
+    <Image Include="src\Res\Dictionary.ico" />
+    <Image Include="src\Res\DiskVolumeInformation.ico" />
+    <Image Include="src\Res\DisplayIt.ico" />
+    <Image Include="src\Res\DisplayMonitor.ico" />
+    <Image Include="src\Res\DocumentShell.ico" />
+    <Image Include="src\Res\DolphinNoXp.ico" />
+    <Image Include="src\Res\DolphinPackage.ico" />
+    <Image Include="src\Res\DolphinPackageFolder.ico" />
+    <Image Include="src\Res\DolphinSureCertificate.ico" />
+    <Image Include="src\Res\DolphinSureCertificateStore.ico" />
+    <Image Include="src\Res\DolphinSureTrustedData.ico" />
+    <Image Include="src\Res\DownArrow.ico" />
+    <Image Include="src\Res\Duration.ico" />
+    <Image Include="src\Res\EditCopy.ico" />
+    <Image Include="src\Res\EditCut.ico" />
+    <Image Include="src\Res\EditDelete.ico" />
+    <Image Include="src\Res\EditPasteLink.ico" />
+    <Image Include="src\Res\EditRedo.ico" />
+    <Image Include="src\Res\EditUndo.ico" />
+    <Image Include="src\Res\EllipsisButton.ico" />
+    <Image Include="src\Res\EnvironmentBrowserShell.ico" />
+    <Image Include="src\Res\EtchASketch.ico" />
+    <Image Include="src\Res\EvaluateIt.ico" />
+    <Image Include="src\Res\Event.ico" />
+    <Image Include="src\Res\Exception.ico" />
+    <Image Include="src\Res\ExeStub.ico" />
+    <Image Include="src\Res\Extent.ico" />
+    <Image Include="src\Res\ExternalCallback.ico" />
+    <Image Include="src\Res\ExternalLibrary.ico" />
+    <Image Include="src\Res\ExternalStructure.ico" />
+    <Image Include="src\Res\File.ico" />
+    <Image Include="src\Res\FileDialog.ico" />
+    <Image Include="src\Res\FileIn.ico" />
+    <Image Include="src\Res\FileNew.ico" />
+    <Image Include="src\Res\FileOpen.ico" />
+    <Image Include="src\Res\FileSave.ico" />
+    <Image Include="src\Res\FileSaveAll.ico" />
+    <Image Include="src\Res\FileSystemMonitor.ico" />
+    <Image Include="src\Res\FindClass.ico" />
+    <Image Include="src\Res\FindInFolders.ico" />
+    <Image Include="src\Res\FolderOpen.ico" />
+    <Image Include="src\Res\FolderUp.ico" />
+    <Image Include="src\Res\GotoFolder.ico" />
+    <Image Include="src\Res\Guid.ico" />
+    <Image Include="src\Res\Help.ico" />
+    <Image Include="src\Res\HistoryErase.ico" />
+    <Image Include="src\Res\HistoryList.ico" />
+    <Image Include="src\Res\Interactor.ico" />
+    <Image Include="src\Res\Json.ico" />
+    <Image Include="src\Res\LintSleep.ico" />
+    <Image Include="src\Res\LintWait.ico" />
+    <Image Include="src\Res\ListView.ico" />
+    <Image Include="src\Res\MethodHistory.ico" />
+    <Image Include="src\Res\MethodHistoryErase.ico" />
+    <Image Include="src\Res\MethodSource.ico" />
+    <Image Include="src\Res\NewIdeaSpaceShell.ico" />
+    <Image Include="src\Res\NewPackage.ico" />
+    <Image Include="src\Res\NewWorkspace.ico" />
+    <Image Include="src\Res\OpenWorkspace.ico" />
+    <Image Include="src\Res\PackageBrowserShell.ico" />
+    <Image Include="src\Res\PoolDictionariesShell.ico" />
+    <Image Include="src\Res\PowerSwitch.ico" />
+    <Image Include="src\Res\Preferences.ico" />
+    <Image Include="src\Res\PrinterCanvas.ico" />
+    <Image Include="src\Res\PrintIt.ico" />
+    <Image Include="src\Res\ProcessorScheduler.ico" />
+    <Image Include="src\Res\ProtectedProductSerialNumber.ico" />
+    <Image Include="src\Res\ProtoObject.ico" />
+    <Image Include="src\Res\Question.ico" />
+    <Image Include="src\Res\RegKeyDocument.ico" />
+    <Image Include="src\Res\RegKeySearch.ico" />
+    <Image Include="src\Res\ResourceBrowser.ico" />
+    <Image Include="src\Res\ResourceIdentifier.ico" />
+    <Image Include="src\Res\SampleApplicationsFolder.ico" />
+    <Image Include="src\Res\SelectAll.ico" />
+    <Image Include="src\Res\SelectHide.ico" />
+    <Image Include="src\Res\SelectInvert.ico" />
+    <Image Include="src\Res\SelectNone.ico" />
+    <Image Include="src\Res\SelectOpen.ico" />
+    <Image Include="src\Res\SelectPlay.ico" />
+    <Image Include="src\Res\ShowNextStatement.ico" />
+    <Image Include="src\Res\SlideyInneyOuteyThing.ico" />
+    <Image Include="src\Res\SmalltalkOptionsFolder.ico" />
+    <Image Include="src\Res\SortAlgorithm.ico" />
+    <Image Include="src\Res\SourceBrowser.ico" />
+    <Image Include="src\Res\StaticPath.ico" />
+    <Image Include="src\Res\StatusBar.ico" />
+    <Image Include="src\Res\TestView.ico" />
+    <Image Include="src\Res\TextDocument.ico" />
+    <Image Include="src\Res\TimeZone.ico" />
+    <Image Include="src\Res\Toolbar.ico" />
+    <Image Include="src\Res\UpArrow.ico" />
+    <Image Include="src\Res\ViewContent.ico" />
+    <Image Include="src\Res\ViewDetails.ico" />
+    <Image Include="src\Res\ViewExtraLargeIcons.ico" />
+    <Image Include="src\Res\ViewLargeIcons.ico" />
+    <Image Include="src\Res\ViewList.ico" />
+    <Image Include="src\Res\ViewMediumSizedIcons.ico" />
+    <Image Include="src\Res\ViewMode.ico" />
+    <Image Include="src\Res\ViewSmallIcons.ico" />
+    <Image Include="src\Res\ViewTiles.ico" />
+    <Image Include="src\Res\WinImageList.ico" />
+    <Image Include="src\Res\Find.ico" />
+    <Image Include="src\Res\FindDialog.ico" />
+    <Image Include="src\Res\FindNext.ico" />
+    <Image Include="src\Res\Flipper.ico" />
+    <Image Include="src\Res\Folder.ico" />
+    <Image Include="src\Res\FolderPresenter.ico" />
+    <Image Include="src\Res\Font.ico" />
+    <Image Include="src\Res\FontDialog.ico" />
+    <Image Include="src\Res\FontPresenter.ico" />
+    <Image Include="src\Res\FontView.ico" />
+    <Image Include="src\Res\GoSearch.ico" />
+    <Image Include="src\Res\GraphicsTool.ico" />
+    <Image Include="src\Res\GrayedClassComment.ico" />
+    <Image Include="src\Res\GroupBox.ico" />
+    <Image Include="src\Res\HeaderPin.bmp" />
+    <Image Include="src\Res\HistoryBack.ico" />
+    <Image Include="src\Res\HistoryForward.ico" />
+    <Image Include="src\Res\HotKey.ico" />
+    <Image Include="src\Res\Icon.ico" />
+    <Image Include="src\Res\IdeaSpaceBreakout.ico" />
+    <Image Include="src\Res\IdeaSpaceShell.ico" />
+    <Image Include="src\Res\IdeaSpaceShellAdd.ico" />
+    <Image Include="src\Res\IdeaSpaceShellAddDisabled.ico" />
+    <Image Include="src\Res\IDispatch.ico" />
+    <Image Include="src\Res\Image.ico" />
+    <Image Include="src\Res\ImageDoc.ico" />
+    <Image Include="src\Res\ImagePresenter.ico" />
+    <Image Include="src\Res\ImageView.ico" />
+    <Image Include="src\Res\InputState.ico" />
+    <Image Include="src\Res\Keyboard.ico" />
+    <Image Include="src\Res\LagoonLogo.bmp" />
+    <Image Include="src\Res\LintError.ico" />
+    <Image Include="src\Res\LintInfo.ico" />
+    <Image Include="src\Res\LintPass.ico" />
+    <Image Include="src\Res\LintRule.ico" />
+    <Image Include="src\Res\LintWarning.ico" />
+    <Image Include="src\Res\ListControlView.ico" />
+    <Image Include="src\Res\ListModel.ico" />
+    <Image Include="src\Res\ListPresenter.ico" />
+    <Image Include="src\Res\ListViewColumn.ico" />
+    <Image Include="src\Res\Locale.ico" />
+    <Image Include="src\Res\MemoryManager.ico" />
+    <Image Include="src\Res\Menu.ico" />
+    <Image Include="src\Res\Message.ico" />
+    <Image Include="src\Res\MessageSendAbstract.ico" />
+    <Image Include="src\Res\MessageSequenceAbstract.ico" />
+    <Image Include="src\Res\Metaclass.ico" />
+    <Image Include="src\Res\MethodBrowser.ico" />
+    <Image Include="src\Res\MethodProtocol.ico" />
+    <Image Include="src\Res\MethodProtocolAnsi.ico" />
+    <Image Include="src\Res\MethodProtocolRo.ico" />
+    <Image Include="src\Res\Model.ico" />
+    <Image Include="src\Res\MoenTreeView.ico" />
+    <Image Include="src\Res\MouseTracker.ico" />
+    <Image Include="src\Res\Mutex.ico" />
+    <Image Include="src\Res\NewClass.ico" />
+    <Image Include="src\Res\NewMethod.ico" />
+    <Image Include="src\Res\NewThing.ico" />
+    <Image Include="src\Res\NumberPresenter.ico" />
+    <Image Include="src\Res\Object.ico" />
+    <Image Include="src\Res\Package.ico" />
+    <Image Include="src\Res\Panic.ico" />
+    <Image Include="src\Res\Pen.ico" />
+    <Image Include="src\Res\Position.ico" />
+    <Image Include="src\Res\Presenter.ico" />
+    <Image Include="src\Res\Process.ico" />
+    <Image Include="src\Res\ProcessMonitor.ico" />
+    <Image Include="src\Res\ProgressBar.ico" />
+    <Image Include="src\Res\PushButton.ico" />
+    <Image Include="src\Res\Refactoring.ico" />
+    <Image Include="src\Res\ReferenceView.ico" />
+    <Image Include="src\Res\Refresh.ico" />
+    <Image Include="src\Res\RegKey.ico" />
+    <Image Include="src\Res\RegKeyAbstract.ico" />
+    <Image Include="src\Res\RegKeyVa.ico" />
+    <Image Include="src\Res\RegValue.ico" />
+    <Image Include="src\Res\Rename.ico" />
+    <Image Include="src\Res\Run.ico" />
+    <Image Include="src\Res\RunToCursor.ico" />
+    <Image Include="src\Res\ScintillaView.ico" />
+    <Image Include="src\Res\Scribble.ico" />
+    <Image Include="src\Res\ScribbleView.ico" />
+    <Image Include="src\Res\ScrollBar.ico" />
+    <Image Include="src\Res\ScrollingDecorator.ico" />
+    <Image Include="src\Res\SearchText.ico" />
+    <Image Include="src\Res\Shell.ico" />
+    <Image Include="src\Res\ShellView.ico" />
+    <Image Include="src\Res\Slider.ico" />
+    <Image Include="src\Res\SmalltalkSystemToolsFolder.ico" />
+    <Image Include="src\Res\SmalltalkToolShell.ico" />
+    <Image Include="src\Res\SmalltalkWorkspace.ico" />
+    <Image Include="src\Res\Snapshot.ico" />
+    <Image Include="src\Res\Sound.ico" />
+    <Image Include="src\Res\SourceManager.ico" />
+    <Image Include="src\Res\SpinButton.ico" />
+    <Image Include="src\Res\Splitter.ico" />
+    <Image Include="src\Res\StaticImage.ico" />
+    <Image Include="src\Res\StaticText.ico" />
+    <Image Include="src\Res\StepInto.ico" />
+    <Image Include="src\Res\StepIntoBlock.ico" />
+    <Image Include="src\Res\StepOut.ico" />
+    <Image Include="src\Res\StepOver.ico" />
+    <Image Include="src\Res\SystemBrowserShell.ico" />
+    <Image Include="src\Res\SystemDictionary.ico" />
+    <Image Include="src\Res\TabView.ico" />
+    <Image Include="src\Res\TestRunner.ico" />
+    <Image Include="src\Res\TextEdit.ico" />
+    <Image Include="src\Res\TextPresenter.ico" />
+    <Image Include="src\Res\Time.ico" />
+    <Image Include="src\Res\TimePresenter.ico" />
+    <Image Include="src\Res\ToggleLocalHierarchy.ico" />
+    <Image Include="src\Res\Tools.bmp" />
+    <Image Include="src\Res\ToolTip.ico" />
+    <Image Include="src\Res\TranscriptShell.ico" />
+    <Image Include="src\Res\TreeModelAbstract.ico" />
+    <Image Include="src\Res\TreePresenter.ico" />
+    <Image Include="src\Res\TreeView.ico" />
+    <Image Include="src\Res\TypeConverter.ico" />
+    <Image Include="src\Res\UnitTestPlugin.ico" />
+    <Image Include="src\Res\UnitTestPluginDefect.ico" />
+    <Image Include="src\Res\UnitTestPluginFail.ico" />
+    <Image Include="src\Res\UnitTestPluginNoTest.ico" />
+    <Image Include="src\Res\UnitTestPluginNotRun.ico" />
+    <Image Include="src\Res\UnitTestPluginPass.ico" />
+    <Image Include="src\Res\ValueAdaptor.ico" />
+    <Image Include="src\Res\ValueBuffer.ico" />
+    <Image Include="src\Res\ValueConverter.ico" />
+    <Image Include="src\Res\ValueConvertingControlView.ico" />
+    <Image Include="src\Res\ValueDialog.ico" />
+    <Image Include="src\Res\ValueHolder.ico" />
+    <Image Include="src\Res\ValueModel.ico" />
+    <Image Include="src\Res\ValuePresenter.ico" />
+    <Image Include="src\Res\VcBar.bmp" />
+    <Image Include="src\Res\View.ico" />
+    <Image Include="src\Res\ViewComposer.ico" />
+    <Image Include="src\Res\VisualObjectFinder.ico" />
+    <Image Include="src\Res\Wizard.ico" />
+    <Image Include="src\Res\TransformationRule.ico" />
+    <Image Include="src\Res\XHatch.bmp" />
+    <Image Include="src\Res\Xml.ico" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="src\DevRes\RcDevRes.h" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="src\Res\Version.rc2" />
+  </ItemGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
+  <ImportGroup Label="ExtensionTargets">
+    <Import Project="$(ProjectDir)Dolphin.targets" />
+  </ImportGroup>
+</Project>

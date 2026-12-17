@@ -1,0 +1,548 @@
+﻿"Filed out from Dolphin Smalltalk"!
+
+Shell subclass: #RegEdit
+	instanceVariableNames: 'keyPresenter valuesPresenter statusModel'
+	classVariableNames: 'ResourceLib'
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+RegEdit guid: ( GUID fromString: '{87b4c69e-026e-11d3-9fd7-00a0cc3e4a32}' )!
+
+RegEdit comment: 'RegEdit is a <topShell> sample application which implements most of the functionality of the Windows utility, RegEdit. It does not implement the full functionality of the standard tool because it is primarily intended as a demonstration of the use of registry access classes, and the tree and enhanced list views. It supports in-place registry key name editing.
+
+Example:
+RegEdit show
+
+BE WARNED, as with the standard RegEdit, it is possible to corrupt your registry with this tool, so please use with care!!
+
+Instance Variables:
+	keyPresenter	<TreePresenter> holding the hierarchy of registry keys.
+	valuesPresenter	<ListPresenter> displaying the registry entries for selected keys.
+	statusModel	<ValueHolder> for displaying status information.
+
+Class Variables:
+	ResourceLib	<ExternalResourceLibrary> for accessing resources within the standard REGEDIT.EXE.
+
+
+
+
+
+'!
+
+!RegEdit categoriesForClass!MVP-Presenters!Samples! !
+
+!RegEdit methodsFor!
+
+aboutRegistryEditor
+	"Private - Pop up a little helpful info. about this sample program."
+
+	self class about!
+
+additionalAccelerators
+	^#( #( #renameIt 'F2' ) )!
+
+chooseFont
+	"Private - Pop the font dialog to allow selection of font for the text in the receiver.
+	Note how we easily we can modify the font simply by opening FontDialog on the
+	font aspect of the view."
+
+	FontDialog showModalOn: ( self view aspectValue: #font )!
+
+copyKeyName
+	"Private - Copy the full path name of the currently selected key to the clipboard."
+
+	self selectedKey fullPath copyToClipboard!
+
+createComponents
+	"Create the presenters contained by the receiver"
+
+	super createComponents.
+	keyPresenter := self add: ( TreePresenter on: RegTreeModel new )  name: 'keys'.
+	valuesPresenter := self add: ListPresenter new name: 'values'.!
+
+createSchematicWiring
+	"Create the trigger wiring for the receiver"
+	
+	super createSchematicWiring.
+
+	keyPresenter 
+		when: #selectionChanged send: #onKeySelected to: self;
+		when: #labelOf:editedTo:accept: send: #onKey:renamedTo:accept: to: self;
+		when: #aboutToEditLabel:accept: send: #onAboutToRenameKey:accept: to: self";
+		when: #selectionChanging: send: #onSelectionChanging: to: self".
+
+	valuesPresenter
+		when: #labelOf:editedTo:accept: send: #onValue:renamedTo:accept: to: self;
+		when: #aboutToEditLabel:accept: send: #onAboutToRenameValue:accept: to: self
+		!
+
+delete
+	"Private - Delete the selected item (if confirmed)."
+
+	keyPresenter view hasFocus ifTrue: [ ^self deleteSelectedKey ].
+	valuesPresenter view hasFocus ifTrue: [ ^self deleteSelectedValue ].
+	Sound warningBeep!
+
+deleteSelectedKey
+	"Private - Delete the selected registry key."
+
+	| key mb |
+	key := self selectedKey.
+	key isRoot ifTrue: [ ^nil ].	"Can't delete root key."
+	mb := MessageBox new.
+	mb text: 'Are you sure you want to permanently delete this key and all of its subkeys?'.
+	mb caption: 'Confirm Key Delete'.
+	mb icon: Warning icon.
+	mb buttonStyle: #yesNo.
+	mb open == #yes 
+		ifTrue: 
+			[ | parentKey |
+			parentKey := key parentKey.
+			
+			[ parentKey removeKey: key name ifAbsent: [ ^self ].
+			keyPresenter model remove: key ] 
+					on: HRESULTError
+					do: [ :e | e okCancel ] ]!
+
+deleteSelectedValue
+	"Private - Delete the selected registry value."
+
+	| idx mb |
+	idx := valuesPresenter selectionByIndex.
+	idx == 0 ifTrue: [ ^self ].
+	mb := MessageBox new.
+	mb text: 'Deleting certain registry values could cause system instability. Are you sure you want to permanently delete these values?'.
+	mb caption: 'Confirm Value Delete'.
+	mb icon: Warning icon.
+	mb buttonStyle: #yesNo.
+	mb open == #yes 
+		ifTrue: 
+			[
+			[ | value |
+			value := valuesPresenter model at: idx.
+			self selectedKey subValues removeKey: value key ifAbsent: [ ^self ].
+			value value: nil.
+			value key isEmpty 
+				ifTrue: [ valuesPresenter model refreshAtIndex: idx ]
+				ifFalse: [ valuesPresenter model removeAtIndex: idx ] ] 
+					on: HRESULTError
+					do: [ :e | e okCancel ] ]!
+
+exportKey: key toFile: path 
+	"Private - Write a .reg file describing the selected key and its subkeys to the specified
+	path."
+
+	| stream |
+	stream := FileStream write: path.
+	stream
+		nextPutAll: 'REGEDIT4';
+		cr;
+		cr.	"RegEdit 4.0 format"
+	key fileOutOn: stream.
+	stream close!
+
+exportRegistryFile
+	"Private - Write a .reg file describing the selected key and its subkeys."
+
+	| openFilename |
+	openFilename := ( FileSaveDialog new )
+				fileTypes: self fileTypes;
+				caption: 'Export Registry File';
+				showModal.
+	openFilename notNil 
+		ifTrue: [ Cursor wait showWhile: [ self exportKey: self selectedKey toFile: openFilename ] ].
+	#todo	"Implement - custom file save dialog template"!
+
+fileTypes
+	"Private - Answer an Array of file types used for registry import/export."
+
+	| strings |
+	strings := #( 'Registration Files (*.reg)' '*.reg' 'Registry Hive Files (*.*)' '*.*' 'All Files' '*.*' ).
+	^( 1 to: strings size by: 2 ) 
+		collect: [ :i | Array with: ( strings at: i ) with: ( strings at: i + 1 ) ]!
+
+importRegistryFile
+	"Private - Import a .reg file selected by the user into the registry."
+
+	| openFilename |
+	openFilename := ( FileOpenDialog new )
+				fileTypes: self fileTypes;
+				caption: 'Import Registry File';
+				showModal.
+	openFilename notNil ifTrue: [ ShellLibrary default shellOpen: openFilename ]!
+
+initialize
+	"Private - Initialize the receiver"
+
+	super initialize.
+	keyPresenter model roots: {RegKey classesRoot: #read.
+				RegKey userRoot.
+				RegKey localMachineRoot: #read.
+				RegKey usersRoot.
+				RegKey configRoot}!
+
+newBinaryValue
+	"Add a new, empty, string value under the currently selected key."
+
+	self newValue: ByteArray new!
+
+newDWORDValue
+	"Add a new, empty, string value under the currently selected key."
+
+	self newValue: 0!
+
+newKey
+	"Add a new, empty, sub-key under the currently selected key, 
+	and leave the receiver in key renaming mode."
+
+	| i sel newKey |
+	i := 1.
+	sel := self selectedKey.
+	"Generate a unique key name"
+	[ newKey := 'New Key #', i displayString. sel includesKey: newKey ] whileTrue: [ i := i + 1 ].
+	newKey := sel createKey: newKey.
+	keyPresenter model add: newKey asChildOf: sel.
+	keyPresenter
+		selection: newKey;
+		view editSelectionLabel!
+
+newStringValue
+	"Add a new, empty, string value under the currently selected key."
+
+	self newValue: ''!
+
+newValue: anObject
+	"Add a new, empty, value under the currently selected key
+	initialized with the specified value."
+
+	| sel newValue |
+	newValue := self newValueName.
+	sel := self selectedKey subValues.
+	sel at: newValue put: anObject.
+	sel := valuesPresenter model addAnsweringIndex: newValue -> anObject.
+	valuesPresenter
+		selectionByIndex: sel;
+		view editSelectionLabel!
+
+newValueName
+	"Private - Answer a new unique value name under the currently selected key."
+
+	| i sel unique |
+	i := 1.
+	sel := self selectedKey subValues.
+	
+	[ unique := 'New Value #' , i displayString.
+	sel includesKey: unique ] whileTrue: [ i := i + 1 ].
+	^unique!
+
+onAboutToRenameKey: key accept: booleanValue
+	"The registry key, key, is about to experience an in-place label edit.
+	Determine whether to allow it."
+
+	booleanValue value: key isRoot not!
+
+onAboutToRenameValue: value accept: booleanValue
+	"The registry value represented by the <Association>, value, 
+	is about to experience an in-place label edit.  Determine 
+	whether to allow it and set the <valueHolder>, booleanValue
+	accordingly."
+
+	booleanValue value: value key notEmpty!
+
+onKey: key renamedTo: text accept: booleanValue
+	"The registry key, key, has been renamed by the user to, text, by editing the label
+	in the tree. Attempt to rename the key, and if successful, then set booleanValue 
+	accordingly to indicate acceptance or otherwise."
+
+	Warning signal: 'Key renaming is not yet implemented'.
+	booleanValue value: key isRoot not!
+
+onKeySelected
+	"Private - The key selected within the receiver has changed. 
+	Refresh the value pane."
+
+	| key |
+	key := self selectedKey.
+	key isNil 
+		ifTrue: 
+			[ valuesPresenter clear
+			"statusModel value: nil" ]
+		ifFalse: 
+			[ | values |
+			values := SortedCollection sortBlock: [ :a :b | a key < b key ].
+			key subValues keysAndValuesDo: [ :k :v | values add: k -> v ].
+			( values isEmpty or: [ values first key notEmpty ] ) ifTrue: [ values add: '' -> nil ].
+			valuesPresenter list: values asOrderedCollection.
+			statusModel value: key ]!
+
+onValue: value renamedTo: text accept: booleanValue
+	"The registry value represented by the <Association>, value, 
+	has been renamed by the user to, text, by editing the label
+	in the list view. Attempt to rename the value, and if successful, 
+	then set <ValueHolder> booleanValue accordingly to indicate 
+	acceptance or otherwise."
+
+	| key |
+	key := self selectedKey.
+	key subValues changeKey: value key to: text.
+	"We must also update the value to reflect the modification (could hook off nmSetDispInfo: ?)"
+	value key: text.
+	booleanValue value: true!
+
+onViewOpened
+	"Received when the receiver's view is been connected. "
+
+	| statusItem |
+	super onViewOpened.
+	statusItem := self view viewNamed: 'key name' ifNone: [ ^self ].
+	statusModel := ValueHolder new.
+	statusItem model: statusModel!
+
+queryCommand: query
+	"Private - Enters details about a potential command for the receiver into the 
+	<CommandQuery>,  query."
+
+	| command selKey selVal |
+	command := query command.
+	#toggleStatusBar == command
+		ifTrue: 
+			[ query
+				isEnabled: true;
+				isChecked: self statusBar isWindowVisible.
+			^true ].
+	selKey := self selectedKey.
+	( #( #newKey #newStringValue #newDWORDValue #newBinaryValue ) includes: command )
+		ifTrue: 
+			[ query isEnabled: ( selKey notNil and: [ selKey isWriteable ] ).
+			^true ].
+	( #( #exportRegistryFile #copyKeyName ) includes: command )
+		ifTrue: 
+			[ query isEnabled: selKey notNil.
+			^true ].
+	"Modification of the root keys is not permitted."
+	( #( #deleteSelectedKey #renameSelectedKey ) includes: command )
+		ifTrue: 
+			[ query isEnabled: ( selKey notNil and: [ selKey isWriteable and: [ selKey isRoot not ] ] ).
+			^true ].
+	selVal := self selectedValue.
+	#renameSelectedValue == command
+		ifTrue: 
+			[ query isEnabled: ( selVal notNil and: [ selVal key notEmpty and: [ selKey isWriteable ] ] ).
+			^true ].
+	#deleteSelectedValue == command
+		ifTrue: 
+			[ query isEnabled: selVal notNil.
+			^true ].
+	( #( #delete #rename ) includes: query command )
+		ifTrue: 
+			[ keyPresenter view hasFocus
+				ifTrue: 
+					[ query isEnabled: ( selKey notNil and: [ selKey isWriteable and: [ selKey isRoot not ] ] ).
+					^true ].
+			valuesPresenter view hasFocus
+				ifTrue: 
+					[ query isEnabled: ( selVal notNil and: [ selVal key notEmpty and: [ selKey isWriteable ] ] ).
+					^true ] ].
+	^super queryCommand: query!
+
+refresh
+	| selection |
+	selection := keyPresenter selectionOrNil.
+	keyPresenter view refreshContents.
+	keyPresenter selection: selection ifAbsent: []!
+
+rename
+	"Private - Initiate in-place label edit of the selected item."
+
+	keyPresenter view hasFocus ifTrue: [ ^self renameSelectedKey ].
+	valuesPresenter view hasFocus ifTrue: [ ^self renameSelectedValue ].
+	Sound warningBeep!
+
+renameSelectedKey
+	"Private - Initiate in-place label edit of the selected key."
+
+	keyPresenter view editSelectionLabel!
+
+renameSelectedValue
+	"Private - Initiate in-place label edit of the selected key."
+
+	valuesPresenter view editSelectionLabel!
+
+resourceLib
+	"Answer the registry editor resource library (regedit.exe)."
+
+	^ResourceLib!
+
+selectedKey
+	"Answer the currently selected registry key."
+
+	^keyPresenter selectionOrNil!
+
+selectedValue
+	"Answer the currently selected registry entry."
+
+	^valuesPresenter selectionOrNil!
+
+statusBar
+	^self view viewNamed: 'status'!
+
+toggleStatusBar
+	| statusBar |
+	statusBar := self statusBar.
+	statusBar isWindowVisible ifTrue: [ statusBar hide ] ifFalse: [ statusBar show ]! !
+
+!RegEdit categoriesForMethods!
+aboutRegistryEditor!commands!private! !
+additionalAccelerators!constants!private! !
+chooseFont!commands!private! !
+copyKeyName!commands!private! !
+createComponents!initializing!public! !
+createSchematicWiring!initializing!public! !
+delete!commands!private! !
+deleteSelectedKey!commands!private! !
+deleteSelectedValue!commands!private! !
+exportKey:toFile:!filing!private! !
+exportRegistryFile!commands!private! !
+fileTypes!constants!private! !
+importRegistryFile!commands!private! !
+initialize!initializing!private! !
+newBinaryValue!commands!public! !
+newDWORDValue!commands!public! !
+newKey!commands!public! !
+newStringValue!commands!public! !
+newValue:!commands!public! !
+newValueName!commands!private! !
+onAboutToRenameKey:accept:!event handling!public! !
+onAboutToRenameValue:accept:!event handling!public! !
+onKey:renamedTo:accept:!event handling!public! !
+onKeySelected!event handling!private! !
+onValue:renamedTo:accept:!event handling!public! !
+onViewOpened!event handling!public! !
+queryCommand:!commands!private! !
+refresh!commands!private! !
+rename!commands!private! !
+renameSelectedKey!commands!private! !
+renameSelectedValue!commands!private! !
+resourceLib!constants!public! !
+selectedKey!accessing!public! !
+selectedValue!accessing!public! !
+statusBar!commands!private! !
+toggleStatusBar!commands!private! !
+!
+
+!RegEdit class methodsFor!
+
+about
+	"Private - Pop up a little helpful info. about this sample program."
+
+	( MessageBox new )
+		caption: 'About Dolphin Registry Editor';
+		icon: self icon;
+		text: ( 'Simple Registry Editor Sample.<n>Copyright © Object Arts Ltd, 1998-2011.<n><1s><n>
+This is a reduced functionality implementation of the standard system utility REGEDIT.EXE, intended to demonstrate various features of Dolphin''s application framework such as virtual tree models, and in-place label editing.<n> 
+DISCLAIMER: This software is freely provided purely as an educational sample and as such it is provided "as is", WITHOUT ANY WARRANTY; without even the implied warranty of  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. Furthermore, as with the real registry editor extreme care and expert knowledge are required to avoid damaging the installation of the operating system or other software on your machine if any modifications to the registry are attempted. Please take care - we accept no responsibility for any damage to your computer''s configuration which may be caused by the use of this sample.' 
+					expandMacrosWith: VMLibrary default fullVersion );
+		open!
+
+binaryIcon
+	"Answers an Icon that can be used to represent binary values."
+
+	^Icon fromId: 'RegValueBin.ico'!
+
+displayOn: aStream
+	"Append, to aStream, a String whose characters are a representation of the receiver as a user
+	would want to see it."
+
+	aStream nextPutAll: 'Registry Editor'!
+
+displayStringForValue: anObject 
+	"Private - Answer an appropriate registry editor display string for the argument, anObject.
+	Not clean, but we don't want to add these as polymorphic operations into the types
+	of object in the registry.
+	This method also illustrates the use of the C-runtime library function sprintf() for
+	fast string formatting."
+
+	| s n max |
+	anObject isNil 
+		ifTrue: 
+			[ ^'(value not set)' ].
+	anObject isInteger ifTrue: [ ^'0x%08x (%u)' sprintfWith: anObject with: anObject ].
+	( anObject isKindOf: String ) ifTrue: [ ^anObject ].
+	"Assume its a byte array"
+	anObject isEmpty 
+		ifTrue: 
+			[ ^'(zero-length binary value)' ].
+	n := anObject size.
+	max := 64 min: n.
+	s := String writeStream: ( max + 1 ) * 3.
+	( 1 to: max ) do: [ :i | s nextPutAll: ( '%02x' sprintfWith: ( anObject basicAt: i ) ) ]
+		separatedBy: [ s space ].
+	max < n ifTrue: [ s nextPutAll: '...' ].
+	^s contents!
+
+icon
+	^RegKeyAbstract icon!
+
+iconFor: anObject
+	"Private - Answer an appropriate registry editor icon for the argument, anObject.
+	Not clean, but..."
+
+	^( anObject isNil or: [ anObject isKindOf: String ] )
+		ifTrue: [ self stringIcon ]
+		ifFalse: [ self binaryIcon ]!
+
+initialize
+	"Private - Initialize the receiver's class variables
+		self initialize
+	"
+
+	Smalltalk developmentSystem 
+		addSamplesFolderIconFor: self
+		description: self displayString
+		helpId: 10622!
+
+keyIcon
+	"Answers an Icon that can be used to registry keys."
+
+	^RegKey icon!
+
+onPreStripImage
+	"Private - The image is about to be stripped. Nil any lazily initialized class variables."
+
+	!
+
+resource_Default_view
+	"Answer the literal data from which the 'Default view' resource can be reconstituted.
+	DO NOT EDIT OR RECATEGORIZE THIS METHOD.
+
+	If you wish to modify this resource evaluate:
+	ViewComposer openOn: (ResourceIdentifier class: self selector: #resource_Default_view)
+	"
+
+	^#( #'!!STL' 4 788558 11 ##( Smalltalk.STBViewProxy ) ##( Smalltalk.ShellView ) 34 27 nil nil 8 #( 13565952 65536 ) 416 nil 327686 ##( Smalltalk.Color ) #default nil 5 nil 263494 1 ##( Smalltalk.Font ) nil true 524550 ##( Smalltalk.LOGFONTW ) 8 #[ 245 255 255 255 0 0 0 0 0 0 0 0 0 0 0 0 144 1 0 0 0 0 0 0 3 2 1 0 77 0 105 0 99 0 114 0 111 0 115 0 111 0 102 0 116 0 32 0 83 0 97 0 110 0 115 0 32 0 83 0 101 0 114 0 105 0 102 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 ] 193 nil nil 416 788230 ##( Smalltalk.BorderLayout ) 1 1 nil 410 ##( Smalltalk.StatusBar ) 34 21 nil 416 34 2 8 1140850956 1 608 nil 480 nil 5 nil nil nil 608 nil 8 1758805184 170 192 34 2 853830 1 ##( Smalltalk.StatusBarItem ) 8193 -1 608 nil 459270 ##( Smalltalk.Message ) #fullPath 8 #() nil nil 8 'key name' nil nil nil 34 1 736 1115206 1 ##( Smalltalk.StatusBarNullItem ) 8705 1 608 nil nil 983302 ##( Smalltalk.MessageSequence ) 138 144 34 1 721670 ##( Smalltalk.MessageSend ) #createWindow: 34 1 787462 ##( Smalltalk.CreateWindow ) 262406 ##( Smalltalk.RECT ) 8 #[ 0 0 0 0 59 1 0 0 162 2 0 0 80 1 0 0 ] 193 640 8 '' 608 3 8 #() 328198 ##( Smalltalk.Point ) 193 193 nil 29 nil nil 410 ##( Smalltalk.ContainerView ) 34 15 nil 416 34 2 8 1140850688 131073 1120 nil 480 nil 5 nil nil nil 1120 1180166 ##( Smalltalk.ProportionalLayout ) 170 176 34 4 410 ##( Smalltalk.Splitter ) 34 12 nil 1120 34 2 8 1140850688 1 1248 nil 480 nil 517 nil nil nil 1510470 1 ##( Smalltalk.DraggableViewInteractor ) 1248 nil 1 #left nil nil nil 1090 1 1 1090 9 9 nil 1344 nil 866 138 144 34 1 930 #createWindow: 34 1 978 1010 8 #[ 223 0 0 0 0 0 0 0 228 0 0 0 59 1 0 0 ] 193 1280 8 '' 1248 3 8 #() 1090 193 193 nil 27 1 410 ##( Smalltalk.ListView ) 34 45 nil 1120 34 2 8 1140955717 1025 1552 590662 2 ##( Smalltalk.ListModel ) 138 144 8 #() nil 1310726 ##( Smalltalk.IdentitySearchPolicy ) 480 nil 5 265030 4 ##( Smalltalk.Menu ) nil true 34 4 984134 2 ##( Smalltalk.CommandMenuItem ) 1 1180998 4 ##( Smalltalk.CommandDescription ) #modifySelectedValue 8 'Modify' 1 5 nil nil nil 983366 1 ##( Smalltalk.DividerMenuItem ) 4097 1762 1 1794 #deleteSelectedValue 8 '&Delete' 1 1 nil nil nil 1762 1 1794 #renameSelectedValue 8 '&Rename' 1 1 nil nil nil 8 '' nil 1 nil nil nil nil nil nil nil 1552 nil 8 1759068368 ##( Smalltalk.BasicListAbstract ) 787814 3 ##( Smalltalk.BlockClosure ) 0 nil 1180966 ##( Smalltalk.CompiledExpression ) 4 1 ##( Smalltalk.UndefinedObject ) 8 'doIt' 8 '[:o | (RegEdit iconFor: o value) imageIndex]' 8 #[ 32 105 45 17 142 177 160 106 ] 721414 ##( Smalltalk.Association ) #RegEdit ##( Smalltalk.RegEdit ) #iconFor: #imageIndex 2016 7 257 nil 1049926 1 ##( Smalltalk.IconImageManager ) nil nil nil nil nil nil 138 144 34 2 920646 5 ##( Smalltalk.ListViewColumn ) 8 'Name' 451 #left 2002 0 nil 2034 4 1 ##( Smalltalk.UndefinedObject ) 8 'doIt' 8 '[:x | x isEmpty ifTrue: [''(Default)''] ifFalse: [x displayString]]' 8 #[ 32 105 17 158 119 30 106 17 160 106 ] #isEmpty 8 '(Default)' #displayString 2256 7 257 nil 2002 0 nil 2034 1 83886081 ##( Smalltalk.UndefinedObject ) 8 'doIt' 8 '[:a :b | a <= b]' 8 #[ 29 105 233 1 130 106 ] 2352 7 513 nil 754 #key 8 #() nil 1552 2208 1 nil nil 2210 8 'Data' 601 #left 2002 0 nil 2034 3 1 ##( Smalltalk.UndefinedObject ) 8 'doIt' 8 '[:v | RegEdit displayStringForValue: v]' 8 #[ 31 105 45 17 177 106 ] 2128 #displayStringForValue: 2496 7 257 nil 2002 0 nil 2034 2 1 ##( Smalltalk.UndefinedObject ) 8 'doIt' 8 '[:a :b | a displayString <= b displayString]' 8 #[ 30 105 17 158 18 158 130 106 ] #displayString 2576 7 513 nil 754 #value 8 #() nil 1552 2208 1 nil nil #report 8 #() nil 131073 nil 1 nil nil nil nil nil nil nil nil nil nil nil nil nil nil nil 866 138 144 34 2 930 #createWindow: 34 1 978 1010 8 #[ 228 0 0 0 0 0 0 0 162 2 0 0 59 1 0 0 ] 193 1584 8 'Name' 1552 930 #contextMenu: 34 1 1728 1552 3 8 #() 1090 193 193 nil 35 5 false 170 192 34 4 410 ##( Smalltalk.TreeView ) 34 27 nil 1120 34 2 8 1140916743 1025 2944 590918 3 ##( Smalltalk.TreeModel ) nil 1696 525062 ##( Smalltalk.TreeNode ) nil nil nil 170 192 1664 480 nil 5 1714 nil true 34 11 1762 1 1794 #expandSelection 8 'Expand/Collapse' 1 1 nil nil nil 1714 nil true 34 5 1762 1 1794 #newKey 8 '&Key' 1 5 nil nil nil 1842 4097 1762 1 1794 #newStringValue 8 '&String Value' 1 1 nil nil nil 1762 1 1794 #newBinaryValue 8 '&Binary Value' 1 1 nil nil nil 1762 1 1794 #newDWORDValue 8 '&DWORD Value' 1 1 nil nil nil 8 '&New' nil 1 nil nil nil nil nil 1762 1 1794 #findItem 8 '&Find...' 1 5 nil nil nil 1842 4097 1762 1 1794 #deleteSelectedKey 8 '&Delete' 1 1 nil nil nil 1762 1 1794 #renameSelectedKey 8 '&Rename' 1 1 nil nil nil 1842 4097 1762 1 1794 #exportRegistryFile 8 '&Export' 1 1 nil nil nil 1762 1 1794 #permissions 8 '&Permissions...' 1 1 nil nil nil 1842 4097 1762 1 1794 #copyKeyName 8 '&Copy Key Name' 1 1 nil nil nil 8 '' nil 1 nil nil nil nil nil nil nil 2944 nil 8 1758766000 754 #name 8 #() 2002 0 nil 2034 4 1 ##( Smalltalk.UndefinedObject ) 8 'doIt' 8 '[:k | RegEdit keyIcon imageIndex]' 8 #[ 32 105 45 159 160 106 ] 2128 #keyIcon #imageIndex 3824 7 257 nil 2160 nil nil nil nil nil 170 176 1664 9 #smallIcons 1 170 ##( Smalltalk.PluggableLookupTable ) 1664 866 138 144 34 2 930 #createWindow: 34 1 978 1010 8 #[ 0 0 0 0 0 0 0 0 223 0 0 0 59 1 0 0 ] 193 2976 8 '' 2944 930 #contextMenu: 34 1 3088 2944 3 8 #() 1090 193 193 nil 27 8 'keys' 1552 8 'values' nil 866 138 144 34 1 930 #createWindow: 34 1 978 1010 8 #[ 0 0 0 0 0 0 0 0 162 2 0 0 59 1 0 0 ] 193 1152 8 '' 1120 3 34 3 2944 1248 1552 1090 193 193 nil 27 170 192 34 2 608 8 'status' nil 461638 4 ##( Smalltalk.MenuBar ) nil true 34 4 1714 nil true 34 12 1762 1 1794 #importRegistryFile 8 'Import...' 1 1 nil nil nil 1762 1 1794 #exportRegistryFile 8 '&Export...' 1 1 nil nil nil 1842 4097 1762 1 1794 #loadHive 8 '&Load Hive' 1 1 nil nil nil 1762 1 1794 #unloadHive 8 '&Unload Hive' 1 1 nil nil nil 1842 4097 1762 1 1794 #connectNetworkRegistry 8 '&Connect Network Registry' 1 1 nil nil nil 1762 1 1794 #disconnectNetworkRegistry 8 '&Disconnect Network Registry' 1 1 nil nil nil 1842 4097 1762 1 1794 #print 8 '&Print' 8353 1 nil nil nil 1842 4097 1762 1 1794 #exit 8 'E&xit' 1 1 nil nil nil 8 '&Registry' nil 1 nil nil 14573 nil nil 1714 nil true 34 11 1714 nil true 34 7 1762 1 1794 #newKey 8 '&Key' 1 1 nil nil nil 1842 4097 1762 1 1794 #newStringValue 8 '&String Value' 1 1 nil nil nil 1762 1 1794 #newBinaryValue 8 '&Binary Value' 1 1 nil nil nil 1762 1 1794 #newDWORDValue 8 '&DWORD Value' 1 1 nil nil nil 1762 1 1794 #newMultiStringValue 8 '&Multi-String Value' 1 1 nil nil nil 1762 1 1794 #newExpandableStringValue 8 '&Expandable String Value' 1 1 nil nil nil 8 '&New' nil 1 nil nil 14587 nil nil 1842 4097 1762 1 1794 #permissions 8 '&Permissions...' 1 1 nil nil nil 1842 4097 1762 1 1794 #delete 8 '&Delete' 605 1 nil nil nil 1762 1 1794 #rename 8 '&Rename' 1 1 nil nil nil 1842 4097 1762 1 1794 #copyKeyName 8 '&Copy Key Name' 1 1 nil nil nil 1842 4097 1762 1 1794 #find 8 '&Find...' 8333 1 nil nil nil 1762 1 1794 #findNext 8 'Find Ne&xt' 229 1 nil nil nil 8 '&Edit' nil 1 nil nil 14601 nil nil 1714 nil true 34 8 1762 1 1794 #toggleStatusBar 8 '&Status Bar' 1 1 nil nil nil 1842 4097 1762 1 1794 #viewSplit 8 'Sp&lit' 1 1 nil nil nil 1842 4097 1762 1 1794 #viewDisplayBinary 8 '&Display Binary Data' 1 1 nil nil nil 1842 4097 1762 1 1794 #refresh 8 '&Refresh' 233 1 nil nil nil 1762 1 1794 #chooseFont 8 '&Font' 1 1 nil nil nil 8 '&View' nil 1 nil nil 14613 nil nil 1714 nil true 34 1 1762 1 1794 #aboutRegistryEditor 8 '&About Registry Editor' 1 1 nil nil nil 8 '&Help' nil 1 nil nil 14617 nil nil 8 '' nil 1 nil nil nil nil nil nil nil nil 1 nil nil nil nil 1 nil 193 866 138 144 34 1 930 #createWindow: 34 1 978 590342 ##( Smalltalk.Rectangle ) 1090 1 1 1090 1381 791 193 448 8 'Dolphin Registry Editor' 416 1 34 2 1120 608 1090 193 193 nil 27 )!
+
+shutdownOnExit
+	"Answer whether a runtime session should be shutdown when an instance of the receiver is closed."
+
+	^true!
+
+stringIcon
+	"Answers an Icon that can be used to string values."
+
+	^RegKeyValues icon! !
+
+!RegEdit class categoriesForMethods!
+about!enquiries!private! !
+binaryIcon!constants!public! !
+displayOn:!displaying!public! !
+displayStringForValue:!displaying!private! !
+icon!constants!public! !
+iconFor:!constants!displaying!private! !
+initialize!development!initializing!private! !
+keyIcon!constants!public! !
+onPreStripImage!class hierarchy-removing!private! !
+resource_Default_view!public!resources-views! !
+shutdownOnExit!public!testing! !
+stringIcon!constants!public! !
+!
+

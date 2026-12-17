@@ -1,0 +1,100 @@
+﻿"Filed out from Dolphin Smalltalk"!
+
+NMGETINFOTIP subclass: #NMLVGETINFOTIPW
+	instanceVariableNames: ''
+	classVariableNames: '_OffsetOf_cchTextMax _OffsetOf_dwFlags _OffsetOf_iItem _OffsetOf_iSubItem _OffsetOf_lParam _OffsetOf_pszText'
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+NMLVGETINFOTIPW guid: ( GUID fromString: '{cfd19e11-86a3-4b65-ae78-55b3c8c34b0c}' )!
+
+NMLVGETINFOTIPW addClassConstant: '_OffsetOf_cchTextMax' value: 16r28!
+NMLVGETINFOTIPW addClassConstant: '_OffsetOf_dwFlags' value: 16r18!
+NMLVGETINFOTIPW addClassConstant: '_OffsetOf_iItem' value: 16r2C!
+NMLVGETINFOTIPW addClassConstant: '_OffsetOf_iSubItem' value: 16r30!
+NMLVGETINFOTIPW addClassConstant: '_OffsetOf_lParam' value: 16r38!
+NMLVGETINFOTIPW addClassConstant: '_OffsetOf_pszText' value: 16r20!
+
+NMLVGETINFOTIPW comment: ''!
+
+!NMLVGETINFOTIPW categoriesForClass!External-Data-Structured-Win32! !
+
+!NMLVGETINFOTIPW methodsFor!
+
+cchTextMax
+	"Answer the <Integer> value of the receiver's 'cchTextMax' field."
+
+	^bytes sdwordAtOffset: _OffsetOf_cchTextMax!
+
+dwFlags
+	"Answer the <Integer> value of the receiver's 'dwFlags' field."
+
+	^bytes dwordAtOffset: _OffsetOf_dwFlags!
+
+iItem
+	"Answer the <Integer> value of the receiver's 'iItem' field."
+
+	^bytes sdwordAtOffset: _OffsetOf_iItem!
+
+iSubItem
+	"Answer the <Integer> value of the receiver's 'iSubItem' field."
+
+	^bytes sdwordAtOffset: _OffsetOf_iSubItem!
+
+itemHandle
+	"Answer the 'handle' of the receiver's item."
+
+	^self iItem + 1!
+
+pszText
+	"Answer the <ExternalAddress> value of the receiver's 'pszText' field."
+
+	^( bytes uintPtrAtOffset: _OffsetOf_pszText ) asExternalAddress! !
+
+!NMLVGETINFOTIPW categoriesForMethods!
+cchTextMax!**compiled accessors**!public! !
+dwFlags!**compiled accessors**!public! !
+iItem!**compiled accessors**!public! !
+iSubItem!**compiled accessors**!public! !
+itemHandle!accessing!public! !
+pszText!**compiled accessors**!public! !
+!
+
+!NMLVGETINFOTIPW class methodsFor!
+
+defineFields
+	"Define the structure template for Win32 NMLVGETINFOTIPW structure.
+	Implementation Note: We define the text field as an address because we
+	need to write back to the buffer pointed at by that field rather than overwrite
+	it.
+
+		self compileDefinition
+
+		typedef struct tagNMLVGETINFOTIPW
+		{
+			NMHDR hdr;
+			DWORD dwFlags;
+			LPWSTR pszText;
+			int cchTextMax;
+			int iItem;
+			int iSubItem;
+			LPARAM lParam;
+		} NMLVGETINFOTIPW, *LPNMLVGETINFOTIPW;"
+
+	super defineFields.
+	self
+		defineField: #dwFlags type: DWORDField readOnly;
+		defineField: #pszText type: LPVOIDField readOnly;
+		defineField: #cchTextMax type: SDWORDField readOnly;
+		defineField: #iItem type: SDWORDField readOnly;
+		defineField: #iSubItem type: SDWORDField readOnly;
+		defineField: #lParam type: INT_PTRField filler!
+
+getFieldNames
+	^#( #hwndFrom #idFrom #code #dwFlags #pszText #cchTextMax #iItem #iSubItem )! !
+
+!NMLVGETINFOTIPW class categoriesForMethods!
+defineFields!public!template definition! !
+getFieldNames!**compiled accessors**!constants!private! !
+!
+

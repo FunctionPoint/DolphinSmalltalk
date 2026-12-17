@@ -1,0 +1,48 @@
+﻿"Filed out from Dolphin Smalltalk"!
+
+GdiplusInitializer subclass: #GdiplusBitmapFromIconInitializer
+	instanceVariableNames: 'icon'
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+GdiplusBitmapFromIconInitializer guid: ( GUID fromString: '{c320278a-5152-4eda-8a58-6911de50cc40}' )!
+
+GdiplusBitmapFromIconInitializer comment: ''!
+
+!GdiplusBitmapFromIconInitializer categoriesForClass!Unclassified! !
+
+!GdiplusBitmapFromIconInitializer methodsFor!
+
+createHandle
+	"Private -  Bitmap::FromHICON(
+	    IN HICON hicon
+	    )
+	{
+	    return new Bitmap(hicon);
+	}"
+
+	| gpHandle |
+	gpHandle := ExternalHandle new.
+	self library gdipCreateBitmapFromHICON: icon asParameter bitmap: gpHandle.
+	^gpHandle!
+
+icon: anIcon
+	icon := anIcon! !
+
+!GdiplusBitmapFromIconInitializer categoriesForMethods!
+createHandle!private!realizing/unrealizing! !
+icon:!initializing!private! !
+!
+
+!GdiplusBitmapFromIconInitializer class methodsFor!
+
+icon: anIcon
+	"Creates a Bitmap object based on an icon."
+
+	^self new icon: anIcon! !
+
+!GdiplusBitmapFromIconInitializer class categoriesForMethods!
+icon:!instance creation!public! !
+!
+

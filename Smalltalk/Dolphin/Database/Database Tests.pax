@@ -1,0 +1,161 @@
+﻿| package |
+package := Package name: 'Database Tests'.
+package paxVersion: 1;
+	preDeclareClassesOnLoad: false;
+	basicComment: ''.
+
+package classNames
+	add: #AccessDBTest;
+	add: #AccessNorthwindDB;
+	add: #DBConnectionTest;
+	add: #DBConnectionTestResource;
+	add: #DBFieldTest;
+	add: #DBTest;
+	add: #GenericDBTest;
+	add: #MimerSqlDBTest;
+	add: #MimerSqlNorthwindDB;
+	add: #MySqlDBTest;
+	add: #MySqlNorthwindDB;
+	add: #OracleDBTest;
+	add: #OracleNorthwindDB;
+	add: #PostgresDBTest;
+	add: #PostgresNorthwindDB;
+	add: #SQL_INTERVAL_STRUCTTest;
+	add: #SQLServerDBTest;
+	add: #SQLServerNorthwindDB;
+	yourself.
+
+package binaryGlobalNames: (Set new
+	yourself).
+
+package globalAliases: (Set new
+	yourself).
+
+package setPrerequisites: #(
+	'Database Connection Base'
+	'..\Base\Dolphin'
+	'..\Base\Tests\Dolphin Base Tests'
+	'..\Base\Dolphin Legacy Date & Time'
+	'..\MVP\Base\Dolphin MVP Base'
+	'..\Registry\Dolphin Registry Access'
+	'..\..\Contributions\Burning River\ExternalProcess\ExternalProcess'
+	'..\..\Contributions\Camp Smalltalk\SUnit\SUnit'
+	'..\System\Win32\Windows Service Manager').
+
+package setManualPrerequisites: #(
+	'Windows Service Manager').
+
+package!
+
+"Class Definitions"!
+
+DolphinTest subclass: #DBFieldTest
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: 'ODBCCTypes ODBCTypes'
+	classInstanceVariableNames: ''!
+
+DolphinTest subclass: #DBTest
+	instanceVariableNames: 'connection dbResources'
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+DolphinTest subclass: #GenericDBTest
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+DolphinTest subclass: #SQL_INTERVAL_STRUCTTest
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: 'ODBCCTypes'
+	classInstanceVariableNames: ''!
+
+DBTest subclass: #DBConnectionTest
+	instanceVariableNames: 'savedBlockSize savedMaxBoundSize createdTestTable savedDBWarningTraceStream'
+	classVariableNames: ''
+	poolDictionaries: 'ODBCConstants ODBCTypes'
+	classInstanceVariableNames: ''!
+
+DBConnectionTest subclass: #AccessDBTest
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+DBConnectionTest subclass: #MimerSqlDBTest
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+DBConnectionTest subclass: #MySqlDBTest
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+DBConnectionTest subclass: #OracleDBTest
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+DBConnectionTest subclass: #PostgresDBTest
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+DBConnectionTest subclass: #SQLServerDBTest
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+TestResource subclass: #DBConnectionTestResource
+	instanceVariableNames: 'connection isAvailable odbcDriver'
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+DBConnectionTestResource subclass: #AccessNorthwindDB
+	instanceVariableNames: 'filename'
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+DBConnectionTestResource subclass: #MimerSqlNorthwindDB
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+DBConnectionTestResource subclass: #MySqlNorthwindDB
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+DBConnectionTestResource subclass: #OracleNorthwindDB
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+DBConnectionTestResource subclass: #PostgresNorthwindDB
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+DBConnectionTestResource subclass: #SQLServerNorthwindDB
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+"End of package definition"!
+

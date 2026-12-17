@@ -1,0 +1,41 @@
+﻿| package |
+package := Package name: 'Dolphin Integer Prompter'.
+package paxVersion: 1;
+	preDeclareClassesOnLoad: false;
+	basicComment: 'Dolphin Smalltalk Generic Integer Prompter.
+Copyright (c) Object Arts Ltd. 2003.'.
+
+package basicPackageVersion: '6.0'.
+
+package classNames
+	add: #IntegerPrompter;
+	yourself.
+
+package binaryGlobalNames: (Set new
+	yourself).
+
+package globalAliases: (Set new
+	yourself).
+
+package setPrerequisites: #(
+	'..\..\..\Base\Dolphin'
+	'..\..\Base\Dolphin Basic Geometry'
+	'..\..\Base\Dolphin MVP Base'
+	'..\Number\Dolphin Number Presenter'
+	'Dolphin Prompter'
+	'..\Text\Dolphin Text Presenter'
+	'..\..\Type Converters\Dolphin Type Converters'
+	'..\..\Models\Value\Dolphin Value Models').
+
+package!
+
+"Class Definitions"!
+
+Prompter subclass: #IntegerPrompter
+	instanceVariableNames: 'intervalPresenter interval'
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+"End of package definition"!
+

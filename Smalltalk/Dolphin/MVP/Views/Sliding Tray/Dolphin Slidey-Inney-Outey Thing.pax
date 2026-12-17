@@ -1,0 +1,53 @@
+﻿| package |
+package := Package name: 'Dolphin Slidey-Inney-Outey Thing'.
+package paxVersion: 1;
+	preDeclareClassesOnLoad: false;
+	basicComment: ''.
+
+package basicPackageVersion: '6.1'.
+
+package classNames
+	add: #ButtonInteractor;
+	add: #SlideyInneyOuteyThing;
+	add: #SlidingCardTray;
+	yourself.
+
+package binaryGlobalNames: (Set new
+	yourself).
+
+package globalAliases: (Set new
+	yourself).
+
+package setPrerequisites: #(
+	'..\..\..\Base\Dolphin'
+	'..\..\Base\Dolphin Basic Geometry'
+	'..\Cards\Dolphin Card Containers'
+	'..\Common Controls\Dolphin Common Controls'
+	'..\..\Models\List\Dolphin List Models'
+	'..\..\Presenters\List\Dolphin List Presenter'
+	'..\..\Base\Dolphin MVP Base').
+
+package!
+
+"Class Definitions"!
+
+CapturingInteractor subclass: #ButtonInteractor
+	instanceVariableNames: 'buttonRect _unused5 commandDescription'
+	classVariableNames: 'ButtonStateMask PressedMask'
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ContainerView subclass: #SlideyInneyOuteyThing
+	instanceVariableNames: 'tabs tray trayExtent animationDuration tickCounter siotFlags _siotReserved1 _siotReserved2'
+	classVariableNames: 'AnimatedCardChangeMask AnimatedUnpinMask AnimationDuration AnimationMask Animations HideOnUnpinMask ResizableMask SlideInDelay'
+	poolDictionaries: 'ThemeConstants'
+	classInstanceVariableNames: ''!
+
+CardContainer subclass: #SlidingCardTray
+	instanceVariableNames: '_sctReserved0 slider pinSize pinInteractor _sctReserved1 _sctReserved2'
+	classVariableNames: 'PinImageList'
+	poolDictionaries: 'TabViewConstants ThemeConstants'
+	classInstanceVariableNames: ''!
+
+"End of package definition"!
+

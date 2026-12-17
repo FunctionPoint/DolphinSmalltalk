@@ -1,0 +1,89 @@
+﻿"Filed out from Dolphin Smalltalk"!
+
+Object subclass: #ScintillaDef
+	instanceVariableNames: 'id name isDeprecated comment selector constName'
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ScintillaDef guid: ( GUID fromString: '{5d1763e5-2a8b-42e5-9a1c-c1973b7e2d8b}' )!
+
+ScintillaDef isAbstract: true!
+
+ScintillaDef comment: ''!
+
+!ScintillaDef categoriesForClass!Development! !
+
+!ScintillaDef methodsFor!
+
+comment
+	^comment!
+
+comment: aString 
+	comment := aString!
+
+constName
+	^constName!
+
+constPrefix
+	^self subclassResponsibility!
+
+id
+	^id!
+
+id: idString name: nameString retType: retString 
+	id := idString.
+	name := nameString.
+	isDeprecated := false.
+	constName := self constPrefix , name asUppercase.
+	self retType: retString.
+!
+
+isDeprecated
+	^isDeprecated!
+
+isDeprecated: aBoolean 
+	isDeprecated := aBoolean!
+
+retType: aString 
+	^self subclassResponsibility!
+
+selector
+	^selector! !
+
+!ScintillaDef categoriesForMethods!
+comment!accessing!public! !
+comment:!accessing!private! !
+constName!helpers!public! !
+constPrefix!constants!private! !
+id!accessing!public! !
+id:name:retType:!initializing!private! !
+isDeprecated!accessing!public!testing! !
+isDeprecated:!accessing!private! !
+retType:!accessing!private! !
+selector!accessing!private! !
+!
+
+!ScintillaDef class methodsFor!
+
+icon
+	^ScintillaView icon!
+
+id: anInteger name: nameString retType: retString 
+	^self new 
+		id: anInteger
+		name: nameString
+		retType: retString!
+
+tokens: anArray 
+	^self 
+		id: ( anArray at: 3 )
+		name: ( anArray at: 2 )
+		retType: ( anArray at: 1 )! !
+
+!ScintillaDef class categoriesForMethods!
+icon!constants!development!public! !
+id:name:retType:!initializing!public! !
+tokens:!instance creation!public! !
+!
+

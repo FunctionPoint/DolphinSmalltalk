@@ -1,0 +1,32 @@
+﻿| package |
+package := Package name: 'WinInet'.
+package paxVersion: 1;
+	preDeclareClassesOnLoad: false;
+	basicComment: 'Dolphin Smalltalk WinInet Library Wrapper
+Copyright (c) Object Arts Ltd, 1997-2006.'.
+
+package classNames
+	add: #WinInetLibrary;
+	yourself.
+
+package binaryGlobalNames: (Set new
+	yourself).
+
+package globalAliases: (Set new
+	yourself).
+
+package setPrerequisites: #(
+	'..\Base\Dolphin').
+
+package!
+
+"Class Definitions"!
+
+ExternalLibrary subclass: #WinInetLibrary
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+"End of package definition"!
+

@@ -1,0 +1,95 @@
+﻿| package |
+package := Package name: 'RegEdit'.
+package paxVersion: 1;
+	preDeclareClassesOnLoad: false;
+	basicComment: 'Dolphin Smalltalk RegEdit Sample.
+Copyright (c) Object Arts Ltd, 1998-2002.
+
+RegEdit is a reduced functionality clone of the well known Windows applet, Regedit.exe. It demonstrates a number of aspects of MVP such as the use of a TreeView in conjunction with a TreePresenter, how to write a custom VirtualTreeModel (RegTreeModel), the use of an enhanced ListView in conjunction with a ListPresenter, and in-place label editing in a ListView. It also shows how to use Dolphin''s powerful registry access classes which model the Windows registry as a set of nested dictionaries.
+
+RegEdit is supplied with a session manager, which can be used to deploy RegEdit as a stripped image. 
+
+Try me out with:
+```
+	RegEdit show
+```
+
+Be warned: It is possible to corrupt your registry with this tool (if you run it elevated), so please use with care!!
+
+## Deployment:
+
+All code removal options can be enabled.
+The sample does not have a RuntimeSessionManager, so we need to open an instance. This method of deployment is not recommended for real applications. You should always implement a RuntimeSessionManager that opens your main application window. This ensures that everything is initialized properly through normal code paths, rather than relying on restoring correctly from an instance saved int the application.
+
+```
+Smalltalk developmentSystem saveImage.	"Save the image if you don''t want to lose changes"
+RegEdit show.
+(ImageStripper new)
+	rootPackage: RegEdit owningPackage;
+	imageFileName: ''DRegEdit.img'';
+	preserveAspectSetters: false;
+	stripDeprecatedMethods: true;
+	deploy
+```
+
+This saves a stripped image in the folder of the development image, and then exits. Run it from a command prompt with:
+
+```
+bin\Dolphin.exe Image\DRegEdit.img
+```
+
+And to examine the content: 
+
+```
+Smalltalk developmentSystem browseDeploymentLog: ''DRegEdit.xml''.
+"Or view the log"
+XmlPad openOn: ''DRegEdit.xml''
+```'.
+
+package basicPackageVersion: '2011.6.5.16'.
+
+package classNames
+	add: #RegEdit;
+	add: #RegTreeModel;
+	yourself.
+
+package binaryGlobalNames: (Set new
+	yourself).
+
+package globalAliases: (Set new
+	yourself).
+
+package setPrerequisites: #(
+	'..\..\..\Dolphin\Base\Dolphin'
+	'..\..\..\Dolphin\MVP\Base\Dolphin Basic Geometry'
+	'..\..\..\Dolphin\MVP\Views\Common Controls\Dolphin Common Controls'
+	'..\..\..\Dolphin\MVP\Dialogs\Common\Dolphin Common Dialogs'
+	'..\..\..\Dolphin\MVP\Views\Control Bars\Dolphin Control Bars'
+	'..\..\..\Dolphin\MVP\Models\List\Dolphin List Models'
+	'..\..\..\Dolphin\MVP\Presenters\List\Dolphin List Presenter'
+	'..\..\..\Dolphin\Base\Dolphin Message Box'
+	'..\..\..\Dolphin\MVP\Base\Dolphin MVP Base'
+	'..\..\..\Dolphin\Registry\Dolphin Registry Access'
+	'..\..\..\Dolphin\MVP\Models\Tree\Dolphin Tree Models'
+	'..\..\..\Dolphin\MVP\Presenters\Tree\Dolphin Tree Presenter'
+	'..\..\..\Dolphin\MVP\Models\Value\Dolphin Value Models'
+	'..\..\..\Dolphin\ActiveX\Shell\Windows Shell').
+
+package!
+
+"Class Definitions"!
+
+VirtualTreeModel subclass: #RegTreeModel
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+Shell subclass: #RegEdit
+	instanceVariableNames: 'keyPresenter valuesPresenter statusModel'
+	classVariableNames: 'ResourceLib'
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+"End of package definition"!
+

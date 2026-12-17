@@ -1,0 +1,28 @@
+# Store every file exactly as it is: no line ending conversion, whatever a
+# clone's core.autocrlf says. The Smalltalk sources (.cls, .pax, .st) and the
+# .sml/.chg source files must keep their CRLF line endings, as the image
+# finds method source by byte position, while the test data files
+# Smalltalk/Dolphin/Tests/*.txt are deliberately LF.
+* -text
+
+# Binary files: no diffs or merges
+*.img binary
+*.img7 binary
+*.stb binary
+*.vu binary
+*.dll binary
+*.exe binary
+*.lib binary
+*.tlb binary
+*.olb binary
+*.mdb binary
+*.frx binary
+*.ico binary
+*.cur binary
+*.icns binary
+*.bmp binary
+*.png binary
+*.jpg binary
+*.gif binary
+*.emf binary
+*.wav binary

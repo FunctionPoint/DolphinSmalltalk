@@ -1,0 +1,108 @@
+﻿| package |
+package := Package name: 'Midi'.
+package paxVersion: 1;
+	preDeclareClassesOnLoad: false;
+	basicComment: ''.
+
+package classNames
+	add: #MIDIOut;
+	add: #MidiOutChannel;
+	yourself.
+
+package methodNames
+	add: #WinMMLibrary -> #midiOutCloseHmo:;
+	add: #WinMMLibrary -> #midiOutGetNumDevs;
+	add: #WinMMLibrary -> #midiOutOpenLphmo:uDeviceID:dwCallback:dwCallbackInstance:dwFlags:;
+	add: #WinMMLibrary -> #midiOutShortMsgHmo:dwMsg:;
+	yourself.
+
+package globalNames
+	add: #MidiConstants;
+	yourself.
+
+package binaryGlobalNames: (Set new
+	yourself).
+
+package globalAliases: (Set new
+	yourself).
+
+package setPrerequisites: #(
+	'..\..\..\Dolphin\Base\Dolphin').
+
+package!
+
+"Class Definitions"!
+
+Object subclass: #MIDIOut
+	instanceVariableNames: 'handle'
+	classVariableNames: ''
+	poolDictionaries: 'MidiConstants'
+	classInstanceVariableNames: ''!
+
+Object subclass: #MidiOutChannel
+	instanceVariableNames: 'midiout noteProcess octaveShift'
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+"Loose Methods"!
+
+!WinMMLibrary methodsFor!
+
+midiOutCloseHmo: hmo
+	"cdemers - 9/3/2004"
+
+	"Private Declare Function midiOutClose Lib 'winmm.dll' (ByVal hMidiOut As Long) As Long"
+
+	"MMRESULT midiOutClose(
+  HMIDIOUT hmo  
+);"
+
+	<stdcall: dword midiOutClose handle>
+	^self invalidCall: _failureCode!
+
+midiOutGetNumDevs
+	"cdemers - 9/3/2004"
+
+	"UINT midiOutGetNumDevs(VOID); "
+
+	<stdcall: dword midiOutGetNumDevs>
+	^self invalidCall: _failureCode!
+
+midiOutOpenLphmo: midiOutHandle uDeviceID: uDeviceID dwCallback: dwCallback dwCallbackInstance: dwCallbackInstance dwFlags: dwFlags
+	"cdemers - 9/3/2004"
+
+	"Private Declare Function midiOutOpen Lib 'winmm.dll' (lphMidiOut As Long, ByVal uDeviceID As Long, ByVal dwCallback As Long, ByVal dwInstance As Long, ByVal dwFlags As Long) As Long"
+
+	"MMRESULT midiOutOpen(
+  LPHMIDIOUT lphmo,              
+  UINT_PTR   uDeviceID,          
+  DWORD_PTR  dwCallback,         
+  DWORD_PTR  dwCallbackInstance, 
+  DWORD      dwFlags             
+);"
+
+	<stdcall: dword midiOutOpen handle* dword uintptr uintptr dword>
+	^self invalidCall: _failureCode!
+
+midiOutShortMsgHmo: hmo dwMsg: dwMsg
+	"cdemers - 9/3/2004"
+
+	"Private Declare Function midiOutShortMsg Lib 'winmm.dll' (ByVal hMidiOut As Long, ByVal dwMsg As Long) As Long"
+
+	"MMRESULT midiOutShortMsg(
+		  HMIDIOUT hmo,  
+		  DWORD dwMsg);"
+
+	<stdcall: dword midiOutShortMsg handle dword>
+	^self invalidCall: _failureCode! !
+
+!WinMMLibrary categoriesForMethods!
+midiOutCloseHmo:!public! !
+midiOutGetNumDevs!public! !
+midiOutOpenLphmo:uDeviceID:dwCallback:dwCallbackInstance:dwFlags:!public! !
+midiOutShortMsgHmo:dwMsg:!public! !
+!
+
+"End of package definition"!
+

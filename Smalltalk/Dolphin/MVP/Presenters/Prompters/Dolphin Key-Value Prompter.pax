@@ -1,0 +1,39 @@
+﻿| package |
+package := Package name: 'Dolphin Key-Value Prompter'.
+package paxVersion: 1;
+	preDeclareClassesOnLoad: false;
+	basicComment: 'Dolphin Smalltalk Generic Key-Value Pair Prompter.
+Copyright (c) Object Arts Ltd. 2005.'.
+
+package basicPackageVersion: '6.0'.
+
+package classNames
+	add: #KeyValuePrompter;
+	yourself.
+
+package binaryGlobalNames: (Set new
+	yourself).
+
+package globalAliases: (Set new
+	yourself).
+
+package setPrerequisites: #(
+	'..\..\..\Base\Dolphin'
+	'..\..\Base\Dolphin Basic Geometry'
+	'..\..\Base\Dolphin MVP Base'
+	'..\Text\Dolphin Text Presenter'
+	'..\..\Type Converters\Dolphin Type Converters'
+	'..\..\Models\Value\Dolphin Value Models').
+
+package!
+
+"Class Definitions"!
+
+Dialog subclass: #KeyValuePrompter
+	instanceVariableNames: 'promptPresenter keyPresenter valuePresenter validationBlock'
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+"End of package definition"!
+

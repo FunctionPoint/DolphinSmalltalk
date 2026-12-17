@@ -1,0 +1,177 @@
+﻿"Filed out from Dolphin Smalltalk"!
+
+Object subclass: #VideoRecording
+	instanceVariableNames: 'title date time length'
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+VideoRecording guid: ( GUID fromString: '{62802c23-5ba3-4772-bfbe-a848ea29c27c}' )!
+
+VideoRecording comment: 'VideoRecording is represents a programme recorded on a VideoTape. This class is part of the Video Library sample package. Please see the package comment for more details.'!
+
+!VideoRecording categoriesForClass!Samples! !
+
+!VideoRecording methodsFor!
+
+date
+	"Answer the <Date> date when the receiver was aired.
+
+	Illustrated Patterns:
+	Accessor Method"
+
+	^date!
+
+date: recordingDate
+	"Set the date of airing of the receiver to <Date> recordingDate.
+
+	Illustrated Patterns:
+	Accessor Method"
+
+	date := recordingDate!
+
+defaultLength
+	"Private - Answer the default length the receiver in minutes.
+
+	Illustrated Patterns:
+	Constant Access Method
+	Private Method
+	"
+
+	^30!
+
+defaultTitle
+	"Private - Answer a default title to use for the receiver when none other is provided.
+
+	Illustrated Patterns:
+	Constant Access Method
+	Private Method
+	"
+
+	^'<Untitled Recording>'!
+
+displayOn: aStream
+	"Append, to aStream, a String whose characters are a description of the receiver as a user
+	would want to see it."
+
+	aStream
+		display: self title;
+		nextPutAll: ' on ';
+		display: self date;
+		nextPutAll: ' at ';
+		display: self time;
+		nextPutAll: ' duration ';
+		display: self length;
+		nextPutAll: 'min'
+
+!
+
+initialize
+	"Private - Initialize the receiver to contain default values.
+
+	Illustrated Patterns
+	Instance Initialization
+	"
+
+	self 
+		title: self defaultTitle;
+		date: Date today;
+		time: Time now;
+		length: self defaultLength!
+
+length
+	"Answer the <Integer> length of the receiver in minutes.
+
+	Illustrated Patterns:
+	Accessor Method"
+
+	^length!
+
+length: lengthInMinutes
+	"Set the duration of the receiver to <Integer> lengthInMinutes.
+
+	Illustrated Patterns:
+	Accessor Method"
+
+	length := lengthInMinutes!
+
+printOn: aStream
+	"Append, to aStream, a String whose characters are a description of the receiver as a developer
+	would want to see it."
+
+	self basicPrintOn: aStream.
+	aStream
+		nextPut: $(;
+		display: self;
+		nextPut: $)
+!
+
+time
+	"Answer the <Time> time when the receiver was aired.
+
+	Illustrated Patterns:
+	Accessor Method"
+
+	^time!
+
+time: recordingTime
+	"Set the time of airing of the receiver to <Time> recordingTime.
+
+	Illustrated Patterns:
+	Accessor Method"
+
+	time := recordingTime!
+
+title
+	"Answer the <readableString> title of the receiver.
+
+	Illustrated Patterns:
+	Accessor Method"
+
+	^title!
+
+title: titleString
+	"Set the title of the receiver to <readableString> titleString.
+
+	Illustrated Patterns:
+	Accessor Method"
+
+	title := titleString! !
+
+!VideoRecording categoriesForMethods!
+date!accessing!public! !
+date:!accessing!public! !
+defaultLength!constants!private! !
+defaultTitle!constants!private! !
+displayOn:!printing!public! !
+initialize!initializing!private! !
+length!accessing!public! !
+length:!accessing!public! !
+printOn:!printing!public! !
+time!accessing!public! !
+time:!accessing!public! !
+title!accessing!public! !
+title:!accessing!public! !
+!
+
+!VideoRecording class methodsFor!
+
+icon
+	"Answers an Icon that can be used to represent this class"
+
+	^##( TextTileIcon text: $\xE714 fontName: 'Segoe Fluent Icons' )!
+
+new
+	"Answer a new, initialised, instance of the receiver.
+
+	Illustrated Patterns:
+	Instance Initialization
+	"
+
+	^super new initialize! !
+
+!VideoRecording class categoriesForMethods!
+icon!constants!public! !
+new!instance creation!public! !
+!
+

@@ -1,0 +1,1438 @@
+﻿| package |
+package := Package name: 'RBParser'.
+package paxVersion: 1;
+	preDeclareClassesOnLoad: false;
+	basicComment: 'Dolphin RBParser Package
+Copyright John Brant and Don Roberts.
+
+This package aliases most of the RBParser classes to the Dolphin equivalents which are then used instead. RB specific classes, such as the search/replace rules are hosted directly in this package.
+
+Should be used in place of the full RBParser package, which contains the ''...parser for the Refactoring Browser. It contains both the ability to parse Smalltalk and also to rewrite Smalltalk code. The refactorings use this rewriting behavior to perform the source code transformations.'''.
+
+package classNames
+	add: #ParseTreeRewriter;
+	add: #ParseTreeSearcher;
+	add: #RBBlockReplaceRule;
+	add: #RBParseTreeRule;
+	add: #RBPatternBlockNode;
+	add: #RBPatternMessageNode;
+	add: #RBPatternMethodNode;
+	add: #RBPatternParser;
+	add: #RBPatternScanner;
+	add: #RBPatternVariableNode;
+	add: #RBPatternWrapperBlockNode;
+	add: #RBReplaceRule;
+	add: #RBSearchRule;
+	add: #RBSmallDictionary;
+	add: #RBStringReplacement;
+	add: #RBStringReplaceRule;
+	yourself.
+
+package methodNames
+	add: #CompileFailedMethod -> #refersToVariable:;
+	add: #RBConfigurableFormatter -> #visitPatternWrapperBlockNode:;
+	add: #RBFormatter -> #visitPatternWrapperBlockNode:;
+	add: #StAbstractVariableNode -> #copyInContext:;
+	add: #StAbstractVariableNode -> #equalTo:withMapping:;
+	add: #StAbstractVariableNode -> #references:;
+	add: #StAbstractVariableNode -> #replaceSourceFrom:;
+	add: #StAbstractVariableNode -> #replaceSourceWith:;
+	add: #StAssignmentNode -> #copyInContext:;
+	add: #StAssignmentNode -> #equalTo:withMapping:;
+	add: #StAssignmentNode -> #match:inContext:;
+	add: #StAssignmentNode -> #replaceNode:withNode:;
+	add: #StAssignmentNode -> #replaceSourceWith:;
+	add: #StBlockNode -> #copyInContext:;
+	add: #StBlockNode -> #equalTo:withMapping:;
+	add: #StBlockNode -> #match:inContext:;
+	add: #StBlockNode -> #references:;
+	add: #StBlockNode -> #replaceNode:withNode:;
+	add: #StBraceArrayNode -> #addNode:;
+	add: #StBraceArrayNode -> #addNode:before:;
+	add: #StBraceArrayNode -> #addNodeFirst:;
+	add: #StBraceArrayNode -> #addNodes:;
+	add: #StBraceArrayNode -> #addNodes:before:;
+	add: #StBraceArrayNode -> #addNodesFirst:;
+	add: #StBraceArrayNode -> #copyInContext:;
+	add: #StBraceArrayNode -> #equalTo:withMapping:;
+	add: #StBraceArrayNode -> #indexOfNode:;
+	add: #StBraceArrayNode -> #match:inContext:;
+	add: #StBraceArrayNode -> #references:;
+	add: #StBraceArrayNode -> #replaceNode:withNode:;
+	add: #StCascadeNode -> #copyInContext:;
+	add: #StCascadeNode -> #equalTo:withMapping:;
+	add: #StCascadeNode -> #match:inContext:;
+	add: #StCascadeNode -> #replaceNode:withNode:;
+	add: #StLiteralArrayNode -> #copyInContext:;
+	add: #StLiteralArrayNode -> #equalTo:withMapping:;
+	add: #StLiteralArrayNode -> #match:inContext:;
+	add: #StLiteralArrayNode -> #replaceNode:withNode:;
+	add: #StLiteralNode -> #replaceSourceFrom:;
+	add: #StLiteralNode -> #replaceSourceWith:;
+	add: #StLiteralValueNode -> #copyInContext:;
+	add: #StMessageNode -> #copyInContext:;
+	add: #StMessageNode -> #equalTo:withMapping:;
+	add: #StMessageNode -> #isContainmentReplacement:;
+	add: #StMessageNode -> #match:inContext:;
+	add: #StMessageNode -> #replaceContainmentSourceWith:;
+	add: #StMessageNode -> #replaceNode:withNode:;
+	add: #StMessageNode -> #replaceSourceWith:;
+	add: #StMessageNode -> #replaceSourceWithMessageNode:;
+	add: #StMethodNode -> #addNode:;
+	add: #StMethodNode -> #addReplacement:;
+	add: #StMethodNode -> #addReturn;
+	add: #StMethodNode -> #addSelfReturn;
+	add: #StMethodNode -> #changeSourceSelectors:arguments:;
+	add: #StMethodNode -> #clearReplacements;
+	add: #StMethodNode -> #copyInContext:;
+	add: #StMethodNode -> #equalTo:withMapping:;
+	add: #StMethodNode -> #initialize;
+	add: #StMethodNode -> #map:to:;
+	add: #StMethodNode -> #mappingFor:;
+	add: #StMethodNode -> #match:inContext:;
+	add: #StMethodNode -> #newSource;
+	add: #StMethodNode -> #references:;
+	add: #StMethodNode -> #reformatSource;
+	add: #StMethodNode -> #renameSelector:andArguments:;
+	add: #StMethodNode -> #replaceNode:withNode:;
+	add: #StOptimizedNode -> #copyInContext:;
+	add: #StOptimizedNode -> #equalTo:withMapping:;
+	add: #StOptimizedNode -> #match:inContext:;
+	add: #StOptimizedNode -> #replaceNode:withNode:;
+	add: #StParseNodeVisitor -> #visitPatternBlockNode:;
+	add: #StParseNodeVisitor -> #visitPatternWrapperBlockNode:;
+	add: #StProgramNode -> #addReplacement:;
+	add: #StProgramNode -> #asReturn;
+	add: #StProgramNode -> #clearReplacements;
+	add: #StProgramNode -> #copyInContext:;
+	add: #StProgramNode -> #copyList:inContext:;
+	add: #StProgramNode -> #equalTo:withMapping:;
+	add: #StProgramNode -> #mappingFor:;
+	add: #StProgramNode -> #match:inContext:;
+	add: #StProgramNode -> #matchList:against:inContext:;
+	add: #StProgramNode -> #matchList:index:against:index:inContext:;
+	add: #StProgramNode -> #references:;
+	add: #StProgramNode -> #removeDeadCode;
+	add: #StProgramNode -> #replaceMethodSource:;
+	add: #StProgramNode -> #replaceNode:withNode:;
+	add: #StProgramNode -> #replaceSourceFrom:;
+	add: #StProgramNode -> #replaceSourceWith:;
+	add: #StProgramNode -> #replaceWith:;
+	add: #StProgramNode -> #selfMessages;
+	add: #StProgramNode -> #superMessages;
+	add: #StReturnNode -> #copyInContext:;
+	add: #StReturnNode -> #equalTo:withMapping:;
+	add: #StReturnNode -> #match:inContext:;
+	add: #StReturnNode -> #replaceNode:withNode:;
+	add: #StSequenceNode -> #addNode:;
+	add: #StSequenceNode -> #addNode:before:;
+	add: #StSequenceNode -> #addNodeFirst:;
+	add: #StSequenceNode -> #addNodes:;
+	add: #StSequenceNode -> #addNodes:before:;
+	add: #StSequenceNode -> #addNodesFirst:;
+	add: #StSequenceNode -> #addReturn;
+	add: #StSequenceNode -> #addSelfReturn;
+	add: #StSequenceNode -> #addTemporariesNamed:;
+	add: #StSequenceNode -> #addTemporaryNamed:;
+	add: #StSequenceNode -> #copyInContext:;
+	add: #StSequenceNode -> #equalTo:withMapping:;
+	add: #StSequenceNode -> #indexOfNode:;
+	add: #StSequenceNode -> #match:inContext:;
+	add: #StSequenceNode -> #references:;
+	add: #StSequenceNode -> #removeDeadCode;
+	add: #StSequenceNode -> #removeNode:;
+	add: #StSequenceNode -> #removeTemporaryNamed:;
+	add: #StSequenceNode -> #replaceNode:withNode:;
+	add: #StSequenceNode -> #replaceNode:withNodes:;
+	add: 'SmalltalkParser class' -> #parseRewriteExpression:;
+	add: 'SmalltalkParser class' -> #parseRewriteExpression:onError:;
+	add: 'SmalltalkParser class' -> #parseRewriteMethod:;
+	add: 'SmalltalkParser class' -> #parseRewriteMethod:onError:;
+	yourself.
+
+package globalNames
+	add: #RBAssignmentNode;
+	add: #RBAssignmentToken;
+	add: #RBBinarySelectorToken;
+	add: #RBBlockNode;
+	add: #RBCascadeNode;
+	add: #RBIdentifierToken;
+	add: #RBKeywordToken;
+	add: #RBLiteralArrayNode;
+	add: #RBLiteralArrayToken;
+	add: #RBLiteralNode;
+	add: #RBLiteralToken;
+	add: #RBLiteralValueNode;
+	add: #RBMessageNode;
+	add: #RBMethodNode;
+	add: #RBMultiKeywordLiteralToken;
+	add: #RBNumberLiteralToken;
+	add: #RBOptimizedNode;
+	add: #RBOptimizedToken;
+	add: #RBParser;
+	add: #RBProgramNode;
+	add: #RBProgramNodeVisitor;
+	add: #RBReturnNode;
+	add: #RBScanner;
+	add: #RBSequenceNode;
+	add: #RBSpecialCharacterToken;
+	add: #RBToken;
+	add: #RBValueNode;
+	add: #RBValueToken;
+	add: #RBVariableNode;
+	yourself.
+
+package binaryGlobalNames: (Set new
+	yourself).
+
+package globalAliases: (Set new
+	add: #RBAssignmentNode;
+	add: #RBAssignmentToken;
+	add: #RBBinarySelectorToken;
+	add: #RBBlockNode;
+	add: #RBCascadeNode;
+	add: #RBIdentifierToken;
+	add: #RBKeywordToken;
+	add: #RBLiteralArrayNode;
+	add: #RBLiteralArrayToken;
+	add: #RBLiteralNode;
+	add: #RBLiteralToken;
+	add: #RBLiteralValueNode;
+	add: #RBMessageNode;
+	add: #RBMethodNode;
+	add: #RBMultiKeywordLiteralToken;
+	add: #RBNumberLiteralToken;
+	add: #RBOptimizedNode;
+	add: #RBOptimizedToken;
+	add: #RBParser;
+	add: #RBProgramNode;
+	add: #RBProgramNodeVisitor;
+	add: #RBReturnNode;
+	add: #RBScanner;
+	add: #RBSequenceNode;
+	add: #RBSpecialCharacterToken;
+	add: #RBToken;
+	add: #RBValueNode;
+	add: #RBValueToken;
+	add: #RBVariableNode;
+	yourself).
+
+package setPrerequisites: #(
+	'..\..\..\..\Dolphin\Base\Dolphin'
+	'..\Formatters\RBFormatters'
+	'..\..\..\..\Dolphin\System\Compiler\Smalltalk Parser').
+
+package setManualPrerequisites: #(
+	'Smalltalk Parser').
+
+package!
+
+"Class Definitions"!
+
+Object subclass: #RBParseTreeRule
+	instanceVariableNames: 'searchTree owner'
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+Object subclass: #RBStringReplacement
+	instanceVariableNames: 'startPosition stopPosition string'
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+Collection subclass: #RBSmallDictionary
+	instanceVariableNames: 'keys values size'
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+RBParseTreeRule subclass: #RBReplaceRule
+	instanceVariableNames: 'verificationBlock'
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+RBParseTreeRule subclass: #RBSearchRule
+	instanceVariableNames: 'answerBlock'
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+RBReplaceRule subclass: #RBBlockReplaceRule
+	instanceVariableNames: 'replaceBlock'
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+RBReplaceRule subclass: #RBStringReplaceRule
+	instanceVariableNames: 'replaceTree'
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+SmalltalkParser subclass: #RBPatternParser
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+SmalltalkScanner subclass: #RBPatternScanner
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+StParseNodeVisitor subclass: #ParseTreeSearcher
+	instanceVariableNames: 'searches answer argumentSearches context messages'
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ParseTreeSearcher subclass: #ParseTreeRewriter
+	instanceVariableNames: 'tree'
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+StMethodNode subclass: #RBPatternMethodNode
+	instanceVariableNames: 'isList'
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+StVariableNode subclass: #RBPatternVariableNode
+	instanceVariableNames: 'recurseInto isList isLiteral isStatement isAnything'
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+StBlockNode subclass: #RBPatternBlockNode
+	instanceVariableNames: 'valueBlock'
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+RBPatternBlockNode subclass: #RBPatternWrapperBlockNode
+	instanceVariableNames: 'wrappedNode'
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+StMessageNode subclass: #RBPatternMessageNode
+	instanceVariableNames: 'isList isCascadeList'
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+"Global Aliases"!
+
+RBAssignmentNode := StAssignmentNode!
+
+RBAssignmentToken := StAssignmentToken!
+
+RBBinarySelectorToken := StBinarySelectorToken!
+
+RBBlockNode := StBlockNode!
+
+RBCascadeNode := StCascadeNode!
+
+RBIdentifierToken := StIdentifierToken!
+
+RBKeywordToken := StKeywordToken!
+
+RBLiteralArrayNode := StLiteralArrayNode!
+
+RBLiteralArrayToken := StLiteralArrayToken!
+
+RBLiteralNode := StLiteralNode!
+
+RBLiteralToken := StLiteralToken!
+
+RBLiteralValueNode := StLiteralValueNode!
+
+RBMessageNode := StMessageNode!
+
+RBMethodNode := StMethodNode!
+
+RBMultiKeywordLiteralToken := StMultiKeywordLiteralToken!
+
+RBNumberLiteralToken := StNumberLiteralToken!
+
+RBOptimizedNode := StOptimizedNode!
+
+RBOptimizedToken := StOptimizedToken!
+
+RBParser := SmalltalkParser!
+
+RBProgramNode := StProgramNode!
+
+RBProgramNodeVisitor := StParseNodeVisitor!
+
+RBReturnNode := StReturnNode!
+
+RBScanner := SmalltalkScanner!
+
+RBSequenceNode := StSequenceNode!
+
+RBSpecialCharacterToken := StSpecialCharacterToken!
+
+RBToken := StToken!
+
+RBValueNode := StValueNode!
+
+RBValueToken := StValueToken!
+
+RBVariableNode := StVariableNode!
+
+
+"Loose Methods"!
+
+!CompileFailedMethod methodsFor!
+
+refersToVariable: aString 
+	| tree searcher |
+	tree := self parseTreeNoError.
+	(tree isNil or: [(tree defines: aString) or: [tree body defines: aString]]) ifTrue: [^false].
+	searcher := ParseTreeSearcher new.
+	searcher
+		matches: aString do: [:node :answer | true];
+		matches: '[:`@vars | | `@temps | `@.Stmts]' do: [:node :answer | answer or: [((node defines: aString) or: [node body defines: aString]) not and: [searcher executeTree: node body initialAnswer: false]]].
+	^searcher executeTree: self parseTree initialAnswer: false! !
+
+!CompileFailedMethod categoriesForMethods!
+refersToVariable:!development!private!testing! !
+!
+
+!RBConfigurableFormatter methodsFor!
+
+visitPatternWrapperBlockNode: aRBPatternWrapperBlockNode
+	self visitNode: aRBPatternWrapperBlockNode wrappedNode.
+	codeStream nextPut: $`.
+	self bracketWith: '{}' around: [self formatBlock: aRBPatternWrapperBlockNode]! !
+
+!RBConfigurableFormatter categoriesForMethods!
+visitPatternWrapperBlockNode:!public!visitor/double dispatching! !
+!
+
+!RBFormatter methodsFor!
+
+visitPatternWrapperBlockNode: aRBPatternWrapperBlockNode
+	self visitNode: aRBPatternWrapperBlockNode wrappedNode.
+	self
+		acceptBlockNode: aRBPatternWrapperBlockNode
+		startBlockString: '`{'
+		endBlockString: '}'! !
+
+!RBFormatter categoriesForMethods!
+visitPatternWrapperBlockNode:!public!visitor/double dispatching! !
+!
+
+!SmalltalkParser class methodsFor!
+
+parseRewriteExpression: aString 
+	^self parseRewriteExpression: aString onError: nil!
+
+parseRewriteExpression: aString onError: aBlock 
+	^RBPatternParser parseExpression: aString onError: aBlock!
+
+parseRewriteMethod: aString 
+	^self parseRewriteMethod: aString onError: nil!
+
+parseRewriteMethod: aString onError: aBlock 
+	^RBPatternParser parseMethod: aString onError: aBlock! !
+
+!SmalltalkParser class categoriesForMethods!
+parseRewriteExpression:!parsing!public! !
+parseRewriteExpression:onError:!parsing!public! !
+parseRewriteMethod:!parsing!public! !
+parseRewriteMethod:onError:!parsing!public! !
+!
+
+!StAbstractVariableNode methodsFor!
+
+copyInContext: aDictionary
+	^self class named: self name!
+
+equalTo: anObject withMapping: aDictionary
+	^anObject isVariable and: [(aDictionary at: self name ifAbsentPut: [anObject name]) = anObject name].!
+
+references: aVariableName 
+	^self name = aVariableName!
+
+replaceSourceFrom: aNode 
+	self addReplacement: (RBStringReplacement 
+				replaceFrom: aNode start
+				to: aNode stop
+				with: self name)!
+
+replaceSourceWith: aNode
+	self addReplacement: (RBStringReplacement 
+				replaceFrom: self start
+				to: self stop
+				with: aNode formattedCode)! !
+
+!StAbstractVariableNode categoriesForMethods!
+copyInContext:!matching!public! !
+equalTo:withMapping:!comparing!public! !
+references:!public!testing! !
+replaceSourceFrom:!public!replacing! !
+replaceSourceWith:!public!replacing! !
+!
+
+!StAssignmentNode methodsFor!
+
+copyInContext: aDictionary 
+	^(self class new)
+		variable: (variable copyInContext: aDictionary);
+		value: (value copyInContext: aDictionary);
+		yourself!
+
+equalTo: anObject withMapping: aDictionary 
+	^self class = anObject class and: 
+			[(self variable equalTo: anObject variable withMapping: aDictionary) 
+				and: [self value equalTo: anObject value withMapping: aDictionary]]!
+
+match: aNode inContext: aDictionary 
+	aNode class == self class ifFalse: [^false].
+	^(variable match: aNode variable inContext: aDictionary)
+		and: [value match: aNode value inContext: aDictionary]!
+
+replaceNode: aNode withNode: anotherNode 
+	value == aNode ifTrue: [self value: anotherNode].
+	variable == aNode ifTrue: [self variable: anotherNode]!
+
+replaceSourceWith: aNode 
+	"Check if we are being replaced with a setter message send. If so, create the replacements to edit the original source."
+
+	aNode isMessage ifFalse: [^super replaceSourceWith: aNode].
+	aNode receiver isVariable ifFalse: [^super replaceSourceWith: aNode].
+	aNode numArgs = 1 ifFalse: [^super replaceSourceWith: aNode].
+	(self mappingFor: self value) = aNode arguments first 
+		ifFalse: [^super replaceSourceWith: aNode].
+	(self value hasParentheses not 
+		and: [aNode arguments first precedence >= aNode precedence]) 
+			ifTrue: 
+				[self
+					addReplacement: (RBStringReplacement 
+								replaceFrom: self value start
+								to: self value start - 1
+								with: '(');
+					addReplacement: (RBStringReplacement 
+								replaceFrom: self value stop + 1
+								to: self value stop
+								with: ')')].
+	self addReplacement: (RBStringReplacement 
+				replaceFrom: self variable start
+				to: self assignmentPosition + 1
+				with: aNode receiver name , ' ' , aNode selector)! !
+
+!StAssignmentNode categoriesForMethods!
+copyInContext:!matching!public! !
+equalTo:withMapping:!comparing!public! !
+match:inContext:!matching!public! !
+replaceNode:withNode:!public!replacing! !
+replaceSourceWith:!public!replacing! !
+!
+
+!StBlockNode methodsFor!
+
+copyInContext: aDictionary 
+	^(self class new)
+		arguments: (self copyList: arguments inContext: aDictionary);
+		body: (body copyInContext: aDictionary);
+		yourself!
+
+equalTo: anObject withMapping: aDictionary 
+	self class = anObject class ifFalse: [^false].
+	self arguments size = anObject arguments size ifFalse: [^false].
+	1 to: self arguments size
+		do: 
+			[:i | 
+			((self arguments at: i) equalTo: (anObject arguments at: i)
+				withMapping: aDictionary) ifFalse: [^false]].
+	(self body equalTo: anObject body withMapping: aDictionary)
+		ifFalse: [^false].
+	self arguments do: [:each | aDictionary removeKey: each name].
+	^true!
+
+match: aNode inContext: aDictionary 
+	aNode class == self class ifFalse: [^false].
+	^(self 
+		matchList: arguments
+		against: aNode arguments
+		inContext: aDictionary) 
+			and: [body match: aNode body inContext: aDictionary]!
+
+references: aVariableName 
+	^body references: aVariableName!
+
+replaceNode: aNode withNode: anotherNode 
+	body == aNode ifTrue: [self body: anotherNode].
+	self arguments: (arguments 
+				collect: [:each | each == aNode ifTrue: [anotherNode] ifFalse: [each]])! !
+
+!StBlockNode categoriesForMethods!
+copyInContext:!matching!public! !
+equalTo:withMapping:!comparing!public! !
+match:inContext:!matching!public! !
+references:!public!testing! !
+replaceNode:withNode:!public!replacing! !
+!
+
+!StBraceArrayNode methodsFor!
+
+addNode: aNode
+	statements := statements asOrderedCollection
+				add: aNode;
+				yourself.
+	aNode parent: self.
+	^aNode!
+
+addNode: aNode before: anotherNode
+	| index |
+	aNode isReturn ifTrue: [self error: 'Cannot add return node'].
+	index := self indexOfNode: anotherNode.
+	index == 0 ifTrue: [^self addNode: aNode].
+	statements := statements asOrderedCollection
+				add: aNode beforeIndex: index;
+				yourself.
+	aNode parent: self.
+	^aNode!
+
+addNodeFirst: aNode
+	statements := statements asOrderedCollection
+				addFirst: aNode;
+				yourself.
+	aNode parent: self.
+	^aNode!
+
+addNodes: aCollection
+	statements := statements asOrderedCollection
+				addAll: aCollection;
+				yourself.
+	aCollection do: [:each | each parent: self].
+	^aCollection!
+
+addNodes: aCollection before: anotherNode
+	aCollection do: [:each | self addNode: each before: anotherNode].
+	^aCollection!
+
+addNodesFirst: aCollection
+	statements := statements asOrderedCollection
+				addAllFirst: aCollection;
+				yourself.
+	aCollection do: [:each | each parent: self].
+	^aCollection!
+
+copyInContext: aDictionary
+	^self class statements: (self copyList: statements inContext: aDictionary)!
+
+equalTo: anObject withMapping: aDictionary
+	self class = anObject class ifFalse: [^false].
+	self statements size = anObject statements size ifFalse: [^false].
+	self statements with: anObject statements
+		do: [:first :second | (first equalTo: second withMapping: aDictionary) ifFalse: [^false]].
+	aDictionary values asSet size = aDictionary size ifFalse: [^false].
+	^true!
+
+indexOfNode: aNode
+	"Try to find the node by first looking for ==, and then for ="
+
+	| index |
+	(index := statements identityIndexOf: aNode) == 0 ifTrue: [index := statements indexOf: aNode].
+	^index!
+
+match: aNode inContext: aDictionary
+	aNode class = self class ifFalse: [^false].
+	^self
+		matchList: statements
+		against: aNode statements
+		inContext: aDictionary!
+
+references: aVariableName 
+	^statements anySatisfy: [:each | each references: aVariableName]!
+
+replaceNode: aNode withNode: anotherNode
+	self statements: (statements collect: [:each | each == aNode ifTrue: [anotherNode] ifFalse: [each]])! !
+
+!StBraceArrayNode categoriesForMethods!
+addNode:!adding nodes!public! !
+addNode:before:!adding nodes!public! !
+addNodeFirst:!adding nodes!public! !
+addNodes:!adding nodes!public! !
+addNodes:before:!adding nodes!public! !
+addNodesFirst:!adding nodes!public! !
+copyInContext:!matching!public! !
+equalTo:withMapping:!comparing!public! !
+indexOfNode:!helpers!private! !
+match:inContext:!matching!public! !
+references:!public!testing! !
+replaceNode:withNode:!public!replacing! !
+!
+
+!StCascadeNode methodsFor!
+
+copyInContext: aDictionary 
+	^(self class new)
+		messages: (self copyList: messages inContext: aDictionary);
+		yourself!
+
+equalTo: anObject withMapping: aDictionary 
+	self class = anObject class ifFalse: [^false].
+	self messages size == anObject messages size ifFalse: [^false].
+	1 to: self messages size
+		do: 
+			[:i | 
+			((self messages at: i) equalTo: (anObject messages at: i)
+				withMapping: aDictionary) ifFalse: [^false]].
+	^true!
+
+match: aNode inContext: aDictionary 
+	aNode class == self class ifFalse: [^false].
+	^self 
+		matchList: messages
+		against: aNode messages
+		inContext: aDictionary!
+
+replaceNode: aNode withNode: anotherNode 
+	self messages: (messages 
+				collect: [:each | each == aNode ifTrue: [anotherNode] ifFalse: [each]])! !
+
+!StCascadeNode categoriesForMethods!
+copyInContext:!matching!public! !
+equalTo:withMapping:!comparing!public! !
+match:inContext:!matching!public! !
+replaceNode:withNode:!public!replacing! !
+!
+
+!StLiteralArrayNode methodsFor!
+
+copyInContext: aDictionary 
+	^self class 
+		startPosition: nil
+		contents: (self copyList: contents inContext: aDictionary)
+		stopPosition: nil
+		isByteArray: isByteArray!
+
+equalTo: anObject withMapping: aDictionary 
+	self class = anObject class ifFalse: [^false].
+	self isForByteArray = anObject isForByteArray ifFalse: [^false].
+	self contents size = anObject contents size ifFalse: [^false].
+	1 to: self contents size
+		do: 
+			[:i | 
+			((self contents at: i) equalTo: (anObject contents at: i) withMapping: aDictionary) 
+				ifFalse: [^false]].
+	^true!
+
+match: aNode inContext: aDictionary 
+	aNode class == self class ifFalse: [^false].
+	self isForByteArray = aNode isForByteArray ifFalse: [^false].
+	^self 
+		matchList: contents
+		against: aNode contents
+		inContext: aDictionary!
+
+replaceNode: aNode withNode: anotherNode 
+	self contents: (contents 
+				collect: [:each | each == aNode ifTrue: [anotherNode] ifFalse: [each]])! !
+
+!StLiteralArrayNode categoriesForMethods!
+copyInContext:!matching!public! !
+equalTo:withMapping:!comparing!public! !
+match:inContext:!matching!public! !
+replaceNode:withNode:!public!replacing! !
+!
+
+!StLiteralNode methodsFor!
+
+replaceSourceFrom: aNode 
+	self addReplacement: (RBStringReplacement 
+				replaceFrom: aNode start
+				to: aNode stop
+				with: self formattedCode)!
+
+replaceSourceWith: aNode 
+	self addReplacement: (RBStringReplacement 
+				replaceFrom: self start
+				to: self stop
+				with: aNode formattedCode)! !
+
+!StLiteralNode categoriesForMethods!
+replaceSourceFrom:!private!replacing! !
+replaceSourceWith:!private!replacing! !
+!
+
+!StLiteralValueNode methodsFor!
+
+copyInContext: aDictionary
+	^self class literalToken: token removePositions! !
+
+!StLiteralValueNode categoriesForMethods!
+copyInContext:!matching!public! !
+!
+
+!StMessageNode methodsFor!
+
+copyInContext: aDictionary 
+	^(self class new)
+		receiver: (receiver copyInContext: aDictionary);
+		selectorParts: (selectorParts collect: [:each | each removePositions]);
+		arguments: (arguments collect: [:each | each copyInContext: aDictionary]);
+		yourself!
+
+equalTo: anObject withMapping: aDictionary 
+	self class = anObject class ifFalse: [^false].
+	((self receiver equalTo: anObject receiver withMapping: aDictionary)
+		and: [self selector = anObject selector]) ifFalse: [^false].
+	1 to: self arguments size
+		do: 
+			[:i | 
+			((self arguments at: i) equalTo: (anObject arguments at: i)
+				withMapping: aDictionary) ifFalse: [^false]].
+	^true!
+
+isContainmentReplacement: aNode 
+	^(self mappingFor: self receiver) = aNode 
+		or: [self arguments anySatisfy: [:each | (self mappingFor: each) = aNode]]!
+
+match: aNode inContext: aDictionary 
+	aNode class == self class ifFalse: [^false].
+	self selector == aNode selector ifFalse: [^false].
+	(receiver match: aNode receiver inContext: aDictionary) ifFalse: [^false].
+	1 to: arguments size
+		do: 
+			[:i | 
+			((arguments at: i) match: (aNode arguments at: i) inContext: aDictionary)
+				ifFalse: [^false]].
+	^true!
+
+replaceContainmentSourceWith: aNode 
+	| originalNode needsParenthesis |
+	needsParenthesis := aNode hasParentheses not and: [aNode needsParenthesis].
+	originalNode := (self mappingFor: self receiver) = aNode 
+				ifTrue: [self receiver]
+				ifFalse: [self arguments detect: [:each | (self mappingFor: each) = aNode]].
+	self
+		addReplacement: (RBStringReplacement 
+					replaceFrom: self start
+					to: originalNode start - 1
+					with: (needsParenthesis ifTrue: ['('] ifFalse: ['']));
+		addReplacement: (RBStringReplacement 
+					replaceFrom: originalNode stop + 1
+					to: self stop
+					with: (needsParenthesis ifTrue: [')'] ifFalse: ['']))!
+
+replaceNode: aNode withNode: anotherNode 
+	"If we're inside a cascade node and are changing the receiver, change all the receivers"
+
+	receiver == aNode 
+		ifTrue: 
+			[self receiver: anotherNode.
+			(parent notNil and: [parent isCascade]) 
+				ifTrue: [parent messages do: [:each | each receiver: anotherNode]]].
+	self arguments: (arguments 
+				collect: [:each | each == aNode ifTrue: [anotherNode] ifFalse: [each]])!
+
+replaceSourceWith: aNode 
+	(self isContainmentReplacement: aNode) 
+		ifTrue: [^self replaceContainmentSourceWith: aNode].
+	aNode isMessage ifFalse: [^super replaceSourceWith: aNode].
+	^self replaceSourceWithMessageNode: aNode!
+
+replaceSourceWithMessageNode: aNode 
+	| isBinaryToKeyword |
+	self numArgs = aNode numArgs ifFalse: [^super replaceSourceWith: aNode].
+	(self mappingFor: self receiver) = aNode receiver 
+		ifFalse: [^super replaceSourceWith: aNode].
+	self arguments with: aNode arguments
+		do: [:old :new | (self mappingFor: old) = new ifFalse: [^super replaceSourceWith: aNode]].
+	(isBinaryToKeyword := self isBinary and: [aNode isKeyword]) 
+		ifTrue: 
+			[(self hasParentheses not and: [self parent precedence <= aNode precedence]) 
+				ifTrue: 
+					[self
+						addReplacement: (RBStringReplacement 
+									replaceFrom: self start
+									to: self start - 1
+									with: '(');
+						addReplacement: (RBStringReplacement 
+									replaceFrom: self stop + 1
+									to: self stop
+									with: ')')]].
+	self selectorParts with: aNode selectorParts
+		do: 
+			[:old :new | 
+			old value ~= new value 
+				ifTrue: 
+					[self addReplacement: (RBStringReplacement 
+								replaceFrom: old start
+								to: old stop
+								with: ((isBinaryToKeyword 
+										and: [(self source at: old start - 1) isSeparator not]) 
+											ifTrue: [' ' , new value]
+											ifFalse: [new value]))]]! !
+
+!StMessageNode categoriesForMethods!
+copyInContext:!matching!public! !
+equalTo:withMapping:!comparing!public! !
+isContainmentReplacement:!private!replacing! !
+match:inContext:!matching!public! !
+replaceContainmentSourceWith:!private!replacing! !
+replaceNode:withNode:!public!replacing! !
+replaceSourceWith:!private!replacing! !
+replaceSourceWithMessageNode:!private!replacing! !
+!
+
+!StMethodNode methodsFor!
+
+addNode: aNode 
+	^body addNode: aNode!
+
+addReplacement: aStringReplacement 
+	replacements isNil ifTrue: [^self].
+	replacements add: aStringReplacement!
+
+addReturn
+	body addReturn!
+
+addSelfReturn
+	^body addSelfReturn!
+
+changeSourceSelectors: oldSelectorParts arguments: oldArguments 
+	
+	[oldSelectorParts size = selectorParts size ifFalse: [^self].
+	oldArguments size = arguments size ifFalse: [^self].
+	oldSelectorParts with: selectorParts
+		do: 
+			[:old :new | 
+			self addReplacement: (RBStringReplacement 
+						replaceFrom: old start
+						to: old stop
+						with: new value)].
+	oldArguments with: arguments
+		do: 
+			[:old :new | 
+			self addReplacement: (RBStringReplacement 
+						replaceFrom: old start
+						to: old stop
+						with: new value)]] 
+			on: Error
+			do: [:ex | ex return]!
+
+clearReplacements
+	replacements := nil!
+
+copyInContext: aDictionary 
+	^(self class new)
+		selectorParts: (selectorParts collect: [:each | each removePositions]);
+		arguments: (arguments collect: [:each | each copyInContext: aDictionary]);
+		body: (body copyInContext: aDictionary);
+		source: (aDictionary at: '-source-');
+		yourself!
+
+equalTo: anObject withMapping: aDictionary 
+	self class = anObject class ifFalse: [^false].
+	(self selector = anObject selector 
+		and: [self body equalTo: anObject body withMapping: aDictionary]) 
+			ifFalse: [^false].
+	1 to: self arguments size
+		do: 
+			[:i | 
+			((self arguments at: i) equalTo: (anObject arguments at: i)
+				withMapping: aDictionary) ifFalse: [^false].
+			aDictionary removeKey: (self arguments at: i) name].
+	^self tag = anObject tag!
+
+initialize
+	replacements := SortedCollection sortBlock: 
+					[:a :b | 
+					a startPosition < b startPosition 
+						or: [a startPosition = b startPosition and: [a stopPosition < b stopPosition]]].
+	nodeReplacements := IdentityDictionary new!
+
+map: oldNode to: newNode 
+	nodeReplacements at: oldNode put: newNode!
+
+mappingFor: oldNode 
+	^nodeReplacements at: oldNode ifAbsent: [oldNode]!
+
+match: aNode inContext: aDictionary 
+	self class == aNode class ifFalse: [^false].
+	aDictionary at: '-source-' put: aNode source.
+	self selector == aNode selector ifFalse: [^false].
+	^(self 
+		matchList: arguments
+		against: aNode arguments
+		inContext: aDictionary) 
+			and: [body match: aNode body inContext: aDictionary]!
+
+newSource
+	replacements isNil ifTrue: [^self formattedCode].
+	^[self reformatSource] on: Error do: [:ex | ex return: self formattedCode]!
+
+references: aVariableName 
+	^body references: aVariableName!
+
+reformatSource
+	| newSource stream |
+	stream := WriteStream on: (Utf8String new: source size + 100).
+	stream 
+		nextPutAll: (source copyFrom: (replacements inject: 1
+						into: 
+							[:sum :each | 
+							stream
+								nextPutAll: (source copyFrom: sum to: each startPosition - 1);
+								nextPutAll: each string.
+							each stopPosition + 1])
+				to: source size).
+	newSource := stream contents.
+	self 
+		= (RBParser parseMethod: newSource onError: [:s :p | ^self formattedCode]) 
+			ifFalse: [^self formattedCode].	"Sanity check -- make sure the formatted code is = self"
+	^newSource!
+
+renameSelector: newSelector andArguments: varNodeCollection 
+	| oldSelectorParts oldArguments |
+	oldSelectorParts := selectorParts.
+	oldArguments := arguments.
+	self
+		arguments: varNodeCollection;
+		selector: newSelector.
+	self changeSourceSelectors: oldSelectorParts arguments: oldArguments!
+
+replaceNode: aNode withNode: anotherNode 
+	aNode == body ifTrue: [self body: anotherNode].
+	self arguments: (arguments 
+				collect: [:each | each == aNode ifTrue: [anotherNode] ifFalse: [each]])! !
+
+!StMethodNode categoriesForMethods!
+addNode:!accessing!public! !
+addReplacement:!public!replacing! !
+addReturn!accessing!public! !
+addSelfReturn!accessing!public! !
+changeSourceSelectors:arguments:!private!replacing! !
+clearReplacements!public!replacing! !
+copyInContext:!matching!public! !
+equalTo:withMapping:!comparing!public! !
+initialize!initializing!public! !
+map:to:!public!replacing! !
+mappingFor:!public!replacing! !
+match:inContext:!matching!public! !
+newSource!accessing!public! !
+references:!public!testing! !
+reformatSource!operations!private! !
+renameSelector:andArguments:!accessing!public! !
+replaceNode:withNode:!public!replacing! !
+!
+
+!StOptimizedNode methodsFor!
+
+copyInContext: aDictionary 
+	^self class body: (body copyInContext: aDictionary)!
+
+equalTo: anObject withMapping: aDictionary 
+	^self class = anObject class 
+		and: [self body equalTo: anObject body withMapping: aDictionary]!
+
+match: aNode inContext: aDictionary 
+	aNode class == self class ifFalse: [^false].
+	^body match: aNode body inContext: aDictionary!
+
+replaceNode: aNode withNode: anotherNode 
+	body == aNode ifTrue: [self body: anotherNode]! !
+
+!StOptimizedNode categoriesForMethods!
+copyInContext:!matching!public! !
+equalTo:withMapping:!comparing!public! !
+match:inContext:!matching!public! !
+replaceNode:withNode:!public!replacing! !
+!
+
+!StParseNodeVisitor methodsFor!
+
+visitPatternBlockNode: aRBPatternBlockNode
+	self visitArgumentNodes: aRBPatternBlockNode arguments.
+	self visitNode: aRBPatternBlockNode body!
+
+visitPatternWrapperBlockNode: aRBPatternWrapperBlockNode
+	self visitNode: aRBPatternWrapperBlockNode wrappedNode.
+	self visitArgumentNodes: aRBPatternWrapperBlockNode arguments.
+	self visitNode: aRBPatternWrapperBlockNode body! !
+
+!StParseNodeVisitor categoriesForMethods!
+visitPatternBlockNode:!public!visiting! !
+visitPatternWrapperBlockNode:!public!visiting! !
+!
+
+!StProgramNode methodsFor!
+
+addReplacement: aStringReplacement
+	parent isNil ifTrue: [^self].
+	parent addReplacement: aStringReplacement!
+
+asReturn
+	"Change the current node to a return node."
+
+	parent isNil 
+		ifTrue: [self error: 'Cannot change to a return without a parent node.'].
+	parent isSequence 
+		ifFalse: [self error: 'Parent node must be a sequence node.'].
+	(parent isLast: self) ifFalse: [self error: 'Return node must be last.'].
+	^parent addReturn!
+
+clearReplacements
+	parent isNil ifTrue: [^self].
+	parent clearReplacements!
+
+copyInContext: aDictionary
+	^self copy!
+
+copyList: matchNodes inContext: aDictionary 
+	| newNodes |
+	newNodes := OrderedCollection new.
+	matchNodes do: 
+			[:each | 
+			| object |
+			object := each copyInContext: aDictionary.
+			newNodes addAll: object].
+	^newNodes!
+
+equalTo: aNode withMapping: aDictionary 
+	^self = aNode!
+
+mappingFor: aNode
+	| method |
+	method := self methodNode.
+	method isNil ifTrue: [^aNode].
+	^method mappingFor: aNode!
+
+match: aNode inContext: aDictionary 
+	^self = aNode!
+
+matchList: matchNodes against: programNodes inContext: aDictionary 
+	^self
+		matchList: matchNodes
+		index: 1
+		against: programNodes
+		index: 1
+		inContext: aDictionary!
+
+matchList: matchNodes index: matchIndex against: programNodes index: programIndex inContext: aDictionary 
+	| node |
+	matchNodes size < matchIndex ifTrue: [^programNodes size < programIndex].
+	node := matchNodes at: matchIndex.
+	node isList 
+		ifTrue: 
+			[| currentIndex |
+			currentIndex := programIndex - 1.
+			
+			[| currentDictionary |
+			currentDictionary := aDictionary copy.
+			programNodes size < currentIndex or: 
+					[| nodes |
+					nodes := programNodes copyFrom: programIndex to: currentIndex.
+					(currentDictionary at: node ifAbsentPut: [nodes]) = nodes and: 
+							[(self 
+								matchList: matchNodes
+								index: matchIndex + 1
+								against: programNodes
+								index: currentIndex + 1
+								inContext: currentDictionary) 
+									ifTrue: 
+										[currentDictionary keysAndValuesDo: [:key :value | aDictionary at: key put: value].
+										^true].
+							false]]] 
+					whileFalse: [currentIndex := currentIndex + 1].
+			^false].
+	programNodes size < programIndex ifTrue: [^false].
+	(node match: (programNodes at: programIndex) inContext: aDictionary) ifFalse: [^false].
+	^self 
+		matchList: matchNodes
+		index: matchIndex + 1
+		against: programNodes
+		index: programIndex + 1
+		inContext: aDictionary!
+
+references: aVariableName 
+	self childrenDo: [:each | (each references: aVariableName) ifTrue: [^true]].
+	^false!
+
+removeDeadCode
+	self childrenDo: [:each | each removeDeadCode]!
+
+replaceMethodSource: aNode 
+	"We are being replaced with aNode -- if possible try to perform an in place edit of the source."
+
+	| method |
+	method := self methodNode.
+	method notNil ifTrue: [method map: self to: aNode].
+	aNode parent: self parent.
+	[self replaceSourceWith: aNode] on: Error
+		do: 
+			[:ex | 
+			self clearReplacements.
+			ex return]!
+
+replaceNode: aNode withNode: anotherNode 
+	self error: 'I don''t store other nodes'!
+
+replaceSourceFrom: aNode 
+	self clearReplacements!
+
+replaceSourceWith: aNode 
+	aNode replaceSourceFrom: self!
+
+replaceWith: aNode 
+	parent isNil ifTrue: [self error: 'This node doesn''t have a parent'].
+	self replaceMethodSource: aNode.
+	parent replaceNode: self withNode: aNode!
+
+selfMessages
+	| searcher |
+	searcher := ParseTreeSearcher new.
+	searcher matches: 'self `@msg: ``@args'
+		do: 
+			[:aNode :answer | 
+			answer
+				add: aNode selector;
+				yourself].
+	^searcher executeTree: self initialAnswer: Set new!
+
+superMessages
+	| searcher |
+	SuperSearch isNil
+		ifTrue: 
+			[SuperSearch := RBParser parseRewriteExpression: 'super `@msg: ``@args'.
+			SuperSearch
+				selector;
+				isImmutable: true].
+	searcher := ParseTreeSearcher new.
+	searcher addRule: (RBSearchRule searchForTree: SuperSearch
+				thenDo: 
+					[:aNode :answer |
+					answer
+						add: aNode selector;
+						yourself]).
+	^searcher executeTree: self initialAnswer: Set new! !
+
+!StProgramNode categoriesForMethods!
+addReplacement:!public!replacing! !
+asReturn!accessing!public! !
+clearReplacements!public!replacing! !
+copyInContext:!matching!public! !
+copyList:inContext:!matching!public! !
+equalTo:withMapping:!comparing!public! !
+mappingFor:!accessing!public! !
+match:inContext:!matching!public! !
+matchList:against:inContext:!matching!public! !
+matchList:index:against:index:inContext:!matching!public! !
+references:!public!testing! !
+removeDeadCode!public!replacing! !
+replaceMethodSource:!public!replacing! !
+replaceNode:withNode:!public!replacing! !
+replaceSourceFrom:!private!replacing! !
+replaceSourceWith:!private!replacing! !
+replaceWith:!public!replacing! !
+selfMessages!public!querying! !
+superMessages!public!querying! !
+!
+
+!StReturnNode methodsFor!
+
+copyInContext: aDictionary 
+	^(self class new)
+		value: (value copyInContext: aDictionary);
+		yourself!
+
+equalTo: anObject withMapping: aDictionary 
+	^self class = anObject class 
+		and: [self value equalTo: anObject value withMapping: aDictionary]!
+
+match: aNode inContext: aDictionary 
+	aNode class == self class ifFalse: [^false].
+	^value match: aNode value inContext: aDictionary!
+
+replaceNode: aNode withNode: anotherNode 
+	value == aNode ifTrue: [self value: anotherNode]! !
+
+!StReturnNode categoriesForMethods!
+copyInContext:!matching!public! !
+equalTo:withMapping:!comparing!public! !
+match:inContext:!matching!public! !
+replaceNode:withNode:!public!replacing! !
+!
+
+!StSequenceNode methodsFor!
+
+addNode: aNode
+	(statements notEmpty and: [statements last isReturn])
+		ifTrue: [self error: 'Cannot add statement after return node'].
+	statements := statements asOrderedCollection
+				add: aNode;
+				yourself.
+	aNode parent: self.
+	^aNode!
+
+addNode: aNode before: anotherNode
+	| index |
+	index := self indexOfNode: anotherNode.
+	index == 0 ifTrue: [^self addNode: aNode].
+	statements := statements asOrderedCollection
+				add: aNode beforeIndex: index;
+				yourself.
+	aNode parent: self.
+	^aNode!
+
+addNodeFirst: aNode
+	statements := statements asOrderedCollection
+				addFirst: aNode;
+				yourself.
+	aNode parent: self.
+	^aNode!
+
+addNodes: aCollection
+	(statements notEmpty and: [statements last isReturn])
+		ifTrue: [self error: 'Cannot add statement after return node'].
+	statements := statements asOrderedCollection
+				addAll: aCollection;
+				yourself.
+	aCollection do: [:each | each parent: self].
+	^aCollection!
+
+addNodes: aCollection before: anotherNode
+	aCollection do: [:each | self addNode: each before: anotherNode].
+	^aCollection!
+
+addNodesFirst: aCollection
+	statements := statements asOrderedCollection
+				addAllFirst: aCollection;
+				yourself.
+	aCollection do: [:each | each parent: self].
+	^aCollection!
+
+addReturn
+	| node |
+	statements isEmpty ifTrue: [^nil].
+	statements last isReturn ifTrue: [^statements last].
+	node := StReturnNode value: statements last.
+	statements at: statements size put: node.
+	node parent: self.
+	^node!
+
+addSelfReturn
+	| node |
+	self lastIsReturn ifTrue: [^self].
+	node := RBReturnNode value: (RBVariableNode named: 'self').
+	self addNode: node!
+
+addTemporariesNamed: aCollection 
+	aCollection do: [:each | self addTemporaryNamed: each]!
+
+addTemporaryNamed: aString 
+	| variableNode |
+	variableNode := RBVariableNode named: aString.
+	variableNode parent: self.
+	temporaries := temporaries copyWith: variableNode!
+
+copyInContext: aDictionary 
+	^(self class new)
+		temporaries: (self copyList: temporaries inContext: aDictionary);
+		statements: (self copyList: statements inContext: aDictionary);
+		yourself!
+
+equalTo: anObject withMapping: aDictionary 
+	self class = anObject class ifFalse: [^false].
+	self statements size == anObject statements size ifFalse: [^false].
+	1 to: self statements size
+		do: 
+			[:i | 
+			((self statements at: i) equalTo: (anObject statements at: i)
+				withMapping: aDictionary) ifFalse: [^false]].
+	aDictionary values asSet size = aDictionary size ifFalse: [^false].	"Not a one-to-one mapping"
+	self temporaries
+		do: [:each | aDictionary removeKey: each name ifAbsent: []].
+	^true!
+
+indexOfNode: aNode
+	"Try to find the node by first looking for ==, and then for ="
+
+	| index |
+	(index := statements identityIndexOf: aNode) == 0 ifTrue: [index := statements indexOf: aNode].
+	^index!
+
+match: aNode inContext: aDictionary 
+	self class == aNode class ifFalse: [^false].
+	^(self 
+		matchList: temporaries
+		against: aNode temporaries
+		inContext: aDictionary) and: 
+				[self 
+					matchList: statements
+					against: aNode statements
+					inContext: aDictionary]!
+
+references: aVariableName 
+	^statements anySatisfy: [:each | each references: aVariableName]!
+
+removeDeadCode
+	(self isUsed ifTrue: [statements size - 1] ifFalse: [statements size]) to: 1
+		by: -1
+		do: 
+			[:i | 
+			(statements at: i) isImmediateNode 
+				ifTrue: 
+					[self clearReplacements.
+					statements removeAtIndex: i]].
+	super removeDeadCode!
+
+removeNode: aNode
+	self replaceNode: aNode withNodes: #()!
+
+removeTemporaryNamed: aName 
+	temporaries := temporaries reject: [:each | each name = aName]!
+
+replaceNode: aNode withNode: anotherNode 
+	self statements: (statements 
+				collect: [:each | each == aNode ifTrue: [anotherNode] ifFalse: [each]]).
+	self temporaries: (temporaries 
+				collect: [:each | each == aNode ifTrue: [anotherNode] ifFalse: [each]])!
+
+replaceNode: aNode withNodes: aCollection 
+	| index newStatements |
+	self clearReplacements.
+	index := self indexOfNode: aNode.
+	newStatements := OrderedCollection new: statements size + aCollection size.
+	1 to: index - 1 do: [:i | newStatements add: (statements at: i)].
+	newStatements addAll: aCollection.
+	index + 1 to: statements size
+		do: [:i | newStatements add: (statements at: i)].
+	aCollection do: [:each | each parent: self].
+	statements := newStatements! !
+
+!StSequenceNode categoriesForMethods!
+addNode:!adding nodes!public! !
+addNode:before:!adding nodes!public! !
+addNodeFirst:!adding nodes!public! !
+addNodes:!adding nodes!public! !
+addNodes:before:!adding nodes!public! !
+addNodesFirst:!adding nodes!public! !
+addReturn!accessing!public! !
+addSelfReturn!adding nodes!public! !
+addTemporariesNamed:!adding nodes!public! !
+addTemporaryNamed:!adding nodes!public! !
+copyInContext:!matching!public! !
+equalTo:withMapping:!comparing!public! !
+indexOfNode:!helpers!private! !
+match:inContext:!matching!public! !
+references:!public!testing! !
+removeDeadCode!public!replacing! !
+removeNode:!public!replacing! !
+removeTemporaryNamed:!accessing!public! !
+replaceNode:withNode:!public!replacing! !
+replaceNode:withNodes:!public!replacing! !
+!
+
+"End of package definition"!
+

@@ -1,0 +1,235 @@
+﻿| package |
+package := Package name: 'IDB Method History'.
+package paxVersion: 1;
+	basicComment: 'Extracts and presents class/method history from the change log
+Version 7.1 - October 2005
+For Version 7.1 of Dolphin Smalltalk
+
+(C) 2005 Ian Bartholomew
+ian@idb.me.uk
+Public Domain Freeware
+
+6b - October 2005
+	- extensive rewrite
+
+7.1 - August 2020
+	- modifications for D7.1'.
+
+package basicPackageVersion: '6b'.
+
+package classNames
+	add: #ChunkFileMethodScanner;
+	add: #ClassHistoryBrowser;
+	add: #DiffBrowser;
+	add: #HistoryBrowser;
+	add: #MethodHistoryBrowser;
+	add: #MethodVersion;
+	add: #SelectorParser;
+	yourself.
+
+package methodNames
+	add: #ChunkSourceFiler -> #sourceDescriptorForPosition:;
+	add: #ClassBrowserAbstract -> #browseMethodHistory;
+	add: #ClassBrowserAbstract -> #browseMethodHistoryForClass;
+	add: #ClassBrowserAbstract -> #canBrowseMethodHistory;
+	add: #ClassBrowserAbstract -> #canBrowseMethodHistoryForClass;
+	add: #CompiledMethod -> #loadedVersion;
+	add: #CompiledMethod -> #versionHistory;
+	add: #Debugger -> #browseMethodHistory;
+	add: #Debugger -> #canBrowseMethodHistory;
+	add: #MethodBrowserShell -> #browseMethodHistory;
+	add: #MethodBrowserShell -> #canBrowseMethodHistory;
+	add: #SmalltalkToolShell -> #queryMethodHistoryCommand:;
+	yourself.
+
+package binaryGlobalNames: (Set new
+	yourself).
+
+package globalAliases: (Set new
+	yourself).
+
+package setPrerequisites: #(
+	'..\..\Dolphin\IDE\Base\Development System'
+	'..\..\Dolphin\Base\Dolphin'
+	'..\..\Dolphin\MVP\Base\Dolphin Basic Geometry'
+	'..\..\Dolphin\MVP\Views\Common Controls\Dolphin Common Controls'
+	'..\..\Dolphin\MVP\Dialogs\Common\Dolphin Common Dialogs'
+	'..\..\Dolphin\MVP\Views\Control Bars\Dolphin Control Bars'
+	'..\..\Dolphin\MVP\Presenters\Difference\Dolphin Differences Presenter'
+	'..\..\Dolphin\MVP\Models\List\Dolphin List Models'
+	'..\..\Dolphin\MVP\Presenters\List\Dolphin List Presenter'
+	'..\..\Dolphin\Base\Dolphin Message Box'
+	'..\..\Dolphin\MVP\Base\Dolphin MVP Base'
+	'..\..\Dolphin\MVP\Presenters\Number\Dolphin Number Presenter'
+	'..\..\Dolphin\MVP\Views\Scintilla\Dolphin Scintilla View'
+	'..\..\Dolphin\MVP\Views\Slider\Dolphin Slider Control'
+	'..\..\Dolphin\MVP\Presenters\Text\Dolphin Text Presenter'
+	'..\..\Dolphin\MVP\Icons\Dolphin Text Tile Icons'
+	'..\..\Dolphin\MVP\Type Converters\Dolphin Type Converters'
+	'..\..\Dolphin\MVP\Models\Value\Dolphin Value Models'
+	'..\..\Dolphin\ActiveX\Shell\Windows Shell').
+
+package!
+
+"Class Definitions"!
+
+Object subclass: #ChunkFileMethodScanner
+	instanceVariableNames: 'readBufferSize'
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+Object subclass: #MethodVersion
+	instanceVariableNames: 'methodClass selector source sourceDescriptor'
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+Object subclass: #SelectorParser
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+SmalltalkToolShell subclass: #DiffBrowser
+	instanceVariableNames: 'diffsPresenter'
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+SmalltalkToolShell subclass: #HistoryBrowser
+	instanceVariableNames: 'scanner'
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+HistoryBrowser subclass: #ClassHistoryBrowser
+	instanceVariableNames: 'class list'
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+HistoryBrowser subclass: #MethodHistoryBrowser
+	instanceVariableNames: 'history class selector debugger selection slider source'
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+"Loose Methods"!
+
+!ChunkSourceFiler methodsFor!
+
+sourceDescriptorForPosition: positionInteger 
+	"Private - Answer an <integer> source descriptor which encodes the receiver's <integer> source file
+	index, sourceFileIndex, and the <integer> source file position, positionInteger. The source
+	file index must be in the range 0..15, and the position >= 0."
+
+	^self sourceDescriptorForIndex: sourceFileIndex position: positionInteger! !
+
+!ChunkSourceFiler categoriesForMethods!
+sourceDescriptorForPosition:!private!source filing-file in! !
+!
+
+!ClassBrowserAbstract methodsFor!
+
+browseMethodHistory
+	#idbAdded.
+	MethodHistoryBrowser
+		showOnClass: methodBrowserPresenter selectedMethod methodClass
+		selector: methodBrowserPresenter selectedMethod selector!
+
+browseMethodHistoryForClass
+	"Open a browser on the history of methods in the current class"
+
+	#idbAdded.
+	ClassHistoryBrowser showOnClass: self actualClass!
+
+canBrowseMethodHistory
+	#idbAdded.
+	^methodBrowserPresenter hasMethodSelected!
+
+canBrowseMethodHistoryForClass
+	#idbAdded.
+	^self hasClassSelected! !
+
+!ClassBrowserAbstract categoriesForMethods!
+browseMethodHistory!accessing!commands!idb goodies!private! !
+browseMethodHistoryForClass!commands!idb goodies!public! !
+canBrowseMethodHistory!idb goodies!private!testing! !
+canBrowseMethodHistoryForClass!idb goodies!private!testing! !
+!
+
+!CompiledMethod methodsFor!
+
+loadedVersion
+
+	^MethodVersion forCompiledMethod: self!
+
+versionHistory
+
+	"Answer a collection of MethodVersions representing the history of the receiver in this image"
+
+	^ChunkFileMethodScanner forMethod: self selector inClass: self methodClass! !
+
+!CompiledMethod categoriesForMethods!
+loadedVersion!accessing!public! !
+versionHistory!accessing!public! !
+!
+
+!Debugger methodsFor!
+
+browseMethodHistory
+	"Open a browser on the history of the current method"
+
+	#idbAdded.
+	MethodHistoryBrowser
+		showOnClass: self selectedMethod methodClass
+		selector: self selectedMethod selector
+		debugger: self!
+
+canBrowseMethodHistory
+	#idbAdded.
+	^self hasEditableMethodSelected! !
+
+!Debugger categoriesForMethods!
+browseMethodHistory!commands!idb goodies!private! !
+canBrowseMethodHistory!accessing!idb goodies!private!testing! !
+!
+
+!MethodBrowserShell methodsFor!
+
+browseMethodHistory
+	#idbAdded.
+	MethodHistoryBrowser showOnClass: self selectedMethod methodClass
+		selector: self selectedMethod selector!
+
+canBrowseMethodHistory
+	#idbAdded.
+	^self browser hasMethodSelected! !
+
+!MethodBrowserShell categoriesForMethods!
+browseMethodHistory!accessing!commands!idb goodies!private! !
+canBrowseMethodHistory!accessing!idb goodies!private!testing! !
+!
+
+!SmalltalkToolShell methodsFor!
+
+queryMethodHistoryCommand: aCommandQuery 
+	| selector |
+	selector := aCommandQuery commandSymbol.
+	selector == #browseMethodHistory 
+		ifTrue: 
+			[aCommandQuery isEnabled: self canBrowseMethodHistory.
+			^true].
+	selector == #browseMethodHistoryForClass 
+		ifTrue: 
+			[aCommandQuery isEnabled: self canBrowseMethodHistoryForClass.
+			^true].
+	^false! !
+
+!SmalltalkToolShell categoriesForMethods!
+queryMethodHistoryCommand:!commands!private! !
+!
+
+"End of package definition"!
+

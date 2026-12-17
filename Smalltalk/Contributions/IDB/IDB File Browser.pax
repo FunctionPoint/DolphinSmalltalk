@@ -1,0 +1,122 @@
+﻿| package |
+package := Package name: 'IDB File Browser'.
+package paxVersion: 1;
+	basicComment: 'File Browser
+Version 6a - May 2005
+For Version 6 of Dolphin Smalltalk
+
+(C) 2005 Ian Bartholomew
+ian@idb.me.uk
+Public Domain Freeware
+'.
+
+package basicPackageVersion: '6a'.
+
+package classNames
+	add: #FileBrowser;
+	add: #FileBrowserAbstract;
+	add: #FileBrowserFile;
+	add: #FileBrowserFolder;
+	yourself.
+
+package methodNames
+	add: #String -> #asHexText;
+	yourself.
+
+package binaryGlobalNames: (Set new
+	yourself).
+
+package globalAliases: (Set new
+	yourself).
+
+package setPrerequisites: #(
+	'..\..\Dolphin\IDE\Base\Development System'
+	'..\..\Dolphin\Base\Dolphin'
+	'..\..\Dolphin\MVP\Base\Dolphin Basic Geometry'
+	'..\..\Dolphin\MVP\Views\Cards\Dolphin Card Containers'
+	'..\..\Dolphin\MVP\Views\Common Controls\Dolphin Common Controls'
+	'..\..\Dolphin\MVP\Dialogs\Common\Dolphin Common Dialogs'
+	'..\..\Dolphin\MVP\Views\Control Bars\Dolphin Control Bars'
+	'..\..\Dolphin\MVP\Presenters\Image\Dolphin Image Presenter'
+	'..\..\Dolphin\MVP\Models\List\Dolphin List Models'
+	'..\..\Dolphin\MVP\Presenters\List\Dolphin List Presenter'
+	'..\..\Dolphin\Base\Dolphin Message Box'
+	'..\..\Dolphin\MVP\Base\Dolphin MVP Base'
+	'..\..\Dolphin\MVP\Views\Scintilla\Dolphin Scintilla View'
+	'..\..\Dolphin\MVP\Presenters\Text\Dolphin Text Presenter'
+	'..\..\Dolphin\MVP\Icons\Dolphin Text Tile Icons'
+	'..\..\Dolphin\MVP\Models\Tree\Dolphin Tree Models'
+	'..\..\Dolphin\MVP\Presenters\Tree\Dolphin Tree Presenter'
+	'..\..\Dolphin\MVP\Type Converters\Dolphin Type Converters'
+	'..\..\Dolphin\MVP\Models\Value\Dolphin Value Models'
+	'..\..\Dolphin\MVP\Gdiplus\Gdiplus'
+	'IDB Common'
+	'..\..\Dolphin\ActiveX\Components\WebView2\WebView2'
+	'..\..\Dolphin\ActiveX\Shell\Windows Shell Namespace').
+
+package!
+
+"Class Definitions"!
+
+Object subclass: #FileBrowserAbstract
+	instanceVariableNames: 'name parent children'
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+FileBrowserAbstract subclass: #FileBrowserFile
+	instanceVariableNames: 'size type timeStamp'
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+FileBrowserAbstract subclass: #FileBrowserFolder
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+IdbToolShell subclass: #FileBrowser
+	instanceVariableNames: 'folders files text hex image html hexEnabled removeCr currentRootFolder showImageAs'
+	classVariableNames: 'HexEnabled HexFont RemoveCr RootFolder TextFont Warnings'
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+"Loose Methods"!
+
+!String methodsFor!
+
+asHexText
+	"Converts? the receiver into a string containing the hex representation of the receiver"
+
+	| stream |
+	#idbAdded.
+	stream := String writeStream.
+	0 to: self size - 1
+		by: 16
+		do: 
+			[:index | 
+			stream nextPutAll: ('%08x  ' sprintfWith: index).
+			0 to: 15
+				do: 
+					[:offset | 
+					index + offset + 1 <= self size 
+						ifTrue: [stream nextPutAll: ('%02x ' sprintfWith: (self at: index + offset + 1))]
+						ifFalse: [stream nextPutAll: '   ']].
+			0 to: 15
+				do: 
+					[:offset | 
+					index + offset + 1 <= self size 
+						ifTrue: 
+							[((self at: index + offset + 1) isPrintable and: [(self at: index + offset + 1) ~= Character tab]) 
+								ifTrue: [stream nextPut: (self at: index + offset + 1)]
+								ifFalse: [stream nextPut: $.]]].
+			stream cr].
+	^stream contents! !
+
+!String categoriesForMethods!
+asHexText!converting!idb goodies!public! !
+!
+
+"End of package definition"!
+

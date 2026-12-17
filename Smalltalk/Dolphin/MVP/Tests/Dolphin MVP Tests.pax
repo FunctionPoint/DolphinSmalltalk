@@ -1,0 +1,1095 @@
+﻿| package |
+package := Package name: 'Dolphin MVP Tests'.
+package paxVersion: 1;
+	preDeclareClassesOnLoad: false;
+	basicComment: ''.
+
+package classNames
+	add: #AbstractBitmapTest;
+	add: #AbstractCardContainerTest;
+	add: #AbstractContainerViewTest;
+	add: #AbstractFontTest;
+	add: #AbstractMultilineTextEditTest;
+	add: #AbstractPointTest;
+	add: #AbstractRectangleTest;
+	add: #AbstractShellViewTest;
+	add: #AbstractTabViewTest;
+	add: #AbstractTextEditTest;
+	add: #AcceleratorTableTest;
+	add: #ARGBTest;
+	add: #BitmapTest;
+	add: #BooleanToTextTest;
+	add: #BorderLayoutTest;
+	add: #BrushTest;
+	add: #CanvasTest;
+	add: #CardContainerTest;
+	add: #CheckBoxTest;
+	add: #CheckButtonTest;
+	add: #ChoicePresenterTest;
+	add: #ClipboardOpenTest;
+	add: #ClipboardTest;
+	add: #ColorDialogTest;
+	add: #ColorTest;
+	add: #ColorViewTest;
+	add: #ComboBoxTest;
+	add: #CommandDescriptionTest;
+	add: #ContainerViewTest;
+	add: #CursorTest;
+	add: #DateTimePickerTest;
+	add: #DateToTextTest;
+	add: #DialogViewTest;
+	add: #DIBSectionTest;
+	add: #DifferencesPresenterTest;
+	add: #DisplayMonitorTest;
+	add: #DpiAwarenessTest;
+	add: #DurationToTextTest;
+	add: #EvaluationConverterTest;
+	add: #ExternalPointTest;
+	add: #ExternalRectangleTest;
+	add: #FakeUserLibrary;
+	add: #FileDialogTest;
+	add: #FlowLayoutTest;
+	add: #FolderTest;
+	add: #FontTest;
+	add: #FontViewTest;
+	add: #FramingConstraintsTest;
+	add: #FramingLayoutTest;
+	add: #GridLayoutTest;
+	add: #GroupBoxTest;
+	add: #HotKeyTest;
+	add: #IconTest;
+	add: #ImageTest;
+	add: #ImageViewAbstractTest;
+	add: #ImageViewTest;
+	add: #InplaceTextEditorTest;
+	add: #IntegerToTextTest;
+	add: #InternalDragDropSessionTest;
+	add: #LayoutManagerTest;
+	add: #LayoutPlacementTest;
+	add: #LinkButtonTest;
+	add: #ListBoxTest;
+	add: #ListControlTest;
+	add: #ListModelTest;
+	add: #ListPresenterTest;
+	add: #ListViewTest;
+	add: #MenuTest;
+	add: #MetafileTest;
+	add: #MockScintillaView;
+	add: #MoenTreeViewTest;
+	add: #MonthCalendarViewTest;
+	add: #MultilineTextEditTest;
+	add: #MultiSelectListBoxTest;
+	add: #MultiSelectListViewTest;
+	add: #NumberToTextTest;
+	add: #PenTest;
+	add: #PluggableColorTest;
+	add: #Point3DTest;
+	add: #POINTLTest;
+	add: #POINTSTest;
+	add: #PointTest;
+	add: #PositionEventTest;
+	add: #PresenterTest;
+	add: #ProgressBarTest;
+	add: #ProportionalLayoutTest;
+	add: #PushButtonTest;
+	add: #RadioButtonSetPresenterTest;
+	add: #RadioButtonTest;
+	add: #RectangleTest;
+	add: #RECTLTest;
+	add: #ReferenceViewTest;
+	add: #ResourceIdentifierTest;
+	add: #RichTextEditTest;
+	add: #ScintillaIndicatorTest;
+	add: #ScintillaLexerMetadataTest;
+	add: #ScintillaLexerPropertyTest;
+	add: #ScintillaViewTest;
+	add: #ScribbleViewTest;
+	add: #ScrollBarTest;
+	add: #ScrollingDecoratorTest;
+	add: #SelectableItemsTest;
+	add: #SelectableListItemsTest;
+	add: #SelectableTreeItemsTest;
+	add: #ShellViewTest;
+	add: #SingleSelectListBoxTest;
+	add: #SingleSelectListViewTest;
+	add: #SliderTest;
+	add: #SlideyInneyOuteyThingTest;
+	add: #SpinButtonTest;
+	add: #SplitterTest;
+	add: #StaticBitmapTest;
+	add: #StaticIconTest;
+	add: #StaticPathTest;
+	add: #StaticRectangleTest;
+	add: #StaticTextTest;
+	add: #StaticViewTest;
+	add: #StatusBarTest;
+	add: #StockFontTest;
+	add: #StyledContainerTest;
+	add: #SysLinkViewTest;
+	add: #SystemMetricsTest;
+	add: #TabViewTest;
+	add: #TabViewXPTest;
+	add: #TextEditTest;
+	add: #TextTileIconTest;
+	add: #ThemeColorTest;
+	add: #TimeToTextTest;
+	add: #ToolbarTest;
+	add: #TreePresenterTest;
+	add: #TreeViewTest;
+	add: #TypeConverterTest;
+	add: #ValueConverterTest;
+	add: #ViewTest;
+	add: #VirtualColorTest;
+	add: #WINDOWPLACEMENTTest;
+	add: #WindowsEventTest;
+	add: #WizardCardContainerTest;
+	yourself.
+
+package methodNames
+	add: #STLFilerTest -> #testRectangleReadWrite;
+	add: #STLFilerTest -> #testResourceReadWrite;
+	add: #STLFilerTest -> #testShellReadWrite;
+	yourself.
+
+package binaryGlobalNames: (Set new
+	yourself).
+
+package globalAliases: (Set new
+	yourself).
+
+package setPrerequisites: #(
+	'..\..\IDE\Base\Development System'
+	'..\..\Base\Dolphin'
+	'..\Presenters\Accelerator\Dolphin Accelerator Presenter'
+	'..\..\Base\Dolphin Anonymous Classes'
+	'..\..\Base\Tests\Dolphin Base Tests'
+	'..\Base\Dolphin Basic Geometry'
+	'..\Presenters\Boolean\Dolphin Boolean Presenter'
+	'..\Views\Cards\Dolphin Card Containers'
+	'..\Presenters\Choice\Dolphin Choice Presenter'
+	'..\Presenters\Color\Dolphin Color Presenter'
+	'..\Views\Common Controls\Dolphin Common Controls'
+	'..\Dialogs\Common\Dolphin Common Dialogs'
+	'..\Views\Control Bars\Dolphin Control Bars'
+	'..\Views\Date Time\Dolphin Date Time Controls'
+	'..\Presenters\Date Time\Dolphin Date Time Presenters'
+	'..\Presenters\Difference\Dolphin Differences Presenter'
+	'..\Presenters\Font\Dolphin Font Presenter'
+	'..\Presenters\Image\Dolphin Image Presenter'
+	'..\Presenters\Prompters\Dolphin In-place Text Editor'
+	'..\..\Base\Dolphin Legacy Date & Time'
+	'..\Models\List\Dolphin List Models'
+	'..\Presenters\List\Dolphin List Presenter'
+	'..\..\System\Filer\Dolphin Literal Filer'
+	'..\..\System\Filer\Dolphin Literal Filer Tests'
+	'..\Metafiles\Dolphin Metafile Records'
+	'..\Metafiles\Dolphin Metafiles'
+	'..\Views\MoenTree\Dolphin MoenTree View'
+	'..\Base\Dolphin MVP Base'
+	'..\Presenters\Number\Dolphin Number Presenter'
+	'..\Dialogs\Progress\Dolphin Progress Dialog'
+	'..\Presenters\Radio\Dolphin Radio Buttons'
+	'..\..\System\Random\Dolphin Random Stream'
+	'..\Presenters\Text\Dolphin Rich Text Presenter'
+	'..\Views\Scintilla\Dolphin Scintilla View'
+	'..\Views\Scrollbars\Dolphin Scrollbars'
+	'..\Views\Slider\Dolphin Slider Control'
+	'..\Views\Sliding Tray\Dolphin Slidey-Inney-Outey Thing'
+	'..\Views\SpinButton\Dolphin SpinButton Control'
+	'..\Views\Styled Views\Dolphin Styled Views'
+	'..\Views\SysLink\Dolphin SysLink Control'
+	'..\Presenters\Text\Dolphin Text Presenter'
+	'..\Icons\Dolphin Text Tile Icons'
+	'..\Models\Tree\Dolphin Tree Models'
+	'..\Presenters\Tree\Dolphin Tree Presenter'
+	'..\Type Converters\Dolphin Type Converters'
+	'..\Models\Value\Dolphin Value Models'
+	'..\..\..\Samples\MVP\Scribble\Scribble').
+
+package!
+
+"Class Definitions"!
+
+Object subclass: #MockScintillaView
+	instanceVariableNames: 'lastStyled tokens text currentTextStyles styleIdMap'
+	classVariableNames: ''
+	poolDictionaries: 'ScintillaConstants'
+	classInstanceVariableNames: ''!
+
+UserLibrary subclass: #FakeUserLibrary
+	instanceVariableNames: 'user32 process getForegroundWindowBlock getActiveWindowBlock getCursorPosBlock'
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+DolphinTest subclass: #AbstractFontTest
+	instanceVariableNames: ''
+	classVariableNames: 'LogFontIndex'
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+DolphinTest subclass: #AbstractPointTest
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+DolphinTest subclass: #AbstractRectangleTest
+	instanceVariableNames: 'desktop oddDesktop unary'
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+DolphinTest subclass: #ARGBTest
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+DolphinTest subclass: #BrushTest
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: 'Win32Constants'
+	classInstanceVariableNames: ''!
+
+DolphinTest subclass: #CanvasTest
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+DolphinTest subclass: #ClipboardOpenTest
+	instanceVariableNames: 'otherWindow'
+	classVariableNames: ''
+	poolDictionaries: 'Win32Errors'
+	classInstanceVariableNames: ''!
+
+DolphinTest subclass: #ClipboardTest
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+DolphinTest subclass: #ColorDialogTest
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+DolphinTest subclass: #ColorTest
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+DolphinTest subclass: #CommandDescriptionTest
+	instanceVariableNames: 'savedKeyboardLayout'
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+DolphinTest subclass: #DisplayMonitorTest
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+DolphinTest subclass: #DpiAwarenessTest
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: 'Win32Constants'
+	classInstanceVariableNames: ''!
+
+DolphinTest subclass: #EvaluationConverterTest
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+DolphinTest subclass: #FileDialogTest
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+DolphinTest subclass: #FolderTest
+	instanceVariableNames: 'c windows system root oa'
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+DolphinTest subclass: #FramingConstraintsTest
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+DolphinTest subclass: #ImageTest
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+DolphinTest subclass: #InternalDragDropSessionTest
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+DolphinTest subclass: #LayoutManagerTest
+	instanceVariableNames: 'shell'
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+DolphinTest subclass: #LayoutPlacementTest
+	instanceVariableNames: 'view'
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+DolphinTest subclass: #MenuTest
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+DolphinTest subclass: #PenTest
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+DolphinTest subclass: #Point3DTest
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+DolphinTest subclass: #PositionEventTest
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: 'Win32Constants'
+	classInstanceVariableNames: ''!
+
+DolphinTest subclass: #PresenterTest
+	instanceVariableNames: 'presenter'
+	classVariableNames: ''
+	poolDictionaries: 'Win32Constants'
+	classInstanceVariableNames: ''!
+
+DolphinTest subclass: #ResourceIdentifierTest
+	instanceVariableNames: 'tempViewResource'
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+DolphinTest subclass: #ScintillaIndicatorTest
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+DolphinTest subclass: #ScintillaLexerMetadataTest
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+DolphinTest subclass: #SystemMetricsTest
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+DolphinTest subclass: #TextTileIconTest
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+DolphinTest subclass: #TypeConverterTest
+	instanceVariableNames: 'edit savedLocale'
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+DolphinTest subclass: #ValueConverterTest
+	instanceVariableNames: 'converter value startTime newTime changed'
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+DolphinTest subclass: #VirtualColorTest
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+DolphinTest subclass: #WINDOWPLACEMENTTest
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+DolphinTest subclass: #WindowsEventTest
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+AbstractFontTest subclass: #FontTest
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+AbstractFontTest subclass: #StockFontTest
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+AbstractKeyboardTest subclass: #AcceleratorTableTest
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+AbstractPointTest subclass: #ExternalPointTest
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+AbstractPointTest subclass: #PointTest
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ExternalPointTest subclass: #POINTLTest
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ExternalPointTest subclass: #POINTSTest
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+AbstractRectangleTest subclass: #ExternalRectangleTest
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+AbstractRectangleTest subclass: #RectangleTest
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ExternalRectangleTest subclass: #RECTLTest
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+SequencedGrowableCollectionTest subclass: #ListModelTest
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ImageTest subclass: #AbstractBitmapTest
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ImageTest subclass: #CursorTest
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ImageTest subclass: #IconTest
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ImageTest subclass: #MetafileTest
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+AbstractBitmapTest subclass: #BitmapTest
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+AbstractBitmapTest subclass: #DIBSectionTest
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+LayoutManagerTest subclass: #BorderLayoutTest
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+LayoutManagerTest subclass: #FlowLayoutTest
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+LayoutManagerTest subclass: #FramingLayoutTest
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+LayoutManagerTest subclass: #GridLayoutTest
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+LayoutManagerTest subclass: #ProportionalLayoutTest
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+PresenterTest subclass: #AbstractCardContainerTest
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+PresenterTest subclass: #AbstractContainerViewTest
+	instanceVariableNames: 'initialParentRect'
+	classVariableNames: ''
+	poolDictionaries: 'Win32Constants'
+	classInstanceVariableNames: ''!
+
+PresenterTest subclass: #AbstractShellViewTest
+	instanceVariableNames: 'fakeUser32 cursorPos shells'
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+PresenterTest subclass: #AbstractTextEditTest
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+PresenterTest subclass: #CheckButtonTest
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+PresenterTest subclass: #ChoicePresenterTest
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+PresenterTest subclass: #ComboBoxTest
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+PresenterTest subclass: #DateTimePickerTest
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+PresenterTest subclass: #DifferencesPresenterTest
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+PresenterTest subclass: #GroupBoxTest
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+PresenterTest subclass: #HotKeyTest
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+PresenterTest subclass: #InplaceTextEditorTest
+	instanceVariableNames: 'clipboard savedText'
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+PresenterTest subclass: #LinkButtonTest
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+PresenterTest subclass: #MonthCalendarViewTest
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+PresenterTest subclass: #ProgressBarTest
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+PresenterTest subclass: #PushButtonTest
+	instanceVariableNames: 'shell shellButtonA shellButtonB dialog dialogButtonA dialogButtonB'
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+PresenterTest subclass: #RadioButtonSetPresenterTest
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+PresenterTest subclass: #ReferenceViewTest
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+PresenterTest subclass: #ScribbleViewTest
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+PresenterTest subclass: #ScrollBarTest
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+PresenterTest subclass: #ScrollingDecoratorTest
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+PresenterTest subclass: #SelectableItemsTest
+	instanceVariableNames: 'events selectionChanging selectionChanged timedout'
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+PresenterTest subclass: #SliderTest
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+PresenterTest subclass: #SpinButtonTest
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+PresenterTest subclass: #SplitterTest
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+PresenterTest subclass: #StaticRectangleTest
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+PresenterTest subclass: #StaticViewTest
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+PresenterTest subclass: #StatusBarTest
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+PresenterTest subclass: #SysLinkViewTest
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+PresenterTest subclass: #ToolbarTest
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: 'ToolbarConstants'
+	classInstanceVariableNames: ''!
+
+PresenterTest subclass: #ViewTest
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+AbstractCardContainerTest subclass: #CardContainerTest
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+AbstractCardContainerTest subclass: #WizardCardContainerTest
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+AbstractContainerViewTest subclass: #ContainerViewTest
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: 'Win32Constants'
+	classInstanceVariableNames: ''!
+
+AbstractContainerViewTest subclass: #StyledContainerTest
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+AbstractShellViewTest subclass: #DialogViewTest
+	instanceVariableNames: 'owner'
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+AbstractShellViewTest subclass: #ShellViewTest
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+AbstractTextEditTest subclass: #AbstractMultilineTextEditTest
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+AbstractTextEditTest subclass: #TextEditTest
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+AbstractMultilineTextEditTest subclass: #MultilineTextEditTest
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+AbstractMultilineTextEditTest subclass: #RichTextEditTest
+	instanceVariableNames: 'savedLocale'
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+AbstractMultilineTextEditTest subclass: #ScintillaViewTest
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: 'ScintillaConstants'
+	classInstanceVariableNames: ''!
+
+CheckButtonTest subclass: #CheckBoxTest
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+CheckButtonTest subclass: #RadioButtonTest
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+SelectableItemsTest subclass: #SelectableListItemsTest
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+SelectableItemsTest subclass: #SelectableTreeItemsTest
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+SelectableItemsTest subclass: #SlideyInneyOuteyThingTest
+	instanceVariableNames: 'allowCardChange'
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+SelectableListItemsTest subclass: #AbstractTabViewTest
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+SelectableListItemsTest subclass: #ListControlTest
+	instanceVariableNames: 'clicks'
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+SelectableListItemsTest subclass: #ListPresenterTest
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+AbstractTabViewTest subclass: #TabViewTest
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+AbstractTabViewTest subclass: #TabViewXPTest
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ListControlTest subclass: #ListBoxTest
+	instanceVariableNames: 'lbnSelChange'
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ListControlTest subclass: #ListViewTest
+	instanceVariableNames: 'nmClick'
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ListBoxTest subclass: #MultiSelectListBoxTest
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ListBoxTest subclass: #SingleSelectListBoxTest
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ListViewTest subclass: #MultiSelectListViewTest
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ListViewTest subclass: #SingleSelectListViewTest
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: 'ListViewConstants'
+	classInstanceVariableNames: ''!
+
+SelectableTreeItemsTest subclass: #MoenTreeViewTest
+	instanceVariableNames: 'nodeA nodeB nodeC nodeD nodeE nodeF shell scroller useShell'
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+SelectableTreeItemsTest subclass: #TreePresenterTest
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+SelectableTreeItemsTest subclass: #TreeViewTest
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+StaticViewTest subclass: #ColorViewTest
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+StaticViewTest subclass: #FontViewTest
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+StaticViewTest subclass: #ImageViewAbstractTest
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+StaticViewTest subclass: #StaticBitmapTest
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+StaticViewTest subclass: #StaticIconTest
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+StaticViewTest subclass: #StaticPathTest
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+StaticViewTest subclass: #StaticTextTest
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ImageViewAbstractTest subclass: #ImageViewTest
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ScintillaLexerMetadataTest subclass: #ScintillaLexerPropertyTest
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+TypeConverterTest subclass: #BooleanToTextTest
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+TypeConverterTest subclass: #DateToTextTest
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+TypeConverterTest subclass: #DurationToTextTest
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+TypeConverterTest subclass: #IntegerToTextTest
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+TypeConverterTest subclass: #NumberToTextTest
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+TypeConverterTest subclass: #TimeToTextTest
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+VirtualColorTest subclass: #PluggableColorTest
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+VirtualColorTest subclass: #ThemeColorTest
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+"Loose Methods"!
+
+!STLFilerTest methodsFor!
+
+testRectangleReadWrite
+	| contents myRectangle answer |
+	myRectangle := 50 @ 50 extent: 200 @ 200.
+	contents := self checkSimpleReadWriteOf: myRectangle.
+	self assert: (contents includes: Rectangle).
+	self assert: (contents includes: Point).
+
+	"Check that muliple references are identical"
+	answer := self simpleReadWriteOf: (Array with: myRectangle with: myRectangle).
+	self assert: answer first equals: myRectangle.
+	self assert: answer first identicalTo: answer last!
+
+testResourceReadWrite
+	| rid shell shell1 shell2 in contents1 contents2 |
+	rid := ResourceIdentifier class: Shell name: 'Default view'.
+	
+	[shell := rid loadWithContext: View desktop.
+	contents1 := self writeLiteralsFor: shell.
+	in := STLInFiler on: contents1 readStream.
+	in context: View desktop.
+	shell1 := in next.
+	self assert: shell1 isKindOf: ShellView.
+	self assert: shell1 isOpen.
+	contents2 := self writeLiteralsFor: shell1.
+	in := STLInFiler on: contents2 readStream.
+	in context: View desktop.
+	shell2 := in next.
+	self assert: shell2 isKindOf: ShellView.
+	self assert: shell2 isOpen.
+	self assert: contents1 size equals: contents2 size]
+			ensure: 
+				[shell destroy.
+				shell1 destroy.
+				shell2 destroy]!
+
+testShellReadWrite
+	| shell1 shell2 |
+	shell1 := ShellView show.
+	[shell2 := self simpleReadWriteOf: shell1 context: View desktop] ensure: 
+			[shell1 destroy.
+			shell2 destroy].
+! !
+
+!STLFilerTest categoriesForMethods!
+testRectangleReadWrite!public!unit tests! !
+testResourceReadWrite!public!unit tests! !
+testShellReadWrite!public!unit tests! !
+!
+
+"End of package definition"!
+

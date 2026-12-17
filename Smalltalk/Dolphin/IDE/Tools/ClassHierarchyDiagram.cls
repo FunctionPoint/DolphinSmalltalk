@@ -1,0 +1,134 @@
+﻿"Filed out from Dolphin Smalltalk"!
+
+SmalltalkToolShell subclass: #ClassHierarchyDiagram
+	instanceVariableNames: 'classesPresenter commentPresenter'
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ClassHierarchyDiagram guid: ( GUID fromString: '{493664d4-3394-11d3-93bd-00a024ca708a}' )!
+
+ClassHierarchyDiagram comment: 'ClassHierarchyDiagram is a <SmalltalkToolShell> that displays the current class hierarchy in a graphical format using a <MoenTreeView>.
+
+Instance Variables:
+	classesPresenter	<TreePresenter> displaying the class hierarchy.
+	commentPresenter	<SmalltalkWorkspace> displaying the comment of the selected class.
+
+'!
+
+!ClassHierarchyDiagram categoriesForClass!MVP-Presenters! !
+
+!ClassHierarchyDiagram methodsFor!
+
+canSaveState
+	"Private - Answer true if the receiver can successfully have it's state saved by #saveStateOn:. Some
+	tools may not be able to save their state and therefore will not be able to be exported as
+	part of a IdeaSpace save operation"
+
+	^true!
+
+createComponents
+	"Private - Create the presenters contained by the receiver"
+
+	super createComponents.
+	classesPresenter := self add: ClassHierarchySelector new name: 'classes'.
+	commentPresenter := self add: self workspaceClass new name: 'comment'!
+
+createSchematicWiring
+	"Private - Create the trigger wiring for the receiver"
+	
+	super createSchematicWiring.
+
+	classesPresenter 
+		when: #actionPerformed send: #browseIt to: classesPresenter;
+		when: #selectionChanged send: #onClassSelected to: self!
+
+defaultHelpId
+	^10892!
+
+onClassSelected
+	"A new class has been selected. Refresh the comment pane"
+
+	commentPresenter clear.
+	classesPresenter hasSelection ifTrue: [
+		commentPresenter text: classesPresenter selection comment ]!
+
+onViewOpened
+	"Private - Received when the receiver's view is been connected. Since the complete hierarchy
+	is large, let's occupy most of the available screen area."
+
+	super onViewOpened.
+	self view rectangle: ( self view monitor effectiveWorkArea insetBy: 50 ).
+	classesPresenter expandAll: nil!
+
+searchForClass: aClass 
+	classesPresenter selection: aClass instanceClass ifAbsent: [ super searchForClass: aClass ]! !
+
+!ClassHierarchyDiagram categoriesForMethods!
+canSaveState!private!saved state! !
+createComponents!initializing!private! !
+createSchematicWiring!initializing!private! !
+defaultHelpId!public! !
+onClassSelected!event handling!public! !
+onViewOpened!event handling!private! !
+searchForClass:!private! !
+!
+
+!ClassHierarchyDiagram class methodsFor!
+
+defaultAdditionalAccelerators
+	^super defaultAdditionalAccelerators 
+		, #( #( #findClass 'Ctrl+Shift+F' ) #( #browseClassReferences 'Shift+F12' ) #( #browseIt 'Ctrl+B' ) #( #inspectIt 'Ctrl+I' ) )!
+
+displayOn: aStream
+	"Append, to aStream, a String whose characters are a representation of the receiver as a user
+	would want to see it."
+
+	aStream nextPutAll: 'Class Diagram'!
+
+icon
+	"Answers an Icon that can be used to represent this class"
+
+	^##( self ) defaultIcon!
+
+initialize
+	"Private - Initialize the receiver's class variables.
+		self initialize
+	"
+
+	( Smalltalk developmentSystem )
+		addSystemFolderIcon: self toolsFolderIcon;
+		registerTool: self.
+	self reuseIfOpen: true.
+	self canUseIdeaSpace: true!
+
+publishedAspects
+	"Answer a <LookupTable> of the <Aspect>s published by the receiver."
+
+	^( super publishedAspects )
+		add: ( Aspect boolean: #canUseIdeaSpace );
+		yourself!
+
+resource_Default_view
+	"Answer the literal data from which the 'Default view' resource can be reconstituted.
+	DO NOT EDIT OR RECATEGORIZE THIS METHOD.
+
+	If you wish to modify this resource evaluate:
+	ViewComposer openOn: (ResourceIdentifier class: self selector: #resource_Default_view)
+	"
+
+	^#( #'!!STL' 4 788558 11 ##( Smalltalk.STBViewProxy ) ##( Smalltalk.ShellView ) 34 27 nil nil 8 #( 13565952 65536 ) 416 nil 655878 ##( Smalltalk.ThemeColor ) #toolBackground nil 517 nil nil nil 416 788230 ##( Smalltalk.BorderLayout ) 1 1 410 ##( Smalltalk.Toolbar ) 34 28 nil 416 34 2 8 1140853580 131073 528 nil nil nil 519 nil nil nil 528 327686 ##( Smalltalk.Color ) #default 8 1795812352 170 192 34 6 410 ##( Smalltalk.ReferenceView ) 34 14 nil 528 34 2 8 1140850688 131073 672 nil nil nil 7 nil nil nil 672 1180230 1 ##( Smalltalk.ResourceIdentifier ) ##( Smalltalk.Toolbar ) #resource_Image_tools nil 983302 ##( Smalltalk.MessageSequence ) 138 144 34 1 721670 ##( Smalltalk.MessageSend ) #createWindow: 34 1 787462 ##( Smalltalk.CreateWindow ) 262406 ##( Smalltalk.RECT ) 8 #[ 0 0 0 0 0 0 0 0 31 0 0 0 25 0 0 0 ] 193 704 8 '' 672 3 8 #() 328198 ##( Smalltalk.Point ) 193 193 nil 27 8 'imageTools' 410 ##( Smalltalk.ReferenceView ) 34 14 nil 528 34 2 8 1140850688 131073 1040 nil nil nil 7 nil nil nil 1040 738 ##( Smalltalk.Toolbar ) #resource_Search_tools nil 770 138 144 34 1 834 #createWindow: 34 1 882 914 8 #[ 51 1 0 0 0 0 0 0 11 2 0 0 25 0 0 0 ] 193 1072 8 '' 1040 3 976 994 193 193 nil 27 8 'searchTools' 410 ##( Smalltalk.ReferenceView ) 34 14 nil 528 34 2 8 1140850688 131073 1296 nil nil nil 7 nil nil nil 1296 738 ##( Smalltalk.Toolbar ) #resource_Smalltalk_tools nil 770 138 144 34 1 834 #createWindow: 34 1 882 914 8 #[ 31 0 0 0 0 0 0 0 51 1 0 0 25 0 0 0 ] 193 1328 8 '' 1296 3 976 994 193 193 nil 27 8 'smalltalkTools' nil nil nil 170 192 976 138 144 976 nil nil 9 1047 #smallIcons nil nil 656198 1 ##( Smalltalk.FlowLayout ) 1 1 1 770 138 144 34 1 834 #createWindow: 34 1 882 914 8 #[ 0 0 0 0 0 0 0 0 160 4 0 0 25 0 0 0 ] 193 560 8 '' 528 3 34 3 672 1296 1040 994 193 193 nil 31 nil nil nil 410 ##( Smalltalk.ReferenceView ) 34 14 nil 416 34 2 8 1140850688 131073 1792 nil nil nil 7 nil nil nil 1792 738 ##( Smalltalk.ClassHierarchySelector ) #resource_Moen_view nil 770 138 144 34 1 834 #createWindow: 34 1 882 914 8 #[ 0 0 0 0 25 0 0 0 160 4 0 0 255 2 0 0 ] 193 1824 8 '' 1792 3 976 994 193 193 nil 27 170 192 34 4 1792 8 'classes' 528 8 'toolbar' nil 461638 4 ##( Smalltalk.MenuBar ) nil true 34 4 265030 4 ##( Smalltalk.Menu ) nil true 34 8 984134 2 ##( Smalltalk.CommandMenuItem ) 1 1180998 4 ##( Smalltalk.CommandDescription ) #fileNew 8 '&New Workspace' 9373 1 263494 3 ##( Smalltalk.Icon ) nil true 1572870 ##( Smalltalk.ImageRelativeFileLocator ) 8 'NewWorkspace.ico' 2032142 ##( Smalltalk.STBExternalResourceLibraryProxy ) 8 'dolphindr7.dll' nil nil nil 2194 1 2226 #fileOpen 8 '&Open Workspace...' 9375 1 2274 nil true 2320 8 'OpenWorkspace.ico' 2368 nil nil 2194 1 2226 #fileFileIn 8 '&File In...' 1 1 2274 nil true 2320 8 'FileIn.ico' 2368 nil nil 983366 1 ##( Smalltalk.DividerMenuItem ) 4097 2194 1 2226 #saveImage 8 'Sa&ve Image' 1 1 2274 nil true 2320 8 'Snapshot.ico' 2368 nil nil 2194 1 2226 #smalltalkExit 8 'E&xit Dolphin' 1 1 2274 nil true 2320 8 'PowerSwitch.ico' 2368 nil nil 2562 4097 2194 1 2226 #exit 8 '&Close' 17639 1 788806 2 ##( Smalltalk.TextTileIcon ) $✖ nil nil nil nil nil 1 nil nil nil nil 8 '&File' nil 134217729 nil nil 10341 nil nil 2146 nil true 8 #() 8 '&Tools' #toolsMenu 134217729 nil nil 10343 nil nil 2146 nil true 8 #() 8 'Wi&ndow' #windowMenu 134217729 nil nil 10345 nil nil 2146 nil true 34 15 2194 1 2226 #helpContents 8 '&Contents' 1025 1 2274 nil true 2320 8 'Help.ico' 2368 nil nil 2194 1 2226 #help 8 'On this &Tool' 1249 1 nil nil nil 2194 1 2226 #helpWhatsThis 8 'What''s This?' 5345 1 nil nil nil 2562 4097 2194 1 2226 #learnSmalltalk 8 'Learn Smalltalk' 1 1 2818 $🎓 nil 594 #orchid 594 #white nil nil 1 nil nil nil nil 2562 4097 2194 1 2226 #helpWhatsNew 8 'What''s &New' 1 1 nil nil nil 2194 1 2226 #helpGuidedTour 8 '&Guided Tour' 1 1 nil nil nil 2194 1 2226 #helpTutorials 8 'Tutorials' 1 1 nil nil nil 2562 4097 2194 1 2226 #dolphinHomePage 8 'Dolphin Homepage' 1 1 2274 nil true 2320 8 '!!APPLICATION' 2368 nil nil 2194 1 2226 #dolphinNewsgroup 8 'Dolphin Newsgroup/Forum' 1 1 nil nil nil 2194 1 2226 #dolphinWikiWeb 8 'Dolphin WikiWeb' 1 1 nil nil nil 2562 4097 2194 1 2226 #aboutDolphin 8 '&About Dolphin Smalltalk' 1 1 2818 $🐬 nil nil 594 #darkSlateBlue nil nil 1 nil nil nil nil 8 '&Help' #help 134217729 nil nil 10369 nil nil 8 '' nil 134217729 nil nil nil nil nil nil nil nil 1 nil nil nil nil 1 nil 193 770 138 144 34 1 834 #createWindow: 34 1 882 590342 ##( Smalltalk.Rectangle ) 994 6143 21 994 8543 1673 193 448 8 'Class Hierarchy Diagram' 416 1 34 2 528 1792 994 193 193 nil 27 )!
+
+toolsFolderHelpId
+	^10590! !
+
+!ClassHierarchyDiagram class categoriesForMethods!
+defaultAdditionalAccelerators!initializing!private! !
+displayOn:!displaying!public! !
+icon!constants!public! !
+initialize!initializing!private! !
+publishedAspects!public! !
+resource_Default_view!public!resources-views! !
+toolsFolderHelpId!public! !
+!
+

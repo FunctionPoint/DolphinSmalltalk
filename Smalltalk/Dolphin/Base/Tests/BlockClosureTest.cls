@@ -1,0 +1,378 @@
+﻿"Filed out from Dolphin Smalltalk"!
+
+DolphinTest subclass: #BlockClosureTest
+	instanceVariableNames: 'x'
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+BlockClosureTest guid: ( GUID fromString: '{346b84aa-d94e-4ee6-9461-5195ef00255b}' )!
+
+BlockClosureTest comment: ''!
+
+!BlockClosureTest categoriesForClass!Unclassified! !
+
+!BlockClosureTest methodsFor!
+
+blockWithCopiedValue: anObject
+	^[ anObject ]!
+
+nestedReturn
+	"Not actually a far return, therefore no method context needed"
+	^[
+	[ x := 1.
+	1 ] ensure: 
+				[ x := x + 1.
+				2 ] ] ensure: 
+			[ x := x + 1.
+			3 ]!
+
+nestedReturn1
+	"Far return from protected block, therefore needs context, and protected block needs outer ref"
+	^[
+	[ x := 1.
+	^1 ] ensure: 
+				[ x := x + 1.
+				2 ] ] ensure: 
+			[ x := x + 1.
+			3 ]!
+
+nestedReturn2
+	^[
+	[ x := 1.
+	^1 ] ensure: 
+				[ x := x + 1.
+				^2 ] ] ensure: 
+			[ x := x + 1.
+			3 ]!
+
+nestedReturn3
+	^[
+	[ x := 1.
+	^1 ] ensure: 
+				[ x := x + 1.
+				^2 ] ] ensure: 
+			[ x := x + 1.
+			^3 ]!
+
+testCopyingBlock
+	| blocks result |
+	blocks := OrderedCollection new.
+	1 to: 10 do: [ :i | blocks add: [ i ] ].
+	1 to: blocks size
+		do: 
+			[ :i |
+			| block |
+			block := blocks at: i.
+			self assert: block argumentCount equals: 0.
+			self assert: block size equals: 1.
+			self assertIsNil: block outer.
+			self assert: block value equals: i ].
+	result := blocks inject: 0 into: [ :sum :each | sum + each value ].
+	"If blocks working correctly, then the closed over variable 'i', should have a different value in each block,
+	and so the result should be the sum of numbers up to 10"
+	self assert: result equals: ( ( 1 to: 10 ) inject: 0 into: [ :sum :each | sum + each ] )!
+
+testCull
+	[] cull: 1.
+	[ :x | ] cull: 1.
+	self should: [ [ :x :y | ] cull: 1 ] raise: Error.
+	self should: [ [ :x :y :z | ] cull: 1 ] raise: Error.
+	self should: [ [ :x :y :z :a | ] cull: 1 ] raise: Error.
+	self should: [ [ :x :y :z :a :b | ] cull: 1 ] raise: Error.
+	self assert: ( [ 0 ] cull: 1 ) equals: 0.
+	self assert: ( [ :x | x ] cull: 1 ) equals: 1!
+
+testCullCull
+	[] cull: 1 cull: 2.
+	[ :x | ] cull: 1 cull: 2.
+	[ :x :y | ] cull: 1 cull: 2.
+	self should: [ [ :x :y :z | ] cull: 1 cull: 2 ] raise: Error.
+	self should: [ [ :x :y :z :a | ] cull: 1 cull: 2 ] raise: Error.
+	self should: [ [ :x :y :z :a :b | ] cull: 1 cull: 2 ] raise: Error.
+	self assert: ( [ 0 ] cull: 1 cull: 2 ) equals: 0.
+	self assert: ( [ :x | x ] cull: 1 cull: 2 ) equals: 1.
+	self assert: ( [ :x :y | y ] cull: 1 cull: 2 ) equals: 2!
+
+testCullCullCull
+	[]
+		cull: 1
+		cull: 2
+		cull: 3.
+	[ :x | ]
+		cull: 1
+		cull: 2
+		cull: 3.
+	[ :x :y | ]
+		cull: 1
+		cull: 2
+		cull: 3.
+	[ :x :y :z | ]
+		cull: 1
+		cull: 2
+		cull: 3.
+	self should: 
+			[ [ :x :y :z :a | ]
+				cull: 1
+				cull: 2
+				cull: 3 ]
+		raise: Error.
+	self should: 
+			[ [ :x :y :z :a :b | ]
+				cull: 1
+				cull: 2
+				cull: 3 ]
+		raise: Error.
+	self assert: ( [ 0 ]
+				cull: 1
+				cull: 2
+				cull: 3 )
+		equals: 0.
+	self assert: ( [ :x | x ]
+				cull: 1
+				cull: 2
+				cull: 3 )
+		equals: 1.
+	self assert: ( [ :x :y | y ]
+				cull: 1
+				cull: 2
+				cull: 3 )
+		equals: 2.
+	self assert: ( [ :x :y :z | z ]
+				cull: 1
+				cull: 2
+				cull: 3 )
+		equals: 3!
+
+testCullCullCullCull
+	[]
+		cull: 1
+		cull: 2
+		cull: 3
+		cull: 4.
+	[ :x | ]
+		cull: 1
+		cull: 2
+		cull: 3
+		cull: 4.
+	[ :x :y | ]
+		cull: 1
+		cull: 2
+		cull: 3
+		cull: 4.
+	[ :x :y :z | ]
+		cull: 1
+		cull: 2
+		cull: 3
+		cull: 4.
+	[ :x :y :z :a | ]
+		cull: 1
+		cull: 2
+		cull: 3
+		cull: 4.
+	self should: 
+			[ [ :x :y :z :a :b | ]
+				cull: 1
+				cull: 2
+				cull: 3
+				cull: 4 ]
+		raise: Error.
+	self assert: ( [ 0 ]
+				cull: 1
+				cull: 2
+				cull: 3
+				cull: 4 )
+		equals: 0.
+	self assert: ( [ :x | x ]
+				cull: 1
+				cull: 2
+				cull: 3
+				cull: 4 )
+		equals: 1.
+	self assert: ( [ :x :y | y ]
+				cull: 1
+				cull: 2
+				cull: 3
+				cull: 4 )
+		equals: 2.
+	self assert: ( [ :x :y :z | z ]
+				cull: 1
+				cull: 2
+				cull: 3
+				cull: 4 )
+		equals: 3.
+	self assert: ( [ :x :y :z :a | a ]
+				cull: 1
+				cull: 2
+				cull: 3
+				cull: 4 )
+		equals: 4!
+
+testEmptyBlock
+	( Array
+		with: []
+		with: [ :a | ]
+		with: [ :a :b | ] ) do: 
+				[ :each |
+				self assertIsNil: ( each valueWithArguments: ( 1 to: each argumentCount ) asArray ).
+				true
+					ifTrue: 
+						[ self assertIsNil: each outer.
+						self assertIsNil: each receiver ] ]!
+
+testEnsure
+	self assert: self nestedReturn equals: 1.
+	self assert: x equals: 3.
+	self assert: self nestedReturn1 equals: 1.
+	self assert: x equals: 3.
+	self assert: self nestedReturn2 equals: 2.
+	self assert: x equals: 3.
+	self assert: self nestedReturn3 equals: 3.
+	self assert: x equals: 3!
+
+testEqualityOfBlocksFromSameMethod
+	| temp |
+	self deny: [ #one ] equals: [ #two ].
+	"Perhaps these should be considered equal, in such a degenerate case, but this is more trouble than it's worth..."
+	self deny: [ #three ] equals: [ #three ].
+	self assert: ( self blockWithCopiedValue: #one ) equals: ( self blockWithCopiedValue: #one ).
+	self deny: ( self blockWithCopiedValue: #one ) equals: ( self blockWithCopiedValue: #two ).
+	temp := #foo.
+	"Again, perhaps these should be considered equal, but more trouble than it's worth."
+	self deny: [ temp ] equals: [ temp ]!
+
+testNesting
+	| a b c |
+	a := 
+			[ :x1 |
+			b := 
+					[ :x2 |
+					c := [ :x3 | x3 * x3 ].
+					x2 * ( c value: x2 + 1 ) ].
+			x1 * ( b value: x1 + 1 ) ].
+	self assert: ( a value: 1 ) equals: 1 * ( 2 * ( 3 * 3 ) ).
+
+	"a should be a full block, as it assigns method level temps"
+	self assert: a outer isKindOf: self methodContextClass.
+	"All the shared temps are allocated at the method level"
+	self assert: b outer identicalTo: a outer.
+	true
+		ifTrue: 
+			[ "C doesn't need an outer as it only refs its argument"
+			self assertIsNil: c outer ]!
+
+testNoArguments
+	self
+		should: [ :arg | arg ]
+		raise: Error
+		matching: [ :err | err description = 'Block expects 1 argument(s), 0 given' ].
+	self
+		should: [ :arg1 :arg2 | arg1 + arg2 ]
+		raise: Error
+		matching: [ :err | err description = 'Block expects 2 argument(s), 0 given' ]!
+
+testOneArgument
+	| c |
+	c := OrderedCollection new.
+	c add: 'hello'.
+	self
+		should: [ c do: [ 1 + 2 ] ]
+		raise: Error
+		matching: [ :err | err description = 'Block expects 0 argument(s), 1 given' ].
+	self
+		should: [ c do: [ :arg1 :arg2 | 1 + 2 ] ]
+		raise: Error
+		matching: [ :err | err description = 'Block expects 2 argument(s), 1 given' ]!
+
+testRecursiveBlock
+	| factorial |
+	factorial := [ :int | int > 1 ifTrue: [ ( factorial value: int - 1 ) * int ] ifFalse: [ 1 ] ].
+	"factorial itself is a shared temp, so the block must have an outer"
+	self denyIsNil: factorial outer.
+	"factorial should have one arg"
+	self assert: factorial argumentCount equals: 1.
+	"factorial requires no extra stack temps"
+	self assert: factorial stackTempCount equals: 0.
+	"factorial block itself has no copied values or shared temps of its own"
+	self assert: factorial size equals: 0.
+	self assert: ( factorial value: 6 ) equals: 720!
+
+testValueOfUnreferencedBlock
+	"A block with shared temps that only the stack refers to must not be freed while it runs. A free block is the next to
+	be used again."
+
+	100000 timesRepeat: 
+			[ 
+			[ :a |
+			| temp inner running |
+			temp := a.
+			inner := [ temp := temp + 1 ].
+			running := ( Processor activeProcess frameAtIndex: thisContext ) block.
+			self deny: inner identicalTo: running.
+			self assert: running argumentCount equals: 1.
+			inner value.
+			self assert: temp equals: 4 ]
+					value: 3 ]!
+
+testValueWithArguments
+	| hash |
+	hash := self identityHash.
+	
+	[ :a |
+	self assert: self identityHash equals: hash.
+	self assert: a identicalTo: 1 ]
+			valueWithArguments: #( 1 ).
+	
+	[ :a :b |
+	self assert: self identityHash equals: hash.
+	self assert: a identicalTo: 1.
+	self assert: b identicalTo: 2 ]
+			valueWithArguments: #( 1 2 ).
+	
+	[ :a :b :c |
+	self assert: self identityHash equals: hash.
+	self assert: a identicalTo: 1.
+	self assert: b identicalTo: 2.
+	self assert: c identicalTo: 3 ]
+			valueWithArguments: #( 1 2 3 ).
+	
+	[ :a :b :c :d |
+	self assert: self identityHash equals: hash.
+	self assert: a identicalTo: 1.
+	self assert: b identicalTo: 2.
+	self assert: c identicalTo: 3.
+	self assert: d identicalTo: 4 ]
+			valueWithArguments: #( 1 2 3 4 ).
+	self should: [ [ 3 + 4 ] valueWithArguments: #( 1 ) ] raise: Error.
+	self shouldnt: [ [ 3 + 4 ] valueWithArguments: #() ] raise: Error.
+	self
+		should: [ [ 3 + 4 ] valueWithArguments: #( 1 ) ]
+		raise: Error
+		matching: [ :err | err description = 'Block expects 0 argument(s), 1 given' ].
+	self
+		should: [ [ :i | 3 + 4 ] valueWithArguments: #( 1 2 ) ]
+		raise: Error
+		matching: [ :err | err description = 'Block expects 1 argument(s), 2 given' ]! !
+
+!BlockClosureTest categoriesForMethods!
+blockWithCopiedValue:!helpers!private! !
+nestedReturn!helpers!private! !
+nestedReturn1!helpers!private! !
+nestedReturn2!helpers!private! !
+nestedReturn3!helpers!private! !
+testCopyingBlock!public!unit tests! !
+testCull!public!tests / evaluating! !
+testCullCull!public!tests / evaluating! !
+testCullCullCull!public!tests / evaluating! !
+testCullCullCullCull!public!tests / evaluating! !
+testEmptyBlock!public!unit tests! !
+testEnsure!public!unit tests! !
+testEqualityOfBlocksFromSameMethod!public!unit tests! !
+testNesting!public!unit tests! !
+testNoArguments!public!unit tests! !
+testOneArgument!public!unit tests! !
+testRecursiveBlock!public!unit tests! !
+testValueOfUnreferencedBlock!public!unit tests! !
+testValueWithArguments!public!unit tests! !
+!
+

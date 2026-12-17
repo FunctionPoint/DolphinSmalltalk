@@ -1,0 +1,701 @@
+﻿"Filed out from Dolphin Smalltalk"!
+
+AbstractDocumentShell subclass: #SmalltalkWorkspaceDocument
+	instanceVariableNames: 'workspacePresenter searchPresenter'
+	classVariableNames: 'CanUseIdeaSpace DefaultExtent DefaultView LanguageExtensions ReuseIfOpen VariableTips'
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+SmalltalkWorkspaceDocument guid: ( GUID fromString: '{87b4c6ba-026e-11d3-9fd7-00a0cc3e4a32}' )!
+
+SmalltalkWorkspaceDocument comment: '`SmalltalkWorkspaceDocument` is a `<documentPresenter>` that can be used for displaying Smalltalk ST and CLS files. It also allows for the evaluation of Smalltalk expressions and the execution of various other commands targeted at the `SmalltalkSystem` singleton instance.
+
+Instance Variables:
+	workspacePresenter	`SmalltalkWorkspace` holding the workspace text.
+
+Class Variables:
+	ReuseIfOpen	`<boolean>` indicating whether an open workspace should be re-used in preference to opening a new one.
+
+'!
+
+!SmalltalkWorkspaceDocument categoriesForClass!MVP-Presenters!MVP-Resources-IDE Tools! !
+
+!SmalltalkWorkspaceDocument methodsFor!
+
+aboutDolphin
+	"Show the About box."
+
+	self model aboutDolphin!
+
+applyOptions
+	self systemModel applyOptionsToTool: self!
+
+browsePackages
+	"Open a new package browser."
+	
+	self model browsePackages!
+
+buildPopupForCommand: aSymbol 
+	aSymbol == #newIdeaSpace ifTrue: [ ^SmalltalkToolShell buildIdeaSpacePopup ].
+	^nil!
+
+canSaveState
+	"Private - Answer true if the receiver can successfully have it's state saved by #saveStateOn:. Some
+	tools may not be able to save their state and therefore will not be able to be exported as
+	part of a IdeaSpace save operation"
+
+	^true!
+
+chooseDefaultFont
+	"Launch a dialog to prompt for a change in the default font used by the system tools."
+	
+	self model chooseDefaultFont!
+
+createComponents
+	"Create the presenters contained by the receiver"
+
+	super createComponents.
+	workspacePresenter := self add: self class workspaceClass new name: 'workspace'.
+	workspacePresenter areVariableTipsEnabled: self class variableTips.
+	searchPresenter := self 
+				add: SmalltalkSearchPresenter new
+				name: 'search'
+				helpId: 10510!
+
+createSchematicWiring
+	super createSchematicWiring.
+	self 
+		when: #dropFiles:
+		send: #onDropFiles:over:
+		to: self systemModel
+		withArguments: ( Array with: nil with: self )!
+
+defaultHelpId
+	^10729!
+
+destroy
+	"Attempt to forcibly close the receiver's view. If this is an IdeaSpace card then we ask the IdeaSpace to destroy it."
+
+	self isIdeaSpaceCard ifTrue: [ ^self ideaSpace destroyCard: self ].
+	^super destroy!
+
+displayOn: aStream
+	aStream display: self shortCaption!
+
+dropClassFile: aString 
+	self dropScriptFile: aString!
+
+dropPackageFile: aString 
+	self dropScriptFile: aString!
+
+dropScriptFile: aString 
+	self dropTextFile: aString!
+
+dropTextFile: aString 
+	"Private - The file with the specified full pathname has been dropped over the receiver.
+	Behave as notepad and load it into this workspace."
+
+	self promptToSaveChanges ifFalse: [ ^self ].
+	self filename: aString.
+	self fileLoad!
+
+dropXmlFile: aString 
+	self dropTextFile: aString!
+
+educationCenter
+	"Open the local Education Centre page"
+
+	self model educationCenter!
+
+exit
+	"Attempt to close the receiver's view. If this is an IdeaSpace card then we ask the IdeaSpace to close it."
+
+	self isIdeaSpaceCard ifTrue: [ ^self ideaSpace closeCard: self ].
+	^super exit!
+
+fileFileIn
+	"The user has selected the standard File/File In command. File in the 
+	current contents of the receiver."
+
+	self model fileFileIn!
+
+fileLoad
+	| caret |
+	caret := self workspace view caretPosition.
+	self hasFilename ifTrue: [ self setLexer ].
+	super fileLoad.
+	( self workspace view )
+		caretPosition: caret;
+		ensureCaretVisible!
+
+fileNew
+	"The user has selected the standard File/New command. Use this
+	to create a new workspace"
+
+	^self model newWorkspace!
+
+fileOpen
+	"Create a new workspace window on a file"
+
+	self openWorkspace!
+
+forgetSize
+	"Forget the default size for new instances of this tool."
+
+	self class defaultExtent: nil!
+
+getDocumentData
+	"Private - Answer the data for the receiver's document"
+
+	^self workspace text!
+
+guidedTour
+	"Open the guided tour page"
+
+	self model guidedTour!
+
+hasContents
+	^self hasFilename or: [ self getDocumentData notEmpty ]!
+
+help
+	"Brings up a help page for the receiver"
+
+	self model openHelpTopicForTool: self!
+
+ideaSpace
+	^( self topShell isKindOf: ( self class environment at: #IdeaSpaceShell ) ) ifTrue: [ self topShell ]!
+
+inspectSystemOptions
+	"Open an <AccessorInspector> on the system options."
+
+	| inspector |
+	inspector := PublishedAspectInspector shellOn: self class.
+	inspector topShell caption: self class name , ' Options'!
+
+isIdeaSpaceCard
+	^self ideaSpace notNil!
+
+isModified
+	"Answer whether the document in the receiver has been modified."
+
+	^workspacePresenter isModified!
+
+isModified: aBoolean
+	"Set/reset the receiver's dirty flag."
+
+	workspacePresenter isModified: aBoolean!
+
+isText
+	"Answer true if the receiver is a text document"
+
+	^true!
+
+language: aSymbol
+	workspacePresenter view lexer: aSymbol!
+
+onDropDown: aToolbarButton 
+	"Private - The receiver's toolbar has sent a notification that a button's drop-down arrow
+	has been pressed. Generate and pop-up the appropriate menu."
+
+	| popup |
+	popup := self buildPopupForCommand: aToolbarButton command asSymbol.
+	popup isNil ifTrue: [ ^nil ].
+	popup queryAllFromView: self view.
+	popup showIn: self position: aToolbarButton screenRectangle bottomLeft.
+	^0!
+
+onViewOpened
+	"Private - Received when the receiver's view has been connected. 
+	Transfer any file contents across to the view"
+
+	| modifiedModel toolbar |
+	super onViewOpened.
+	self view acceptDroppedFiles: true.
+	( self view viewNamed: 'errors' ifNone: [] ) 
+		ifNotNil: [ :item | item model: self workspace errorModel ].
+	modifiedModel := self workspace modifiedModel.
+	( self view viewNamed: 'modified' ifNone: [] ) ifNotNil: [ :item | item model: modifiedModel ].
+	modifiedModel 
+		when: #valueChanged
+		send: #updateCaption
+		to: self.
+	"Enable toolbar pulldowns"
+	toolbar := self view viewNamed: 'smalltalkTools'.
+	toolbar presenterConnectionPoint 
+		when: #dropDown:
+		send: #onDropDown:
+		to: self.
+	self applyOptions.
+	self fileLoad!
+
+openViewComposer
+	"Open a new view composer"
+	
+	self model openViewComposer!
+
+openWorkspace
+	"Prompt for a workspace filename and open the contents inside the receiver if it is empty. Otherwise
+	create a new SmalltalkWorkspaceDocument to hold the contents of the file."
+
+	| openFilename |
+	self hasContents ifTrue: [ ^self model openWorkspace ].
+	openFilename := self class getFilename.
+	openFilename isNil ifTrue: [ ^nil ].
+	^self openOn: openFilename!
+
+queryCommand: aCommandQuery 
+	"Private - Enter details about a potential command for the receiver into the 
+	<CommandQuery>."
+
+	| command |
+	command := aCommandQuery commandSymbol.
+	( #( #dragToolToIdeaSpace #addToNewIdeaSpace ) includes: command ) 
+		ifTrue: 
+			[ aCommandQuery isEnabled: self isIdeaSpaceCard not.
+			^true ].
+	^super queryCommand: aCommandQuery!
+
+rememberThisSize
+	"Record the size of the receiver as the default extent for its tool class."
+
+	self class defaultExtent: self view designExtent!
+
+saveStateOn: aWriteStream 
+	"Private - Write the source of a monadic block that will configure an instance of the receiver's class
+	to match the state current receiver, to aWriteStream. The block expects a fresh instance of
+	the receiver's class as it's parameter"
+
+	aWriteStream 
+		nextPutAll: '[:aSmalltalkWorkspaceDocument | 
+	aSmalltalkWorkspaceDocument workspace evaluationPools: '.
+	self workspace evaluationPools literalStoreEvaluationOn: aWriteStream.
+	aWriteStream
+		nextPut: $.;
+		cr.
+	super saveStateOn: aWriteStream.
+	aWriteStream nextPutAll: ' value: aSmalltalkWorkspaceDocument.'.
+	aWriteStream nextPutAll: ']'!
+
+searchForClass: aClass 
+	^aClass browse!
+
+searchForMethod: aCompiledMethod 
+	aCompiledMethod browse!
+
+searchForObject: anObject 
+	^anObject inspect!
+
+searchForPackage: aPackage 
+	^aPackage browse!
+
+searchForSymbol: aSymbol 
+	self 
+		routeCommand: ( CommandDescription command: ( Message selector: #browseMethodsInEnvironments:
+						argument: ( self systemModel messagesMatching: ( MethodSearch newSelector: aSymbol )
+								in: BrowserEnvironment new ) ) )!
+
+searchSmalltalk
+	| searchView |
+	searchView := searchPresenter view.
+	searchView hasFocus ifTrue: [ ^self ].
+	searchView
+		setFocus;
+		flash: SmalltalkToolShell searchFieldFlashes!
+
+searchSmalltalkFor: anObject 
+	anObject searchForInTool: self!
+
+setDocumentData: text
+	"Private - Set the data for the receiver's document to text (a String or RichText)."
+
+	self workspace text: text!
+
+setInitialFocus
+	workspacePresenter view setFocus!
+
+setLexer
+	self language: ( LanguageExtensions at: ( File splitExtensionFrom: self filename ) ifAbsent: [ #text ] )
+
+!
+
+show
+	"Shows the view of the receiver.
+	Pick up the default extent if any."
+
+	self class defaultExtent ifNotNil: [ :ext | self view designExtent: ext ].
+	^super show!
+
+smalltalkExit
+	"Request system shutdown - may be cancelled by user."
+
+	self model smalltalkExit!
+
+systemModel
+	^SmalltalkSystem current!
+
+workspace
+	"Answers the SmalltalkWorkspace held by the receiver."
+
+	^workspacePresenter! !
+
+!SmalltalkWorkspaceDocument categoriesForMethods!
+aboutDolphin!commands!public! !
+applyOptions!public! !
+browsePackages!commands!public! !
+buildPopupForCommand:!private! !
+canSaveState!private!saved state! !
+chooseDefaultFont!commands!public! !
+createComponents!initializing!public! !
+createSchematicWiring!initializing!public! !
+defaultHelpId!public! !
+destroy!commands!public! !
+displayOn:!displaying!public! !
+dropClassFile:!commands!private! !
+dropPackageFile:!commands!private! !
+dropScriptFile:!commands!private! !
+dropTextFile:!commands!private! !
+dropXmlFile:!commands!private! !
+educationCenter!commands!public! !
+exit!commands!public! !
+fileFileIn!commands!public! !
+fileLoad!commands!public! !
+fileNew!commands!public! !
+fileOpen!commands!public! !
+forgetSize!commands!public! !
+getDocumentData!accessing!private! !
+guidedTour!commands!public! !
+hasContents!public! !
+help!commands!public! !
+ideaSpace!public! !
+inspectSystemOptions!commands!public! !
+isIdeaSpaceCard!public! !
+isModified!public!testing! !
+isModified:!modes!public! !
+isText!public!testing! !
+language:!public! !
+onDropDown:!private! !
+onViewOpened!event handling!private! !
+openViewComposer!commands!public! !
+openWorkspace!public! !
+queryCommand:!commands!private! !
+rememberThisSize!commands!public! !
+saveStateOn:!private!saved state! !
+searchForClass:!private! !
+searchForMethod:!private! !
+searchForObject:!public! !
+searchForPackage:!public! !
+searchForSymbol:!private! !
+searchSmalltalk!commands!public! !
+searchSmalltalkFor:!commands!public! !
+setDocumentData:!accessing!private! !
+setInitialFocus!operations!public! !
+setLexer!helpers!private! !
+show!operations!public! !
+smalltalkExit!commands!public! !
+systemModel!accessing!private! !
+workspace!accessing!public! !
+!
+
+!SmalltalkWorkspaceDocument class methodsFor!
+
+activeIdeaSpace
+	^View active
+		ifNotNil: 
+			[ :active | 
+			( active topShell isKindOf: ( Smalltalk at: #IdeaSpaceShell ) ) ifTrue: [ active topShell ] ]!
+
+canUseIdeaSpace
+	"Answers true if an already open instance of the receiver should be reused instead of
+	creating additional instances. In fact, it does not always make sense for a system tool
+	to allow re-use. Therefore, although all tools support this functionality, only some
+	expose it as a published aspect so that it may be set as a system option."
+
+	CanUseIdeaSpace isNil ifTrue: [ CanUseIdeaSpace := false ].
+	^CanUseIdeaSpace!
+
+canUseIdeaSpace: aBoolean
+	"Set the receiver to reuse an already open instance of the receiver instead of
+	creating an additional one according to aBoolean."
+
+	CanUseIdeaSpace := aBoolean
+!
+
+defaultAdditionalAccelerators
+	"Private - Answer a collection of additional accelerator definitions for commands not on the menu bar of the receiver's view(s).
+	Each element of the collection should be a two element <Array>, the first element of which is the command symbol
+	and the second the accelerator key string."
+
+	^#( #( #inspectIt 'Shift+Ctrl+I' ) )!
+
+defaultBackcolor
+	"Answer the default background colour to use for instances of the receiver."
+
+	^self workspaceClass defaultBackcolor!
+
+defaultBackcolor: aColorOrNil 
+	"Set the default background colour to use for instances of the receiver."
+
+	self workspaceClass defaultBackcolor: aColorOrNil!
+
+defaultCaretColor
+	"Answer the default caret colour to use for instances of the receiver"
+
+	^self workspaceClass defaultCaretColor !
+
+defaultCaretColor: aColorOrNil 
+	"Set the default caret colour to use for instances of the receiver"
+
+	self workspaceClass defaultCaretColor: aColorOrNil!
+
+defaultExtent
+	"Answer a <Point> which is the user's chosen default extent for new instances
+	of the receiver, or nil if left up to Windows."
+
+	^DefaultExtent!
+
+defaultExtent: aPoint
+	"Set the default extent to be used for instances of the receiver to the <Point> argument.
+	If the argument is nil, then let Windows decide."
+
+	DefaultExtent := aPoint!
+
+defaultFileExtension
+	"Answer a default extension that will be used for files saved from
+	the receiver"
+
+	^'st'!
+
+defaultFont
+	"Answer the default font to use for instances of the receiver"
+
+	^self workspaceClass defaultFont!
+
+defaultFont: aFontOrNil 
+	"Set the default font to use for instances of the receiver"
+
+	self workspaceClass defaultFont: aFontOrNil!
+
+defaultModel
+	"Answer a default model to be assigned to the receiver when it
+	is initialized."
+
+	^Smalltalk developmentSystem!
+
+defaultTabWidth
+	"Answer the width of tabs (equivalent number of spaces) in instances of the receiver."
+
+	^self workspaceClass defaultTabWidth!
+
+defaultTabWidth: anInteger 
+	"Answer the width of tabs (equivalent number of spaces) in instances of the receiver."
+
+	self workspaceClass defaultTabWidth: anInteger!
+
+defaultView
+	"Answer the resource name of the default view for the receiver.
+	This is configurable for tool shells so that the developer can easily replace the
+	standard Dolphin views if he or she wishes."
+
+	DefaultView isNil ifTrue: [ DefaultView := super defaultView ].
+	^DefaultView!
+
+defaultView: aString
+	"Set the default view name."
+
+	DefaultView := aString!
+
+displayOn: aStream
+	"Append, to aStream, a String whose characters are a representation of the receiver as a user
+	would want to see it."
+
+	aStream nextPutAll: 'Workspace'!
+
+fileTypes
+	"Answer an Array of file types that can be associated with this
+	class of document."
+
+	| domain |
+	domain := self defaultModel.
+	^( OrderedCollection new )
+		add: domain smalltalkFilesType;
+		add: domain classFilesType;
+		add: domain packageFilesType;
+		add: domain ideaSpaceFilesType;
+		add: #( 'Text Files (*.txt)' '*.txt' );
+		add: FileDialog allFilesType;
+		asArray!
+
+icon
+	"Answers an Icon that can be used to represent this class"
+
+	^SmalltalkWorkspace icon!
+
+initialize
+	"Private - Initialize the receiver. Register with SmalltalkSystem.
+		self initialize
+	"
+
+	( Smalltalk developmentSystem )
+		addSystemFolderIcon: self toolsFolderIcon;
+		registerTool: self.
+	self wordWrap: true.
+	self canUseIdeaSpace: true.
+	self defaultExtent: 640 @ 480.
+	self variableTips: true.
+	LanguageExtensions := ( LookupTable new )
+				at: 'txt' put: #text;
+				at: 'xml' put: #xml;
+				yourself.
+	#( 'st' 'cls' 'pac' 'pax' 'chg' 'sml' 'ist' ) do: [ :each | LanguageExtensions at: each put: #container ].
+	LanguageExtensions isImmutable: true!
+
+isRichTextFile: aString 
+	^aString notNil and: [ ( File splitExtensionFrom: aString ) asLowercase = 'rtf' ]!
+
+openIcon
+	"Answers an Icon that can be used to represent the opening of an instance from a file"
+
+	^Icon fromId: 'FileOpen.ico'!
+
+publishedAspects
+	"Answer a <LookupTable> of the <Aspect>s published by the receiver."
+
+	| answer |
+	answer := super publishedAspects.
+	#( #reuseIfOpen #canUseIdeaSpace #wordWrap #variableTips ) 
+		do: [ :each | answer add: ( Aspect boolean: each ) ].
+	#( #defaultBackcolor #defaultCaretColor ) 
+		do: [ :each | answer add: ( Aspect color: each ) ].
+	answer
+		add: ( Aspect font: #defaultFont );
+		add: ( Aspect choice: #defaultView from: self resourceNames );
+		add: ( Aspect name: #defaultExtent );
+		add: self workspaceClass textStylesAspect;
+		add: ( Aspect integer: #defaultTabWidth );
+		yourself.
+	^answer!
+
+resource_Default_view
+	"Answer the literal data from which the 'Default view' resource can be reconstituted.
+	DO NOT EDIT OR RECATEGORIZE THIS METHOD.
+
+	If you wish to modify this resource evaluate:
+	ViewComposer openOn: (ResourceIdentifier class: self selector: #resource_Default_view)
+	"
+
+	^#( #'!!STL' 4 788558 11 ##( Smalltalk.STBViewProxy ) ##( Smalltalk.ShellView ) 34 27 nil nil 8 #( 13565952 65536 ) 416 nil 655878 ##( Smalltalk.ThemeColor ) #toolBackground nil 517 nil nil nil 416 788230 ##( Smalltalk.BorderLayout ) 1 1 410 ##( Smalltalk.Toolbar ) 34 28 nil 416 34 2 8 1140853580 131073 528 nil nil nil 519 nil nil nil 528 327686 ##( Smalltalk.Color ) #default 8 1795812352 170 192 34 6 410 ##( Smalltalk.ReferenceView ) 34 14 nil 528 34 2 8 1140850688 131073 672 nil nil nil 7 nil nil nil 672 1180230 1 ##( Smalltalk.ResourceIdentifier ) ##( Smalltalk.Toolbar ) #resource_Search_tools nil 983302 ##( Smalltalk.MessageSequence ) 138 144 34 1 721670 ##( Smalltalk.MessageSend ) #createWindow: 34 1 787462 ##( Smalltalk.CreateWindow ) 262406 ##( Smalltalk.RECT ) 8 #[ 51 1 0 0 0 0 0 0 11 2 0 0 25 0 0 0 ] 193 704 8 '' 672 3 8 #() 328198 ##( Smalltalk.Point ) 193 193 nil 27 8 'searchTools' 410 ##( Smalltalk.ReferenceView ) 34 14 nil 528 34 2 8 1140850688 131073 1040 nil nil nil 7 nil nil nil 1040 738 ##( Smalltalk.Toolbar ) #resource_Image_tools nil 770 138 144 34 1 834 #createWindow: 34 1 882 914 8 #[ 0 0 0 0 0 0 0 0 31 0 0 0 25 0 0 0 ] 193 1072 8 '' 1040 3 976 994 193 193 nil 27 8 'imageTools' 410 ##( Smalltalk.ReferenceView ) 34 14 nil 528 34 2 8 1140850688 131073 1296 nil nil nil 7 nil nil nil 1296 738 ##( Smalltalk.Toolbar ) #resource_Smalltalk_tools nil 770 138 144 34 1 834 #createWindow: 34 1 882 914 8 #[ 31 0 0 0 0 0 0 0 51 1 0 0 25 0 0 0 ] 193 1328 8 '' 1296 3 976 994 193 193 nil 27 8 'smalltalkTools' nil nil nil 170 192 976 8 #() nil nil 9 1109 #smallIcons nil nil 656198 1 ##( Smalltalk.FlowLayout ) 1 1 1 770 138 144 34 1 834 #createWindow: 34 1 882 914 8 #[ 0 0 0 0 0 0 0 0 97 2 0 0 25 0 0 0 ] 193 560 8 '' 528 3 34 4 1040 1296 672 410 ##( Smalltalk.Toolbar ) 34 28 nil 528 34 2 8 1409289036 131137 1776 nil nil nil 519 nil nil nil 1776 608 8 1795812352 170 192 976 nil nil nil 170 192 34 2 9059 1115718 2 ##( Smalltalk.ToolbarIconButton ) 1776 1 1180998 4 ##( Smalltalk.CommandDescription ) #fileSave 8 'Save' 1 1 263494 3 ##( Smalltalk.Icon ) nil true 1572870 ##( Smalltalk.ImageRelativeFileLocator ) 8 'FileSave.ico' 2032142 ##( Smalltalk.STBExternalResourceLibraryProxy ) 8 'dolphindr7.dll' nil 9059 nil nil 34 2 1920 1049158 1 ##( Smalltalk.ToolbarSeparator ) 1776 1 nil nil 9 1 nil nil nil nil 770 138 144 34 1 834 #createWindow: 34 1 882 914 8 #[ 11 2 0 0 0 0 0 0 42 2 0 0 25 0 0 0 ] 193 1808 8 '' 1776 3 8 #() 994 193 193 nil 31 994 193 193 nil 31 410 ##( Smalltalk.StatusBar ) 34 21 nil 416 34 2 8 1140850956 1 2352 nil nil nil 7 nil 263494 1 ##( Smalltalk.Font ) nil true 524550 ##( Smalltalk.LOGFONTW ) 8 #[ 243 255 255 255 0 0 0 0 0 0 0 0 0 0 0 0 144 1 0 0 0 0 0 0 3 2 1 0 65 0 114 0 105 0 97 0 108 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 ] 193 nil nil 2352 nil 8 1795505344 170 192 34 4 853830 1 ##( Smalltalk.StatusBarItem ) 8193 37 2352 nil nil 787814 3 ##( Smalltalk.BlockClosure ) 0 nil 1180966 ##( Smalltalk.CompiledExpression ) 5 1 ##( Smalltalk.UndefinedObject ) 8 'doIt' 8 '[:modified | modified ifTrue: [Smalltalk developmentSystem changedIcon imageIndex]]' 8 #[ 33 105 17 122 45 159 160 161 106 60 106 ] 721414 ##( Smalltalk.Association ) #Smalltalk ##( Smalltalk ) #developmentSystem #changedIcon #imageIndex 2592 7 257 nil nil 8 'modified' 2546 8193 -1 2352 nil 459270 ##( Smalltalk.Message ) #displayString 8 #() ##( Smalltalk.IconicListAbstract ) nil 8 'errors' nil nil nil 34 2 2560 2736 1115206 1 ##( Smalltalk.StatusBarNullItem ) 8705 1 2352 nil nil 770 138 144 34 1 834 #createWindow: 34 1 882 914 8 #[ 0 0 0 0 173 1 0 0 97 2 0 0 195 1 0 0 ] 193 2384 8 '' 2352 3 8 #() 994 193 193 nil 29 410 ##( Smalltalk.Toolbar ) 34 28 nil 416 34 2 8 1140853708 131073 3040 nil nil nil 519 nil nil nil 3040 608 8 1795812352 170 192 34 6 410 ##( Smalltalk.ReferenceView ) 34 14 nil 3040 34 2 8 1140850688 131073 3152 nil nil nil 7 nil nil nil 3152 738 ##( Smalltalk.Toolbar ) #resource_Workspace_tools nil 770 138 144 34 1 834 #createWindow: 34 1 882 914 8 #[ 0 0 0 0 0 0 0 0 23 0 0 0 120 0 0 0 ] 193 3184 8 '' 3152 3 976 994 193 193 nil 27 8 'workspace tools' 410 ##( Smalltalk.ReferenceView ) 34 14 nil 3040 34 2 8 1140850688 131073 3408 nil nil nil 7 nil nil nil 3408 738 ##( Smalltalk.Toolbar ) #resource_Find_tools nil 770 138 144 34 1 834 #createWindow: 34 1 882 914 8 #[ 0 0 0 0 120 0 0 0 23 0 0 0 174 0 0 0 ] 193 3440 8 '' 3408 3 976 994 193 193 nil 27 8 'find tools' 410 ##( Smalltalk.ReferenceView ) 34 14 nil 3040 34 2 8 1140850688 131073 3664 nil nil nil 7 nil nil nil 3664 738 ##( Smalltalk.Toolbar ) #resource_Edit_tools nil 770 138 144 34 1 834 #createWindow: 34 1 882 914 8 #[ 0 0 0 0 174 0 0 0 23 0 0 0 38 1 0 0 ] 193 3696 8 '' 3664 3 976 994 193 193 nil 27 8 'edit tools' nil nil nil 170 192 976 8 #() nil nil 9 139 #smallIcons nil nil 1586 1 1 1 770 138 144 34 1 834 #createWindow: 34 1 882 914 8 #[ 74 2 0 0 25 0 0 0 97 2 0 0 173 1 0 0 ] 193 3072 8 '' 3040 3 34 3 3152 3408 3664 994 193 193 nil 31 nil 410 ##( Smalltalk.ContainerView ) 34 15 nil 416 34 2 8 1140850688 393217 4144 nil nil nil 7 nil nil nil 4144 498 1 1 nil nil nil nil 410 ##( Smalltalk.ReferenceView ) 34 14 nil 4144 34 2 8 1140916224 131073 4224 nil nil nil 23 nil nil nil 4224 738 ##( Smalltalk.SmalltalkWorkspace ) #resource_Default_view nil 770 138 144 34 1 834 #createWindow: 34 1 882 914 8 #[ 0 0 0 0 0 0 0 0 72 2 0 0 146 1 0 0 ] 193 4256 8 '' 4224 3 976 994 193 193 nil 27 170 192 34 2 4224 8 'workspace' nil 770 138 144 34 1 834 #createWindow: 34 1 882 914 8 #[ 0 0 0 0 25 0 0 0 74 2 0 0 173 1 0 0 ] 193 4176 8 '' 4144 3 34 1 4224 994 193 193 nil 27 170 192 34 6 528 8 'toolbar' 3040 8 'toolbar2' 2352 8 'statusbar' nil 461638 4 ##( Smalltalk.MenuBar ) nil true 34 6 265030 4 ##( Smalltalk.Menu ) nil true 34 12 984134 2 ##( Smalltalk.CommandMenuItem ) 1 1938 #fileNew 8 '&New' 9373 1 1986 nil true 2032 8 'DocumentShell.ico' 2080 nil nil 4866 1 1938 #fileOpen 8 '&Open...' 9375 1 1986 nil true 2032 8 'OpenWorkspace.ico' 2080 nil nil 4866 1 1938 #fileFileIn 8 '&File In...' 1 1 nil nil nil 983366 1 ##( Smalltalk.DividerMenuItem ) 4097 4866 1 1938 #fileSave 8 '&Save' 9383 1 1986 nil true 2032 8 'FileSave.ico' 2080 nil nil 4866 1 1938 #fileSaveAs 8 'Save &As...' 1 1 nil nil nil 4866 1 1938 #fileRevert 8 '&Revert' 1 1 788806 2 ##( Smalltalk.TextTileIcon ) $🔁 nil nil 594 #commonGreen nil nil 1 nil nil nil nil 5090 4097 4866 1 1938 #saveImage 8 'Sa&ve Image' 1 1 1986 nil true 2032 8 'Snapshot.ico' 2080 nil nil 4866 1 1938 #smalltalkExit 8 'E&xit Dolphin' 1 1 1986 nil true 2032 8 'PowerSwitch.ico' 2080 nil nil 5090 4097 4866 1 1938 #exit 8 '&Close' 17639 1 5298 $✖ nil nil nil nil nil 1 nil nil nil nil 8 '&File' nil 134217729 nil nil 9103 nil nil 4818 nil true 34 12 4866 1 1938 #undo 8 '&Undo' 9397 1 1986 nil true 2032 8 'EditUndo.ico' 2080 nil nil 4866 1 1938 #redo 8 'R&edo' 9395 1 1986 nil true 2032 8 'EditRedo.ico' 2080 nil nil 5090 4097 4866 1 1938 #cutSelection 8 'Cu&t' 9393 1 1986 nil true 2032 8 'EditCut.ico' 2080 nil nil 4866 1 1938 #copySelection 8 '&Copy' 9351 1 1986 nil true 2032 8 'EditCopy.ico' 2080 nil nil 4866 1 1938 #pasteClipboard 8 '&Paste' 9389 1 1986 nil true 2032 8 'EditPaste.ico' 2080 nil nil 4866 1 1938 #clearSelection 8 '&Delete' 1 1 1986 nil true 2032 8 'EditClear.ico' 2080 nil nil 4866 1 1938 #selectAll 8 'Select &All' 9347 1 nil nil nil 5090 4097 4866 1 1938 #editFind 8 '&Find...' 9357 1 1986 nil true 2032 47 786694 ##( Smalltalk.ShellLibrary ) nil nil 4866 1 1938 #findNext 8 'Find &Next' 1253 1 1986 nil true 2032 8 'FindNext.ico' 2080 nil nil 4866 1 1938 #findReplace 8 '&Replace...' 9361 1 nil nil nil 8 '&Edit' nil 134217729 nil nil 9125 nil nil 4818 nil true 34 17 4866 1 1938 #browseIt 8 '&Browse It' 9349 1 1986 nil true 2032 8 'ClassBrowserShell.ico' 2080 nil nil 4866 1 1938 #displayIt 8 '&Display It' 9353 1 1986 nil true 2032 8 'DisplayIt.ico' 2080 nil nil 4866 1 1938 #printIt 8 '&Print It' 9377 1 1986 nil true 2032 8 'PrintIt.ico' 2080 nil nil 4866 1 1938 #evaluateIt 8 '&Evaluate It' 9355 1 1986 nil true 2032 8 'EvaluateIt.ico' 2080 nil nil 4866 1 1938 #inspectIt 8 '&Inspect It' 9363 1 1986 nil true 2032 8 'InspectIt.ico' 2080 nil nil 4866 1 1938 #debugIt 8 'Deb&ug It' 1269 1 1986 nil true 2032 8 'Debugger.ico' 2080 nil nil 4866 1 1938 #fileItIn 8 '&File it In' 1 1 nil nil nil 5090 4097 4866 1 1938 #chooseEvaluationPools 8 'Pool&s...' 1 1 1986 nil true 2032 8 'Dictionary.ico' 2080 nil nil 4866 1 1938 #inspectWorkspacePool 8 '&Variables' 1 1 nil nil nil 5090 4097 4866 1 1938 #browseDefinitions 8 'Defi&nitions...' 1271 1 nil nil nil 4866 1 1938 #browseReferences 8 '&References...' 5367 1 nil nil nil 5090 4097 4866 1 1938 #clear 8 'C&lear' 1 1 1986 nil true 2032 8 'ClearDocument.ico' 2080 nil nil 5090 4097 4818 nil true 34 9 4866 1 1938 #toggleAutoCompletion 8 '&Auto-complete' 1 1 nil nil nil 4866 1 1938 #toggleIndentationGuides 8 'Indentation &Guides' 1 1 nil nil nil 4866 1 1938 #toggleLineEndings 8 'Line &Endings' 1 1 5298 $¶ 8 'Arial' nil nil nil nil 1 nil nil nil nil 4866 1 1938 #toggleLineNumbers 8 'Line N&umbers' 1 1 nil nil nil 4866 1 1938 #toggleStyling 8 '&Syntax Coloring' 1 1 nil nil nil 4866 1 1938 #toggleWhitespace 8 'W&hitespace' 1 1 nil nil nil 4866 1 1938 #toggleWordWrap 8 '&Word Wrap' 1 1 nil nil nil 5090 4097 4818 nil true 34 3 4866 1 1938 2754 #language: 8 #( #container ) 8 '&Smalltalk' 1 1 nil nil nil 4866 1 1938 2754 #language: 8 #( #text ) 8 '&Text' 1 1 nil nil nil 4866 1 1938 2754 #language: 8 #( #xml ) 8 '&Xml' 1 1 nil nil nil 8 '&Language' nil 134217729 nil nil 9171 nil nil 8 '&Options' nil 134217729 1986 nil true 2032 8 'Preferences.ico' 2080 nil 9173 nil nil 8 '&Workspace' nil 134217729 nil nil 9175 nil nil 4818 nil true 8 #() 8 '&Tools' #toolsMenu 134217729 nil nil 9177 nil nil 4818 nil true 8 #() 8 'Wi&ndow' #windowMenu 134217729 nil nil 9179 nil nil 4818 nil true 34 15 4866 1 1938 #helpContents 8 '&Contents' 1025 1 1986 nil true 2032 8 'Help.ico' 2080 nil nil 4866 1 1938 #help 8 'On this &Tool' 1249 1 nil nil nil 4866 1 1938 #helpWhatsThis 8 'What''s This?' 5345 1 nil nil nil 5090 4097 4866 1 1938 #learnSmalltalk 8 'Learn Smalltalk' 1 1 5298 $🎓 nil 594 #orchid 594 #white nil nil 1 nil nil nil nil 5090 4097 4866 1 1938 #helpWhatsNew 8 'What''s &New' 1 1 nil nil nil 4866 1 1938 #helpGuidedTour 8 '&Guided Tour' 1 1 nil nil nil 4866 1 1938 #helpTutorials 8 'Tutorials' 1 1 nil nil nil 5090 4097 4866 1 1938 #dolphinHomePage 8 'Dolphin Homepage' 1 1 1986 nil true 2032 8 '!!APPLICATION' 2080 nil nil 4866 1 1938 #dolphinNewsgroup 8 'Dolphin Newsgroup/Forum' 1 1 nil nil nil 4866 1 1938 #dolphinWikiWeb 8 'Dolphin WikiWeb' 1 1 nil nil nil 5090 4097 4866 1 1938 #aboutDolphin 8 '&About Dolphin Smalltalk' 1 1 5298 $🐬 nil nil 594 #darkSlateBlue nil nil 1 nil nil nil nil 8 '&Help' #help 134217729 nil nil 9203 nil nil 8 '' nil 134217729 nil nil nil nil nil nil nil nil 1 nil nil nil nil 1 nil 193 770 138 144 34 1 834 #createWindow: 34 1 882 590342 ##( Smalltalk.Rectangle ) 994 6143 21 994 7393 1041 193 448 8 '' 416 1 34 4 528 3040 4144 2352 994 193 193 nil 27 )!
+
+reuseIfOpen
+	"Answers true if an already open instance of the receiver should be reused instead of
+	creating additional instances. In fact, it does not always make sense for a system tool
+	to allow re-use. Therefore, although all tools support this functionality, only some
+	expose it as a published aspect so that it may be set as a system option."
+
+	ReuseIfOpen isNil ifTrue: [ ReuseIfOpen := false ].
+	^ReuseIfOpen!
+
+reuseIfOpen: aBoolean
+	"Set the receiver to reuse an already open instance of the receiver instead of
+	creating an additional one according to aBoolean."
+
+	ReuseIfOpen := aBoolean
+!
+
+show
+	"Shows an instance of the receiver. If reuseIfOpen has been set to true then an 
+	existing instance of the receiver will be shown and answered rather than
+	a new instance."
+
+	( self canUseIdeaSpace and: [ SmalltalkToolShell activeIdeaSpace notNil ] ) 
+		ifTrue: [ ^SmalltalkToolShell show: self inIdeaSpace: SmalltalkToolShell activeIdeaSpace ].
+	self reuseIfOpen 
+		ifTrue: [ ( SmalltalkToolShell showExistingInstanceOf: self ) ifNotNil: [ :tool | ^tool ] ].
+	^super show!
+
+textStyles
+	^self workspaceClass textStyles!
+
+textStyles: aCollectionOfScintillaTextStyles 
+	"Set the text styles used to colour text in the receiver's instances. These must have the
+	names used in the styler, which by default is a <SmalltalkStyler>."
+
+	self workspaceClass textStyles: aCollectionOfScintillaTextStyles!
+
+toolsFolderHelpId
+	^10592!
+
+toolsFolderIcon
+	"Answer an instance of SmalltalkSystemIcon suitable for representing the
+	receiver in the system folder."
+
+	^SmalltalkSystemIcon 
+		show: self
+		description: self displayString
+		helpId: self toolsFolderHelpId!
+
+variableTips
+	^VariableTips!
+
+variableTips: aBoolean 
+	"Set whether tooltips will be displayed to show the value of workspace variables that the user hovers the mouse over.
+	Note that this works even when the workspace is in the background, and uses a relatively high frequency timer to 
+	detect the dwell. It has a certain CPU overhead, and so is disabled by default."
+
+	VariableTips := aBoolean!
+
+wordWrap
+	"Answer true if instances of the receiver use word wrapping by default."
+
+	^self workspaceClass wordWrap!
+
+wordWrap: aBoolean 
+	"Sets the word wrapping state for instances of the receiver to aBoolean."
+
+	self workspaceClass wordWrap: aBoolean!
+
+workspaceClass
+	^Smalltalk developmentSystem workspaceClass! !
+
+!SmalltalkWorkspaceDocument class categoriesForMethods!
+activeIdeaSpace!public! !
+canUseIdeaSpace!accessing!public! !
+canUseIdeaSpace:!accessing!public! !
+defaultAdditionalAccelerators!constants!private! !
+defaultBackcolor!accessing!options!public! !
+defaultBackcolor:!accessing!options!public! !
+defaultCaretColor!accessing!options!public! !
+defaultCaretColor:!accessing!options!public! !
+defaultExtent!accessing!public! !
+defaultExtent:!accessing!public! !
+defaultFileExtension!constants!public! !
+defaultFont!accessing!options!public! !
+defaultFont:!accessing!options!public! !
+defaultModel!models!public! !
+defaultTabWidth!accessing!options!public! !
+defaultTabWidth:!accessing!options!public! !
+defaultView!constants!public! !
+defaultView:!accessing!public! !
+displayOn:!displaying!public! !
+fileTypes!constants!public! !
+icon!constants!public! !
+initialize!initializing!private! !
+isRichTextFile:!helpers!private! !
+openIcon!constants!public! !
+publishedAspects!public! !
+resource_Default_view!public!resources-views! !
+reuseIfOpen!accessing!public! !
+reuseIfOpen:!accessing!public! !
+show!instance creation!public! !
+textStyles!accessing!public! !
+textStyles:!accessing!public! !
+toolsFolderHelpId!public! !
+toolsFolderIcon!constants!public! !
+variableTips!accessing!public! !
+variableTips:!accessing!public! !
+wordWrap!accessing!options!public! !
+wordWrap:!accessing!options!public! !
+workspaceClass!accessing!options!public! !
+!
+
+SmalltalkWorkspaceDocument class methodProtocol: #installableSystemTool attributes: #( #readOnly ) selectors: #( #registerAsToolWith: #unregisterAsToolWith: )!
+

@@ -1,0 +1,42 @@
+﻿| package |
+package := Package name: 'Windows Ini Files Tests'.
+package paxVersion: 1;
+	preDeclareClassesOnLoad: false;
+	basicComment: 'Tests for Dolphin Smalltalk Windows Ini Files
+Copyright (c) Object Arts Ltd, 2017-18'.
+
+package classNames
+	add: #IniFileTest;
+	add: #IniFileTestResource;
+	yourself.
+
+package binaryGlobalNames: (Set new
+	yourself).
+
+package globalAliases: (Set new
+	yourself).
+
+package setPrerequisites: #(
+	'..\..\Base\Dolphin'
+	'..\..\Base\Tests\Dolphin Base Tests'
+	'..\..\..\Contributions\Camp Smalltalk\SUnit\SUnit'
+	'Windows Ini Files').
+
+package!
+
+"Class Definitions"!
+
+DolphinTest subclass: #IniFileTest
+	instanceVariableNames: 'iniFile'
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+TestResource subclass: #IniFileTestResource
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+"End of package definition"!
+

@@ -1,0 +1,33 @@
+# For options check:
+# https://clang.llvm.org/docs/ClangFormatStyleOptions.html
+
+UseTab: Always
+IndentWidth: 4
+TabWidth: 4
+# public:/private: at the class's own indentation, so every indent is a whole tab
+AccessModifierOffset: -4
+# char* p: the * belongs to the type
+PointerAlignment: Left
+ReferenceAlignment: Pointer
+DerivePointerAlignment: false
+SpaceBeforeParens: Never
+SpacesInParentheses: true
+SpacesInSquareBrackets: true
+BreakBeforeBraces: Custom
+BraceWrapping:
+    AfterClass: true
+    AfterFunction: true
+SpaceAfterCStyleCast: true
+AllowShortFunctionsOnASingleLine: false
+ColumnLimit: 0
+# no braces around a single-statement body of if/else/for/while
+RemoveBracesLLVM: true
+# keep #include order: the precompiled header (Ist.h, StdAfx.h) must come first, and some headers
+# depend on others being included before them (initguid.h, windows.h before mmsystem.h, ...)
+SortIncludes: Never
+BreakConstructorInitializers: AfterColon
+# every enum on several lines, the first enumerator on a new line
+AllowShortEnumsOnASingleLine: false
+# several base classes: break after the colon, one base per line, one indent deep. With ColumnLimit 0
+# clang-format keeps that layout but doesn't create it, so write new class headings that way
+BreakInheritanceList: AfterColon

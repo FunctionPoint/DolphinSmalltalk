@@ -1,0 +1,251 @@
+﻿"Filed out from Dolphin Smalltalk"!
+
+Object subclass: #ScintillaTypeRef
+	instanceVariableNames: 'name objectClass byRef toMessage fromMessage default'
+	classVariableNames: 'TypeMap'
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ScintillaTypeRef guid: ( GUID fromString: '{c10bac58-803f-49da-939e-1f2522b7856d}' )!
+
+ScintillaTypeRef comment: ''!
+
+!ScintillaTypeRef categoriesForClass!Development! !
+
+!ScintillaTypeRef methodsFor!
+
+byRef
+	^byRef!
+
+default
+	^default!
+
+default: anObject
+	default := anObject!
+
+displayOn: aStream
+	aStream nextPutAll: name!
+
+emitReturnConversionAround: aBlockClosure on: aPuttableStream
+	fromMessage
+		ifNotNil: 
+			[ fromMessage last == $:
+				ifTrue: 
+					[ aPuttableStream
+						print: self objectClass;
+						space;
+						nextPutAll: fromMessage;
+						nextPutAll: ' (' ]
+				ifFalse: [ aPuttableStream nextPut: $( ] ].
+	aBlockClosure value.
+	fromMessage
+		ifNotNil: 
+			[ aPuttableStream nextPut: $).
+			fromMessage last == $:
+				ifFalse: 
+					[ aPuttableStream
+						space;
+						nextPutAll: fromMessage ] ]!
+
+fromMessage: anObject
+	fromMessage := anObject!
+
+isVoid
+	^self name = 'void'!
+
+name
+	^name!
+
+name: aString objectClass: aClass byRef: aBoolean 
+	name := aString.
+	objectClass := aClass.
+	byRef := aBoolean!
+
+objectClass
+	^objectClass!
+
+printOn: aStream
+	super printOn: aStream.
+	aStream nextPut: $(; display: self; nextPut: $).!
+
+toMessage: anObject
+	toMessage := anObject!
+
+toScintilla
+	^toMessage! !
+
+!ScintillaTypeRef categoriesForMethods!
+byRef!accessing!public! !
+default!accessing!private! !
+default:!accessing!private! !
+displayOn:!displaying!public! !
+emitReturnConversionAround:on:!generating!private! !
+fromMessage:!accessing!public! !
+isVoid!accessing!public! !
+name!accessing!public! !
+name:objectClass:byRef:!instance creation!private! !
+objectClass!accessing!public! !
+printOn:!printing!public! !
+toMessage:!accessing!private! !
+toScintilla!accessing!public! !
+!
+
+!ScintillaTypeRef class methodsFor!
+
+declareEnum: aString
+	TypeMap at: aString
+		put: ( ( self
+				name: aString
+				objectClass: Integer
+				byRef: false )
+				default: 0;
+				yourself )!
+
+icon
+	^ScintillaView icon!
+
+initialize
+	"
+		self initialize
+	"
+
+	self resetTypeMap!
+
+name: aString objectClass: aClass byRef: aBoolean 
+	^self new 
+		name: aString
+		objectClass: aClass
+		byRef: aBoolean!
+
+named: aString 
+	^aString ifNotNil: [ TypeMap at: aString ]!
+
+resetTypeMap
+	TypeMap := LookupTable new
+				at: 'void'
+					put: ( self
+							name: 'void'
+							objectClass: nil
+							byRef: false );
+				at: 'string'
+					put: ( self
+							name: 'string'
+							objectClass: String
+							byRef: true );
+				at: 'int'
+					put: ( ( self
+							name: 'int'
+							objectClass: Integer
+							byRef: false )
+							default: 0;
+							yourself );
+				at: 'cells'
+					put: ( self
+							name: 'cells'
+							objectClass: ByteArray
+							byRef: true );
+				at: 'line'
+					put: ( ( self
+							name: 'line'
+							objectClass: Integer
+							byRef: false )
+							default: 0;
+							toMessage: ' - 1';
+							fromMessage: ' + 1';
+							yourself );
+				at: 'position'
+					put: ( ( self
+							name: 'position'
+							objectClass: Integer
+							byRef: false )
+							default: 0;
+							toMessage: ' - 1';
+							fromMessage: ' + 1';
+							yourself );
+				at: 'bool'
+					put: ( ( self
+							name: 'bool'
+							objectClass: Boolean
+							byRef: false )
+							default: false;
+							toMessage: #asParameter;
+							fromMessage: #asBoolean;
+							yourself );
+				at: 'textrange'
+					put: ( ( self
+							name: 'textrange'
+							objectClass: TEXTRANGE
+							byRef: true )
+							fromMessage: #fromAddress:;
+							yourself );
+				at: 'stringresult'
+					put: ( self
+							name: 'stringresult'
+							objectClass: String
+							byRef: true );
+				at: 'pointer'
+					put: ( self
+							name: 'pointer'
+							objectClass: ExternalAddress
+							byRef: true );
+				at: 'colour'
+					put: ( ( self
+							name: 'colour'
+							objectClass: Color
+							byRef: false )
+							toMessage: #rgbCode;
+							fromMessage: #fromRgbCode:;
+							yourself );
+				at: 'keymod'
+					put: ( self
+							name: 'keymod'
+							objectClass: Integer
+							byRef: false );
+				at: 'findtext'
+					put: ( self
+							name: 'findtext'
+							objectClass: FINDTEXTEX
+							byRef: true );
+				at: 'formatrange'
+					put: ( ( self
+							name: 'formatrange'
+							objectClass: FORMATRANGE
+							byRef: true )
+							fromMessage: #fromAddress:;
+							yourself );
+				"Scintilla 5's structures with 64-bit positions (Sci_TextRangeFull, Sci_TextToFindFull, Sci_RangeToFormatFull).
+				The image uses the older TEXTRANGE, FINDTEXTEX and FORMATRANGE forms, so these are passed as plain pointers."
+				at: 'textrangefull'
+					put: ( self
+							name: 'textrangefull'
+							objectClass: ExternalAddress
+							byRef: true );
+				at: 'findtextfull'
+					put: ( self
+							name: 'findtextfull'
+							objectClass: ExternalAddress
+							byRef: true );
+				at: 'formatrangefull'
+					put: ( self
+							name: 'formatrangefull'
+							objectClass: ExternalAddress
+							byRef: true );
+				"A colour with an alpha value (Scintilla 5's element colours), passed as the RGBA integer"
+				at: 'colouralpha'
+					put: ( ( self
+							name: 'colouralpha'
+							objectClass: Integer
+							byRef: false )
+							default: 0;
+							yourself );
+				yourself! !
+
+!ScintillaTypeRef class categoriesForMethods!
+declareEnum:!constants!public! !
+icon!constants!development!public! !
+initialize!constants!private! !
+name:objectClass:byRef:!instance creation!private! !
+named:!public! !
+resetTypeMap!constants!private! !
+!
+

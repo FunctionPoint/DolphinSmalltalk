@@ -1,0 +1,219 @@
+﻿| package |
+package := Package name: 'SSW ListView Extensions'.
+package paxVersion: 1;
+	basicComment: '© Solutions Software/John Aspinall 2018
+Provided under the same licence terms as Dolphin Smalltalk 7'.
+
+package basicPackageVersion: '7.1.0'.
+
+package classNames
+	add: #ColumnHeader;
+	add: #HDITEMW;
+	add: #HeaderView;
+	yourself.
+
+package methodNames
+	add: #ListView -> #fullItemFromPoint:;
+	add: #ListView -> #getHeaderControl;
+	add: #ListView -> #headerControl;
+	add: #ListView -> #headerRect;
+	add: #ListView -> #hideToolTipWindow;
+	add: #ListView -> #horzScrollBy:;
+	add: #ListView -> #horzScrollPos;
+	add: #ListView -> #horzScrollPos:;
+	add: #ListView -> #lvmGetItemCount;
+	add: #ListView -> #lvmGetToolTips;
+	add: #ListView -> #lvmGetTopIndex;
+	add: #ListView -> #maxTipWidth:;
+	add: #ListView -> #rowPixelHeight;
+	add: #ListView -> #smallImageExtent;
+	add: #ListView -> #vertScrollBy:;
+	add: #ListView -> #vertScrollPos;
+	add: #ListView -> #vertScrollPos:;
+	add: #ListViewColumn -> #columnHeader;
+	yourself.
+
+package globalNames
+	add: #HeaderViewConstants;
+	yourself.
+
+package binaryGlobalNames: (Set new
+	yourself).
+
+package globalAliases: (Set new
+	yourself).
+
+package setPrerequisites: #(
+	'..\..\Dolphin\Base\Dolphin'
+	'..\..\Dolphin\MVP\Base\Dolphin Basic Geometry'
+	'..\..\Dolphin\MVP\Views\Common Controls\Dolphin Common Controls'
+	'..\..\Dolphin\MVP\Base\Dolphin MVP Base').
+
+package!
+
+"Class Definitions"!
+
+Object subclass: #ColumnHeader
+	instanceVariableNames: 'parent index dropDownMenu'
+	classVariableNames: ''
+	poolDictionaries: 'HeaderViewConstants'
+	classInstanceVariableNames: ''!
+
+CCITEM subclass: #HDITEMW
+	instanceVariableNames: ''
+	classVariableNames: '_OffsetOf_cchTextMax _OffsetOf_cxy _OffsetOf_fmt _OffsetOf_hbm _OffsetOf_iImage _OffsetOf_iOrder _OffsetOf_lParam _OffsetOf_pszText _OffsetOf_pvFilter _OffsetOf_state _OffsetOf_type'
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ControlView subclass: #HeaderView
+	instanceVariableNames: 'columnHeaders'
+	classVariableNames: 'HdnMap'
+	poolDictionaries: 'HeaderViewConstants'
+	classInstanceVariableNames: ''!
+
+"Loose Methods"!
+
+!ListView methodsFor!
+
+fullItemFromPoint: coord
+	"Private - Answer a LVHITTESTINFO populated by the control  for the
+	client coordinate represented by the <POINTL>, coord."
+
+	| struct |
+	struct := LVHITTESTINFO new.
+	struct pt: coord asParameter.
+	self sendMessage: LVM_SUBITEMHITTEST wParam: 0 lpParam: struct.
+	^struct!
+
+getHeaderControl
+
+	| hHandle |
+
+	hHandle := self lvmGetHeader.
+
+	^(HeaderView fromHandle: hHandle)
+		subclassWindow: hHandle;
+		isManaged: false;
+		yourself
+!
+
+headerControl
+
+	^self propertyAt: #headerControl ifAbsent: [self propertyAt: #headerControl put: self getHeaderControl]!
+
+headerRect
+
+	| rect |
+
+	rect := RECT new.
+
+	UserLibrary default getWindowRect: self lvmGetHeader lpRect: rect.
+
+	^rect
+!
+
+hideToolTipWindow
+
+	self lvmGetToolTips ifNotNil: [ :hwnd | UserLibrary default showWindow: hwnd nCmdShow: SW_HIDE]!
+
+horzScrollBy: anInteger
+
+	self sendMessage: LVM_SCROLL wParam: anInteger!
+
+horzScrollPos
+
+	| struct |
+
+	struct := SCROLLINFO new maskIn: SIF_POS; yourself.
+
+	self view getScrollInfo: struct bar: SB_HORZ.
+
+	^struct pos!
+
+horzScrollPos: anInteger
+
+	self horzScrollBy: (anInteger - self horzScrollPos)!
+
+lvmGetItemCount
+
+	^self sendMessage: LVM_GETITEMCOUNT!
+
+lvmGetToolTips
+
+	^self sendMessage: LVM_GETTOOLTIPS!
+
+lvmGetTopIndex
+
+	^self sendMessage: LVM_GETTOPINDEX!
+
+maxTipWidth: anInteger
+	"Set the width of the receiver's tool tip window. Note it is necessary to set a width to enable multi-line tips"
+
+	self lvmGetToolTips
+		ifNotNil: 
+			[:hwnd |
+			UserLibrary default
+				sendMessage: hwnd
+				msg: TooltipConstants.TTM_SETMAXTIPWIDTH
+				wParam: 0
+				lParam: anInteger]!
+
+rowPixelHeight
+
+	"Estimated"
+
+	^(self smallImageExtent y + 1) max: (self actualFont pixelSize + 9)!
+
+smallImageExtent
+	^self metrics smallIconExtent!
+
+vertScrollBy: anInteger
+
+	self sendMessage: LVM_SCROLL wParam: 0 lParam: anInteger!
+
+vertScrollPos
+
+	| struct |
+
+	struct := SCROLLINFO new maskIn: SIF_POS; yourself.
+
+	self view getScrollInfo: struct bar: SB_VERT.
+
+	^struct pos!
+
+vertScrollPos: anInteger
+
+	self vertScrollBy: (anInteger - self vertScrollPos)! !
+
+!ListView categoriesForMethods!
+fullItemFromPoint:!accessing!private! !
+getHeaderControl!accessing!private! !
+headerControl!accessing!public! !
+headerRect!accessing!public! !
+hideToolTipWindow!operations!public! !
+horzScrollBy:!enquiries!public! !
+horzScrollPos!enquiries!public! !
+horzScrollPos:!enquiries!public! !
+lvmGetItemCount!accessing!public! !
+lvmGetToolTips!accessing!public! !
+lvmGetTopIndex!accessing!public! !
+maxTipWidth:!helpers!public! !
+rowPixelHeight!helpers!public! !
+smallImageExtent!accessing!private! !
+vertScrollBy:!enquiries!public! !
+vertScrollPos!enquiries!public! !
+vertScrollPos:!enquiries!public! !
+!
+
+!ListViewColumn methodsFor!
+
+columnHeader
+
+	^self parent headerControl columnHeader: self index! !
+
+!ListViewColumn categoriesForMethods!
+columnHeader!accessing!public! !
+!
+
+"End of package definition"!
+

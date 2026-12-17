@@ -1,0 +1,58 @@
+﻿| package |
+package := Package name: 'SUnitUI'.
+package paxVersion: 1;
+	preDeclareClassesOnLoad: false;
+	basicComment: ''.
+
+package classNames
+	add: #TestRunner;
+	yourself.
+
+package methodNames
+	add: 'TestCase class' -> #icon;
+	yourself.
+
+package binaryGlobalNames: (Set new
+	yourself).
+
+package globalAliases: (Set new
+	yourself).
+
+package setPrerequisites: #(
+	'..\..\..\Dolphin\IDE\Base\Development System'
+	'..\..\..\Dolphin\Base\Dolphin'
+	'..\..\..\Dolphin\MVP\Base\Dolphin Basic Geometry'
+	'..\..\..\Dolphin\MVP\Models\List\Dolphin List Models'
+	'..\..\..\Dolphin\MVP\Presenters\List\Dolphin List Presenter'
+	'..\..\..\Dolphin\MVP\Base\Dolphin MVP Base'
+	'..\..\..\Dolphin\MVP\Icons\Dolphin Text Tile Icons'
+	'..\..\..\Dolphin\MVP\Type Converters\Dolphin Type Converters'
+	'SUnit').
+
+package!
+
+"Class Definitions"!
+
+Shell subclass: #TestRunner
+	instanceVariableNames: 'result lastPass'
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+"Loose Methods"!
+
+!TestCase class methodsFor!
+
+icon
+	"Answers an Icon that can be used to represent this class, the emoji 🧪"
+
+	^##((TextTileIcon text: $\x1F9EA fontName: 'Segoe UI Emoji')
+		textcolor: Color lightSeaGreen;
+		yourself)! !
+
+!TestCase class categoriesForMethods!
+icon!constants!public! !
+!
+
+"End of package definition"!
+
