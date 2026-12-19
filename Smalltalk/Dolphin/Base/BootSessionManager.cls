@@ -137,9 +137,15 @@ openSources
 
 	self class sourceManager openSources: self imagePath.
 	( File exists: 'Rescue.st' ) ifTrue: [ SourceManager default fileIn: 'Rescue.st' ].
-	self stdout 
-		nextPutAll: 'Dolphin Smalltalk Boot'; cr; 
-		nextPutAll: 'Copyright (c) Object Arts Ltd, 1997-2018.'; cr; flush.!
+	self stdout
+		nextPutAll: 'Dolphin Smalltalk Boot';
+		cr.
+	VMLibrary default versionInfo legalCopyrights do: 
+			[ :each |
+			self stdout
+				nextPutAll: each;
+				cr ].
+	self stdout flush!
 
 primaryStartup
 	"Private - Perform very early startup actions.

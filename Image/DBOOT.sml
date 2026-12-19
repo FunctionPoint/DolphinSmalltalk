@@ -1,4 +1,4 @@
-﻿"15:29:27, 12 December 2026: Compressing sources...."!
+﻿"15:54:32, 19 December 2026: Compressing sources...."!
 
 Object comment:
 'Object is the abstract root of the standard Smalltalk class hierarchy. It has no instance variables (indeed it must not have any), but provides behavior common to all objects.
@@ -4697,7 +4697,7 @@ null
 	^Null!
 
 onPreStripImage
-	"Private - The image is about to be deployed as an executable/DLL. Clean away
+	"Private - The image is about to be stripped and deployed. Clean away
 	any lazily initialized class variables in order to assist the stripping process."
 
 	Null := nil! !
@@ -16511,6 +16511,8 @@ There is also a "bereavement" queue which is managed in a similar way. The berea
 
 Note that collections that nil weak references can only be scheduled from the image (e.g. by the background idle process), never asynchronously by the VM. This is so that weak objects can be operated on atomically without the rug being pulled from under their feet by the collector.
 
+Limits: an object''s body can''t be larger than 2GB (2^31 - 4 bytes), and an object can''t have more than 1G elements (SmallInteger maximum, 2^30 - 1), as its indices are SmallIntegers. So the largest byte array, and the largest string of 8-bit characters, is just under 1GB, the largest UTF-16 string has just under 1G code units, and the largest Array just under 512M elements (2^29 - 1). Trying to create, or to grow an object into, anything larger raises an OutOfMemoryError, however much memory there is. The number of bytes used by all the instances of a class (see #instanceStats:) can be a LargeInteger.
+
 Instance Variables:
 	finalizer		<Process>. Low priority task responsible for sending #finalize message to finalizable objects.
 	lastRequests	<Semaphore>. Semaphore signalled the GC when finalizable objects enqueued for finalizer.
@@ -16617,7 +16619,11 @@ bytesUsedByObject: anObject
 	"The body is rounded to a multiple of 8 bytes. Object pointers (Oops) are 32 bits, whatever the size of a machine pointer."
 	bodySize := ( anObject class isPointers 
 				ifTrue: [ ( anObject basicSize + anObject class instSize ) * 4 ]
-				ifFalse: [ anObject basicSize + ( anObject class isNullTerminated ifTrue: [ 1 ] ifFalse: [ 0 ] ) ] ) + 7 
+				ifFalse: [
+					"A string has a hidden null terminator of 2 bytes, whatever the size of its elements"
+					anObject class isNullTerminated
+						ifTrue: [ anObject basicSize * anObject class elementSize + 2 ]
+						ifFalse: [ anObject basicSize ] ] ) + 7 
 				bitAnd: -8.
 	"Each object has an object table entry of 24 bytes: a 64-bit pointer to the body, the class Oop, the object size, the flags with the reference count, and the identity hash"
 	^bodySize + 24!
@@ -16828,11 +16834,10 @@ maxObjects
 	table). This is copied here by the VM from the image header on startup. It can be altered by
 	resaving the image using the image snapshot primitive (see
 	SessionManager>>#primSnapshot:backup:type:maxObjects:) and restarting. The maximum number of
-	objects supported in a running image cannot be altered. The current default is 16*1024*1024
-	(i.e. ~16 million) objects, but this is subject to change. The VM reserves 24 bytes of address
-	space for each of them, out of the 2GB that the process has for everything. The VM
-	currently imposes a maximum limit of 64*1024*1024 objects, but this may not be usable in
-	practice."
+	objects supported in a running image cannot be altered. The default is the VM's limit of
+	2730*65536 (i.e. ~178.9 million) objects, the most that 32-bit object pointers can refer to. The
+	VM reserves 24 bytes of address space for each of them, and uses the memory only as the table
+	grows."
 
 	^maxObjects!
 
@@ -16923,7 +16928,7 @@ primInstanceStats: anArrayOrNil
 	"Private - Answer a packed <Array> of triplets {class, instance count, approximate storage
 	usage}. If the argument is nil, the answer will contain a triplet for every class in the
 	system. If the argument is an array, it is expected to contain the classes for which
-	statistics are to be returned. The primitive runs in constant time no matter how many
+	statistics are to be returned. The storage usage is a LargeInteger if it is 1GB or more. The primitive runs in constant time no matter how many
 	classes you choose, in particular it takes just as long to return the stats for one class as
 	it does for all classes, and therefore it is less efficient than using #primAllInstances
 	unless requesting stats for several classes at once.
@@ -18255,53 +18260,39 @@ clashSignal
 defaultSortBlock
 	^[ :a :b | a name < b name ]!
 
-errorInvalidPACFile: pathString 
-	"Private - Raise an <Error> to the effect that the file with the specified path is
-	not a valid .PAC file."
-
-	^self error: ( 'Invalid PAC file: <1s>' expandMacrosWith: pathString )!
-
 errorInvalidPAXFile: pathString  
 	"Private - Raise an <Error> to the effect that the file with the specified path is
 	not a valid .PAX file."
 
 	^self error: 'Invalid PAX file: ', pathString!
 
+errorPACFileNotSupported: pathString
+	"Private - Raise an <Error> to the effect that the file with the specified path is
+	a single-file (.PAC) package, a format that can't be loaded."
+
+	^self error: ( 'The package file <1s> is a single-file (.pac) package, which can''t be loaded. Only multi-file (.pax) packages are supported.'
+				expandMacrosWith: pathString )!
+
 errorPreDolphin7Package: pathString
 	"Private - Raise an <Error> to the effect that the package file with the specified path was saved
-	in a format from before Dolphin 7 (a binary .PAC, or PAX format version 0), which can no longer be loaded."
+	in a format from before Dolphin 7 (PAX format version 0), which can't be loaded."
 
 	^self error: ( 'The package file <1s> was saved by a version of Dolphin older than 7 and can''t be loaded'
 				expandMacrosWith: pathString )!
 
 fromFile: path
 	"Private - Answer a new instance of the receiver created from the package file at the
-	specified <readableString> path, pathname, or nil if the file does not contain a
-	package"
+	specified <readableString> path, or raise an error if the file does not contain a
+	package in PAX format."
 
-	| answer pathname |
-
-	pathname := File default: path extension: self sourcePackageExtension.
-	answer := ( ( File splitExtensionFrom: pathname ) sameAs: self sourcePackageExtension ) 
-		ifTrue: [ self fromPAXFile: pathname ]
-		ifFalse: [ self fromPACFile: pathname ].
+	| answer pathname extension |
+	pathname := File default: path extension: self packageExtension.
+	extension := File splitExtensionFrom: pathname.
+	( extension sameAs: 'pac' ) ifTrue: [ ^self errorPACFileNotSupported: pathname ].
+	( extension sameAs: self packageExtension ) ifFalse: [ ^self errorInvalidPAXFile: pathname ].
+	answer := self fromPAXFile: pathname.
 	answer paxVersion < 1 ifTrue: [ ^self errorPreDolphin7Package: pathname ].
 	answer setPackageFileName: pathname.
-	^answer!
-
-fromPACFile: pathname
-	"Private - Answer a new instance of the receiver created from the .PAC file at the
-	specified <readableString> path, pathname, or raise an error if the file does not contain a
-	package."
-
-	| pacStream answer |
-	pacStream := FileStream read: pathname text: true.
-	answer :=
-			[ ( STBInFiler peekForSignatureIn: pacStream )
-				ifTrue: [ ^self errorPreDolphin7Package: pathname ].
-			self readFrom: pacStream ]
-					ensure: [ pacStream close ].
-	answer isNil ifTrue: [ self errorInvalidPACFile: pathname ].
 	^answer!
 
 fromPAXFile: pathname 
@@ -18357,7 +18348,7 @@ packageExtension
 	"Private - Answer the file extension for the file which an instance of the
 	receiver is filed out to."
 
-	^ 'pac'!
+	^'pax'!
 
 packageFileVersion
 	"Answer the current file format version of the receiever."
@@ -18391,12 +18382,6 @@ sourceGlobalExtension
 	"Private - Answer the file extension for the files to which source globals are stored."
 
 	^ 'st'!
-
-sourcePackageExtension
-	"Private - Answer the file extension for the file to which sources for an instance of the
-	receiver is filed out to."
-
-	^ 'pax'!
 
 stbVersion
 	"Answer the current binary filer version number for instances of the receiver."
@@ -18501,12 +18486,12 @@ allDependentPackages
 	^self manager allDependentPackagesOf: self visited: Set new!
 
 allFileOutNames
-	"Private - Answers an OrderedCollection of the source filenames for the receiver and all of its 
-	contents when in PAX source mode. Note that the PAX filename is alway last in the collection."
+	"Private - Answers a <Set> of the names of all the source files of the receiver: those of
+	its own definition and those of its contents."
 
 	| answer |
-	answer := OrderedCollection new.
-	self allSourceObjectsDo: [:each | answer add: each fileOutName].
+	answer := self fileOutNames.
+	self allSourceObjectsDo: [:each | each == self ifFalse: [answer add: each fileOutName]].
 	^answer!
 
 allMethods
@@ -18595,7 +18580,7 @@ basicAddClass: aClass
 	className := aClass name.
 	classNames add: className.
 
-	"Although the class hasn't changed in itself, it will need to be filed out to its new location, if using .PAX format"
+	"Although the class hasn't changed in itself, it will need to be filed out to its new location"
 	aClass isChanged: true.
 	^aClass!
 
@@ -18676,36 +18661,6 @@ behaviorsDo: operation
 
 	self classesDo: [ :aClass | operation value: aClass; value: aClass class ].
 !
-
-beNotUsingPAX
-	"Place the receiver into a mode where it is not using PAX source files.
-	This simply involves deleting any PAX source files that currently exist. Without the
-	presence of a same named PAX file, the receiver assumes it is operating in
-	non-PAX mode for all future save operations."
-
-	| msg names |
-	self isUsingPAX ifFalse: [^self].
-	names := self allFileOutNames.
-	msg := 'Placing this package into PAC mode will delete <2d> PAX source files in the<n>directory <3s>.<n><n>Are you sure that you wish to proceed?'
-				expandMacrosWith: self name
-				with: names size
-				with: self path.
-	(MessageBox confirm: msg caption: ('Convert <1p> to PAC mode...' expandMacrosWith: self name))
-		ifTrue: [names do: [:each | (File exists: each) ifTrue: [File delete: each]]]!
-
-beUsingPAX
-	"Place the receiver into a mode where it is using PAX source files.
-	This simply involves creating the PAX source files for the first time. With the
-	presence of a same named PAX file, the receiver assumes it is operating in
-	PAX mode for all future save operations."
-
-	| msg |
-	self isUsingPAX ifTrue: [^self].
-	msg := 'Placing this package into PAX source mode will create <1d> source files<n>in the directory <2s>.<n><n>Are you sure that you wish to proceed?' 
-				expandMacrosWith: self allSourceObjects size
-				with: self path.
-	(MessageBox confirm: msg caption: ('Convert <1p> to PAX mode...' expandMacrosWith: self name)) 
-		ifTrue: [self fileOutAll]!
 
 binaryGlobalNames
 	"Private - Answer a <Collection> of <Symbol>s, being the names of all binary global variables
@@ -18866,7 +18821,7 @@ createPackagePath
 
 declareClasses
 	"Private - Predefine global variables for each of the classes in the package prior to those classes
-	being loaded. Only required for PAX (not PAC) loading"
+	being loaded."
 
 	( self classNames reject: [ :each | self environment includesKey: each ] ) do: 
 			[ :each |
@@ -18901,9 +18856,6 @@ displayOn: aStream
 	"Append a representation of the receiver to aStream which is suitable for display to the end user."
 
 	aStream nextPutAll: self name!
-
-dotPacPath
-	^File path: self packageFileName extension: self class packageExtension!
 
 environment
 	"Private - Answer the global name associated with the receiver."
@@ -18948,7 +18900,7 @@ fileModificationTime
 	| fileName |
 	fileName := self isSystemPackage 
 				ifTrue: [self classDefinitionsFileName]
-				ifFalse: [self isUsingPAX ifTrue: [self fileOutName] ifFalse: [self packageFileName]].
+				ifFalse: [self fileOutName].
 	^(File lastWriteTime: fileName) ifNil: [0] ifNotNil: [:filetime | filetime asInteger]!
 
 fileNameForBinaryGlobal: globalName
@@ -18968,40 +18920,23 @@ fileOut
 	involves saving a PAX file except in the case where the receiver is a system package
 	when separate class and resource definitions files are saved instead."
 
-	self isSystemPackage 
-		ifFalse: 
-			[self
-				savePAC;
-				savePAX;
-				versionIfRequired]
-		ifTrue: [self fileOutBootDefinitions].
-	self updateTimestamp.
-	self isChanged: false!
+	self prepareToSave.
+	self fileOutDefinition!
 
 fileOutAll
-	"Fileout the receiver to a PAX file and all out it's associated source files.
-	The .PAC file is also saved when the .PAX is created in order to ensure that
-	the two remain in sync."
+	"File out the receiver to a PAX file, and all its contents to their source files."
 
-	self allSourceObjectsDo: [:each | each fileOut]!
+	self fileOutWhere: [:each | true]!
 
 fileOutAllChanged
-	"Fileout the changed source objects in the receiver"
+	"File out the changed source objects in the receiver, and any that have no source file,
+	as after the receiver has been renamed into another folder."
 
-	self allSourceObjectsDo: [:each | each isChanged ifTrue: [each fileOut]]!
-
-fileOutAllOn: aSourceFiler 
-	self fileOutOn: aSourceFiler.
-	self
-		fileOutSourceGlobalsOn: aSourceFiler;
-		fileOutClassesOn: aSourceFiler;
-		fileOutBinaryGlobalsOn: aSourceFiler
-!
+	self fileOutWhere: [:each | each isChanged or: [(File exists: each fileOutName) not]]!
 
 fileOutBinaryGlobals
 	"Private - File out binary globals to individual .STB files.
-	This is used in the multi-file .PAX format to avoid binary merge conflicts in the
-	main PAX."
+	They have files of their own to avoid binary merge conflicts in the main PAX."
 
 	(self binaryGlobalVariables - self globalAliasVariables) do: [:var | | globalStream |
 		globalStream := FileStream write: (self fileNameForBinaryGlobal: var key) text: false.
@@ -19009,17 +18944,6 @@ fileOutBinaryGlobals
 		globalStream close].
 
 !
-
-fileOutBinaryGlobalsOn: aSourceFiler 
-	"Private - File out the binary representation of the receiver's non-<sourceObject> 
-	globals onto the <SourceFiler> argument. Binary globals are saved as the literal 
-	representation of their #binaryStoreBytes.  This is used in the single-file .PAC format."
-
-	aSourceFiler 
-		emitComment: 'Binary Globals';
-		cr.
-	(self binaryGlobalVariables asSortedCollection: self variableSortBlock) 
-		do: [:var | aSourceFiler fileOutBinaryGlobal: var; cr]!
 
 fileOutBootDefinitions
 	"Private - If this is a system package then only write out .st files capable of defining
@@ -19044,21 +18968,18 @@ fileOutClassDefinitionsOn: aSourceFiler
 		cr.
 	classes do: [:aClass | aSourceFiler fileOutBasicDefinitionOfClass: aClass]!
 
-fileOutClassesOn: aSourceFiler 
-	"Private - Append definitions of all the classes owned by the
-	receiver to the <SourceFiler>, aSourceFiler.
-	Note that the classes are filed out in class hierarchy order to 
-	avoid creating forward references and to create a consistently
-	ordered source file that can be effectively diff'd."
+fileOutDefinition
+	"Private - Save the receiver's own definition, but not its contents, and mark it as
+	unchanged."
 
-	aSourceFiler
-		emitComment: 'Classes';
-		cr.
-	self classesInHierarchyOrder do: 
-			[:aClass | 
-			aSourceFiler fileOutAttributesOfClass: aClass.
-			self fileOutMethodsOfClass: aClass on: aSourceFiler.
-			self fileOutMethodsOfClass: aClass class on: aSourceFiler]!
+	self isSystemPackage 
+		ifTrue: [self fileOutBootDefinitions]
+		ifFalse: 
+			[self
+				savePAX;
+				versionIfRequired].
+	self updateTimestamp.
+	self isChanged: false!
 
 fileOutGlobalAliasesOn: aSourceFiler
 	"Private - File out the text representation of the receiver's global aliases onto the
@@ -19125,13 +19046,12 @@ fileOutMethodsOfClass: aClass on: aSourceFiler
 fileOutName
 	"Answer the pathname used to store the PAX file for the sources of the receiver"
 
-	^File composePath: self path stem: self name extension: self class sourcePackageExtension!
+	^File composePath: self path stem: self name extension: self class packageExtension!
 
 fileOutNames
-	"Private - Answers a set of the source filenames for the receiver when in the multi-file
-	(.PAX) source mode. This contains pathnames used to store the PAX file and each of the
-	binary globals, etc. It does not include the source files for the	<sourceObject>s held by the 
-	receiver."
+	"Private - Answers a <Set> of the names of the files that hold the receiver's own
+	definition: the PAX file and those of the binary globals. It does not include the
+	source files for the <sourceObject>s held by the receiver."
 	
 	^self isSystemPackage 
 		ifTrue: [Set with: self classDefinitionsFileName]
@@ -19154,17 +19074,16 @@ fileOutOn: aSourceFiler
 		emitComment: 'End of package definition';
 		cr!
 
-fileOutSourceGlobalsOn: aSourceFiler 
-	"Private - File out the text representation of the receiver's globals onto the
-	<puttableStream>, stream. This is used in the single-file .PAC format."
+fileOutWhere: aMonadicPredicate
+	"Private - File out those of the receiver's source objects for which the <monadicPredicate>
+	argument answers true. The checks come first, so that nothing has been written if
+	the save is abandoned."
 
-	aSourceFiler
-		emitComment: 'Source Globals';
-		cr.
-	(self sourceGlobalVariables asSortedCollection: self variableSortBlock) do: 
-			[:var | 
-			var value fileOutOn: aSourceFiler.
-			aSourceFiler cr]!
+	self prepareToSave.
+	self allSourceObjectsDo: 
+			[:each | 
+			(aMonadicPredicate value: each) 
+				ifTrue: [each == self ifTrue: [self fileOutDefinition] ifFalse: [each fileOut]]]!
 
 getEvents
 	"Private - Answer the EventsCollection belonging to the receiver, or nil if the receiver
@@ -19418,30 +19337,16 @@ isSystemPackage
 
 	^self manager systemPackage == self!
 
-isUsingPAX
-	"Answer true if the receiver is using PAX mode. If a PAX file of the same name as the
-	receiver exists on disk then both PAC and PAX files are saved simultaneously."
-
-	^self isSystemPackage or: [File exists: self fileOutName]!
-
-isUsingPAX: aBoolean
-	"Place the receiver into a mode where it is using PAX source format according to aBoolean."
-
-	self assert: [self isSystemPackage not].
-	aBoolean 
-		ifTrue: [ self beUsingPAX ]
-		ifFalse: [ self beNotUsingPAX ]!
-
 load
 	"Private - Load all the objects owned by the receiver. This assumes that all prerequisite
 	packages are currently loaded in."
 
-	( ( File splitExtensionFrom: self packageFileName ) sameAs: self class sourcePackageExtension ) 
-		ifTrue: [ self loadPAX ]
-		ifFalse: [ self loadPAC ].
+	self loadPAX.
 	self removePAXProperties.
 	self synchronizeNames.
-	self upateFileNames!
+	"The prerequisite names read from the package file may be out of date, and they
+	include relative paths, so discard them. They are recalculated when needed."
+	prerequisiteNames := nil!
 
 loadBinaryGlobals
 	"Private - Load each of the receiver's binary globals from their individual STB files."
@@ -19450,36 +19355,6 @@ loadBinaryGlobals
 		globalStream := FileStream read: ( self fileNameForBinaryGlobal: each ) text: false.
 		self environment at: each put: ( Object binaryReadFrom: globalStream ).
 		globalStream close ]!
-
-loadPAC
-	"Private - Load all the objects owned by the receiver. This assumes that all prerequisite
-	packages are currently loaded."
-
-	| filename stream |
-	filename := self packageFileName.
-	Notification signal: ( 'Loading package <1p> from: <2s>' expandMacrosWith: self name with: filename ).
-	stream := FileStream read: filename text: true.
-
-	[ timestamp := stream file lastWriteTime asInteger.
-	self loadPAC: stream ] ensure: [ stream close ]!
-
-loadPAC: stream 
-	"Private - Load a chunked source text .PAC from the <readableStream>, stream."
-
-	| filer |
-	filer := ChunkSourceFiler on: stream.
-
-	"Skip the first chunk since it represents the receiver."
-	filer nextChunk.
-	self fileInScript: #preinstall.
-
-	"Must declare the globals before filing in any code"
-	self declareGlobals.
-
-	"File in the definitions of the package's members (pools, classes, methods, globals, resources, etc)"
-	filer fileIn.
-	self initializeGlobals.
-	self fileInScript: #postinstall!
 
 loadPAX
 	"Private - Load all the objects owned by the receiver. This assumes that all prerequisite
@@ -19834,6 +19709,18 @@ preDeclareClassesOnLoad: aBoolean
 preinstall
 	self fileInScript: #preinstall!
 
+prepareToSave
+	"Private - Check that the receiver can be saved, ask for confirmation if its package file
+	has been modified outside this image, and make sure that its folder exists. The system
+	package is saved without checks."
+
+	self isSystemPackage ifTrue: [^self].
+	self okToSaveOrDeploy.
+	self checkTimestamps.
+	self createPackagePath.
+	"This event can be hooked to backup the old package before it is overwritten, etc"
+	self manager trigger: #aboutToSave: with: self!
+
 prerequisiteNames
 	"Private - Answer the <readableString> names of the receiver's prerequisite packages, i.e.
 	the packages which must be loaded before the receiver.
@@ -20005,12 +19892,11 @@ resourceIdentifiers
 	^self allResourceIdentifiers!
 
 save
-	"Save the receiver to a single PAC file. This includes all of the source for the receiver's contents.
-	If the receiver is operating in PAX source mode then all of the source files are also
-	filed out, including a .PAX definition. Answer whether the package was actually saved.
+	"Save the receiver to a .PAX file, and all its contents to their source files. Answer
+	whether the package was actually saved.
 	This is the implementation behind the Package Browser's 'Save' command."
 
-	self isUsingPAX ifTrue: [self fileOutAll] ifFalse: [self saveSingleFilePackage].
+	self fileOutAll.
 	^true!
 
 saveAs: aString 
@@ -20018,31 +19904,13 @@ saveAs: aString
 	self save!
 
 saveChanges
-	"Save the receiver, if changed. This includes all of the source for the receiver's contents.
-	If the receiver is operating in PAX source mode then all of the changed source files are
-	also filed out. including a .PAX definition. Answer whether the package was actually saved.
+	"Save the receiver, if changed, to a .PAX file, and those of its contents that have changed
+	to their source files.
 	This is the implementation behind the Package Browser's 'Save Changes' command."
 
 	self isChanged ifFalse: [^self].
-	self isUsingPAX 
-		ifTrue: 
-			[self fileOutAllChanged.
-			self isChanged: false]
-		ifFalse: [self saveSingleFilePackage]!
-
-savePAC
-	"Private - File out a definition of the receiver and all the objects it owns to a single
-	text .PAC file. Any binary objects (views, non-<sourceObject> globals) are saved as a
-	printed representation of their STB'd binary store bytes."
-
-	| filer |
-	self okToSaveOrDeploy.
-	self checkTimestamps.
-	self createPackagePath.
-	"This event can be hooked to backup the old package before it is overwritten, etc"
-	self manager trigger: #aboutToSave: with: self.
-	filer := self sourceManager sourceFilerOn: (FileStream write: self dotPacPath).
-	[self fileOutAllOn: filer] ensure: [filer close]!
+	self fileOutAllChanged.
+	self isChanged: false!
 
 savePAX
 	"Private - File out a definition of the receiver to a .PAX source file. This does not file
@@ -20053,7 +19921,6 @@ savePAX
 	management system to detect a change where there isn't one."
 
 	| filer |
-	self createPackagePath.
 	filer := self sourceManager sourceFilerOn: (FileStream write: self fileOutName).
 	[self fileOutOn: filer] ensure: [filer close].
 
@@ -20282,14 +20149,6 @@ savePAXUntracedGlobalsOn: aWriteStream
 		cr;
 		cr!
 
-saveSingleFilePackage
-	"Save the receiver and all owned objects to a single .PAC file.
-	The complementary message to save a multi-file package is #fileOutAll."
-
-	self savePAC.
-	self updateTimestamp.
-	self resetChangeFlags!
-
 scriptAt: scriptName 
 	"Answer the script <String> associated with the <Symbol>, scriptName.
 
@@ -20316,18 +20175,22 @@ setEvents: anEventsCollectionOrNil
 setManualPrerequisites: anArrayOfStrings
 	"Private - Set the names of the extra manually specified pre-requisite packages for 
 	the receiver.
-	**Note that this is sent from the chunks which define a package in .PAC and .PAX files
+	**Note that this is sent from the chunks which define a package in .PAX files
 	and should not be deleted**."
 
 	manualPrerequisites := anArrayOfStrings!
 
 setPackageFileName: aString
+	"Private - Set the path name of the receiver's package file, which always has the
+	extension of a package file, whatever that of the argument. Answer whether the
+	receiver's name was changed."
+
 	^self packagePathname: ( FileLocator installRelative
-				relativePathTo: ( File default: aString extension: self class packageExtension ) )!
+				relativePathTo: ( File path: aString extension: self class packageExtension ) )!
 
 setPrerequisites: aCollectionOfStrings
 	"Private - Set the pre-computed pre-requisites of the receiver to specified Set of package names. 
-	**Note that this is sent from the chunks which define a package in .PAC and .PAX files
+	**Note that this is sent from the chunks which define a package in .PAX files
 	and should not be deleted**."
 
 	prerequisiteNames := aCollectionOfStrings!
@@ -20419,11 +20282,6 @@ timestamp
 
 timestamp: anObject
 	timestamp := anObject!
-
-toggleUsingPAX
-	"Toggles the use of PAX mode."
-
-	^self isUsingPAX: self isUsingPAX not!
 
 trace: trace prerequisite: aPackage from: from to: to type: type
 	"Private - Append the supplied details of a prerequisite link
@@ -20668,17 +20526,6 @@ untracedGlobals
 
 untracedGlobals: aCollectionOfSymbols 
 	untracedGlobals := aCollectionOfSymbols notNil ifTrue: [ aCollectionOfSymbols asArray ]!
-
-upateFileNames
-	"Private - Update the package filename to match the package name and to be a PAC."
-
-	self setPackageFileName: ( File
-				composePath: self path
-				stem: self name
-				extension: self class packageExtension ).
-	"The prereqs may be out of date due to changes since last load, also the pre-reqs set at package load time
-	include relative paths, so just toss them away"
-	prerequisiteNames := nil!
 
 updateTimestamp
 	"Private - Synchronise the receiver's timestamp with its source file."
@@ -21278,12 +21125,9 @@ install: aString
 	( self includesPackageNamed: startPackage name ) 
 		ifTrue: [ ^self errorNameIsNotUnique: startPackage name ].
 	
-	[ | filename |
-	filename := startPackage packageFileName.
-	newPackages := self 
+	[ newPackages := self 
 				loadPrereqsForPackage: startPackage
 				relativeTo: startPackage path
-				extension: ( File splitExtensionFrom: filename )
 				loaded: ( PluggableSet searchPolicy: SearchPolicy caseInsensitive )
 				trail: OrderedCollection new ] 
 			on: PackageNotFoundSignal
@@ -21367,7 +21211,7 @@ loadPackage: aString
 
 	^Package fromFile: aString!
 
-loadPrereq: prereqPathString relativeTo: basePathString extension: extensionString loaded: loadedCollection trail: trailCollection 
+loadPrereq: prereqPathString relativeTo: basePathString loaded: loadedCollection trail: trailCollection 
 	"Private - Answer a Collection of Packages which have had to be loaded in for the
 	pre-requisite package at the <readableString> path, prereqPath, which is relative to the
 	<readableString> path, pathString. The collection also includes the contents of
@@ -21380,7 +21224,7 @@ loadPrereq: prereqPathString relativeTo: basePathString extension: extensionStri
 		ifTrue: [ ^trailCollection ].
 	"First look using relative path from base"
 	expectedPathname := File default: ( File fullPathOf: prereqPathString relativeTo: basePathString )
-				extension: extensionString.
+				extension: Package packageExtension.
 	actualPathname := ( File exists: expectedPathname ) 
 				ifTrue: [ expectedPathname ]
 				ifFalse: 
@@ -21389,7 +21233,7 @@ loadPrereq: prereqPathString relativeTo: basePathString extension: extensionStri
 					localPathname := File 
 								composePath: basePathString
 								stem: prereqName
-								extension: extensionString.
+								extension: Package packageExtension.
 					( File exists: localPathname ) 
 						ifTrue: [ localPathname ]
 						ifFalse: [ self errorPrerequisiteNotFound: expectedPathname ] ].
@@ -21399,21 +21243,18 @@ loadPrereq: prereqPathString relativeTo: basePathString extension: extensionStri
 	^self 
 		loadPrereqsForPackage: package
 		relativeTo: package path
-		extension: extensionString
 		loaded: loadedCollection
 		trail: trailCollection!
 
-loadPrereqsForPackage: aPackage relativeTo: pathString extension: extensionString loaded: loadedCollection trail: trailCollection 
+loadPrereqsForPackage: aPackage relativeTo: pathString loaded: loadedCollection trail: trailCollection 
 	"Private - Load and append pre-requisites of the <Package>, aPackage, to the
 	<OrderedCollection>, trailCollection, before appending aPackage to the trail. Answer the
 	resulting trail. A package's pre-requisites always appear before itself, and each package
 	only appears once in the trail. The <PluggableSet>, loaded, records the names of those
 	packages that have previously been loaded while walking the pre-requisites tree, but which
 	may not necessarily be in the trail yet, since that is constructed by a post-order
-	traversal. The <readableString>, pathString, specifies the original package path, and the
-	<readableString>, extensionString, specifies the original package extension (be it PAC or
-	PAX, since we try and load the same type of pre-requisite package if we can). This method is
-	mutually recursive with #loadPrereq:path:extension:loaded:trail:"
+	traversal. The <readableString>, pathString, specifies the original package path. This
+	method is mutually recursive with #loadPrereq:relativeTo:loaded:trail:"
 
 	loadedCollection add: aPackage name.
 	aPackage prerequisiteNames do: 
@@ -21421,7 +21262,6 @@ loadPrereqsForPackage: aPackage relativeTo: pathString extension: extensionStrin
 			self 
 				loadPrereq: each
 				relativeTo: pathString
-				extension: extensionString
 				loaded: loadedCollection
 				trail: trailCollection ].
 	trailCollection addLast: aPackage.
@@ -23235,9 +23075,9 @@ Instance Variables:
 	inputState		<InputState>. Implements the Windows message loop (even console apps have one in Dolphin).
 	resourceLibrary	<ExternalResourceLibrary>. Default library containing application resources.
 	resourceManager	<ResourceManager>. Manager for Dolphin resources, such as views.
-	imagePath		<String>. Path from which the image was loaded (path of the .EXE if a deployed app)
+	imagePath		<String>. Path from which the image was loaded, without its extension
 	servers		<SharedIdentitySet>. Running "servers" e.g. OLE servers, which need the session to stay up.
-	argv		<Array> of <String>. Command line arguments in the normal C arrangement (first is .EXE name)
+	argv		<Array> of <String>. Command line arguments in the normal C arrangement. The first is the name of the .EXE, or in a run-time session that of the image file, which stands for the application.
 	cmdLineFlags	<Set> of <String>. Command line arguments prefixed with - or /.
 	state		<SmallInteger>. Current stage of sessions life. Mostly relevant during startup and shutdown.
 	sentry		<ExternalHandle>. Handle of Win32 named Semaphore which indicates running instance of image.
@@ -23277,9 +23117,9 @@ current: aSessionManager
 			Current become: aSessionManager ]!
 
 imageExtension
-	"Answer the suffix for an executable image file"
+	"Answer the suffix for an image file"
 
-	^'exe'!
+	^'img'!
 
 initialize
 	"Private - Initialize the class variables of the receiver."
@@ -23361,7 +23201,7 @@ appIdString
 	^self applicationName!
 
 applicationName
-	"Answer the application name. Use the applications executable name."
+	"Answer the application name. Use the name of the program: the first command line argument."
 
 	^self argc > 0
 		ifTrue: [ File splitStemFrom: self argv first ]
@@ -23378,7 +23218,10 @@ argc
 	^self argv size!
 
 argv
-	"Answer an array of Strings containing the command line arguments."
+	"Answer an array of Strings containing the command line arguments. A run-time session is started
+	with a command such as 'Dolphin.exe Notepad.img readme.txt', and as far as the application is
+	concerned the image is the program, so there the first argument is the image file's name (not
+	that of Dolphin.exe), followed by the application's own arguments."
 
 	argv isNil
 		ifTrue: 
@@ -23396,7 +23239,8 @@ argv
 							[ :i |
 							| offset |
 							offset := ( i - 1 ) * VMConstants.IntPtrSize.
-							argv at: i put: ( Utf16String fromAddress: ( lppstr uintPtrAtOffset: offset ) ) ] ] ].
+							argv at: i put: ( Utf16String fromAddress: ( lppstr uintPtrAtOffset: offset ) ) ] ].
+			self isRuntime ifTrue: [ argv := self runtimeArgumentsFrom: argv ] ].
 	^argv!
 
 argvLegacyOptionsRemoved
@@ -23653,7 +23497,7 @@ imageBase
 	^File splitPathFrom: self imagePath!
 
 imageExtension
-	"Private - Answer the suffix for an executable image file"
+	"Private - Answer the suffix for an image file"
 
 	^self class imageExtension!
 
@@ -24204,6 +24048,21 @@ resourcesLocatorForClass: aClass
 retire
 	"This SessionManager instance is stepping down in favour of a new boy. Perform any
 	uninitialisation that might be required."!
+
+runtimeArgumentsFrom: anArray
+	"Private - Answer the command line arguments of a run-time session, given the <Array> of all the
+	arguments of the process: the name of the image file, followed by the application's own arguments.
+	Like the VM, take the first argument that does not start with $- or $/ as the image file."
+
+	| imageIndex |
+	imageIndex := ( 2 to: anArray size ) detect: 
+					[ :each |
+					| arg |
+					arg := anArray at: each.
+					arg isEmpty or: [ ( '-/' includes: arg first ) not ] ]
+				ifNone: [ ^{self imageFileName} , ( anArray copyFrom: 2 ) ].
+	^{anArray at: imageIndex} , ( anArray copyFrom: 2 to: imageIndex - 1 )
+		, ( anArray copyFrom: imageIndex + 1 )!
 
 saveImage
 	"Save an image of the current session so that it may be restored later. The precise operation 
@@ -25155,13 +25014,6 @@ fileOutAttributesOfClass: aClass
 
 fileOutBasicDefinitionOfClass: aClass 
 	"Print a definition of the <Class>, aClass, to the source stream."
-
-	^self subclassResponsibility!
-
-fileOutBinaryGlobal: anAssociation 
-	"File out the text representation of the non-<sourceObject>
-	which is the value of the <Association>, anAssociation, to the
-	source stream. The key of the association is the global name."
 
 	^self subclassResponsibility!
 
@@ -26278,13 +26130,13 @@ homeFrame
 			"Context frame, may be block or method"
 			env home ifNotNil: 
 					[ :homeContext | 
-					| frameIndex frame |
+					| frameIndex |
 					frameIndex := homeContext outer.
-					frameIndex == 0
-						ifFalse: 
-							[ "The home method may be running in another process, so this may be some other frame"
-							frame := process frameAtIndex: frameIndex.
-							( frame notNil and: [ frame environment == homeContext ] ) ifTrue: [ frame ] ] ] ]!
+					"The home method may be running in another process, so there may be some other frame at this
+					index, or no frame at all: only the home method's frame has its context"
+					( frameIndex ~~ 0
+						and: [ ( process at: frameIndex + EnvOffset ifAbsent: [] ) == homeContext ] )
+							ifTrue: [ process frameAtIndex: frameIndex ] ] ]!
 
 index
 	"Private - Answer the receiver's frame index."
@@ -27529,6 +27381,14 @@ legalCopyright
 	^self at: 'LegalCopyright'
 !
 
+legalCopyrights
+	"Answer an <Array> of the <readableString> copyright notices from the
+	receiver, one for each holder. The version resource holds them on one
+	line, separated by semicolons."
+
+	^( ( self legalCopyright subStrings: ';' ) collect: [ :each | each trimBlanks ] )
+		reject: [ :each | each isEmpty ]!
+
 prefix
 	"Private - Answer the <readableString> prefix to be prepended to names in
 	order to extract them from the version information."
@@ -28061,7 +27921,7 @@ writeInto: anExternal value: anExternalStructure
 StringField comment:
 '<StringField> is an <ExternalField> class which can be used to represent embedded null-terminated string fields in <ExternalStructure>s.
 
-StringField can be used for both <String>s and <UnicodeString>s.'!
+StringField can be used for both <String>s and <Utf16String>s.'!
 !StringField class methodsFor!
 
 length: anInteger
@@ -28232,7 +28092,7 @@ readFrom: anExternalStructure
 	the data pointed at by the corresponding pointer field of the <ExternalStructure> argument
 	at the receiver's offset, and which is of the length described by the receiver."
 
-	^self pointerClass fromAddress: ( anExternalStructure bytes sdwordAtOffset: offset )
+	^self pointerClass fromAddress: ( anExternalStructure bytes uintPtrAtOffset: offset )
 		length: ( arrayLength getElementCountOf: self in: anExternalStructure )!
 
 writeInto: anExternalStructure value: anObject
@@ -28275,7 +28135,7 @@ readFrom: anExternalStructure
 	at the receiver's offset, and which is of the length described by the receiver."
 
 	^self pointerClass
-		fromAddress: ( anExternalStructure bytes sdwordAtOffset: offset )
+		fromAddress: ( anExternalStructure bytes uintPtrAtOffset: offset )
 		length: ( arrayLength getElementCountOf: self in: anExternalStructure )
 		elementClass: self elementClass! !
 
@@ -34077,9 +33937,9 @@ _sameAsString: aString
 	^false!
 
 addressAtOffset: anInteger 
-	"Answer the 32-bit address stored at the specified offset in the receiver."
+	"Answer the pointer-sized address stored at the specified offset in the receiver."
 
-	^( self dwordAtOffset: anInteger ) asExternalAddress!
+	^( self uintPtrAtOffset: anInteger ) asExternalAddress!
 
 asAnsiString
 	"Answer an ANSI-encoded String the characters of have the same encoding as the byte elements of the receiver."
@@ -37454,7 +37314,7 @@ fromInteger: anInteger
 	"Answer a new instance of the receiver with contents copied from anInteger"
 
 	^self new 
-		basicDwordAtOffset: 0 put: anInteger;
+		basicUIntPtrAtOffset: 0 put: anInteger;
 		yourself! !
 
 !REFGUID methodsFor!
@@ -45123,7 +44983,7 @@ _descriptionArguments
 _descriptionFormat
 	"Answer the Win32 format String to be used to format the description for the receiver."
 
-	^'%4 at IP 0x%5!!X!! (%6)'!
+	^'%4 at IP 0x%5!!I64X!! (%6)'!
 
 exceptionAddress
 	"Answer the code address at which the exception occurred."
@@ -45181,7 +45041,7 @@ _descriptionArguments
 _descriptionFormat
 	"Answer the Win32 format String to be used to format the description for the receiver."
 
-	^'%4 %7 0x%8!!X!!, IP 0x%5!!X!! (%6)'!
+	^'%4 %7 0x%8!!I64X!!, IP 0x%5!!I64X!! (%6)'!
 
 inaccessibleAddress
 	"Answer the address that an attempt was being made to access when the fault occurred because it cannot be read/written."
@@ -46845,6 +46705,12 @@ _strrev: aString
 
 _wfopen_s: pFile filename: nameString mode: modeString
 	<cdecl: sdword _wfopen_s handle* lpwstr lpwstr>
+	^self invalidCall: _failureCode!
+
+_wfreopen_s: pFile filename: nameString mode: modeString stream: aFILE
+	"Reopen the CRT FILE stream, aFILE, on the named file. Answers 0 if successful."
+
+	<cdecl: sdword _wfreopen_s handle* lpwstr lpwstr handle>
 	^self invalidCall: _failureCode!
 
 _wgetcwd: aString maxlen: anInteger
@@ -49306,7 +49172,7 @@ loadCursor: anInstanceHandle lpCursorName: anIntegerID
 
 loadKeyboardLayout: pwszKLID flags: flags
 	<stdcall: handle LoadKeyboardLayoutW lpwstr dword>
-	^self invalidCall!
+	^self invalidCall: _failureCode!
 
 loadString: anExternalHandle uID: anIntegerID lpBuffer: aString nBufferMax: anIntegerLength
 	"Load a string resource from the executable file associated with 
@@ -51541,7 +51407,9 @@ new
 	^self newPointer! !
 
 Win32Structure comment:
-'Win32Structure is the abstract superclass of all classes that describe <ExternalStructure>s that are a part of the Win32 API. For the most part, these structures hold a <DWORD> byte size as the first field which Windows can use as version information to determine how the structure is to be interpreted. Where available,  this is set using #dwSize:.
+'Win32Structure is the abstract superclass of all classes that describe <ExternalStructure>s that are a part of the Win32 API. Win32 is the name of the Windows API as a whole, for 64-bit processes as well: the structures have the layout that Windows uses in an x64 process, with 8-byte pointers and handles.
+
+For the most part, these structures hold a <DWORD> byte size as the first field which Windows can use as version information to determine how the structure is to be interpreted. Where available,  this is set using #dwSize:.
 '!
 !Win32Structure methodsFor!
 
@@ -55196,7 +55064,7 @@ ImageRelativeFileLocator comment:
 'An ImageRelativeFileLocator is used to indicate the location of an external file that may be referenced within the image. 
 Instances of this class always locate files relative to the image directory, unless the file is outside the local directory hierarchy below the image directory, in which case an absolute path is used.
 
-Note that the ''image'' directory may dynamically change between image restarts, and in the case of a deployed application the ''image'' directory is the folder in which the executable resides.
+Note that the ''image'' directory may dynamically change between image restarts, and in the case of a deployed application the ''image'' directory is the folder of the stripped image.
 
 Try the following examples:
 
@@ -64105,7 +63973,7 @@ bitShift: anInteger
 
 	"Primitive failure codes:
 		 InvalidParameter1	- anInteger is not a SmallInteger.
-		 IntegerOverflow		- the result overflowed the SmallInteger range."
+		 IntegerOverflow		- a left shift by so many bits that the result may not fit in 64 bits."
 
 	<primitive: 43>
 	^( self becomeA: LargeInteger ) bitShift: anInteger!
@@ -65750,9 +65618,15 @@ openSources
 
 	self class sourceManager openSources: self imagePath.
 	( File exists: 'Rescue.st' ) ifTrue: [ SourceManager default fileIn: 'Rescue.st' ].
-	self stdout 
-		nextPutAll: 'Dolphin Smalltalk Boot'; cr; 
-		nextPutAll: 'Copyright (c) Object Arts Ltd, 1997-2018.'; cr; flush.!
+	self stdout
+		nextPutAll: 'Dolphin Smalltalk Boot';
+		cr.
+	VMLibrary default versionInfo legalCopyrights do: 
+			[ :each |
+			self stdout
+				nextPutAll: each;
+				cr ].
+	self stdout flush!
 
 primaryStartup
 	"Private - Perform very early startup actions.
@@ -66032,9 +65906,13 @@ run
 !ConsoleSessionManager methodsFor!
 
 allocConsole
-	"Private - Open a console for this session."
+	"Private - Open a console for this session. As Dolphin.exe is a Windows GUI program, the session
+	does not have one until it attaches itself to the console of the process that started it. If there
+	is none, open a console window, unless the output goes to a file or pipe."
 
-	"We already have one"!
+	( KernelLibrary default attachConsole: ATTACH_PARENT_PROCESS ) 
+		ifFalse: [ ( self isFdOpen: 1 ) ifFalse: [ super allocConsole ] ].
+	self connectStdioToConsole!
 
 attachFd: anInteger stream: anExternalHandle
 	^( ( CRTLibrary default _isatty: anInteger )
@@ -66046,11 +65924,47 @@ basicTertiaryStartup
 
 	self embeddedStartup!
 
+connectStdioToConsole
+	"Private - Connect those of the CRT's standard streams that have not been redirected to the
+	console, or to nothing if there is none. Later calls of the CRT's own functions, such as
+	printf(), then use the console too."
+
+	| crt vm |
+	crt := CRTLibrary default.
+	vm := VMLibrary default.
+	#( #( 0 #stdin 'CONIN$' 'r' ) #( 1 #stdout 'CONOUT$' 'w' ) #( 2 #stderr 'CONOUT$' 'w' ) ) do: 
+			[ :each |
+			| fd file stream newFd |
+			fd := each first.
+			( self isFdOpen: fd )
+				ifFalse: 
+					[ file := vm perform: each second.
+					stream := ExternalHandle new.
+					( crt
+						_wfreopen_s: stream
+						filename: each third
+						mode: each fourth
+						stream: file ) == 0
+						ifFalse: 
+							[ crt
+								_wfreopen_s: stream
+								filename: 'NUL'
+								mode: each fourth
+								stream: file ].
+					newFd := crt _fileno: file.
+					newFd == fd ifFalse: [ crt _dup2: newFd handle2: fd ] ] ]!
+
 isEmbedded
 	"Answer whether the session is running, or should be started, in 'embedded' 
 	mode (i.e. headless). This is an embedded session in so far as it has no GUI."
 
 	^true!
+
+isFdOpen: anInteger
+	"Private - Answer whether the CRT file descriptor, anInteger, is connected to anything. The
+	standard ones are not if the session was started without redirecting them."
+
+	^( CRTLibrary default _get_osfhandle: anInteger ) asSignedInteger >= 0!
 
 logError: anException 
 	"Append details about the unhandled exception, anException, to the session error log.
@@ -66733,36 +66647,6 @@ fileOutBasicDefinitionOfClass: aClass
 	stream
 		nextPut: $!!;
 		cr;
-		cr!
-
-fileOutBinaryGlobal: anAssociation 
-	"File out the text representation of the non-<sourceObject> which is the value of the
-	<Association>, anAssociation, onto the receiver's source stream. The key of the association
-	is the global name. If the global is just an alias to a class, then we don't need to binary
-	file it at all."
-
-	| glob |
-	glob := anAssociation value.
-	(glob class isMeta and: [anAssociation key ~= glob name]) 
-		ifTrue: 
-			[stream
-				nextPutAll: anAssociation key;
-				nextPutAll: ' := ';
-				print: anAssociation value;
-				nextPut: $!!;
-				cr.
-			^self].
-	stream
-		nextPutAll: anAssociation key;
-		nextPutAll: ' := ';
-		print: Object;
-		space;
-		display: #fromBinaryStoreBytes:;
-		space;
-		cr.
-	glob binaryStoreBytes base64StoreOn: stream.
-	stream
-		nextPut: $!!;
 		cr!
 
 fileOutExpression: aString

@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="logo.png" alt="Dolphin Smalltalk" width="300">
+</p>
+
 # Dolphin Smalltalk 7.5
 
 Note: This is a (currently) unoffical rewrite of Dolphin release 7.2.\
@@ -109,5 +113,5 @@ This rewrite was created by interacting carefully and intensively with Claude (m
 
 ## Licence
 
-`LICENSE` (in the root folder) is the MIT licence, with the copyrights of Object Arts. It covers Dolphin itself: the VM sources in `src\` and the Smalltalk packages under `Smalltalk\Dolphin\` and `Smalltalk\Samples\`.
+`LICENSE` (in the root folder) is the MIT licence, with the copyrights of Object Arts and Richard Ronteltap. It covers Dolphin itself: the VM sources in `src\` and the Smalltalk packages under `Smalltalk\Dolphin\` and `Smalltalk\Samples\`.
 Some third-party software has their own licenses in their folders.

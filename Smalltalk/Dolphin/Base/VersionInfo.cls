@@ -102,6 +102,14 @@ legalCopyright
 	^self at: 'LegalCopyright'
 !
 
+legalCopyrights
+	"Answer an <Array> of the <readableString> copyright notices from the
+	receiver, one for each holder. The version resource holds them on one
+	line, separated by semicolons."
+
+	^( ( self legalCopyright subStrings: ';' ) collect: [ :each | each trimBlanks ] )
+		reject: [ :each | each isEmpty ]!
+
 prefix
 	"Private - Answer the <readableString> prefix to be prepended to names in
 	order to extract them from the version information."
@@ -154,6 +162,7 @@ formatVersionString:!operations!public! !
 getFixedInfo!accessing!private! !
 getTranslationInfo!accessing!private! !
 legalCopyright!accessing!public! !
+legalCopyrights!accessing!public! !
 prefix!accessing!private! !
 productMajor!accessing!public! !
 productMinor!accessing!public! !

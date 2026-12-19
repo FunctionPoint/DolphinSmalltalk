@@ -6,9 +6,17 @@
     <VersionHeader>$(IntDir)Version.h</VersionHeader>
     <DolphinVersionTag Condition="'$(DolphinVersionTag)' == ''">7.5.0</DolphinVersionTag>
   </PropertyGroup>
+  <!-- The copyright notices, one item per holder. The version resource holds
+       them as one line, separated by "; ", which VersionInfo>>legalCopyrights
+       splits again. -->
+  <ItemGroup>
+    <DolphinCopyrightNotice Include="Copyright © Object Arts Ltd 1997-2026" />
+    <DolphinCopyrightNotice Include="Copyright © Richard Ronteltap 2026" />
+  </ItemGroup>
 
   <Target Name="GenerateVersionHeader" BeforeTargets="BeforeResourceCompile">
     <PropertyGroup>
+      <DolphinCopyright>@(DolphinCopyrightNotice, '%3B ')</DolphinCopyright>
 	    <DolphinVersion>2016.$([System.Text.RegularExpressions.Regex]::Match($(DolphinVersionTag), '(?:v)?(\d+\.\d+.\d+)').Groups.get_Item(1))</DolphinVersion>
     </PropertyGroup>
     <Message Importance="Normal" Text="Building Dolphin version $(DolphinVersion)" />
@@ -17,7 +25,7 @@
       <VersionHeaderLines Include="// This file generated on $([System.DateTime]::Now)" />
       <VersionHeaderLines Include="#define DOLPHIN_ASSEMBLY_VERSION &quot;$(DolphinVersion)&quot;" />
       <VersionHeaderLines Include="#define DOLPHIN_VERINFO_VERSION $(DolphinVersion.Replace('.',','))" />
-      <VersionHeaderLines Include='#define DOLPHIN_COPYRIGHT "Copyright © Object Arts Ltd 1997-2024."'/>
+      <VersionHeaderLines Include='#define DOLPHIN_COPYRIGHT "$(DolphinCopyright)"'/>
       <VersionHeaderLines Include="#ifdef _DEBUG" />
       <VersionHeaderLines Include="  #define DOLPHIN_PRODUCT_VERSION &quot;$(DolphinVersionTag) (Debug)&quot;" />
       <VersionHeaderLines Include="#else" />

@@ -91,7 +91,7 @@ Use the layout of Dolphin's in-image formatter, with these house rules:
 **Compiler and project**
 - Only Visual Studio 2026 is supported (toolset v145, `_MSC_VER` 1950 or later), and only x64. `Common/CompilerVersion.h` is the one place that checks this; write no such checks elsewhere.
 - `Dolphin.vcxproj` builds `Dolphin.exe` from all the sources, `DevRes.vcxproj` builds `DolphinDR.dll`, which stays a separate DLL. Add a new source to `Dolphin.vcxproj` and its `.filters`, and a new folder to `DolphinIncludeDirs` in `Dolphin.props`.
-- The version is set by hand: `DolphinVersionTag` in `Dolphin.targets`.
+- The version is set by hand: `DolphinVersionTag` in `Dolphin.targets`. So are the copyright notices, one `DolphinCopyrightNotice` item for each holder. The version resource holds them on one line, separated by `; `, and `VersionInfo>>legalCopyrights` splits them again for the About box (`DolphinAboutBox`) and the boot banner.
 - A full rebuild has no warnings; keep it that way. Don't use `/RTCc`, `std::locale::empty()`, or a backslash at the end of a `//` comment.
 - After converting a type between struct and class, a Release build may fail with an internal compiler error (C1001, LNK1000) until it is rebuilt from scratch.
 - `_DEBUG` is the only build switch, besides `DEBUG_CHECK_MEMORY`. Write `#ifdef _DEBUG` or `#ifndef _DEBUG`; use `defined()` only for combined conditions. Never test `DEBUG` or `NDEBUG`.

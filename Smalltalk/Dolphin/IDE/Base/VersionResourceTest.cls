@@ -57,6 +57,23 @@ tearDown
 	sourceModule close.
 	File delete: updatePath!
 
+testLegalCopyrights
+	"The version resource holds the copyright notices on one line, separated
+	by semicolons: VersionInfo answers them one by one."
+
+	| info notices stream |
+	info := VersionInfo forPath: self sourcePath.
+	notices := info legalCopyrights.
+	self assert: notices size equals: 2.
+	self assert: ( notices first beginsWith: 'Copyright © Object Arts Ltd' ).
+	notices do: 
+			[ :each |
+			self deny: each isEmpty.
+			self assert: each trimBlanks equals: each ].
+	stream := String writeStream.
+	notices do: [ :each | stream nextPutAll: each ] separatedBy: [ stream nextPutAll: '; ' ].
+	self assert: stream contents equals: info legalCopyright!
+
 testRoundTripUnpackPack
 	| packedBytes repackedBytes versionResource versionResource2 |
 	versionResource := VersionResource new unpack: sourceBytes yourAddress.
@@ -108,6 +125,7 @@ modifyVersionResource:!public!unit tests! !
 setUp!private!Running! !
 sourcePath!constants!private! !
 tearDown!private!Running! !
+testLegalCopyrights!public!unit tests! !
 testRoundTripUnpackPack!public!unit tests! !
 testRoundTripUpdate!public!unit tests! !
 testVersionStrings!public!unit tests! !

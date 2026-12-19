@@ -10,6 +10,7 @@ package classNames
 	add: #CompilerErrorTest;
 	add: #CompilerTest;
 	add: #CompilerTestClasses;
+	add: #DolphinAboutBoxTest;
 	add: #DolphinCompilerTestMethods;
 	add: #DolphinCompilerTestMethodsSubclass;
 	add: #ImageListViewTest;
@@ -173,6 +174,12 @@ AbstractParserErrorTest subclass: #CompilerErrorTest
 	instanceVariableNames: 'spaceInsideBrackets spaceAfterReturn'
 	classVariableNames: ''
 	poolDictionaries: 'CompilerFlags'
+	classInstanceVariableNames: ''!
+
+PresenterTest subclass: #DolphinAboutBoxTest
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
 	classInstanceVariableNames: ''!
 
 PresenterTest subclass: #SmalltalkWorkspaceTest

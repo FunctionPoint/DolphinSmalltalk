@@ -47,6 +47,7 @@ package classNames
 	add: #DesignDesktopView;
 	add: #DevelopmentSessionManager;
 	add: #DictionaryInspector;
+	add: #DolphinAboutBox;
 	add: #DolphinMoveClassChange;
 	add: #DpiSensitiveAspect;
 	add: #FlipperInspector;
@@ -1141,6 +1142,12 @@ Dialog subclass: #AspectEditorDialog
 
 Dialog subclass: #CreateSubclassDialog
 	instanceVariableNames: 'packagesPresenter subclassesPresenter namePresenter usePackagePresenter package superclassPresenter'
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+Dialog subclass: #DolphinAboutBox
+	instanceVariableNames: 'logoPresenter versionPresenter copyrightPresenter'
 	classVariableNames: ''
 	poolDictionaries: ''
 	classInstanceVariableNames: ''!

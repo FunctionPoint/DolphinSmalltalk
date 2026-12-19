@@ -27,33 +27,19 @@ Class Variables:
 !SmalltalkSystem methodsFor!
 
 aboutBoxClass
-	"Private - Answer the class of about box to display on request."
+	"Private - Answer the class of dialog to show as the About box."
 
-	^aboutBoxClass
-!
+	^aboutBoxClass ifNil: [ DolphinAboutBox ]!
 
-aboutBoxClass: aSplash 
-	"Set the class of about box to display on request."
+aboutBoxClass: aDialogClass
+	"Set the class of dialog to show as the About box, or nil for the default."
 
-	aboutBoxClass := aSplash!
+	aboutBoxClass := aDialogClass!
 
 aboutDolphin
-	"Show the About box, or if the display is not capable a simple MessageBox with pertinent details."
+	"Show the About box."
 
-	| splashClass |
-	splashClass := self aboutBoxClass.
-	( splashClass notNil and: [ splashClass canDisplay ] )
-		ifTrue: [ splashClass new show ]
-		ifFalse: 
-			[ | msg version |
-			version := VMLibrary default versionInfo.
-			msg := 'Dolphin Smalltalk - <1s><n><n><2s>' expandMacrosWith: self sessionManager versionString
-						with: version legalCopyright.
-			MessageBox new
-				caption: 'About Dolphin Smalltalk...';
-				icon: self sessionManager icon;
-				text: msg;
-				open ]!
+	self aboutBoxClass showModal!
 
 actualFont
 	"Answer the default font to use for the development system tools"
