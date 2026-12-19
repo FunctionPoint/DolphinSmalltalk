@@ -38,6 +38,9 @@
 # User names and passwords for the database tests (see TestSettings.example.cmd)
 /Image/TestSettings.cmd
 
+# The copy that Deploy.cmd makes
+/deploy/
+
 # Personal notes
 /todo.txt
 

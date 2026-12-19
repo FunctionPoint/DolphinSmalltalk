@@ -2,7 +2,7 @@
 
 Note: This is a (currently) unoffical rewrite of Dolphin release 7.2.\
 The original repo is here:
-[github.com/dolphinsmalltalk/Dolphin](https://github.com/dolphinsmalltalk/Dolphin)
+[github.com/dolphinsmalltalk/Dolphin](https://github.com/dolphinsmalltalk/Dolphin)\
 Contributions are welcome!
 
 Dolphin Smalltalk is a complete, live development environment for building native Windows applications in Smalltalk. You change a running program and see the result at once: no compile, link and restart cycle. Everything can be inspected live.
