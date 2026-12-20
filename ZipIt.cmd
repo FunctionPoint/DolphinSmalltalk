@@ -26,12 +26,15 @@ REM -X no extra file attributes, -q quiet.
 REM .vs/*: Visual Studio's IntelliSense cache and solution user options.
 REM src/obj/*: intermediate build files (objects, logs, generated Version.h).
 REM bin/*: the built VM (Dolphin.exe, DLLs, PDBs); rebuild Dolphin.slnx to recreate it.
+REM deploy/*: the copy that Deploy.cmd makes.
 REM *.vcxproj.user: per-user Visual Studio project settings.
 REM src/COM/...: files MIDL regenerates on every build from ActiveXHost.idl (which is kept).
 zip -q -r -S -D -X "%zipfile%" . -x ^
+    ".git/*" ^
     ".vs/*" ^
     "src/obj/*" ^
     "bin/*" ^
+    "deploy/*" ^
     "*.vcxproj.user" ^
     "src/COM/ActiveXHost_h.h" "src/COM/ActiveXHost_i.c" "src/COM/ActiveXHost_p.c" "src/COM/ActiveXHost.tlb" "src/COM/axdlldata.c"
 IF ERRORLEVEL 1 (

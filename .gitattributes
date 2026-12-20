@@ -26,3 +26,14 @@
 *.gif binary
 *.emf binary
 *.wav binary
+
+# GitHub's language statistics (Linguist). Linguist takes .cls for Apex or
+# ObjectScript, .st for StringTemplate and .sml for Standard ML, so name the
+# Smalltalk sources. DBOOT.sml holds the source of the boot image, a copy of
+# what the packages hold, so it is left out of the statistics and its diffs
+# are collapsed. The .sql scripts are test data.
+*.cls linguist-language=Smalltalk
+*.pax linguist-language=Smalltalk
+*.st linguist-language=Smalltalk
+*.sml linguist-language=Smalltalk linguist-generated
+*.sql linguist-detectable=false
