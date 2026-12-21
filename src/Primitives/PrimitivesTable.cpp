@@ -163,9 +163,9 @@ extern "C" alignas( 16 ) const Primitive::Function primitivesTable[ 256 ] = {
 	Interpreter::PrimitiveValueWithArgsAt,																		   // case 117: BlockClosure>>#valueWithArgumentsAt:descriptor:
 	MemoryPrimitives::DequeueForFinalization,																	   // case 118: MemoryManager>>#dequeueForFinalization
 	MemoryPrimitives::DequeueBereaved,																			   // case 119: MemoryManager>>#dequeueBereavementInto:
-	ExternalBufferPrimitives::IntegerAtOffset<uint32_t, StackResult::Unsigned32>,								   // case 120: ByteArray>>#dwordAtOffset:
+	ExternalBufferPrimitives::IntegerAtOffset<uint32_t, StackResult::SmallValue>,								   // case 120: ByteArray>>#dwordAtOffset:
 	ExternalBufferPrimitives::UInt32AtOffsetPut,																   // case 121: ByteArray>>#dwordAtOffset:put:
-	ExternalBufferPrimitives::IntegerAtOffset<int32_t, StackResult::Signed32>,									   // case 122: ByteArray>>#sdwordAtOffset:
+	ExternalBufferPrimitives::IntegerAtOffset<int32_t, StackResult::SmallValue>,									   // case 122: ByteArray>>#sdwordAtOffset:
 	ExternalBufferPrimitives::Int32AtOffsetPut,																	   // case 123: ByteArray>>#sdwordAtOffset:put:
 	ExternalBufferPrimitives::IntegerAtOffset<uint16_t, StackResult::SmallValue>,								   // case 124: ByteArray>>#wordAtOffset:
 	ExternalBufferPrimitives::IntegerAtOffsetPut<uint16_t, 0x0, 0xffff>,										   // case 125: ByteArray>>#wordAtOffset:put:
@@ -178,9 +178,9 @@ extern "C" alignas( 16 ) const Primitive::Function primitivesTable[ 256 ] = {
 	ExternalBufferPrimitives::FloatAtOffsetPut<float>,										 // case 131: ByteArray>>#floatAtOffset:put:
 	ExternalBufferPrimitives::IndirectIntegerAtOffset<uint8_t, StackResult::SmallValue>,	 // case 132: ExternalAddress>>#byteAtOffset:
 	ExternalBufferPrimitives::IndirectIntegerAtOffsetPut<uint8_t, 0, 255>,					 // case 133: ExternalAddress>>#byteAtOffset:put:
-	ExternalBufferPrimitives::IndirectIntegerAtOffset<uint32_t, StackResult::Unsigned32>,	 // case 134: ExternalAddress>>#dwordAtOffset:
+	ExternalBufferPrimitives::IndirectIntegerAtOffset<uint32_t, StackResult::SmallValue>,	 // case 134: ExternalAddress>>#dwordAtOffset:
 	ExternalBufferPrimitives::IndirectUInt32AtOffsetPut,									 // case 135: ExternalAddress>>#dwordAtOffset:put:
-	ExternalBufferPrimitives::IndirectIntegerAtOffset<int32_t, StackResult::Signed32>,		 // case 136: ExternalAddress>>#sdwordAtOffset:
+	ExternalBufferPrimitives::IndirectIntegerAtOffset<int32_t, StackResult::SmallValue>,		 // case 136: ExternalAddress>>#sdwordAtOffset:
 	ExternalBufferPrimitives::IndirectInt32AtOffsetPut,										 // case 137: ExternalAddress>>#sdwordAtOffset:put:
 	ExternalBufferPrimitives::IndirectIntegerAtOffset<uint16_t, StackResult::SmallValue>,	 // case 138: ExternalAddress>>#wordAtOffset:
 	ExternalBufferPrimitives::IndirectIntegerAtOffsetPut<uint16_t, 0, 0xffff>,				 // case 139: ExternalAddress>>#wordAtOffset:put:

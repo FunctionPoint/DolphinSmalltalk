@@ -1,4 +1,4 @@
-﻿"15:54:32, 19 December 2026: Compressing sources...."!
+﻿"16:12:06, 21 December 2026: Compressing sources...."!
 
 Object comment:
 'Object is the abstract root of the standard Smalltalk class hierarchy. It has no instance variables (indeed it must not have any), but provides behavior common to all objects.
@@ -497,7 +497,7 @@ become: anObject
 becomeA: aClass
 	"Change the class of the receiver to aClass, iff they are of the same 'shape' - e.g. pointer objects cannot be converted to byte objects and vice versa.
 	
-	SmallIntegers	can be mutated to new byte objects which are always of length 4.
+	SmallIntegers	can be mutated to new byte objects which are always of length 8.
 	
 	Primitive failure reasons:
 		InvalidParameter1	- argument, aClass, is not a Behavior
@@ -6822,16 +6822,10 @@ onPreStripImage
 	InfoCacheKeys := InfoCacheValues := nil!
 
 packByteCodes: anArray
-	| bytes codes |
-	bytes := anArray asByteArray.
-	codes := ( bytes size == 4
-				ifTrue: [ bytes sdwordAtOffset: 0 ]
-				ifFalse: 
-					[ | packed |
-					packed := 0.
-					bytes reverseDo: [ :each | packed := ( packed bitShift: 8 ) + each ].
-					packed ] )
-					bitShift: -1.
+	| packed codes |
+	packed := 0.
+	anArray asByteArray reverseDo: [ :each | packed := ( packed bitShift: 8 ) + each ].
+	codes := packed bitShift: -1.
 	self assert: [ codes class == SmallInteger ].
 	^codes! !
 
@@ -7029,9 +7023,7 @@ extraIndex
 extraIndex: anInteger
 	"Private - Set the extraIndex in the method header - used as the primitive index."
 
-	"The header value must be a SmallInteger, but holds a 31-bit value so may be negative - asStackPointer is not well named, but ensures that the full 31-bits can be held in the SmallInteger range."
-
-	header := ( ( header bitAnd: 16r7FFFFF ) bitOr: ( ( anInteger bitAnd: 255 ) bitShift: 23 ) ) asStackPointer!
+	header := ( header bitAnd: 16r7FFFFF ) bitOr: ( ( anInteger bitAnd: 255 ) bitShift: 23 )!
 
 getDebugInfo
 	"Private - Invoke the compiler to answer a compilation result containing a 
@@ -9893,14 +9885,12 @@ ExternalDescriptor comment:
 		is -16r80000000 (or -2147483648) because this is the largest negative number 
 		which can be represented in 32-bits in two''s complement notation.
 		Also accepts byte objects of length 4, assumed to be in an unsigned bit representation.
-		nil is passed as 0. As a return type, answers a SmallInteger, or a LargeInteger if the
-		result cannot be represented as a positive SmallInteger (i.e. in 30 bits).
+		nil is passed as 0. As a return type, answers a positive SmallInteger.
 	sdword	Signed double word, accepts any Integer in the range -16r80000000..16r7FFFFFFF
-		(i.e. Integer''s with a 32-bit two''s complement representation - all SmallIntegers and
-		4-byte LargeIntegers). May also be other byte objects of length 4, which are 
+		(i.e. Integer''s with a 32-bit two''s complement representation - all of
+		these are SmallIntegers). May also be other byte objects of length 4, which are 
 		assumed to contain a 2''s complement 32-bit number.
-		As a return type answers a SmallInteger, or, if more than 31-bits are required 
-		to represent the two''s complement result, a LargeInteger. Also accepts nil (passed as 0).
+		As a return type answers a SmallInteger. Also accepts nil (passed as 0).
 	qword	Unsigned quad word. Similar to dword, but 64-bit (i.e. the range is -16r8000000000000000,
 		the largest 64-bit two''s complement negative integer, up to 16rFFFFFFFFFFFFFFF the largest positive 
 		unsigned 64-bit integer). 8-byte objects are acceptable and assumed to contain the correct unsigned
@@ -10503,15 +10493,12 @@ The argument/return types (and coercions) supported are:
 		is -16r80000000 (or -2147483648) because this is the largest negative number 
 		which can be represented in 32-bits in two''s complement notation.
 		Also accepts byte objects of length 4, assumed to be in an unsigned bit representation.
-		nil is passed as 0. As a return type, answers a SmallInteger, or a LargePositiveInteger if the
-		result cannot be represented as a positive SmallInteger (i.e. in 30 bits).
+		nil is passed as 0. As a return type, answers a positive SmallInteger.
 	sdword	Signed double word, accepts any Integer in the range -16r80000000..16r7FFFFFFF
-		(i.e. Integer''s with a 32-bit two''s complement representation - all SmallIntegers, 
-		some 4-byte LargePositiveIntegers and LargeNegativeIntegers). May also be other
+		(i.e. Integer''s with a 32-bit two''s complement representation - all of
+		these are SmallIntegers). May also be other
 		byte objects of length 4, which are assumed to contain a 2''s complement 32-bit number.
-		As a return type answers a SmallInteger, or if more than 31-bits are required 
-		to represent the two''s complement result, a LargePositiveInteger or LargeNegativeInteger 
-		depending on sign. Also accepts nil (passed as 0).
+		As a return type answers a SmallInteger. Also accepts nil (passed as 0).
 	qword	Unsigned quad word. Similar to dword, but 64-bit (i.e. the range is -16r8000000000000000,
 		the largest 64-bit two''s complement negative integer, up to 16rFFFFFFFFFFFFFFF the largest positive 
 		unsigned 64-bit integer). 8-byte objects are acceptable and assumed to contain the correct unsigned
@@ -16511,7 +16498,7 @@ There is also a "bereavement" queue which is managed in a similar way. The berea
 
 Note that collections that nil weak references can only be scheduled from the image (e.g. by the background idle process), never asynchronously by the VM. This is so that weak objects can be operated on atomically without the rug being pulled from under their feet by the collector.
 
-Limits: an object''s body can''t be larger than 2GB (2^31 - 4 bytes), and an object can''t have more than 1G elements (SmallInteger maximum, 2^30 - 1), as its indices are SmallIntegers. So the largest byte array, and the largest string of 8-bit characters, is just under 1GB, the largest UTF-16 string has just under 1G code units, and the largest Array just under 512M elements (2^29 - 1). Trying to create, or to grow an object into, anything larger raises an OutOfMemoryError, however much memory there is. The number of bytes used by all the instances of a class (see #instanceStats:) can be a LargeInteger.
+Limits: an object''s body can''t be larger than 2GB (2^31 - 8 bytes). So the largest byte array, and the largest string of 8-bit characters, is just under 2GB, the largest UTF-16 string has just under 1G code units, and the largest Array just under 256M elements (2^28 - 1). Trying to create, or to grow an object into, anything larger raises an OutOfMemoryError, however much memory there is.
 
 Instance Variables:
 	finalizer		<Process>. Low priority task responsible for sending #finalize message to finalizable objects.
@@ -16616,17 +16603,17 @@ bytesUsedByObject: anObject
 
 	| bodySize |
 	anObject isImmediate ifTrue: [ ^0 ].
-	"The body is rounded to a multiple of 8 bytes. Object pointers (Oops) are 32 bits, whatever the size of a machine pointer."
+	"The body is rounded to a multiple of 8 bytes. Object pointers (Oops) are 8 bytes."
 	bodySize := ( anObject class isPointers 
-				ifTrue: [ ( anObject basicSize + anObject class instSize ) * 4 ]
+				ifTrue: [ ( anObject basicSize + anObject class instSize ) * 8 ]
 				ifFalse: [
 					"A string has a hidden null terminator of 2 bytes, whatever the size of its elements"
 					anObject class isNullTerminated
 						ifTrue: [ anObject basicSize * anObject class elementSize + 2 ]
 						ifFalse: [ anObject basicSize ] ] ) + 7 
 				bitAnd: -8.
-	"Each object has an object table entry of 24 bytes: a 64-bit pointer to the body, the class Oop, the object size, the flags with the reference count, and the identity hash"
-	^bodySize + 24!
+	"Each object has an object table entry of 32 bytes: a pointer to the body, the class Oop, the object size, the flags with the reference count, and the identity hash"
+	^bodySize + 32!
 
 collectGarbage
 	"Private - Invoke the fast (non-compacting) garbage collector to reclaim inaccessible objects
@@ -16798,9 +16785,10 @@ getEvents
 hospiceOverflow: interruptArg
 	"Private - The VM has detected that the finalization queue has reached its high water mark.
 	Boost the priority of the finalizer thread so that it will run the next time thread
-	scheduling occurs."
+	scheduling occurs. There is no finalizer yet while the image is being booted. The queue
+	then grows until there is one."
 
-	finalizer priority: Processor lowIOPriority!
+	finalizer ifNotNil: [ :process | process priority: Processor lowIOPriority ]!
 
 initialize
 	"Private - Initialize the receiver's instance variables.
@@ -16835,8 +16823,8 @@ maxObjects
 	resaving the image using the image snapshot primitive (see
 	SessionManager>>#primSnapshot:backup:type:maxObjects:) and restarting. The maximum number of
 	objects supported in a running image cannot be altered. The default is the VM's limit of
-	2730*65536 (i.e. ~178.9 million) objects, the most that 32-bit object pointers can refer to. The
-	VM reserves 24 bytes of address space for each of them, and uses the memory only as the table
+	2730*65536 (i.e. ~178.9 million) objects. The
+	VM reserves 32 bytes of address space for each of them, and uses the memory only as the table
 	grows."
 
 	^maxObjects!
@@ -26573,7 +26561,7 @@ Pools:
 
 The encodings are as follows (this is best viewed in a non-proportional font):
 
-	SSSSSSSS SSSSSSSS SSSSSSSS SSSSSS11    a SmallInteger
+	SSSSSSSS SSSSSSSS SSSSSSSS SSSSSS11    a SmallInteger of 31 bits. Larger ones have the form of a LargeInteger
 	RRRRRRRR RRRRRRRR RRRRRRRR RRRR0000    an Object Reference
 	RRRRRRRR RRRRRRRR RRRRRRRR RRRR0010    a Class Reference (Non-proxy object)
 	???????? ????CCCC CCCCCCCC CCCC0100    a Character
@@ -26591,7 +26579,7 @@ The encodings are as follows (this is best viewed in a non-proportional font):
 	                            | -------> isVariable
 	                             --------> isNonZeroVersion
 
-	0SSSSSSS SSSSSSSS SSSSSSSS SSSSSSS1 -> 30 bit SmallInteger value (low bit always 1)
+	0SSSSSSS SSSSSSSS SSSSSSSS SSSSSSS1 -> 31 bit SmallInteger value (low bit always 1)
 	00000000 00000000 CCCCCCCC CCCCCCCC -> 16 bit Charater value
 	0000RRRR RRRRRRRR RRRRRRRR RRRRRRRR -> 28 bit Reference index
 	00000000 00000000 LLLLLLLL LLLLLLLL -> 16 bit Class name length
@@ -26638,6 +26626,8 @@ encodeObjectRef: anInteger
 	^anInteger bitShift: 4!
 
 encodeSmallInteger: aSmallInteger
+	"Answer the prefix that holds the <SmallInteger> argument, which must be in the 31-bit range."
+
 	^( aSmallInteger bitShift: 1 ) bitOr: 1!
 
 forData
@@ -35871,8 +35861,8 @@ hash
 	"FNV1a"
 	1 to: utf8 size do: [ :i | hash := ( hash bitXor: ( utf8 basicAt: i ) ) * 16777619 bitAnd: 16rFFFFFFFF ].
 	"Fold to 30 bits so is always positive SmallInteger"
-	^( hash bitShift: ##( VMConstants.SmallIntegerMax highBit negated ) )
-		bitXor: ( hash bitAnd: VMConstants.SmallIntegerMax )!
+	^( hash bitShift: ##( VMConstants.HashBits negated ) )
+		bitXor: ( hash bitAnd: ##( ( 1 bitShift: VMConstants.HashBits ) - 1 ) )!
 
 indexOfAnyOf: aCollectionOfCharacters startingAt: anInteger 
 	"Answer the one-based integer index of the first encountered element of the receiver which
@@ -61114,7 +61104,10 @@ greaterOrEqualToFraction: aFraction
 greaterOrEqualToInteger: anInteger
 	"Private - Answer whether the receiver is greater than or equal to the known <integer> argument."
 
-	^anInteger asFloat <= self!
+	"The primitive compares with a SmallInteger exactly. Converting a LargeInteger to a Float could round it."
+
+	anInteger isImmediate ifTrue: [ ^self >= anInteger ].
+	^self isNaN not and: [ ( anInteger greaterThanFloat: self ) not ]!
 
 greaterThanFraction: aFraction
 	"Private - Answer whether the receiver is greater than the known <Fraction> argument."
@@ -61128,7 +61121,10 @@ greaterThanFraction: aFraction
 greaterThanInteger: anInteger
 	"Private - Answer whether the receiver is greater than the known <Integer> argument."
 
-	^self isNaN not and: [ anInteger asFloat < self ]!
+	"The primitive compares with a SmallInteger exactly. Converting a LargeInteger to a Float could round it."
+
+	anInteger isImmediate ifTrue: [ ^self > anInteger ].
+	^self isNaN not and: [ ( anInteger greaterOrEqualToFloat: self ) not ]!
 
 hash
 	"Answer the <SmallInteger> hash value for the receiver. If the receiver is a whole
@@ -62163,13 +62159,6 @@ asSDword
 
 	^VMLibrary default signedFromUnsigned: self!
 
-asStackPointer
-	"Private - Answer a <SmallInteger> value which can be stored into a stack slot and which will be
-	correctly interpreted by the VM when processing stack frames as a pointer to the value at
-	the address represented by the receiver."
-
-	^( 16r40000000 + self bitAnd: 16r7FFFFFFF ) + -16r40000000!
-
 asUIntPtr
 	"Answer the receiver as an unsigned double word value. Assumes the receiver is 
 	a 32 bit integer.
@@ -62473,11 +62462,14 @@ greaterThanFraction: aFraction
 	^aFraction numerator < ( self * aFraction denominator )!
 
 hashMultiply
-	"Answer a new positive <SmallInteger> hash value calculated from the receiver by using it's low-order bits as the seed for a simple Park-Miller LCG.
+	"Answer a new positive <SmallInteger> hash value calculated from the receiver by using its low-order bits, combined with those above bit 32, as the seed for a simple Park-Miller LCG.
 	This can be used to generate a better distributed hash value for SmallIntegers, but also for combining hash values to generate a hash for a composite object."
 
 	<primitive: 109>
-	^( self bitAnd: VMConstants.IntPtrMask ) * 48271 bitAnd: VMConstants.SmallIntegerMax!
+	| folded |
+	"Values of up to 32 bits, signed or not, are unchanged by this"
+	folded := self bitXor: ( ( self bitShift: -32 ) bitXor: ( self < 0 ifTrue: [ -1 ] ifFalse: [ 0 ] ) ).
+	^( folded bitAnd: 16rFFFFFFFF ) * 48271 bitAnd: ##( ( 1 bitShift: VMConstants.HashBits ) - 1 )!
 
 hex
 	"Answer a <readableString> whose characters are a description of 
@@ -63203,7 +63195,7 @@ truncated
 ! !
 
 LargeInteger comment:
-'Class LargeInteger is the class of Integers which are outside the range of SmallIntegers (i.e. outside (SmallInteger minimum..SmallInteger maximum). Basically any Integer requiring more than 31-bits to be represented in 2''s complement will be a LargeInteger.
+'Class LargeInteger is the class of Integers which are outside the range of SmallIntegers (i.e. outside (SmallInteger minimum..SmallInteger maximum). Any Integer that needs more bits to be represented in 2''s complement than a SmallInteger has will be a LargeInteger.
 
 LargeIntegers in Dolphin do not follow the standard signed-magnitude radix-256 Smalltalk representation, with separate subclasses for positive and negative integers. Dolphin''s LargeIntegers follow standard machine representation, in that they are 2''s complement, 32-bit granular (i.e. they might have 32, 64, 96, ...n*32 bits). This representation has the dual advantages of higher performance, and simplified external interfacing. In particular the 32 and 64-bit Integers have the same representation externally as they do in Dolphin. Note that all integers are considered immutable - attempts to update the individual bytes will fail.
 
@@ -63718,6 +63710,14 @@ signBit
 
 	^( self basicAt: self basicSize ) bitShift: -7!
 
+stbFixup: anSTBInFiler at: newObjectIndex
+	"Answer the true object that must be used to represent the receiver when read from anSTBInFiler. SmallIntegers of more than 31 bits are saved as LargeIntegers."
+
+	| answer |
+	answer := self normalize.
+	answer == self ifFalse: [ anSTBInFiler fixup: newObjectIndex to: answer ].
+	^answer!
+
 subtractFromInteger: anInteger 
 	"Private - Subtract the receiver from the known integer, anInteger
 	and answer the result.
@@ -63727,7 +63727,7 @@ subtractFromInteger: anInteger
 	^self negated + anInteger! !
 
 SmallInteger comment:
-'Class SmallInteger is an optimized representation of 31-bit 2''s complement integers.
+'Class SmallInteger is the class of integers that are held in the object reference itself, in 2''s complement, so that they need no memory of their own. They range from SmallInteger minimum to SmallInteger maximum, which are defined by VMConstants.
 
 Wherever an Integer may be represented as a SmallInteger, then its only truly valid representation is as a SmallInteger. (i.e their "normalized" representation is as a SmallInteger). The range is such that the majority of integers used for counting and indexing, and even arithmetical tasks, will be SmallIntegers.'!
 !SmallInteger class methodsFor!
@@ -63746,9 +63746,9 @@ hasImmediateInstances
 
 maxBytes
 	"Answer the largest number of radix-256 digits which can be represented
-	in a SmallInteger (31-bits, so not all 4 byte numbers will fit)."
+	in a SmallInteger. Not all numbers of that many bytes will fit."
 
-	^4!
+	^##( VMConstants.SmallIntegerMax highBit // 8 + 1 )!
 
 maximum
 	"Answer the largest positive integer value which can be
@@ -63902,9 +63902,6 @@ asFloat
 	<primitive: 168>
 	^self primitiveFailed: _failureCode!
 
-asStackPointer
-	^self!
-
 basicAt: index
 	"Private - Answer the receivers indexed instance variable at the
 	argument, index. Not valid for immediate objects,  which have no indexable
@@ -63969,11 +63966,11 @@ bitOr: anInteger
 bitShift: anInteger
 	"Answer an Integer whose value (in two's-complement representation) is the receiver's value (in 2's complement) shifted left by the number of bits indicated by the argument anInteger. 
 	Negative arguments shift right in left shifts. The sign bit is extended in right shifts.
-	A right shift of more than 30 bits will lose all significant bits, so the result will be 0 for positive receivers, and -1 for negative receivers (sign extension)."
+	A right shift by more bits than the receiver has will lose all of them, so the result will be 0 for positive receivers, and -1 for negative receivers (sign extension)."
 
 	"Primitive failure codes:
 		 InvalidParameter1	- anInteger is not a SmallInteger.
-		 IntegerOverflow		- a left shift by so many bits that the result may not fit in 64 bits."
+		 IntegerOverflow		- a left shift whose result does not fit in 64 bits."
 
 	<primitive: 43>
 	^( self becomeA: LargeInteger ) bitShift: anInteger!
@@ -63992,7 +63989,7 @@ byteAt: index
 
 	Primitive failure reasons:
 		InvalidParameter1	- the argument, index, is not a SmallInteger
-		OutOfBounds		- the argument index is not in the range 1..4."
+		OutOfBounds		- the argument index is not in the range 1 to the receiver's #byteSize."
 
 	<primitive: 158>
 	^index > self byteSize
@@ -64004,10 +64001,9 @@ byteAt: index
 
 byteSize
 	"Private - Answer the number of bytes in the receiver's 2's complement
-	representation. SmallIntegers are 31 bits, held in a 32-bit object pointer whatever the
-	size of a machine pointer."
+	representation, which is the same for all SmallIntegers."
 
-	^4!
+	^self class maxBytes!
 
 coerce: anArithmeticValue
 	"Private - Answer anArithmeticValue coerced to be a SmallInteger."
@@ -64028,23 +64024,19 @@ decimalDigitLength
 			[ ^self < 1000000
 				ifTrue: [ self < 100000 ifTrue: [ 5 ] ifFalse: [ 6 ] ]
 				ifFalse: [ self < 10000000 ifTrue: [ 7 ] ifFalse: [ 8 ] ] ].
-	self < 1000000000 ifTrue: [ ^9 ] 
-		ifFalse: [
-			"Special case while still 32-bit"
-			self <= 16r3FFFFFFF ifTrue: [ ^10 ] ].
-	"Allow for future 64-bit SmallIntegers. Can't get here at present"
-	self < 10000000000000
-		ifTrue:
-			[ ^self < 100000000000
-					ifTrue: [ self < 10000000000 ifTrue: [ 10 ] ifFalse: [ 11 ] ]
-					ifFalse: [ self < 1000000000000 ifTrue: [ 12 ] ifFalse: [ 13 ] ] ].
-	self < 100000000000000000 
-			ifTrue: [
-				^self < 1000000000000000 printString 
-					ifTrue: [ self < 100000000000000 ifTrue: [ 14 ] ifFalse: [ 15 ] ]
-					ifFalse: [ self < 10000000000000000 ifTrue: [ 16 ] ifFalse: [ 17 ] ] ].
-	^self < 1000000000000000000 printString size ifTrue: [ 18 ] ifFalse: [ 19 ]
-!
+	self < 1000000000000
+		ifTrue: 
+			[ ^self < 10000000000
+				ifTrue: [ self < 1000000000 ifTrue: [ 9 ] ifFalse: [ 10 ] ]
+				ifFalse: [ self < 100000000000 ifTrue: [ 11 ] ifFalse: [ 12 ] ] ].
+	self < 10000000000000000
+		ifTrue: 
+			[ ^self < 100000000000000
+				ifTrue: [ self < 10000000000000 ifTrue: [ 13 ] ifFalse: [ 14 ] ]
+				ifFalse: [ self < 1000000000000000 ifTrue: [ 15 ] ifFalse: [ 16 ] ] ].
+	^self < 1000000000000000000
+		ifTrue: [ self < 100000000000000000 ifTrue: [ 17 ] ifFalse: [ 18 ] ]
+		ifFalse: [ 19 ]!
 
 deepCopy
 	"SmallIntegers have an immediate representation - i.e. they have only
@@ -64109,20 +64101,10 @@ isImmediate
 	^true
 !
 
-isInt32
-	"Answer whether the receiver can be represented as a 32-bit two's complement signed integer."
-
-	^true!
-
 isInt64
 	"Answer whether the receiver can be represented as a 64-bit two's complement signed integer."
 
 	^true!
-
-isUInt32
-	"Answer whether the receiver can be represented as a 32-bit unsigned integer."
-
-	^self >= 0!
 
 isUInt64
 	"Answer whether the receiver can be represented as a 64-bit unsigned integer."
@@ -64183,8 +64165,7 @@ printOn: aWriteStream base: baseInteger
 				ifFalse: [ self ].
 	divisor := baseInteger == 10
 				ifTrue: 
-					[ "Allow for 64-bit SmallIntegers in future"
-					#( 1 10 100 1000 10000 100000 1000000 10000000 100000000 1000000000 10000000000 100000000000 1000000000000 10000000000000 100000000000000 1000000000000000 10000000000000000 100000000000000000 1000000000000000000 )
+					[ #( 1 10 100 1000 10000 100000 1000000 10000000 100000000 1000000000 10000000000 100000000000 1000000000000 10000000000000 100000000000000 1000000000000000 10000000000000000 100000000000000000 1000000000000000000 )
 						at: n decimalDigitLength ]
 				ifFalse: [ baseInteger raisedToInteger: ( n numberOfDigitsInBase: baseInteger ) - 1 ].
 	[ divisor > 1 ] whileTrue: 
@@ -64295,7 +64276,12 @@ species
 	Implementation Note: The primitive superclass implementation
 	will fail for immediate classes, so we must override here."
 
-	^SmallInteger! !
+	^SmallInteger!
+
+stbSaveOn: anSTBOutFiler
+	"Save out a binary representation of the receiver to anSTBOutFiler. This is only sent for an integer that is too large for the prefix, see STBOutFiler>>basicNextPut:."
+
+	anSTBOutFiler saveSmallInteger: self! !
 
 VariableBinding comment:
 ''!
@@ -67179,7 +67165,8 @@ basicNextPut: anObject
 
 	"Some objects can be encoded entirely within the prefix."
 	class := anObject class.
-	class == SmallInteger ifTrue: [ ^self writeInteger: ( STBPrefix encodeSmallInteger: anObject ) ].
+	( class == SmallInteger and: [ anObject >= -16r40000000 and: [ anObject <= 16r3FFFFFFF ] ] )
+		ifTrue: [ ^self writeInteger: ( STBPrefix encodeSmallInteger: anObject ) ].
 	class == Character ifTrue: [ ^self putCharacter: anObject ].
 
 	"References to objects already output can also be encoded entirely within the prefix."
@@ -67303,6 +67290,18 @@ saveObject: anObject as: anObjectToSave
 	"Output anObject to save instead of anObject marking it as a proxy so the STBInFiler
 	knows to do a #fixup:to on input."
 	self writeObject: anObject as: anObjectToSave withPrefix: STBPrefix forProxy!
+
+saveSmallInteger: anInteger
+	"Private - Write a <SmallInteger> that is too large for the prefix to the stream, in the form of a LargeInteger. STBInFiler answers a SmallInteger for it again."
+
+	| largeInteger size |
+	size := anInteger isInt32 ifTrue: [ 4 ] ifFalse: [ 8 ].
+	largeInteger := LargeInteger basicNew: size.
+	1 to: size do: [ :i | largeInteger basicAt: i put: ( anInteger digitAt: i ) ].
+	self
+		writeObject: anInteger
+		as: largeInteger
+		withPrefix: STBPrefix forData!
 
 serializeObject: anObject
 	"Let anObject output itself."

@@ -1607,7 +1607,7 @@ defaultSecondardCaretForecolor
 	^##( Color fromRgbCode: 16r7F7F7F )!
 
 defaultTextLimit
-	^SmallInteger maximum!
+	^16r3FFFFFFF!
 
 defaultTextStylesFor: aSymbol 
 	"Answer the default text style settings to be used for newly configured lexers."
@@ -11768,9 +11768,7 @@ textLength
 textLimit
 	"Answer the current text limit for the control (i.e. the amount of text it can hold)."
 
-	^SmallInteger maximum
-
-!
+	^self defaultTextLimit!
 
 textLimit: anInteger 
 	"Set the maximum text limit for the receiver."

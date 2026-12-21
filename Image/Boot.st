@@ -59,7 +59,7 @@ devsesh onPreSaveImage.
 [ devsesh primSnapshot: devsesh imageFileName
 	backup: false
 	type: 0
-	maxObjects: 2730 * 65536	"The VM's limit, ObjectTable::MaxSizeLimit"
+	maxObjects: 16384 * 65536	"The VM's limit, ObjectTable::MaxSizeLimit"
 ] ensure: [ devsesh onPostSaveImage ]!
 
 "Remove unnecessary .chg files (the boot image's, which is next to the booted image in Image\)"

@@ -26,11 +26,6 @@
 static_assert( ObjectTable::MaxSizeLimit <= MaxSmallInteger );
 // Allocate rounds the maximum size up, which mustn't take it over the limit
 static_assert( ObjectTable::MaxSizeLimit % ObjectMemory::AllocationGranularity == 0 );
-// The Oop of the end of the largest table, which the free list ends with, fits in
-// 32 bits (the first entry's is sizeof( Ote ))
-static_assert( ( ObjectTable::MaxSizeLimit + 1 ) * sizeof( Ote ) <= UINT32_MAX );
-// That of a table one unit larger wouldn't, so the limit can't be any higher
-static_assert( ( ObjectTable::MaxSizeLimit + ObjectMemory::AllocationGranularity + 1 ) * sizeof( Ote ) > UINT32_MAX );
 
 Ote* ObjectTable::m_entries;
 size_t ObjectTable::m_size;

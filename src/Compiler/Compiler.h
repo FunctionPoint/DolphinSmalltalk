@@ -194,7 +194,7 @@ private:
 	ip_t GenDup();
 	ip_t GenPopStack();
 
-	void GenInteger( int32_t val, const TextRange& );
+	void GenInteger( int64_t val, const TextRange& );
 	Oop GenNumber( LPUTF8 textvalue, const TextRange& );
 	void GenNumber( Oop, const TextRange& );
 	void GenConstant( size_t index );

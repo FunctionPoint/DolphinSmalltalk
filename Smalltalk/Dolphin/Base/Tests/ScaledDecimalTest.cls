@@ -15,7 +15,10 @@ ScaledDecimalTest comment: ''!
 !ScaledDecimalTest methodsFor!
 
 floatTestValues
-	^( self integerTestValues, self fractionTestValues ) collect: [ :each | each asFloat ]!
+	"Only values that leave room in a Float for a difference of a thousandth"
+
+	^( ( self integerTestValues, self fractionTestValues, #( 16r3FFFFFFF -16r40000000 ) ) select: [ :each | each abs < 16r100000000000 ] )
+		collect: [ :each | each asFloat ]!
 
 fractionTestValues
 	^( self integerTestValues collect: [ :each | each / 17 ] ), ( self integerTestValues collect: [ :each | each / 297 ] )!

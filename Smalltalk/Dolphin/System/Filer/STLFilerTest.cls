@@ -59,7 +59,19 @@ testIntegerReadWrite
 	"LargeInteger"
 	int := SmallInteger maximum + 1.
 	contents := self checkSimpleReadWriteOf: int.
-	self assert: ( contents includes: int )!
+	self assert: ( contents includes: int ).
+	"Integers of more than 31 bits are literals, whatever the range of SmallIntegers, and others are held in the prefix"
+	#( 16r40000000 -16r40000001 16r7FFFFFFF 16r80000000 16r3FFFFFFFFFFFFFFF 16r4000000000000000 -16r4000000000000000 -16r4000000000000001 16r8000000000000000 )
+		do: 
+			[ :each |
+			contents := self checkSimpleReadWriteOf: each.
+			self assert: ( contents copyFrom: 3 ) equals: {STBPrefix.LiteralPrefixMask. each} ].
+	self assert: ( ( self checkSimpleReadWriteOf: 16r3FFFFFFF ) copyFrom: 3 ) equals: #( 16r7FFFFFFF ).
+	self assert: ( ( self checkSimpleReadWriteOf: -16r40000000 ) copyFrom: 3 ) equals: #( -16r7FFFFFFF ).
+	"The form that is used for a SmallInteger too large for the prefix"
+	contents := STLOutFiler on: Array writeStream.
+	contents serializeObject: 5.
+	self assert: ( STLInFiler on: contents stream contents readStream ) next identicalTo: 5!
 
 testInvalidStream
 	self should: [ STLInFiler on: #( 'Test' ) readStream ] raise: STBError.

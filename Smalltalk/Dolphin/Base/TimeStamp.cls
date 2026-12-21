@@ -43,7 +43,7 @@ asDateAndTime
 
 asMilliseconds
 	"Answer the number of milliseconds between January 1, 1901, and the time and date
-	represented by the receiver (this will likely be a LargeInteger). Can be used to perform 
+	represented by the receiver. Can be used to perform 
 	arithmetic with Dates and Times."
 
 	^self date asMilliseconds + self time asMilliseconds!
@@ -62,7 +62,7 @@ asParameter
 
 asSeconds
 	"Answer the number of seconds between January 1, 1901, and the time and date
-	represented by the receiver (this will likely be a LargeInteger). Can be used to perform 
+	represented by the receiver. Can be used to perform 
 	arithmetic with Dates and Times."
 
 	^self date asSeconds + self time asSeconds!

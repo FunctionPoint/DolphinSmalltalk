@@ -72,12 +72,12 @@ void Registers::PushSmallInteger( SmallInteger value )
 
 void Registers::PushUint32( uint32_t value )
 {
-	PushNewObject( Integer::NewUnsigned32( value ) );
+	PushSmallInteger( value );
 }
 
 void Registers::PushInt32( int32_t value )
 {
-	PushNewObject( Integer::NewSigned32( value ) );
+	PushSmallInteger( value );
 }
 
 void Registers::PushUintPtr( uintptr_t value )

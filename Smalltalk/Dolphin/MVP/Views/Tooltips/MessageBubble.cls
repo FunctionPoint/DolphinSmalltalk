@@ -171,7 +171,7 @@ initialize
 	itemFlags := ##( TTF_PARSELINKS | TTF_TRACK | TTF_ABSOLUTE ).
 	timeout := 0 seconds.
 	tooltipStyle := ##( TTS_BALLOON | TTS_NOPREFIX | TTS_NOFADE ).
-	maxWidth := SmallInteger maximum	"Allows a toolip with embedded CRs to go onto multiples lines"!
+	maxWidth := 16r3FFFFFFF	"Allows a tooltip with embedded CRs to go onto multiples lines"!
 
 initializeTooltip
 	| cap |

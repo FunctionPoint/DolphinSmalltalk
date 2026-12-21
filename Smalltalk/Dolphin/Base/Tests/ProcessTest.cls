@@ -247,15 +247,6 @@ returnFromBlockPassedTo: aMonadicValuable
 	aMonadicValuable value: [ ^#returned ].
 	^#normal!
 
-testAsStackPointer
-	{0 -> 0.
-		-1 -> -1.
-		SmallInteger maximum -> SmallInteger maximum.
-		SmallInteger minimum -> SmallInteger minimum.
-		SmallInteger maximum + 1 -> ( ( SmallInteger maximum + 1 ) bitInvert + 1 ).
-		SmallInteger minimum - 1 -> ( ( SmallInteger minimum - 1 ) bitInvert - 1 ).
-		16rFFFFFFFF // 2 -> -1} do: [ :pair | self assert: pair key asStackPointer equals: pair value ]!
-
 testCopy
 	| sem shared |
 	sem := Semaphore new.
@@ -526,7 +517,6 @@ forkNested:!helpers!private! !
 forkWaiterOn:sharing:!helpers!private! !
 recurse:evaluate:!helpers!private! !
 returnFromBlockPassedTo:!helpers!private! !
-testAsStackPointer!public!unit tests! !
 testCopy!public!unit tests! !
 testCopyNestedBlocks!public!unit tests! !
 testCopyWhileUnwinding!public!unit tests! !

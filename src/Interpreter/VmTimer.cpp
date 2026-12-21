@@ -91,7 +91,7 @@ DWORD VmTimer::Start( SmallInteger milliseconds )
 
 	// System refused to set timer for some reason
 	DWORD dwErr = GetLastError();
-	TraceFormatted( L"Oh no, failed to set a timer for %d mS (%d)!\n\r", milliseconds, dwErr );
+	TraceFormatted( L"Oh no, failed to set a timer for %lld mS (%d)!\n\r", milliseconds, dwErr );
 	return dwErr;
 }
 

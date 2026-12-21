@@ -47,8 +47,10 @@ testBitShift
 	self class bitShiftTestCases
 		do: [ :each | self assert: ( each first bitShift: each second ) equals: each third ].
 	"A very large result - be careful not to try and print these"
-	self assert: ( SmallInteger maximum bitShift: SmallInteger maximum ) highBit
-		equals: SmallInteger maximum + SmallInteger maximum highBit!
+	self assert: ( 16r3FFFFFFF bitShift: 16r3FFFFFFF ) highBit equals: 16r3FFFFFFF + 30.
+	"A result that can't exist"
+	self should: [ SmallInteger maximum bitShift: SmallInteger maximum ] raise: OutOfMemoryError.
+	self assert: ( 0 bitShift: SmallInteger maximum ) equals: 0!
 
 testDecimalDigitLength
 	2 to: 10 do: [ :i | | subject |
@@ -58,7 +60,18 @@ testDecimalDigitLength
 		self assert: ( subject + 1 ) decimalDigitLength equals: i ].
 	self assert: 0 decimalDigitLength equals: 1.
 	self assert: 1 decimalDigitLength equals: 1.
-	self assert: 16r3FFFFFFF decimalDigitLength equals: 10!
+	self assert: 16r3FFFFFFF decimalDigitLength equals: 10.
+	"Both sides of each power of 10 that a 64-bit integer can hold"
+	1 to: 18
+		do: 
+			[ :i |
+			| power |
+			power := 10 ** i.
+			self assert: ( power - 1 ) decimalDigitLength equals: i.
+			self assert: power decimalDigitLength equals: i + 1.
+			self assert: ( power - 1 ) printString equals: ( String new: i withAll: $9 ).
+			self assert: power printString equals: '1' , ( String new: i withAll: $0 ) ].
+	self assert: SmallInteger maximum decimalDigitLength equals: SmallInteger maximum printString size!
 
 testDigitLength
 	"Note that the digitLength is the number of bytes required to represent the positive magnitude,
@@ -81,8 +94,8 @@ testDigitLength
 					last := 2 ** ( i * 8 ) - 1.
 					self assert: last digitLength identicalTo: i.
 					self assert: ( last * -1 ) digitLength identicalTo: i ] ].
-	self assert: SmallInteger minimum digitLength equals: 4.
-	self assert: SmallInteger maximum digitLength equals: 4!
+	self assert: SmallInteger minimum digitLength equals: SmallInteger maxBytes.
+	self assert: SmallInteger maximum digitLength equals: SmallInteger maxBytes!
 
 testDivide
 	self assert: 6 / 2 identicalTo: 3.
@@ -115,7 +128,10 @@ testGreaterOrEqualPoint
 
 testGreaterOrEqualToFloat
 	| pos neg zero |
-	pos := SmallInteger maximum.
+	"The conversion to Float rounds the maximum up"
+	self deny: ( SmallInteger maximum greaterOrEqualToFloat: SmallInteger maximum asFloat ).
+	"The largest SmallInteger that a Float can hold"
+	pos := 16r3FFFFFFFFFFFFE00.
 	neg := SmallInteger minimum.
 	"+ve"
 	self deny: ( pos greaterOrEqualToFloat: Float infinity ).
@@ -190,11 +206,22 @@ testGreaterThanFloat
 	self assert: ( zero greaterThanFloat: Float fminDenormalized negated ).
 	self assert: ( zero greaterThanFloat: Float fmax negated )!
 
+testHashMultiply
+	"The hash has 30 bits, whatever the range of SmallIntegers. All 63 bits count, but the hash of an integer of up to 32 bits depends on its low half only."
+
+	#( 0 1 -1 16r3FFFFFFF 16r40000000 -16r40000000 -16r40000001 16r7FFFFFFF -16r80000000 16rFFFFFFFF ) do:
+			[ :each |
+			self assert: each hashMultiply equals: ( ( each bitAnd: 16rFFFFFFFF ) * 48271 bitAnd: 16r3FFFFFFF ) ].
+	#( #( 16r3FFFFFFFFFFFFFFF 0 ) #( -16r4000000000000000 1073693553 ) #( 16r100000000 48271 ) #( 16r20000000000000 299892736 ) #( 16r8000000000000000 0 ) #( -16r8000000000000000 1073693553 ) ) do:
+			[ :each |
+			self assert: each first hashMultiply equals: each last.
+			self assert: each first asInteger hash class identicalTo: SmallInteger ]!
+
 testHighBit
 	self should: [ -1 highBit ] raise: Error.
 	self assert: 0 highBit equals: 0.
-	0 to: 30 do: [ :each | self assert: ( 2 ** each ) highBit equals: each + 1 ].
-	self assert: SmallInteger maximum highBit equals: 30!
+	0 to: 61 do: [ :each | self assert: ( 2 ** each ) highBit equals: each + 1 ].
+	self assert: SmallInteger maximum highBit equals: 62!
 
 testIntegerDivide
 	"Note that divide by -1 can overflow SmallInteger to LargeInteger if dividing SmallInteger minimum"
@@ -222,8 +249,16 @@ testIsInt32
 	self assert: 0 isInt32.
 	self assert: 1 isInt32.
 	self assert: -1 isInt32.
-	self assert: SmallInteger maximum isInt32.
-	self assert: SmallInteger minimum isInt32!
+	self assert: 16r3FFFFFFF isInt32.
+	self assert: -16r40000000 isInt32.
+	#( 16r7FFFFFFF -16r80000000 ) do: [ :each | self assert: each isInt32 ].
+	#( 16r80000000 -16r80000001 16r3FFFFFFFFFFFFFFF -16r4000000000000000 )
+		do: [ :each | self deny: each isInt32 ]!
+
+testIsUInt32
+	#( 0 1 16r3FFFFFFF 16r40000000 16rFFFFFFFF ) do: [ :each | self assert: each isUInt32 ].
+	#( -1 -16r40000000 16r100000000 16r3FFFFFFFFFFFFFFF -16r4000000000000000 )
+		do: [ :each | self deny: each isUInt32 ]!
 
 testLargeSmallComparisons
 	self assert: SmallInteger maximum < ( SmallInteger maximum + 1 ).
@@ -348,18 +383,18 @@ testLowBit
 		do: [ :each | self assert: each first lowBit equals: each second ]!
 
 testMaxVal
-	"SmallIntegers are 31-bit two's complement integers, whatever the pointer size"
+	"SmallIntegers are 63-bit two's complement integers"
 
-	self should: [ SmallInteger maximum = ( ( 1 bitShift: 30 ) - 1 ) ]!
+	self assert: SmallInteger maximum equals: ( 1 bitShift: 62 ) - 1!
 
 testMinMax
-	self assert: SmallInteger maximum + 1 equals: 16r40000000.
-	self assert: SmallInteger minimum - 1 equals: -16r40000001.
-	self assert: ( SmallInteger maximum // 2 + 1 ) * 2 equals: 16r40000000.
-	self assert: ( SmallInteger minimum // 2 - 1 ) * 2 equals: -16r40000002!
+	self assert: SmallInteger maximum + 1 equals: 16r4000000000000000.
+	self assert: SmallInteger minimum - 1 equals: -16r4000000000000001.
+	self assert: ( SmallInteger maximum // 2 + 1 ) * 2 equals: 16r4000000000000000.
+	self assert: ( SmallInteger minimum // 2 - 1 ) * 2 equals: -16r4000000000000002!
 
 testMinVal
-	self should: [ SmallInteger minimum = ( 1 bitShift: 30 ) negated ]!
+	self assert: SmallInteger minimum equals: ( 1 bitShift: 62 ) negated!
 
 testModulo
 	{1. -1. 0. SmallInteger maximum. SmallInteger minimum}
@@ -387,32 +422,44 @@ testOverflow
 
 	| res |
 	res := SmallInteger maximum + 1.
-	self assert: res equals: 16r40000000.
+	self assert: res equals: 16r4000000000000000.
 	self assert: res class identicalTo: LargeInteger.
 	res := SmallInteger maximum + SmallInteger maximum.
-	self assert: res equals: 16r7FFFFFFE.
+	self assert: res equals: 16r7FFFFFFFFFFFFFFE.
 	self assert: res class identicalTo: LargeInteger.
 	res := SmallInteger minimum - 1.
-	self assert: res equals: -16r40000001.
+	self assert: res equals: -16r4000000000000001.
 	self assert: res class identicalTo: LargeInteger.
 	res := SmallInteger minimum + SmallInteger minimum.
-	self assert: res equals: -16r80000000.
+	self assert: res equals: -16r8000000000000000.
 	self assert: res class identicalTo: LargeInteger.
 	res := SmallInteger minimum - SmallInteger maximum.
-	self assert: res equals: -16r7FFFFFFF.
+	self assert: res equals: -16r7FFFFFFFFFFFFFFF.
 	self assert: res class identicalTo: LargeInteger.
-	res := 16r20000000 * 2.
-	self assert: res equals: 16r40000000.
+	res := 16r2000000000000000 * 2.
+	self assert: res equals: 16r4000000000000000.
 	self assert: res class identicalTo: LargeInteger.
 	res := SmallInteger maximum * SmallInteger maximum.
-	self assert: res equals: 16rFFFFFFF80000001.
+	self assert: res equals: 16rFFFFFFFFFFFFFFF8000000000000001.
 	self assert: res class identicalTo: LargeInteger.
 	res := SmallInteger minimum * SmallInteger maximum.
-	self assert: res equals: -16rFFFFFFFC0000000.
+	self assert: res equals: -16rFFFFFFFFFFFFFFFC000000000000000.
 	self assert: res class identicalTo: LargeInteger.
 	res := SmallInteger minimum * SmallInteger minimum.
-	self assert: res equals: 16r1000000000000000.
-	self assert: res class identicalTo: LargeInteger!
+	self assert: res equals: 16r10000000000000000000000000000000.
+	self assert: res class identicalTo: LargeInteger.
+	"Products around the limits of the SmallInteger range"
+	#( #( 16r7FFFFFFF 16r80000001 ) #( 16r7FFFFFFF -16r80000001 ) #( -16r80000000 16r80000000 ) #( 3 1537228672809129301 ) ) do:
+			[ :each |
+			res := each first * each last.
+			self assert: res class identicalTo: SmallInteger.
+			self assert: each last * each first identicalTo: res.
+			self assert: res // each last identicalTo: each first ].
+	#( #( 16r80000000 16r80000000 16r4000000000000000 ) #( -16r80000000 16r80000001 -16r4000000080000000 ) #( 3 1537228672809129302 4611686018427387906 ) ) do:
+			[ :each |
+			res := each first * each second.
+			self assert: res class identicalTo: LargeInteger.
+			self assert: res equals: each last ]!
 
 testPrimesUpTo
 	"Use a brute force technique to generate the first few hundred primes, which we know works."
@@ -444,8 +491,12 @@ testPrintStringRadix
 	self assert: ( 0 printStringRadix: 2 ) equals: '2r0'.
 	self assert: ( -1 printStringRadix: 2 ) equals: '-2r1'.
 	self assert: ( 1295 printStringRadix: 36 ) equals: '36rZZ'.
-	self assert: ( SmallInteger maximum printStringRadix: 36 ) equals: '36rHRA0HR'.
-	self assert: ( SmallInteger minimum printStringRadix: 36 ) equals: '-36rHRA0HS'.
+	self assert: ( 16r3FFFFFFF printStringRadix: 36 ) equals: '36rHRA0HR'.
+	self assert: ( -16r40000000 printStringRadix: 36 ) equals: '-36rHRA0HS'.
+	self assert: ( SmallInteger maximum printStringRadix: 36 ) equals: '36rZ1CI99JJ7473'.
+	self assert: ( SmallInteger minimum printStringRadix: 36 ) equals: '-36rZ1CI99JJ7474'.
+	self assert: SmallInteger maximum printString equals: '4611686018427387903'.
+	self assert: SmallInteger minimum printString equals: '-4611686018427387904'.
 	self should: [ 1 printStringRadix: 1 ] raise: Error.
 	self should: [ 36 printStringRadix: 37 ] raise: Error!
 
@@ -513,10 +564,12 @@ testGcd!public!unit tests! !
 testGreaterOrEqualPoint!public!unit tests! !
 testGreaterOrEqualToFloat!public!unit tests! !
 testGreaterThanFloat!public!unit tests! !
+testHashMultiply!public!unit tests! !
 testHighBit!public!unit tests! !
 testIntegerDivide!public!unit tests! !
 testIsInt16!public!unit tests! !
 testIsInt32!public!unit tests! !
+testIsUInt32!public!unit tests! !
 testLargeSmallComparisons!public!unit tests! !
 testLcm!public!unit tests! !
 testLessOrEqualToFloat!public!unit tests! !
@@ -584,10 +637,10 @@ integerDivideTestCases
 				{SmallInteger minimum. SmallInteger maximum bitShift: 1. -1}.
 				{SmallInteger minimum. SmallInteger maximum bitShift: 2. -1}.
 				{SmallInteger minimum. SmallInteger maximum squared. -1}.
-				{SmallInteger minimum. 16r7FFFFFFF. -1}.
-				{SmallInteger minimum. 16r80000000. -1}.
-				{SmallInteger minimum. 16rFFFFFFFF. -1}.
-				{SmallInteger minimum. 16r3FFFFFFFFFFFFFFF. -1}.
+				{-16r40000000. 16r7FFFFFFF. -1}.
+				{-16r40000000. 16r80000000. -1}.
+				{-16r40000000. 16rFFFFFFFF. -1}.
+				{SmallInteger minimum. 16r3FFFFFFFFFFFFFFF. -2}.
 				{SmallInteger minimum. 16r7FFFFFFFFFFFFFFF. -1}.
 				{SmallInteger minimum. 16r8000000000000000. -1}.
 				{SmallInteger minimum. 16rFFFFFFFFFFFFFFFF. -1}.
@@ -598,10 +651,10 @@ integerDivideTestCases
 				{SmallInteger minimum. SmallInteger minimum - 2. 0}.
 				{SmallInteger minimum. SmallInteger minimum bitShift: 1. 0}.
 				{SmallInteger minimum. SmallInteger minimum bitShift: 2. 0}.
-				{SmallInteger minimum. -16r7FFFFFFF. 0}.
-				{SmallInteger minimum. -16r80000000. 0}.
-				{SmallInteger minimum. -16rFFFFFFFF. 0}.
-				{SmallInteger minimum. -16r3FFFFFFFFFFFFFFF. 0}.
+				{-16r40000000. -16r7FFFFFFF. 0}.
+				{-16r40000000. -16r80000000. 0}.
+				{-16r40000000. -16rFFFFFFFF. 0}.
+				{SmallInteger minimum. -16r3FFFFFFFFFFFFFFF. 1}.
 				{SmallInteger minimum. -16r7FFFFFFFFFFFFFFF. 0}.
 				{SmallInteger minimum. -16r8000000000000000. 0}.
 				{SmallInteger minimum. -16rFFFFFFFFFFFFFFFF. 0}.
@@ -620,16 +673,30 @@ integerDivideTestCases
 				{SmallInteger maximum. SmallInteger maximum bitShift: 1. 0}.
 				{SmallInteger maximum. SmallInteger maximum bitShift: 2. 0}.
 				{SmallInteger maximum. SmallInteger maximum squared. 0}.
-				{SmallInteger maximum. 16r7FFFFFFF. 0}.
-				{SmallInteger maximum. 16r80000000. 0}.
-				{SmallInteger maximum. 16rFFFFFFFF. 0}.
-				{SmallInteger maximum. 16r3FFFFFFFFFFFFFFF. 0}.
+				{16r3FFFFFFF. 16r7FFFFFFF. 0}.
+				{16r3FFFFFFF. 16r80000000. 0}.
+				{16r3FFFFFFF. 16rFFFFFFFF. 0}.
+				{SmallInteger maximum. 16r3FFFFFFFFFFFFFFF. 1}.
 				{SmallInteger maximum. 16r7FFFFFFFFFFFFFFF. 0}.
 				{SmallInteger maximum. 16r8000000000000000. 0}.
 				{SmallInteger maximum. 16rFFFFFFFFFFFFFFFF. 0}.
-				{SmallInteger maximum. 2.0. SmallInteger maximum bitShift: -1}.
-				{SmallInteger maximum. -2.0. ( SmallInteger maximum bitShift: -1 ) negated - 1}.
-				{SmallInteger maximum. -0.1. SmallInteger maximum * 10 negated}.
+				{SmallInteger minimum. 16r80000000. -16r80000000}.
+				{SmallInteger minimum. 16rFFFFFFFF. -16r40000001}.
+				{SmallInteger minimum. 16r100000000. -16r40000000}.
+				{SmallInteger minimum. -16r80000000. 16r80000000}.
+				{SmallInteger maximum. 16r7FFFFFFF. 16r80000001}.
+				{SmallInteger maximum. 16rFFFFFFFF. 16r40000000}.
+				{SmallInteger maximum. 16r100000000. 16r3FFFFFFF}.
+				{SmallInteger maximum. -16r100000000. -16r40000000}.
+				{16rFFFFFFFF. 16rFFFFFFFF. 1}.
+				{16rFFFFFFFF. 16r100000000. 0}.
+				{16r100000000. 16rFFFFFFFF. 1}.
+				{16r100000000. 3. 16r55555555}.
+				{-16r100000000. 3. -16r55555556}.
+				{16rFFFFFFFF. -3. -16r55555555}.
+				{16r3FFFFFFF. 2.0. 16r1FFFFFFF}.
+				{16r3FFFFFFF. -2.0. -16r20000000}.
+				{16r3FFFFFFF. -0.1. -10737418230}.
 				{-16r40000000. Float pi. -341782638}.
 				{-16r40000000. Float pi negated. 341782637}.
 				{16r3FFFFFFF. Float pi. 341782637}.
@@ -653,7 +720,14 @@ moduloTestCases
 				{SmallInteger maximum. SmallInteger minimum. -1}.
 				{SmallInteger maximum. SmallInteger minimum - 1. -2}.
 				{SmallInteger maximum. SmallInteger minimum + 1. 0}.
-				{SmallInteger maximum. 2.0. 1.0}.
+				{16r3FFFFFFF. 2.0. 1.0}.
+				{SmallInteger maximum. 16r7FFFFFFF. 0}.
+				{SmallInteger maximum. 16rFFFFFFFF. 16r3FFFFFFF}.
+				{SmallInteger maximum. 16r100000000. 16rFFFFFFFF}.
+				{SmallInteger maximum. -16r100000000. -1}.
+				{16rFFFFFFFF. 16r100000000. 16rFFFFFFFF}.
+				{16r100000000. 16rFFFFFFFF. 1}.
+				{16rFFFFFFFF. 16rFFFFFFFE. 1}.
 
 				{SmallInteger minimum. 1. 0}.
 				{SmallInteger minimum. -1. 0}.
@@ -669,7 +743,9 @@ moduloTestCases
 				{SmallInteger minimum. SmallInteger maximum - 1. SmallInteger maximum - 3}.
 				{SmallInteger minimum. SmallInteger maximum + 1. 0}.
 				{SmallInteger minimum. SmallInteger maximum + 2. 1}.
-				{SmallInteger minimum. 3.0. 2.0}.
+				{-16r40000000. 3.0. 2.0}.
+				{SmallInteger minimum. 16rFFFFFFFF. 16rBFFFFFFF}.
+				{SmallInteger minimum. 16r100000000. 0}.
 
 				{16r3FFFFFFF. Float pi. 1.4762530326843262}.
 				{16r3FFFFFFF. Float pi negated. -1.665339708328247}.
@@ -688,12 +764,12 @@ quoTestCases
 				{SmallInteger minimum. SmallInteger maximum + 1. -1}.
 				{SmallInteger minimum. SmallInteger maximum squared. 0}.
 				{SmallInteger minimum. 2.0. SmallInteger minimum bitShift: -1}.
-				{SmallInteger maximum. 4.0. SmallInteger maximum bitShift: -2}.
+				{16r3FFFFFFF. 4.0. 16rFFFFFFF}.
 				{SmallInteger maximum. Float fmax. 0}.
 				{SmallInteger maximum. Float fmax negated. 0}.
 				{SmallInteger minimum. Float fmax. 0}.
 				{SmallInteger minimum. Float fmax negated. 0}.
-				{SmallInteger minimum. 0.01. SmallInteger minimum * 100}.
+				{-16r40000000. 0.01. -107374182400}.
 				{-16r40000000. Float pi. -341782637}.
 				{-16r40000000. Float pi negated. 341782637}.
 				{16r3FFFFFFF. Float pi. 341782637}.

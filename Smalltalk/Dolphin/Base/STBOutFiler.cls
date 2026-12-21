@@ -33,7 +33,8 @@ basicNextPut: anObject
 
 	"Some objects can be encoded entirely within the prefix."
 	class := anObject class.
-	class == SmallInteger ifTrue: [ ^self writeInteger: ( STBPrefix encodeSmallInteger: anObject ) ].
+	( class == SmallInteger and: [ anObject >= -16r40000000 and: [ anObject <= 16r3FFFFFFF ] ] )
+		ifTrue: [ ^self writeInteger: ( STBPrefix encodeSmallInteger: anObject ) ].
 	class == Character ifTrue: [ ^self putCharacter: anObject ].
 
 	"References to objects already output can also be encoded entirely within the prefix."
@@ -158,6 +159,18 @@ saveObject: anObject as: anObjectToSave
 	knows to do a #fixup:to on input."
 	self writeObject: anObject as: anObjectToSave withPrefix: STBPrefix forProxy!
 
+saveSmallInteger: anInteger
+	"Private - Write a <SmallInteger> that is too large for the prefix to the stream, in the form of a LargeInteger. STBInFiler answers a SmallInteger for it again."
+
+	| largeInteger size |
+	size := anInteger isInt32 ifTrue: [ 4 ] ifFalse: [ 8 ].
+	largeInteger := LargeInteger basicNew: size.
+	1 to: size do: [ :i | largeInteger basicAt: i put: ( anInteger digitAt: i ) ].
+	self
+		writeObject: anInteger
+		as: largeInteger
+		withPrefix: STBPrefix forData!
+
 serializeObject: anObject
 	"Let anObject output itself."
 
@@ -245,6 +258,7 @@ reset!initializing!private! !
 resetStream!initializing!private! !
 saveObject:!operations!public! !
 saveObject:as:!operations!public! !
+saveSmallInteger:!operations!private! !
 serializeObject:!operations!private! !
 setRefOffset:!accessing!private! !
 writeClass:withLocator:!operations!private! !

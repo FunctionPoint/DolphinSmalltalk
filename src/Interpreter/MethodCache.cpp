@@ -20,12 +20,11 @@ static constexpr size_t MaxMisses = 100000;
 
 MethodCache::Entry* MethodCache::SlotFor( const BehaviorOte* classPointer, const SymbolOte* selector )
 {
-	// Object table entries are 8-byte aligned, so the low bits of their
-	// addresses are always the same. They are 3 times 8 bytes apart, which still
-	// spreads them over all the slots, as 3 and Size have no common factor. Their addresses rather than their Oops,
-	// which would take two subtractions.
+	// The table starts on a page, so the low bits of its entries' addresses,
+	// below the size of an entry (a power of 2), are always zero. The addresses
+	// rather than the Oops, which would take two subtractions.
 	const uintptr_t hash = reinterpret_cast<uintptr_t>( selector ) ^ reinterpret_cast<uintptr_t>( classPointer );
-	const size_t index = ( hash / alignof( Ote ) ) & ( Size - 1 );
+	const size_t index = ( hash / sizeof( Ote ) ) & ( Size - 1 );
 	return &m_entries[ index ];
 }
 

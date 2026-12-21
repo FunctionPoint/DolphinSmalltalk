@@ -118,7 +118,7 @@ bool ImageLoader::LoadPermanentObjects()
 #ifdef _DEBUG
 		cbPerm += byteSize;
 #endif
-		pNextConst += ObjectMemory::RoundUp( byteSize, 4 );
+		pNextConst += ObjectMemory::RoundUp( byteSize, sizeof( Oop ) );
 
 		ObjectMemory::MarkObject( ote );
 		ote->m_location = pConstObj;

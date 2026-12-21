@@ -679,8 +679,8 @@ hash
 	"FNV1a"
 	1 to: utf8 size do: [ :i | hash := ( hash bitXor: ( utf8 basicAt: i ) ) * 16777619 bitAnd: 16rFFFFFFFF ].
 	"Fold to 30 bits so is always positive SmallInteger"
-	^( hash bitShift: ##( VMConstants.SmallIntegerMax highBit negated ) )
-		bitXor: ( hash bitAnd: VMConstants.SmallIntegerMax )!
+	^( hash bitShift: ##( VMConstants.HashBits negated ) )
+		bitXor: ( hash bitAnd: ##( ( 1 bitShift: VMConstants.HashBits ) - 1 ) )!
 
 indexOfAnyOf: aCollectionOfCharacters startingAt: anInteger 
 	"Answer the one-based integer index of the first encountered element of the receiver which

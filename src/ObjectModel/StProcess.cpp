@@ -115,7 +115,7 @@ void Process::PostLoadFix( ProcessOte* oteThis )
 	while( IsIntegerObject( *pFrameIndex ) && *pFrameIndex != ZeroPointer ) {
 		const SmallInteger index = IntegerValueOf( *pFrameIndex );
 		if( index < 1 || index > limit ) {
-			TraceFormatted( L"Warning: Process at %p has corrupt frame index %d which will be nilled\n", this, index );
+			TraceFormatted( L"Warning: Process at %p has corrupt frame index %lld which will be nilled\n", this, static_cast<int64_t>( index ) );
 			*pFrameIndex = Oop( Pointers.Nil );
 			break;
 		}
@@ -217,7 +217,7 @@ void Process::SetSuspendedFrame( Oop intPointer )
 unsigned int Process::FpControl() const
 {
 	ASSERT( IsIntegerObject( m_fpControl ) );
-	return IntegerValueOf( m_fpControl );
+	return static_cast<unsigned int>( IntegerValueOf( m_fpControl ) );
 }
 
 SmallUinteger Process::Priority() const

@@ -876,7 +876,9 @@ testIntegerScanning
 			result := self evaluateExpression: each.
 			self assert: result class identicalTo: Fraction.
 			self assert: result equals: expected ].
-	#( '1073741824' '-1073741825' '2147483647' '2147483649' '-2147483648' '-2147483649' '1e308' )
+	#( '1073741824' '-1073741825' '2147483647' '2147483649' '-2147483648' '-2147483649' '4611686018427387903' '-4611686018427387904' '1e18' )
+		do: [ :each | self scan: each class: SmallInteger ].
+	#( '4611686018427387904' '-4611686018427387905' '9223372036854775807' '9223372036854775808' '-9223372036854775809' '1e19' '1e308' )
 		do: [ :each | self scan: each class: LargeInteger ].
 	#( '0A' '-0A' '123e' '1e1e2' '1e+-2' ) do: [ :each | self scanNonNumericEnd: each class: SmallInteger ].
 
@@ -887,8 +889,29 @@ testIntegerScanning
 		raise: self compilationErrorClass
 		matching: [ :ex | ( self messageFromError: ex ) = 'invalid expression start' ]!
 
+testIntegerLiterals
+	"SmallIntegers that are too large for an instruction are held in the literal frame."
+
+	{16r7FFF. 16r3FFFFFFF. 16r40000000. 16r7FFFFFFF. 16r80000000. 16rFFFFFFFF. 16r100000000. 2 ** 53. SmallInteger maximum. SmallInteger maximum + 1. 16r7FFFFFFFFFFFFFFF. 2 ** 64} do: 
+			[ :positive |
+			{positive. positive negated. positive negated - 1. positive - 1} do: 
+					[ :each |
+					| text |
+					text := each printString.
+					self assert: ( self evaluateExpression: text ) equals: each.
+					self assert: ( self evaluateExpression: text ) class identicalTo: each class.
+					self assert: ( self evaluateExpression: '#(' , text , ' ' , text , ')' ) equals: {each. each}.
+					self assert: ( self evaluateExpression: '##(' , text , ' + 1)' ) equals: each + 1.
+					self assert: ( self evaluateExpression: text , ' + 1' ) equals: each + 1.
+					self assert: ( self evaluateExpression: text , ' - 1' ) equals: each - 1.
+					self assert: ( self evaluateExpression: text , ' * 2' ) equals: each * 2.
+					self assert: ( self evaluateExpression: '| i | i := ' , text , '. i := i + 1. i' ) equals: each + 1.
+					self assert: ( self evaluateExpression: '| i | i := ' , text , '. i := i - 1. i' ) equals: each - 1.
+					self assert: ( self evaluateExpression: '| n | n := 0. ' , text , ' to: ' , ( each + 2 ) printString , ' do: [:i | n := n + i]. n' )
+						equals: each * 3 + 3 ] ]!
+
 testIntegerScanningBoundaries
-	#( 0 1 15 16 31 32 63 64 65 ) do: 
+	#( 0 1 15 16 30 31 32 33 53 61 62 63 64 65 ) do: 
 			[ :eachPower |
 			| values x |
 			values := OrderedCollection new: 6.
@@ -1610,6 +1633,7 @@ testIncrementDecrementOptimisation!public!unit tests! !
 testIncrementPushTempOptimisation!public!unit tests! !
 testIncrementTempOptimisation!public!unit tests! !
 testIntegerScanning!public!unit tests! !
+testIntegerLiterals!public!unit tests! !
 testIntegerScanningBoundaries!public!unit tests! !
 testLiteralArray!public!unit tests! !
 testLiteralStringEncoding!public!unit tests! !

@@ -10,6 +10,8 @@
 #include "InputSampler.h"
 #include "VmPointers.h"
 
+#include <algorithm>
+
 void CALLBACK InputSampler::SamplerProc( PVOID lpParam, BOOLEAN timerOrWaitFired )
 {
 	if( !timerOrWaitFired )
@@ -38,8 +40,10 @@ void InputSampler::Initialize()
 #endif
 }
 
-bool InputSampler::SetTimer( SmallInteger newInterval )
+bool InputSampler::SetTimer( SmallInteger interval )
 {
+	LONG newInterval = static_cast<LONG>( std::min<int64_t>( interval, LONG_MAX ) );
+
 	assert( ::GetCurrentThreadId() == Interpreter::MainThreadId() );
 
 	if( newInterval == 0 )
@@ -137,7 +141,7 @@ bool InputSampler::IsUserBreakRequested()
 	// so we don't want to early out just because one of the required keys has not
 	// been pressed.
 
-	SmallInteger hotkey = IntegerValueOf( Pointers.InterruptHotKey );
+	const int hotkey = static_cast<int>( IntegerValueOf( Pointers.InterruptHotKey ) );
 	int vk = hotkey & 0x1FF;
 	bool interrupt = ( ::GetAsyncKeyState( vk ) & 0x8001 ) != 0;
 	int modifiers = ( hotkey >> 9 );

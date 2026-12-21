@@ -35,7 +35,7 @@
       <ExpandedItem>m_location</ExpandedItem>
       <!--Class instance variables-->
       <ArrayItems>
-        <Size>((m_size&amp;0x7FFFFFFF)-sizeof(St::Class))>>2</Size>
+        <Size>((m_size&amp;0x7FFFFFFFFFFFFFFF)-sizeof(St::Class))>>3</Size>
         <ValuePointer>(OteRef&lt;TypedOte&lt;St::Object&gt; &gt;*)((char*)m_location+sizeof(St::Class))</ValuePointer>
       </ArrayItems>
     </Expand>
@@ -79,7 +79,7 @@
   <Type Name="TypedOte&lt;St::Utf16String&gt;">
     <DisplayString Condition="(unsigned __int64)this == OopBase::m_address+Pointers.Nil.m_oop">nil</DisplayString>
     <DisplayString Condition="m_flags.free">**a Freed Utf16String**</DisplayString>
-    <DisplayString Condition="!m_flags.free">{m_location,su} (size {(m_size&amp;0x7fffffff)/2})</DisplayString>
+    <DisplayString Condition="!m_flags.free">{m_location,su} (size {(m_size&amp;0x7FFFFFFFFFFFFFFF)/2})</DisplayString>
     <Expand HideRawView="true">
       <ExpandedItem>m_location</ExpandedItem>
     </Expand>
@@ -92,7 +92,7 @@
   <Type Name="TypedOte&lt;St::Utf8String&gt;">
     <DisplayString Condition="(unsigned __int64)this == OopBase::m_address+Pointers.Nil.m_oop">nil</DisplayString>
     <DisplayString Condition="m_flags.free">**a Freed Utf16String**</DisplayString>
-    <DisplayString Condition="!m_flags.free">{m_location,s8} (size {m_size&amp;0x7fffffff})</DisplayString>
+    <DisplayString Condition="!m_flags.free">{m_location,s8} (size {m_size&amp;0x7FFFFFFFFFFFFFFF})</DisplayString>
     <Expand HideRawView="true">
       <ExpandedItem>m_location</ExpandedItem>
     </Expand>
@@ -119,10 +119,10 @@
   <!-- Arrays -->
   <Type Name="TypedOte&lt;St::Array&gt;">
     <DisplayString Condition="(unsigned __int64)this == OopBase::m_address+Pointers.Nil.m_oop">nil</DisplayString>
-    <DisplayString>an Array[{(m_size &amp; 0x7FFFFFF)>>2}]</DisplayString>
+    <DisplayString>an Array[{(m_size &amp; 0x7FFFFFFFFFFFFFFF)>>3}]</DisplayString>
     <Expand>
       <ArrayItems>
-        <Size>(m_size &amp; 0x7FFFFFF)>>2</Size>
+        <Size>(m_size &amp; 0x7FFFFFFFFFFFFFFF)>>3</Size>
         <ValuePointer>(OteRef&lt;TypedOte&lt;St::Object&gt; &gt;*)(m_location->m_elements)</ValuePointer>
       </ArrayItems>
     </Expand>
@@ -139,9 +139,9 @@
       <!--<Item Name="myList">m_location->m_myList</Item>-->
       <Synthetic Name="stack">
         <Expand>
-          <!--<Item Name="size">((m_size&amp;0x7FFFFFFF)-sizeof(St::Process))>>2</Item>-->
+          <!--<Item Name="size">((m_size&amp;0x7FFFFFFFFFFFFFFF)-sizeof(St::Process))>>3</Item>-->
           <ArrayItems>
-            <Size>((m_size&amp;0x7FFFFFFF)-sizeof(St::Process))>>2</Size>
+            <Size>((m_size&amp;0x7FFFFFFFFFFFFFFF)-sizeof(St::Process))>>3</Size>
             <ValuePointer>(OteRef&lt;TypedOte&lt;St::Object&gt; &gt;*)&amp;m_location->m_stack</ValuePointer>
           </ArrayItems>
         </Expand>
@@ -159,8 +159,8 @@
       <CustomListItems>
         <Variable Name="frame" InitialValue="m_suspendedFrame" />
         <Loop Condition="(frame&amp;1) &amp;&amp; frame != 1">
-          <Item Name="[{frame>>1}]">(St::StackFrame*)((char*)m_stack-6+(unsigned __int64)frame*2)</Item>
-          <Exec>frame = ((St::StackFrame*)((char*)m_stack-6+(unsigned __int64)frame*2))->m_caller</Exec>
+          <Item Name="[{frame>>1}]">(St::StackFrame*)((char*)m_stack-12+(unsigned __int64)frame*4)</Item>
+          <Exec>frame = ((St::StackFrame*)((char*)m_stack-12+(unsigned __int64)frame*4))->m_caller</Exec>
         </Loop>
       </CustomListItems>
       <!--primitiveFailureCode primitiveFailureData fpeMask threadSync thread exceptionEnvironment _alreadyPrinted debugger -->
@@ -200,7 +200,7 @@
     <Expand>
       <ExpandedItem>m_location</ExpandedItem>
       <ArrayItems>
-        <Size>((m_size&amp;0x7FFFFFFF) - sizeof(St::Context))>>2</Size>
+        <Size>((m_size&amp;0x7FFFFFFFFFFFFFFF) - sizeof(St::Context))>>3</Size>
         <ValuePointer>(OteRef&lt;TypedOte&lt;St::Object&gt; &gt;*)&amp;(m_location->m_tempFrame)</ValuePointer>
       </ArrayItems>
     </Expand>
@@ -229,7 +229,7 @@
     <Expand>
       <ExpandedItem>m_location</ExpandedItem>
       <ArrayItems>
-        <Size>((m_size&amp;0x7FFFFFFF) - sizeof(St::CompiledMethod))>>2</Size>
+        <Size>((m_size&amp;0x7FFFFFFFFFFFFFFF) - sizeof(St::CompiledMethod))>>3</Size>
         <ValuePointer>(OteRef&lt;TypedOte&lt;St::Object&gt; &gt;*)&amp;(m_location->m_aLiterals)</ValuePointer>
       </ArrayItems>
     </Expand>
@@ -260,7 +260,7 @@
     <Expand>
       <ExpandedItem>m_location</ExpandedItem>
       <ArrayItems>
-        <Size>((m_size&amp;0x7FFFFFFF) - sizeof(St::BlockClosure))>>2</Size>
+        <Size>((m_size&amp;0x7FFFFFFFFFFFFFFF) - sizeof(St::BlockClosure))>>3</Size>
         <ValuePointer>(OteRef&lt;TypedOte&lt;St::Object&gt; &gt;*)&amp;(m_location->m_copiedValues)</ValuePointer>
       </ArrayItems>
     </Expand>
@@ -336,7 +336,7 @@
   <!-- Generic OTEs -->
   <Type Name="TypedOte&lt;*&gt;" Inheritable="true">
      <!-- SmallInteger -->
-    <DisplayString Condition="((unsigned __int64)this)&amp;1">{((int)((unsigned __int64)this-OopBase::m_address))>>1,na} (SmallInteger)</DisplayString>
+    <DisplayString Condition="((unsigned __int64)this)&amp;1">{((__int64)((unsigned __int64)this-OopBase::m_address))>>1,na} (SmallInteger)</DisplayString>
     <!-- Free'd object -->
     <DisplayString Condition="m_flags.free">**a Freed Object**</DisplayString>
     <!-- Pseudo vars -->
@@ -424,23 +424,23 @@
     <Expand HideRawView="true"></Expand>
   </Type>
   <Type Name="TypedOte&lt;St::VariantByteObject&gt;">
-    <DisplayString Condition="m_flags.weakOrZ">a {m_oteClass}[{m_size&amp;0x7FFFFFFF}+1]</DisplayString>
-    <DisplayString>a {m_oteClass}[{m_size&amp;0x7FFFFFFF}]</DisplayString>
+    <DisplayString Condition="m_flags.weakOrZ">a {m_oteClass}[{m_size&amp;0x7FFFFFFFFFFFFFFF}+1]</DisplayString>
+    <DisplayString>a {m_oteClass}[{m_size&amp;0x7FFFFFFFFFFFFFFF}]</DisplayString>
     <Expand HideRawView="true">
       <ArrayItems>
-        <Size>(m_size&amp;0x7FFFFFFF)</Size>
+        <Size>(m_size&amp;0x7FFFFFFFFFFFFFFF)</Size>
         <ValuePointer>m_location->m_fields,x</ValuePointer>
       </ArrayItems>
     </Expand>
   </Type>
   <Type Name="TypedOte&lt;St::VariantObject&gt;">
-    <DisplayString Condition="!m_flags.weakOrZ&amp;&amp;!m_flags.finalize">a {m_oteClass} {{{(m_size&amp;0x7FFFFFFF)>>2} field(s), {(Spaces)m_flags.space,en}, refs={(int)m_count}}</DisplayString>
-    <DisplayString Condition="!m_flags.weakOrZ&amp;&amp;m_flags.finalize">a {m_oteClass} {{{(m_size&amp;0x7FFFFFFF)>>2} field(s), {(Spaces)m_flags.space,en}, finalizable, refs={(int)m_count}}</DisplayString>
-    <DisplayString Condition="m_flags.weakOrZ&amp;&amp;!m_flags.finalize">a {m_oteClass} {{{(m_size&amp;0x7FFFFFFF)>>2} field(s), {(Spaces)m_flags.space,en}, weak, refs={(int)m_count}}</DisplayString>
-    <DisplayString Condition="m_flags.weakOrZ&amp;&amp;m_flags.finalize">a {m_oteClass} {{{(m_size&amp;0x7FFFFFFF)>>2} field(s), {(Spaces)m_flags.space,en}, weak, finalizable, refs={(int)m_count}}</DisplayString>
+    <DisplayString Condition="!m_flags.weakOrZ&amp;&amp;!m_flags.finalize">a {m_oteClass} {{{(m_size&amp;0x7FFFFFFFFFFFFFFF)>>3} field(s), {(Spaces)m_flags.space,en}, refs={(int)m_count}}</DisplayString>
+    <DisplayString Condition="!m_flags.weakOrZ&amp;&amp;m_flags.finalize">a {m_oteClass} {{{(m_size&amp;0x7FFFFFFFFFFFFFFF)>>3} field(s), {(Spaces)m_flags.space,en}, finalizable, refs={(int)m_count}}</DisplayString>
+    <DisplayString Condition="m_flags.weakOrZ&amp;&amp;!m_flags.finalize">a {m_oteClass} {{{(m_size&amp;0x7FFFFFFFFFFFFFFF)>>3} field(s), {(Spaces)m_flags.space,en}, weak, refs={(int)m_count}}</DisplayString>
+    <DisplayString Condition="m_flags.weakOrZ&amp;&amp;m_flags.finalize">a {m_oteClass} {{{(m_size&amp;0x7FFFFFFFFFFFFFFF)>>3} field(s), {(Spaces)m_flags.space,en}, weak, finalizable, refs={(int)m_count}}</DisplayString>
     <Expand>
       <ArrayItems>
-        <Size>(m_size&amp;0x7FFFFFFF)>>2</Size>
+        <Size>(m_size&amp;0x7FFFFFFFFFFFFFFF)>>3</Size>
         <ValuePointer>(OteRef&lt;TypedOte&lt;St::Object&gt; &gt;*)&amp;m_location->m_fields</ValuePointer>
       </ArrayItems>
     </Expand>

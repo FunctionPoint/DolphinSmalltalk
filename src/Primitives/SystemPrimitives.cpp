@@ -140,5 +140,5 @@ Oop* SystemPrimitives::SampleInterval( Oop* const sp, primargcount_t )
 
 Oop* SystemPrimitives::Quit( Oop* const sp, primargcount_t )
 {
-	FatalExit::Exit( IntegerValueOf( *sp ) );
+	FatalExit::Exit( static_cast<int>( IntegerValueOf( *sp ) ) );
 }

@@ -441,6 +441,7 @@ BlockOte* Interpreter::BlockCopy( BlockCopyExtension extension )
 
 	BlockClosure* pBlock = oteBlock->m_location;
 
+	*reinterpret_cast<Oop*>( &pBlock->m_info ) = ZeroPointer;
 	pBlock->m_info.isInteger = 1;
 	pBlock->m_info.argumentCount = extension.argCount;
 	pBlock->m_info.stackTempsCount = extension.stackTempsCount;

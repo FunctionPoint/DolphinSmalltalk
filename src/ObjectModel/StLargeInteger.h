@@ -31,15 +31,14 @@ public:
 
 	static LargeIntegerOte* NewWithLimbs( size_t limbs );
 
+	// The number of 32-bit digits
+	static size_t DigitCount( const LargeIntegerOte* oteLi );
+
 	// Does the integer have at most 64 bits, as every address has? The
 	// primitives then use the processor's 64-bit arithmetic on its value.
 	static bool IsInt64( const LargeIntegerOte* oteLi );
 	static int64_t Int64Value( const LargeIntegerOte* oteLi );
 
-	// Answer a signed 32 or 64-bit LargeInteger from the unsigned 32-bit argument
-	static LargeIntegerOte* NewFromUint32( uint32_t value );
-	// Answer a 32-bit LargeInteger from the signed 32-bit argument
-	static LargeIntegerOte* NewFromInt32( int32_t value );
 	// Answer a 64-bit LargeInteger from the signed 64-bit argument
 	static LargeIntegerOte* NewFromInt64( int64_t value );
 
@@ -60,11 +59,13 @@ public:
 	static LargeIntegerOte* Sub( const LargeIntegerOte* oteLi, SmallInteger operand );
 	static LargeIntegerOte* Sub( const LargeIntegerOte* oteLi, const LargeIntegerOte* oteOperand );
 
-	static liDiv_t Divide( const LargeIntegerOte* oteOp1, SmallInteger op2 );
+	static liDiv_t Divide( LargeIntegerOte* oteU, SmallInteger divisor );
 	static liDiv_t Divide( LargeIntegerOte* oteU, LargeIntegerOte* oteV );
 
-	static Oop Mul( const LargeIntegerOte* oteInner, SmallInteger outerDigit );
-	static Oop Mul( const LargeInteger* liOuter, const size_t outerSize, const LargeInteger* liInner, const size_t innerSize );
+	static Oop Mul( const LargeIntegerOte* oteInner, SmallInteger outer );
+	static Oop Mul( const LargeIntegerOte* oteA, const LargeIntegerOte* oteB );
+	// For a product that needs more than 64 bits
+	static Oop Mul( int64_t a, int64_t b );
 
 	static Oop BitAnd( const LargeIntegerOte* oteA, const LargeIntegerOte* oteB );
 	static Oop BitAnd( const LargeIntegerOte* oteA, SmallInteger mask );

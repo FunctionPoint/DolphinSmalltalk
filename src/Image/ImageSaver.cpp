@@ -58,7 +58,7 @@ void ImageSaver::FillInHeader( size_t maxObjects )
 
 	m_header.versionMs = versionInfo.dwProductVersionMS;
 	SmallInteger imageVersionMinor = IsIntegerObject( _Pointers.ImageVersionMinor ) ? IntegerValueOf( _Pointers.ImageVersionMinor ) : 0;
-	m_header.versionLs = imageVersionMinor == 0 ? LOWORD( versionInfo.dwProductVersionLS ) << 16 : imageVersionMinor;
+	m_header.versionLs = imageVersionMinor == 0 ? LOWORD( versionInfo.dwProductVersionLS ) << 16 : static_cast<DWORD>( imageVersionMinor );
 
 	m_header.nGlobalPointers = NumPointers;
 

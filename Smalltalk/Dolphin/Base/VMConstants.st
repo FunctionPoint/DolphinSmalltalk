@@ -20,8 +20,8 @@ VMConstants at: 'MaxMessageArgs' put: 16rFF!
 VMConstants at: 'MaxPrimitive' put: 16rFF!
 VMConstants at: 'MaxTemps' put: 16rFF!
 VMConstants at: 'MaxVirtualFunction' put: 16r400!
-VMConstants at: 'SmallIntegerMax' put: 16r3FFFFFFF!
-VMConstants at: 'SmallIntegerMin' put: -16r40000000!
+VMConstants at: 'SmallIntegerMax' put: 16r3FFFFFFFFFFFFFFF!
+VMConstants at: 'SmallIntegerMin' put: -16r4000000000000000!
 VMConstants at: 'UIntMax' put: 16rFFFFFFFF!
 VMConstants at: 'UIntPtrMax' put: 16rFFFFFFFFFFFFFFFF!
 VMConstants shrink!

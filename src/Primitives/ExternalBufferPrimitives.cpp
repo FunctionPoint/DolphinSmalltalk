@@ -95,8 +95,10 @@ Oop* ExternalBufferPrimitives::UInt32AtOffsetPut( Oop* const sp, primargcount_t 
 			Oop oopValue = *sp;
 			uint32_t* pBuf = reinterpret_cast<uint32_t*>( oteReceiver->m_location->m_fields + offset );
 			if( IsIntegerObject( oopValue ) ) {
-				const uint32_t newValue = IntegerValueOf( oopValue );
-				*pBuf = newValue;
+				const SmallInteger newValue = IntegerValueOf( oopValue );
+				if( !FitsIn32Bits( newValue ) )
+					return Primitive::Failure( _PrimitiveFailureCode::InvalidParameter2 );
+				*pBuf = static_cast<uint32_t>( newValue );
 				*( sp - 2 ) = oopValue;
 				return sp - 2;
 			} else {
@@ -143,8 +145,10 @@ Oop* ExternalBufferPrimitives::IndirectUInt32AtOffsetPut( Oop* const sp, primarg
 		Oop oopValue = *sp;
 		uint32_t* pBuf = reinterpret_cast<uint32_t*>( static_cast<uint8_t*>( ExternalAddress::Value( oteReceiver ) ) + offset );
 		if( IsIntegerObject( oopValue ) ) {
-			const uint32_t newValue = IntegerValueOf( oopValue );
-			*pBuf = newValue;
+			const SmallInteger newValue = IntegerValueOf( oopValue );
+			if( !FitsIn32Bits( newValue ) )
+				return Primitive::Failure( _PrimitiveFailureCode::InvalidParameter2 );
+			*pBuf = static_cast<uint32_t>( newValue );
 			*( sp - 2 ) = oopValue;
 			return sp - 2;
 		} else {
@@ -186,8 +190,10 @@ Oop* ExternalBufferPrimitives::Int32AtOffsetPut( Oop* const sp, primargcount_t )
 			Oop oopValue = *sp;
 			int32_t* pBuf = reinterpret_cast<int32_t*>( oteReceiver->m_location->m_fields + offset );
 			if( IsIntegerObject( oopValue ) ) {
-				const int32_t newValue = IntegerValueOf( oopValue );
-				*pBuf = newValue;
+				const SmallInteger newValue = IntegerValueOf( oopValue );
+				if( newValue != static_cast<int32_t>( newValue ) )
+					return Primitive::Failure( _PrimitiveFailureCode::InvalidParameter2 );
+				*pBuf = static_cast<int32_t>( newValue );
 				*( sp - 2 ) = oopValue;
 				return sp - 2;
 			} else {
@@ -232,8 +238,10 @@ Oop* ExternalBufferPrimitives::IndirectInt32AtOffsetPut( Oop* const sp, primargc
 		Oop oopValue = *sp;
 		int32_t* pBuf = reinterpret_cast<int32_t*>( static_cast<uint8_t*>( ExternalAddress::Value( oteReceiver ) ) + offset );
 		if( IsIntegerObject( oopValue ) ) {
-			const int32_t newValue = IntegerValueOf( oopValue );
-			*pBuf = newValue;
+			const SmallInteger newValue = IntegerValueOf( oopValue );
+			if( newValue != static_cast<int32_t>( newValue ) )
+				return Primitive::Failure( _PrimitiveFailureCode::InvalidParameter2 );
+			*pBuf = static_cast<int32_t>( newValue );
 			*( sp - 2 ) = oopValue;
 			return sp - 2;
 		} else {
@@ -438,7 +446,7 @@ Oop* ExternalBufferPrimitives::IntegerAtOffsetPut( Oop* const sp, primargcount_t
 			if( IsIntegerObject( oopValue ) ) {
 				SmallInteger newValue = IntegerValueOf( oopValue );
 				if( newValue >= MinVal && newValue <= MaxVal ) {
-					*pBuf = newValue;
+					*pBuf = static_cast<T>( newValue );
 					*( sp - 2 ) = oopValue;
 					return sp - 2;
 				} else {
@@ -473,7 +481,7 @@ Oop* ExternalBufferPrimitives::IndirectIntegerAtOffsetPut( Oop* const sp, primar
 		if( IsIntegerObject( oopValue ) ) {
 			SmallInteger newValue = IntegerValueOf( oopValue );
 			if( newValue >= MinVal && newValue <= MaxVal ) {
-				*pBuf = newValue;
+				*pBuf = static_cast<T>( newValue );
 				*( sp - 2 ) = oopValue;
 				return sp - 2;
 			} else {
@@ -512,7 +520,7 @@ Oop* ExternalBufferPrimitives::FloatAtOffsetPut( Oop* const sp, primargcount_t )
 		double fValue;
 		Oop valuePointer = *sp;
 		if( IsIntegerObject( valuePointer ) ) {
-			fValue = IntegerValueOf( valuePointer );
+			fValue = static_cast<double>( IntegerValueOf( valuePointer ) );
 		} else {
 			if( ObjectMemory::FetchClassOf( valuePointer ) != Pointers.ClassFloat )
 				return Primitive::Failure( _PrimitiveFailureCode::InvalidParameter2 );
@@ -696,8 +704,8 @@ Oop* ExternalBufferPrimitives::LongDoubleAtOffset( Oop* const sp, primargcount_t
 
 template Oop* ExternalBufferPrimitives::IntegerAtOffset<uint16_t, StackResult::SmallValue>( Oop* const, primargcount_t );
 template Oop* ExternalBufferPrimitives::IntegerAtOffset<int16_t, StackResult::SmallValue>( Oop* const, primargcount_t );
-template Oop* ExternalBufferPrimitives::IntegerAtOffset<uint32_t, StackResult::Unsigned32>( Oop* const, primargcount_t );
-template Oop* ExternalBufferPrimitives::IntegerAtOffset<int32_t, StackResult::Signed32>( Oop* const, primargcount_t );
+template Oop* ExternalBufferPrimitives::IntegerAtOffset<uint32_t, StackResult::SmallValue>( Oop* const, primargcount_t );
+template Oop* ExternalBufferPrimitives::IntegerAtOffset<int32_t, StackResult::SmallValue>( Oop* const, primargcount_t );
 template Oop* ExternalBufferPrimitives::IntegerAtOffset<uintptr_t, StackResult::UIntPtr>( Oop* const, primargcount_t );
 template Oop* ExternalBufferPrimitives::IntegerAtOffset<intptr_t, StackResult::IntPtr>( Oop* const, primargcount_t );
 template Oop* ExternalBufferPrimitives::IntegerAtOffset<uint64_t, StackResult::Unsigned64>( Oop* const, primargcount_t );
@@ -706,8 +714,8 @@ template Oop* ExternalBufferPrimitives::IntegerAtOffset<int64_t, StackResult::Si
 template Oop* ExternalBufferPrimitives::IndirectIntegerAtOffset<uint8_t, StackResult::SmallValue>( Oop* const, primargcount_t );
 template Oop* ExternalBufferPrimitives::IndirectIntegerAtOffset<uint16_t, StackResult::SmallValue>( Oop* const, primargcount_t );
 template Oop* ExternalBufferPrimitives::IndirectIntegerAtOffset<int16_t, StackResult::SmallValue>( Oop* const, primargcount_t );
-template Oop* ExternalBufferPrimitives::IndirectIntegerAtOffset<uint32_t, StackResult::Unsigned32>( Oop* const, primargcount_t );
-template Oop* ExternalBufferPrimitives::IndirectIntegerAtOffset<int32_t, StackResult::Signed32>( Oop* const, primargcount_t );
+template Oop* ExternalBufferPrimitives::IndirectIntegerAtOffset<uint32_t, StackResult::SmallValue>( Oop* const, primargcount_t );
+template Oop* ExternalBufferPrimitives::IndirectIntegerAtOffset<int32_t, StackResult::SmallValue>( Oop* const, primargcount_t );
 template Oop* ExternalBufferPrimitives::IndirectIntegerAtOffset<uintptr_t, StackResult::UIntPtr>( Oop* const, primargcount_t );
 template Oop* ExternalBufferPrimitives::IndirectIntegerAtOffset<intptr_t, StackResult::IntPtr>( Oop* const, primargcount_t );
 

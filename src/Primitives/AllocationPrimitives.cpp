@@ -82,7 +82,7 @@ Oop* AllocationPrimitives::NewWithArg( Oop* const sp, primargcount_t argc )
 				SmallInteger value;
 				if( IsIntegerObject( oopValue ) && ( value = IntegerValueOf( oopValue ) ) >= 0 && value <= 255 ) {
 					BytesOte* newObj = ObjectMemory::NewByteObject<true, false>( oteClass, size );
-					memset( newObj->m_location, value, size );
+					memset( newObj->m_location, static_cast<int>( value ), size );
 					*( sp - argc ) = ToOop( newObj );
 					ZeroCountTable::Add( reinterpret_cast<Ote*>( newObj ) );
 					return sp - argc;

@@ -16,7 +16,7 @@ There is also a "bereavement" queue which is managed in a similar way. The berea
 
 Note that collections that nil weak references can only be scheduled from the image (e.g. by the background idle process), never asynchronously by the VM. This is so that weak objects can be operated on atomically without the rug being pulled from under their feet by the collector.
 
-Limits: an object''s body can''t be larger than 2GB (2^31 - 4 bytes), and an object can''t have more than 1G elements (SmallInteger maximum, 2^30 - 1), as its indices are SmallIntegers. So the largest byte array, and the largest string of 8-bit characters, is just under 1GB, the largest UTF-16 string has just under 1G code units, and the largest Array just under 512M elements (2^29 - 1). Trying to create, or to grow an object into, anything larger raises an OutOfMemoryError, however much memory there is. The number of bytes used by all the instances of a class (see #instanceStats:) can be a LargeInteger.
+Limits: an object''s body can''t be larger than 2GB (2^31 - 8 bytes). So the largest byte array, and the largest string of 8-bit characters, is just under 2GB, the largest UTF-16 string has just under 1G code units, and the largest Array just under 256M elements (2^28 - 1). Trying to create, or to grow an object into, anything larger raises an OutOfMemoryError, however much memory there is.
 
 Instance Variables:
 	finalizer		<Process>. Low priority task responsible for sending #finalize message to finalizable objects.
@@ -88,17 +88,17 @@ bytesUsedByObject: anObject
 
 	| bodySize |
 	anObject isImmediate ifTrue: [ ^0 ].
-	"The body is rounded to a multiple of 8 bytes. Object pointers (Oops) are 32 bits, whatever the size of a machine pointer."
+	"The body is rounded to a multiple of 8 bytes. Object pointers (Oops) are 8 bytes."
 	bodySize := ( anObject class isPointers 
-				ifTrue: [ ( anObject basicSize + anObject class instSize ) * 4 ]
+				ifTrue: [ ( anObject basicSize + anObject class instSize ) * 8 ]
 				ifFalse: [
 					"A string has a hidden null terminator of 2 bytes, whatever the size of its elements"
 					anObject class isNullTerminated
 						ifTrue: [ anObject basicSize * anObject class elementSize + 2 ]
 						ifFalse: [ anObject basicSize ] ] ) + 7 
 				bitAnd: -8.
-	"Each object has an object table entry of 24 bytes: a 64-bit pointer to the body, the class Oop, the object size, the flags with the reference count, and the identity hash"
-	^bodySize + 24!
+	"Each object has an object table entry of 32 bytes: a pointer to the body, the class Oop, the object size, the flags with the reference count, and the identity hash"
+	^bodySize + 32!
 
 collectGarbage
 	"Private - Invoke the fast (non-compacting) garbage collector to reclaim inaccessible objects
@@ -270,9 +270,10 @@ getEvents
 hospiceOverflow: interruptArg
 	"Private - The VM has detected that the finalization queue has reached its high water mark.
 	Boost the priority of the finalizer thread so that it will run the next time thread
-	scheduling occurs."
+	scheduling occurs. There is no finalizer yet while the image is being booted. The queue
+	then grows until there is one."
 
-	finalizer priority: Processor lowIOPriority!
+	finalizer ifNotNil: [ :process | process priority: Processor lowIOPriority ]!
 
 initialize
 	"Private - Initialize the receiver's instance variables.
@@ -307,9 +308,8 @@ maxObjects
 	resaving the image using the image snapshot primitive (see
 	SessionManager>>#primSnapshot:backup:type:maxObjects:) and restarting. The maximum number of
 	objects supported in a running image cannot be altered. The default is the VM's limit of
-	2730*65536 (i.e. ~178.9 million) objects, the most that 32-bit object pointers can refer to. The
-	VM reserves 24 bytes of address space for each of them, and uses the memory only as the table
-	grows."
+	16384*65536 (i.e. ~1.07 billion) objects. The VM reserves 32 bytes of address space for each of
+	them, and uses the memory only as the table grows."
 
 	^maxObjects!
 
@@ -400,7 +400,7 @@ primInstanceStats: anArrayOrNil
 	"Private - Answer a packed <Array> of triplets {class, instance count, approximate storage
 	usage}. If the argument is nil, the answer will contain a triplet for every class in the
 	system. If the argument is an array, it is expected to contain the classes for which
-	statistics are to be returned. The storage usage is a LargeInteger if it is 1GB or more. The primitive runs in constant time no matter how many
+	statistics are to be returned. The primitive runs in constant time no matter how many
 	classes you choose, in particular it takes just as long to return the stats for one class as
 	it does for all classes, and therefore it is less efficient than using #primAllInstances
 	unless requesting stats for several classes at once.

@@ -14,8 +14,6 @@ public:
 	// A value known to fit in a SmallInteger
 	static void SmallValue( Oop* const sp, SmallInteger value );
 
-	static void Signed32( Oop* const sp, int32_t value );
-	static void Unsigned32( Oop* const sp, uint32_t value );
 	static void IntPtr( Oop* const sp, intptr_t value );
 	static void UIntPtr( Oop* const sp, uintptr_t value );
 	static void Signed64( Oop* const sp, int64_t value );

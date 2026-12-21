@@ -168,8 +168,9 @@ Oop* ProcessPrimitives::Wait( Oop* const sp, primargcount_t )
 		return Primitive::Failure( _PrimitiveFailureCode::InvalidParameter1 ); // Must be a SmallInteger
 	}
 
-	SmallInteger timeout = IntegerValueOf( oopTimeout );
-	if( timeout != INFINITE && timeout != 0 )
+	// -1 (INFINITE as a signed number) or 0
+	const SmallInteger timeout = IntegerValueOf( oopTimeout );
+	if( timeout != static_cast<int32_t>( INFINITE ) && timeout != 0 )
 		return Primitive::Failure( _PrimitiveFailureCode::NotSupported );
 
 	Ote* oteRetValHolder = FromOop<Ote*>( *sp );
@@ -197,7 +198,7 @@ Oop* ProcessPrimitives::Wait( Oop* const sp, primargcount_t )
 	// needs to access the suspended stack pointer in order to update value holder in v3.
 	Interpreter::m_registers.PrepareToSuspendProcess();
 
-	int nAnswer = sem->Wait( thisReceiver, Interpreter::ActualActiveProcessPointer(), timeout );
+	int nAnswer = sem->Wait( thisReceiver, Interpreter::ActualActiveProcessPointer(), static_cast<int>( timeout ) );
 
 	Oop oopAnswer = IntegerObjectOf( nAnswer );
 

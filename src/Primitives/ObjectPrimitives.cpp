@@ -80,7 +80,7 @@ Oop* ObjectPrimitives::Size( Oop* const sp, primargcount_t )
 		// so we do the bit manipulations directly to guide the compiler into generating more efficient asm.
 		// This does mean we are using internal knowledge here that the fixedFields bitfield is left-shifted 1, and that
 		// SmallIntegers are also left-shifted 1 with the bottom bit set
-		Oop value = static_cast<Oop>( ( ( bytesSize >> 1 ) - ( instSpec.value & InstanceSpecification::FixedFieldsMask ) ) | 1 );
+		Oop value = static_cast<Oop>( ( bytesSize / ( sizeof( Oop ) / 2 ) - ( instSpec.value & InstanceSpecification::FixedFieldsMask ) ) | 1 );
 		*sp = value;
 		return sp;
 	} else {
@@ -218,6 +218,8 @@ Oop* ObjectPrimitives::BasicAtPut( Oop* const sp, primargcount_t )
 							return Primitive::Failure( _PrimitiveFailureCode::IntegerOutOfRange );
 
 					case ByteElementSize::Quads:
+						if( !FitsIn32Bits( IntegerValueOf( oopValue ) ) )
+							return Primitive::Failure( _PrimitiveFailureCode::IntegerOutOfRange );
 						if( index < ( size / 4 ) ) {
 							reinterpret_cast<QuadsOte*>( oteReceiver )->m_location->m_fields[ index ] = static_cast<uint32_t>( newValue );
 							*newSp = oopValue;
@@ -364,6 +366,8 @@ Oop* ObjectPrimitives::InstVarAtPut( Oop* const sp, primargcount_t )
 						return Primitive::Failure( _PrimitiveFailureCode::IntegerOutOfRange );
 
 					case ByteElementSize::Quads:
+						if( !FitsIn32Bits( IntegerValueOf( oopValue ) ) )
+							return Primitive::Failure( _PrimitiveFailureCode::IntegerOutOfRange );
 						if( index < ( size / 4 ) ) {
 							reinterpret_cast<QuadsOte*>( oteReceiver )->m_location->m_fields[ index ] = static_cast<uint32_t>( newValue );
 							*newSp = oopValue;
@@ -547,7 +551,7 @@ Oop* ObjectPrimitives::SetSpecialBehavior( Oop* const sp, primargcount_t )
 			// the AND mask, must have the pointer, mark, and free bits set, to keep these bits
 			// the OR mask, must have those bits reset so as not to add them
 			uint8_t criticalFlags = oteReceiver->m_flags.pointer ? criticalPointerObjectFlags : criticalByteObjectFlags;
-			uint8_t andMask = ( mask >> 8 ) | criticalFlags;
+			uint8_t andMask = static_cast<uint8_t>( mask >> 8 ) | criticalFlags;
 			uint8_t orMask = mask & static_cast<uint8_t>( ~criticalFlags );
 
 			uint8_t oldFlags = oteReceiver->m_ubFlags;

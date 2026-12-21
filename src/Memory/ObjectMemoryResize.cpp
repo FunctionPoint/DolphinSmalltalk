@@ -198,7 +198,7 @@ VariantObject* ObjectMemory::Resize( PointersOte* ote, size_t newPointers, bool 
 			CountDown( pObj->m_fields[ i ] );
 
 	// Reallocate the object to the new size (bigger or smaller)
-	pObj = reinterpret_cast<VariantObject*>( BasicResize<0>( reinterpret_cast<Ote*>( ote ), SizeOfPointers( newPointers ) ) );
+	pObj = reinterpret_cast<VariantObject*>( BasicResize<0>( reinterpret_cast<Ote*>( ote ), SizeOfElements( newPointers, sizeof( Oop ) ) ) );
 
 	if( pObj ) {
 		ASSERT( newPointers == ote->PointersSize() );

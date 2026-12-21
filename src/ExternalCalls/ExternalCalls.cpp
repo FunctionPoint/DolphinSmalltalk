@@ -144,7 +144,7 @@ Oop* ArgumentFailure( ptrdiff_t index )
 	return Primitive::Failure( static_cast<_PrimitiveFailureCode>( static_cast<SmallInteger>( _PrimitiveFailureCode::InvalidParameter1 ) + index * 2 ) );
 }
 
-// Store a 32-bit integer from a byte object of exactly 4 bytes (such as a 32-bit LargeInteger), or nil as 0
+// Store a 32-bit integer from a byte object of exactly 4 bytes (such as a DwordBytes), or nil as 0
 bool DwordFromBytes( Ote* ote, uint32_t& value )
 {
 	if( ote->IsPointers() ) {
@@ -175,9 +175,8 @@ bool UnsignedDwordFromBytes( Ote* ote, uint32_t& value )
 }
 
 // A pointer-sized integer from a byte object: 4 bytes sign extended (such as a
-// LargeInteger of one limb or a DwordBytes), 8 bytes, and if unsigned values are
-// allowed 12 bytes whose top 4 are zero (positive LargeIntegers up to 64 bits);
-// or nil as 0
+// DwordBytes), 8 bytes, and if unsigned values are allowed 12 bytes whose top 4
+// are zero (positive LargeIntegers up to 64 bits); or nil as 0
 bool IntPtrFromBytes( Ote* ote, bool allowUnsigned, uint64_t& value )
 {
 	if( ote->IsPointers() ) {
@@ -204,14 +203,15 @@ bool IntPtrFromBytes( Ote* ote, bool allowUnsigned, uint64_t& value )
 // A Character's code point, or a SmallInteger, if not above max (as unsigned, so negative integers fail)
 bool CodeUnit( Oop arg, uint32_t max, uint32_t& value )
 {
-	if( IsIntegerObject( arg ) )
-		value = static_cast<uint32_t>( IntegerValueOf( arg ) );
-	else {
-		Ote* ote = FromOop<Ote*>( arg );
-		if( ote->m_oteClass != Pointers.ClassCharacter )
-			return false;
-		value = reinterpret_cast<CharOte*>( ote )->m_location->CodePoint();
+	if( IsIntegerObject( arg ) ) {
+		const SmallUinteger intValue = IntegerValueOf( arg );
+		value = static_cast<uint32_t>( intValue );
+		return intValue <= max;
 	}
+	Ote* ote = FromOop<Ote*>( arg );
+	if( ote->m_oteClass != Pointers.ClassCharacter )
+		return false;
+	value = reinterpret_cast<CharOte*>( ote )->m_location->CodePoint();
 	return value <= max;
 }
 
@@ -340,7 +340,7 @@ Oop* ExternalCalls::Call( FARPROC proc, argcount_t argCount, ExternalMethodDescr
 		}
 
 		case ArgType::UInt8:
-			if( !isInteger || static_cast<uint32_t>( intValue ) > 0xFF )
+			if( !isInteger || static_cast<SmallUinteger>( intValue ) > 0xFF )
 				return ArgumentFailure( index );
 			addU32( static_cast<uint32_t>( intValue ) );
 			break;
@@ -354,7 +354,7 @@ Oop* ExternalCalls::Call( FARPROC proc, argcount_t argCount, ExternalMethodDescr
 		case ArgType::UInt16:
 			// SmallIntegers 0..65535, 2-byte objects, and nil
 			if( isInteger ) {
-				if( static_cast<uint32_t>( intValue ) > 0xFFFF )
+				if( static_cast<SmallUinteger>( intValue ) > 0xFFFF )
 					return ArgumentFailure( index );
 				addU32( static_cast<uint32_t>( intValue ) );
 			} else if( ote->IsPointers() ) {
@@ -388,9 +388,9 @@ Oop* ExternalCalls::Call( FARPROC proc, argcount_t argCount, ExternalMethodDescr
 		case ArgType::HResult:
 		case ArgType::NTStatus:
 		case ArgType::Errno: {
-			// Any SmallInteger, 4-byte objects (such as 32-bit LargeIntegers), and nil
+			// SmallIntegers of up to 32 bits, 4-byte objects (such as DwordBytes), and nil
 			uint32_t value = static_cast<uint32_t>( intValue );
-			if( !isInteger && !DwordFromBytes( ote, value ) )
+			if( isInteger ? intValue != static_cast<int32_t>( intValue ) : !DwordFromBytes( ote, value ) )
 				return ArgumentFailure( index );
 			addU32( value );
 			break;
@@ -399,7 +399,7 @@ Oop* ExternalCalls::Call( FARPROC proc, argcount_t argCount, ExternalMethodDescr
 		case ArgType::UInt32: {
 			// As above, but also positive LargeIntegers of up to 32 bits
 			uint32_t value = static_cast<uint32_t>( intValue );
-			if( !isInteger && !UnsignedDwordFromBytes( ote, value ) )
+			if( isInteger ? !FitsIn32Bits( intValue ) : !UnsignedDwordFromBytes( ote, value ) )
 				return ArgumentFailure( index );
 			addU32( value );
 			break;
@@ -421,9 +421,11 @@ Oop* ExternalCalls::Call( FARPROC proc, argcount_t argCount, ExternalMethodDescr
 		case ArgType::Bool8:
 		case ArgType::VarBool:
 			// SmallIntegers as they are; true as 1 (-1 for VARIANT_BOOL) and false as 0
-			if( isInteger )
+			if( isInteger ) {
+				if( !FitsIn32Bits( intValue ) )
+					return ArgumentFailure( index );
 				addU32( static_cast<uint32_t>( intValue ) );
-			else if( arg == ToOop( Pointers.True ) )
+			} else if( arg == ToOop( Pointers.True ) )
 				addU32( static_cast<ArgType>( types[ index ] ) == ArgType::VarBool ? 0xFFFFFFFF : 1 );
 			else if( arg == ToOop( Pointers.False ) )
 				addU32( 0 );
@@ -766,26 +768,22 @@ Oop* ExternalCalls::Call( FARPROC proc, argcount_t argCount, ExternalMethodDescr
 		if( static_cast<int32_t>( value ) < 0 )
 			// A failure code: the primitive fails with it, packed as for the other primitive failure codes
 			return Primitive::Failure( static_cast<_PrimitiveFailureCode>( PFC_FROM_HRESULT( value ) ) );
-		answer = Integer::NewUnsigned32( value );
-		isNewObject = !IsIntegerObject( answer );
+		answer = IntegerObjectOf( static_cast<uint32_t>( value ) );
 		break;
 
 	case static_cast<uint8_t>( ArgType::Errno ):
 		if( value != 0 )
-			// The primitive fails with the error number as the failure code (as a SmallInteger, wrapping like
-			// ExternalCall.asm did for values that don't fit)
-			return Primitive::Failure( static_cast<_PrimitiveFailureCode>( static_cast<uint32_t>( value ) * 2 + 1 ) );
+			// The primitive fails with the error number as the failure code
+			return Primitive::Failure( static_cast<_PrimitiveFailureCode>( IntegerObjectOf( static_cast<int32_t>( value ) ) ) );
 		answer = IntegerObjectOf( 0 );
 		break;
 
 	case static_cast<uint8_t>( ArgType::UInt32 ):
-		answer = Integer::NewUnsigned32( value );
-		isNewObject = !IsIntegerObject( answer );
+		answer = IntegerObjectOf( static_cast<uint32_t>( value ) );
 		break;
 
 	case static_cast<uint8_t>( ArgType::Int32 ):
-		answer = Integer::NewSigned32( static_cast<int32_t>( value ) );
-		isNewObject = !IsIntegerObject( answer );
+		answer = IntegerObjectOf( static_cast<int32_t>( value ) );
 		break;
 
 	case static_cast<uint8_t>( ArgType::UIntPtr ):

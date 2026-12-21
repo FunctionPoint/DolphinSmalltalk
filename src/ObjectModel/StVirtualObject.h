@@ -30,8 +30,8 @@ public:
 	size_t MaxAllocation();
 	void SetMaxAllocation( size_t maxAlloc );
 
-	// The overlapped call of a Process, or null. It is here because a pointer
-	// doesn't fit in a field of the Process. Only the object itself is saved in
+	// The overlapped call of a Process, or null. It is here because a field
+	// of the Process can only hold an Oop. Only the object itself is saved in
 	// the image.
 	OverlappedCall* m_overlappedCall;
 

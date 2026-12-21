@@ -96,7 +96,7 @@ public:
 	// An AnsiString or a Utf8String with the characters of a null-terminated string
 	static ObjectPtr NewString( const char* sz );
 	static ObjectPtr NewUtf8String( const char* sz );
-	static Oop NewSignedInteger( int32_t value );
+	static Oop NewSignedInteger( int64_t value );
 	static ObjectPtr NewCharacter( char32_t codePoint );
 	static ObjectPtr NewArray( size_t size );
 	static ObjectPtr NewFloat( double value );

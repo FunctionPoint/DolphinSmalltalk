@@ -23,11 +23,10 @@ public:
 
 	// The limits of the maximum size that an image can be saved with: at least
 	// this many entries more than the table has, and at most MaxSizeLimit. That
-	// is as many as Oops can refer to, since they are offsets in 32 bits: about
-	// 178.9 million, a multiple of 64 K entries because Allocate rounds up to
-	// that.
+	// is about 1.07 billion (2^30), for which the table reserves 32 GB of address
+	// space, and a multiple of 64 K entries because Allocate rounds up to that.
 	static constexpr size_t MinHeadroom = 16384;
-	static constexpr size_t MaxSizeLimit = 2730 * 64 * 1024;
+	static constexpr size_t MaxSizeLimit = 16384 * 64 * 1024;
 
 	// Allocate the table, with at least size entries, which can grow to at least
 	// maxSize. All but the permanent objects' entries are on the free list.
@@ -79,7 +78,7 @@ private:
 	// The memory added each time the table grows, which must be a multiple of
 	// the page size and of the size of an entry. The table always has a multiple
 	// of GrowthEntries, so that it ends at the end of a page.
-	static constexpr size_t GrowthBytes = 0x30000;
+	static constexpr size_t GrowthBytes = 0x40000;
 	static constexpr size_t GrowthEntries = 8192;
 
 	// A free entry's link to the next one, which is stored in its m_location

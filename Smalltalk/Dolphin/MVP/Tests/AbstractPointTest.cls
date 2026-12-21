@@ -485,8 +485,7 @@ testSubtract
 	self assert: subject1 - ( 1 / 2 ) equals: ( 1 / 2 ) @ ( 3 / 2 ).
 	self assert: 3 - subject1 equals: 2 @ 1.
 	self assert: subject1 - 3 equals: -2 @ -1.
-	self assert: subject1 - ( SmallInteger minimum - 1 )
-		equals: ( SmallInteger minimum - 2 ) negated @ ( SmallInteger minimum - 3 ) negated.
+	self assert: subject1 - -16r40000001 equals: 16r40000002 @ 16r40000003.
 	self assert: 0.25s - subject1 equals: -0.75s @ -1.75s.
 	self assert: subject1 - 0.25s equals: 0.75s @ 1.75s.
 	self assert: 10 @ 20 - subject2 equals: 5 @ 10.

@@ -107,7 +107,6 @@ package methodNames
 	add: #Fraction -> #asVariant;
 	add: #Integer -> #asVariant;
 	add: #IUnknown -> #asVariant;
-	add: #LargeInteger -> #asVariant;
 	add: #OLEAutLibrary -> #clearCustData:;
 	add: #OLEAutLibrary -> #createErrorInfo:;
 	add: #OLEAutLibrary -> #getRecordInfoFromTypeInfo:ppRecInfo:;
@@ -149,7 +148,6 @@ package methodNames
 	add: #OLEAutLibrary -> #variantInit:;
 	add: #OLEAutLibrary -> #variantTimeToSystemTime:lpSystemTime:;
 	add: #ScaledDecimal -> #asVariant;
-	add: #SmallInteger -> #asVariant;
 	add: #String -> #asVariant;
 	add: #SYSTEMTIME -> #asFloat;
 	add: #SYSTEMTIME -> #asVariant;
@@ -1675,9 +1673,10 @@ vt!constants!public! !
 !Integer methodsFor!
 
 asVariant
-	"Answer the VARIANT representation of the receiver (a VT_I4, VT_I8, or VT_UI8)."
+	"Answer the VARIANT representation of the receiver (a VT_I4, VT_I8, or VT_UI8).
+	It is an error if the receiver is too large to be represented in 64-bits."
 
-	^self subclassResponsibility! !
+	^VARIANT fromInteger: self! !
 
 !Integer categoriesForMethods!
 asVariant!converting!public! !
@@ -1723,18 +1722,6 @@ vt
 !LARGE_INTEGER class categoriesForMethods!
 typeName!constants!private! !
 vt!constants!public! !
-!
-
-!LargeInteger methodsFor!
-
-asVariant
-	"Answer the VARIANT representation of the receiver (a VT_I8).
-	It is an error if the receiver is too large to be represented in 64-bits."
-
-	^VARIANT fromLargeInteger: self! !
-
-!LargeInteger categoriesForMethods!
-asVariant!converting!public! !
 !
 
 !LPVOID class methodsFor!
@@ -2294,18 +2281,6 @@ vt
 !SDWORD class categoriesForMethods!
 typeName!constants!private! !
 vt!constants!public! !
-!
-
-!SmallInteger methodsFor!
-
-asVariant
-	"Answer the VARIANT representation of the receiver (a VT_I4 or VT_I8, depending on the
-	bitness of the host machine)."
-
-	^VARIANT fromSmallInteger: self! !
-
-!SmallInteger categoriesForMethods!
-asVariant!converting!public! !
 !
 
 !String methodsFor!

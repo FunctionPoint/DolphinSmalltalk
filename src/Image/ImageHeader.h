@@ -20,7 +20,7 @@ struct IstImageHeader {
 	// The type tag of a Dolphin image file, which the save writes as the file's
 	// first four bytes (the null included). Change it when the format of the
 	// file changes, so that a VM never loads an image it can't read.
-	static constexpr char Tag[ 4 ] = "IS3";
+	static constexpr char Tag[ 4 ] = "IS5";
 
 	image_type_t imageType; // Tag
 	ImageHeader header;

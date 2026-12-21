@@ -179,7 +179,7 @@ Oop* SearchPrimitives::StringSearch( Oop* const sp, primargcount_t )
 			if( startingAt > 0 ) {
 				SmallInteger nOffset = M == 0 || ( ( startingAt + M ) - 1 > N )
 										   ? -1
-										   : FindSubstring( bytesReceiver->m_fields, N, bytesPattern->m_fields, M, startingAt - 1 );
+										   : FindSubstring( bytesReceiver->m_fields, N, bytesPattern->m_fields, M, static_cast<int>( startingAt - 1 ) );
 
 				*( sp - 2 ) = IntegerObjectOf( nOffset + 1 );
 				return sp - 2;

@@ -1106,7 +1106,7 @@ initialize
 maxTextLimit
 	"Private - Answer the absolute maximum amount of text that the receiver can ever hold."
 
-	^SmallInteger maximum!
+	^16r3FFFFFFF!
 
 registerClass
 	"Private - Ensure the the rich edit window class is registered by loading the relevant library."

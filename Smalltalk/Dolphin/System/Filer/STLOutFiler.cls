@@ -35,15 +35,18 @@ resetStream
 		nextPut: self class version!
 
 serializeObject: anObject
-	( anObject isAtomic or: [ anObject class == PoolConstantsDictionary ] )
+	"A SmallInteger only gets here if it is too large for the prefix, and must be marked as a literal, because STLInFiler takes a plain integer for a prefix."
+	( ( anObject isAtomic and: [ anObject class ~~ SmallInteger ] )
+		or: [ anObject class == PoolConstantsDictionary ] )
 		ifTrue: [ stream nextPut: anObject ]
 		ifFalse: 
-			[ "Certain other objects with literal representations can also be saved to the stream directly, but need to be registered in case they are shared in the object graph being serialized. Note that with the exception of LargeInteger, these are literal collections of atomic objects (e.g. Strings are collections of Characters)."
+			[ "Certain other objects with literal representations can also be saved to the stream directly, but need to be registered in case they are shared in the object graph being serialized. Note that with the exception of integers, these are literal collections of atomic objects (e.g. Strings are collections of Characters)."
 			( anObject isString or: 
 					[ | class |
 					class := anObject class.
-					class == LargeInteger
-						or: [ class == ByteArray or: [ class == Array and: [ anObject allSatisfy: [ :each | each isAtomic ] ] ] ] ] )
+					class == LargeInteger or: 
+							[ class == SmallInteger
+								or: [ class == ByteArray or: [ class == Array and: [ anObject allSatisfy: [ :each | each isAtomic ] ] ] ] ] ] )
 				ifTrue: [ self putLiteral: anObject ]
 				ifFalse: 
 					[ "No literal form, need to break it down"

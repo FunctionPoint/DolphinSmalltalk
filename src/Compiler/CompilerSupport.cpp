@@ -79,6 +79,7 @@ ObjectPtr Compiler::NewCompiledMethod( ObjectPtr classPointer, size_t numBytes, 
 	ObjectPtr bytes = VmApi::NewByteArray( numBytes );
 	VmApi::StorePointerWithValue( (Oop*) &method->byteCodes, ToOop( bytes ) );
 
+	*reinterpret_cast<Oop*>( &method->header ) = IntegerObjectOf( 0 );
 	method->header = hdr;
 
 	return methodPointer;

@@ -71,7 +71,7 @@ asLocal
 
 asSeconds
 	"Answer a <rational> that is the number of seconds (including fractional part) that the receiver is past the traditional Smalltalk Epoch (i.e. 1901-01-01T00:00:00+00:00).
-	Note that this is a UTC value, and is likely to be a <LargeInteger>, or a <Fraction> with <LargeInteger> numerator (and possibly denominator)."
+	Note that this is a UTC value, and is an <integer>, or a <Fraction>."
 
 	"In the original IDB DateAndTime, this method returned local-time seconds since the Rata Die epoch, but for compatibility with the traditional Smalltalk Date/Time classes (and Squeak/Pharo) this has been changed to return UTC seconds past the traditional Smalltalk epoch (01/01/1901)."
 
@@ -222,7 +222,7 @@ lilianDayNumber
 
 localSeconds
 	"Answer a <rational> that is the number of seconds (including fractional part) that the receiver is past the traditional Smalltalk Epoch (i.e. 1901-01-01T00:00:00+00:00) in local time.
-	Note that is likely to be a <LargeInteger>, or a <Fraction> with <LargeInteger> numerator (and possibly denominator)."
+	Note that this is an <integer>, or a <Fraction>."
 
 	^( rataDie - SmalltalkEpochRD ) * Duration.SecondsPerDay + seconds!
 

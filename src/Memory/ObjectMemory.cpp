@@ -330,13 +330,14 @@ void ObjectMemory::AddVmRefs()
 //	Initialization
 
 // The interpreter (InterpreterBytecodeLoop.cpp) assumes these
-static_assert( sizeof( Oop ) == sizeof( uint32_t ) );
+static_assert( sizeof( Oop ) == sizeof( uint64_t ) );
 static_assert( sizeof( InstanceSpecification ) == sizeof( Oop ) );
-static_assert( sizeof( Ote ) == 24 );
+static_assert( sizeof( Ote ) == 32 );
 static_assert( sizeof( OteFlags ) == 1 );
 static_assert( sizeof( count_t ) == 1 );
 static_assert( sizeof( hash_t ) == 4 );
 static_assert( sizeof( StMethodHeader ) == sizeof( Oop ) );
+static_assert( sizeof( BlockInfo ) == sizeof( Oop ) );
 static_assert( OteFlags::NumSpaces <= 8 );
 static_assert( Context::FixedSize == 2 );
 static_assert( BlockClosure::FixedSize == 5 );
@@ -367,7 +368,6 @@ bool ObjectMemory::Initialize()
 	}
 
 	// Certain spaces contain byte objects
-	m_spaceOteBits[ static_cast<space_t>( Spaces::Dwords ) ].pointer = FALSE;
 	m_spaceOteBits[ static_cast<space_t>( Spaces::Qwords ) ].pointer = FALSE;
 	m_spaceOteBits[ static_cast<space_t>( Spaces::Floats ) ].pointer = FALSE;
 

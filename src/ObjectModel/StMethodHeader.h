@@ -13,6 +13,8 @@
 
 ******************************************************************************/
 
+#include "SmallIntegers.h"
+
 typedef enum {
 	PRIMITIVE_ACTIVATE_METHOD = 0,
 	PRIMITIVE_RETURN_SELF = 1,
@@ -31,7 +33,14 @@ typedef uint8_t envtempcount_t;
 typedef uint8_t stacktempcount_t;
 typedef uint8_t methodargcount_t;
 
-typedef struct StMethodHeader {
+// The bytecodes of a short method are packed into the Oop that otherwise refers
+// to their ByteArray, where they look like a SmallInteger. This is the most
+// bytes that are packed, whatever the size of an Oop.
+constexpr size_t MaxPackedBytecodes = 4;
+
+// The size of an Oop, of which only the low 4 bytes are used: whoever stores a
+// header in a method clears the others.
+typedef struct alignas( Oop ) StMethodHeader {
 	uint8_t isInt : 1; // MUST be 1 (to avoid treatment as object)
 	uint8_t isPrivate : 1;
 	envtempcount_t envTempCount : 6; // Note that this is actually count+1

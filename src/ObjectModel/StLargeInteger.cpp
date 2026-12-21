@@ -8,7 +8,7 @@
 
 	These differ from standard ST-80 in that Dolphin represents LargeIntegers
 	in two's complement representation with a 4-byte (uint32_t) granularity, i.e
-	LargeIntegers are 4, 8, 12, 16, etc bytes long.
+	LargeIntegers are 8, 12, 16, etc bytes long.
 
 	The use of x4 two's complement has certain implications:
 	- External interfacing is easier, since the representation of Integers up
@@ -17,8 +17,8 @@
 	- Only a single class, LargeInteger, is required.
 	- Certain ops. can be performed more quickly using 64-bit arithmetic with
 	32-bit operands.
-	- 4-byte 2's complement LargeIntegers cannot represent the same range of
-	Integers as 4-byte sign-magnitude LargeIntegers, so some Integer values
+	- 8-byte 2's complement LargeIntegers cannot represent the same range of
+	Integers as 8-byte sign-magnitude LargeIntegers, so some Integer values
 	will be larger. However, such numbers are unusual.
 	- Multi-precision arithmetic on 2's complement numbers is more tricky than
 	sign-magnitude, if only because Knuth doesn't provide code!
@@ -35,6 +35,9 @@
 #include "ObjectMemory.h"
 #include "OtePools.h"
 #include "StLargeInteger.h"
+
+#include <algorithm>
+#include <functional>
 
 using namespace St;
 
@@ -60,21 +63,76 @@ inline static uint32_t HighBit( uint32_t value )
 	return _BitScanReverse( &index, value ) ? index + 1 : 0;
 }
 
+namespace {
+// The 32-bit digits of an operand, the lowest first, in two's complement: those
+// of a LargeInteger, or of a SmallInteger, which has one or two
+class IntegerDigits
+{
+public:
+	explicit IntegerDigits( const LargeIntegerOte* oteLi ) :
+		m_digits( oteLi->m_location->m_digits ),
+		m_count( LargeInteger::DigitCount( oteLi ) )
+	{
+	}
+
+	explicit IntegerDigits( int64_t value ) :
+		m_own{ static_cast<uint32_t>( value ), static_cast<uint32_t>( value >> 32 ) },
+		m_digits( m_own ),
+		m_count( value == static_cast<int32_t>( value ) ? 1 : 2 )
+	{
+	}
+
+	IntegerDigits( const IntegerDigits& ) = delete;
+	IntegerDigits& operator=( const IntegerDigits& ) = delete;
+
+	uint32_t operator[]( size_t i ) const
+	{
+		return m_digits[ i ];
+	}
+
+	const uint32_t* Begin() const
+	{
+		return m_digits;
+	}
+
+	size_t Count() const
+	{
+		return m_count;
+	}
+
+	// What all the digits above the highest one would be
+	uint32_t SignDigit() const
+	{
+		return static_cast<uint32_t>( SignBitOf( static_cast<int32_t>( m_digits[ m_count - 1 ] ) ) );
+	}
+
+private:
+	uint32_t m_own[ 2 ] = {};
+	const uint32_t* m_digits;
+	size_t m_count;
+};
+} // namespace
+
 LargeIntegerOte* LargeInteger::NewWithLimbs( size_t limbs )
 {
 	return reinterpret_cast<LargeIntegerOte*>( ObjectMemory::NewByteObject<false, true>( Pointers.ClassLargeInteger, limbs * sizeof( uint32_t ) ) );
 }
 
+size_t LargeInteger::DigitCount( const LargeIntegerOte* oteLi )
+{
+	return oteLi->Size() / sizeof( uint32_t );
+}
+
 bool LargeInteger::IsInt64( const LargeIntegerOte* oteLi )
 {
-	return oteLi->WordSize() <= 2;
+	return LargeInteger::DigitCount( oteLi ) <= 2;
 }
 
 int64_t LargeInteger::Int64Value( const LargeIntegerOte* oteLi )
 {
 	assert( IsInt64( oteLi ) );
 	const uint32_t* digits = oteLi->m_location->m_digits;
-	return oteLi->WordSize() == 2
+	return LargeInteger::DigitCount( oteLi ) == 2
 			   ? *reinterpret_cast<const int64_t*>( digits )
 			   : static_cast<int32_t>( digits[ 0 ] );
 }
@@ -118,7 +176,7 @@ void LargeInteger::DeallocateIntermediateResult( Oop oopResult )
 
 int32_t LargeInteger::SignDigit( const LargeIntegerOte* oteLi ) const
 {
-	return static_cast<int32_t>( m_digits[ oteLi->WordSize() - 1 ] );
+	return static_cast<int32_t>( m_digits[ LargeInteger::DigitCount( oteLi ) - 1 ] );
 }
 
 int32_t LargeInteger::Sign( const LargeIntegerOte* oteLi ) const
@@ -139,27 +197,8 @@ int32_t LargeInteger::SignBit( const LargeIntegerOte* oteLi ) const
  *
  ******************************************************************************/
 
-// Answer a new Integer instantiated from the 32-bit positive integer argument.
-// The answer is not necessarily in the most reduced form possible (i.e. even if the
-// value would fit in a SmallInteger, this routine will still answer a LargeInteger).
-LargeIntegerOte* LargeInteger::NewFromInt32( int32_t value )
-{
-	LargeIntegerOte* oteR = reinterpret_cast<LargeIntegerOte*>( OtePools::NewUint32( value, Pointers.ClassLargeInteger ) );
-	oteR->BeImmutable();
-	return oteR;
-}
-
-// Answer a new Integer instantiated from the 32-bit positive integer argument.
-// The answer is not necessarily in the most reduced form possible (i.e. even if the
-// value would fit in a SmallInteger, this routine will still answer a LargeInteger).
-LargeIntegerOte* LargeInteger::NewFromUint32( uint32_t value )
-{
-	// With the top bit set it would be negative in 32 bits
-	return static_cast<int32_t>( value ) < 0
-			   ? NewFromInt64( value )
-			   : NewFromInt32( static_cast<int32_t>( value ) );
-}
-
+// The answer isn't normalized: it is a LargeInteger even if the value fits in a
+// SmallInteger.
 LargeIntegerOte* LargeInteger::NewFromInt64( int64_t value )
 {
 	LargeIntegerOte* oteLarge = reinterpret_cast<LargeIntegerOte*>( OtePools::NewUint64( value, Pointers.ClassLargeInteger ) );
@@ -172,67 +211,32 @@ LargeIntegerOte* LargeInteger::NewFromInt64( int64_t value )
 //
 // Answer the receiver in its minimal representation.
 //
-// This is achieved by removing all leading sign digits which are redundant,
-// and shrinking to a SmallInteger is possible.
-// It looks quite complicated, but it's not really. Most of the complexity
-// comes from trying to do the least possible work (in particular not reallocating
-// the object unless necessary).
+// This is achieved by removing all leading digits that only repeat the sign, and
+// answering a SmallInteger if the value is in range. The object is only
+// reallocated if necessary.
 //
 Oop LargeInteger::Normalize( LargeIntegerOte* oteLi )
 {
-	LargeInteger* li = oteLi->m_location;
+	const uint32_t* const digits = oteLi->m_location->m_digits;
+	const size_t size = LargeInteger::DigitCount( oteLi );
 
-	auto size = oteLi->WordSize();
-	auto last = size - 1;
-	auto highPart = static_cast<int32_t>( li->m_digits[ last ] );
-	if( last ) // If more than one digit, attempt to remove any which are redundant
-	{
-		auto liSign = SignBitOf( highPart );
+	size_t needed = size;
+	while( needed > 1 && static_cast<int32_t>( digits[ needed - 1 ] ) == SignBitOf( static_cast<int32_t>( digits[ needed - 2 ] ) ) )
+		needed--;
 
-		// See if high part is redundant, and remove leading sign words
-		while( last > 0 && highPart == liSign ) {
-			last--;
-			highPart = static_cast<int32_t>( li->m_digits[ last ] );
-		}
-
-		if( last == size - 1 ) {
-			oteLi->BeImmutable();
-			return ToOop( oteLi ); // No redundant digits detected, return as is
-		}
-
-		if( SignBitOf( highPart ) != liSign ) {
-			// Wouldn't still have correct sign if we dropped the preceeding sign bits, so add them back
-			last++;
-			if( last == size - 1 ) // Did we anage to shrink it at all?
-			{
-				oteLi->BeImmutable();
-				return ToOop( oteLi ); // No, no reduction possible, return as is
-			}
-
-			ASSERT( last ); // Well there must be at least 2 digits
-		}
-
-		// If here it means can drop some leading digits
-		if( !last ) {
-			// Could be SmallInteger?
-			if( IsIntegerValue( highPart ) )
-				return IntegerObjectOf( highPart ); // Reduce to small integer
-													// else drop through to remove redundant sign words - only 1 digit left
-		}
-		// else More than one digit required, so cannot possibly be SmallInteger
-
-		ASSERT( last + 1 < size );
-		ObjectMemory::Resize( reinterpret_cast<BytesOte*>( oteLi ), ( last + 1 ) * sizeof( uint32_t ) );
-		// Drop through to return the shrunken object
-	} else {
-		// One one digit - try to reduce 32-bit LI to SmallInteger
-		if( IsIntegerValue( highPart ) )
-			return IntegerObjectOf( highPart ); // Reduce to SmallInteger
-												// else drop through to return the object as is
+	if( needed <= 2 ) {
+		const int64_t value = needed == 2
+								  ? *reinterpret_cast<const int64_t*>( digits )
+								  : static_cast<int32_t>( digits[ 0 ] );
+		if( IsIntegerValue( value ) )
+			return IntegerObjectOf( value );
 	}
 
+	if( needed < size )
+		ObjectMemory::Resize( reinterpret_cast<BytesOte*>( oteLi ), needed * sizeof( uint32_t ) );
+
 	oteLi->BeImmutable();
-	return ToOop( oteLi ); // No reduction was possible, or we shrunk it
+	return ToOop( oteLi );
 }
 
 ///////////////////////////////////////////////////////////////////////////////
@@ -246,7 +250,7 @@ LargeIntegerOte* LargeInteger::LeftShift( LargeIntegerOte* oteLi, SmallUinteger 
 	// call with a zero shift in expectation of an intermediate result with an
 	// extra high digit with value 0.
 
-	auto bits = shift & 31;
+	const uint32_t bits = shift & 31;
 	auto words = shift >> 5;
 
 	LargeInteger* li = oteLi->m_location;
@@ -254,7 +258,7 @@ LargeIntegerOte* LargeInteger::LeftShift( LargeIntegerOte* oteLi, SmallUinteger 
 	// Assume there'll be a carry out of the high digit (or that it won't
 	// be the same sign if we don't add a digit). Could do this
 	// in a more sophisticated way and avoid the shrink
-	const auto size = oteLi->WordSize();
+	const auto size = LargeInteger::DigitCount( oteLi );
 	const auto resultSize = size + words + 1;
 
 	LargeIntegerOte* oteResult = LargeInteger::NewWithLimbs( resultSize );
@@ -291,12 +295,12 @@ Oop LargeInteger::RightShift( LargeIntegerOte* oteLi, SmallUinteger shift )
 {
 	assert( shift != 0 ); // Doesn't matter if shift is zero, but why call if it is?
 
-	auto bits = shift & 31;
+	const uint32_t bits = shift & 31;
 	auto words = shift >> 5;
 
 	LargeInteger* li = oteLi->m_location;
 
-	const auto size = oteLi->WordSize();
+	const auto size = LargeInteger::DigitCount( oteLi );
 	ASSERT( size > 0 );
 	const ptrdiff_t resultSize = static_cast<ptrdiff_t>( size ) - words;
 	if( resultSize <= 0 )
@@ -314,8 +318,7 @@ Oop LargeInteger::RightShift( LargeIntegerOte* oteLi, SmallUinteger shift )
 		// results in << 0 and gives the wrong result - the operand and not 0).
 		memcpy( liResult->m_digits, li->m_digits + words, resultSize * sizeof( uint32_t ) );
 	} else {
-		int carryShift = 32 - bits;
-		ASSERT( carryShift >= 0 );
+		const uint32_t carryShift = 32 - bits;
 
 		// Do top shift separately because it contains sign
 		auto digit = li->m_digits[ size - 1 ];
@@ -341,14 +344,14 @@ Oop LargeInteger::RightShift( LargeIntegerOte* oteLi, SmallUinteger shift )
 //	Negate the 2's complement LargeInteger argument
 //	The answer will be normalized (hence the tricky fiddlings)
 //	except that it will _not_ be converted to a SmallInteger (there is only a
-//	single case where this occurs, for 16r40000000).
+//	single case where this occurs, for SmallInteger maximum + 1).
 //  Note also that the answer will have a zero reference count.
 
 static LargeIntegerOte* NegatePrivate( const LargeIntegerOte* oteLi )
 {
 	auto digits = oteLi->m_location->m_digits;
 
-	const auto size = oteLi->WordSize();
+	const auto size = LargeInteger::DigitCount( oteLi );
 
 	auto highDigit = static_cast<int32_t>( digits[ size - 1 ] );
 	auto negatedSize = size;
@@ -386,8 +389,7 @@ Oop LargeInteger::Negate( const LargeIntegerOte* oteLi )
 static Oop NegateIntermediateResult( Oop oopInteger )
 {
 	if( IsIntegerObject( oopInteger ) ) {
-		SmallInteger intValue = IntegerValueOf( oopInteger );
-		return Integer::NewSigned32( -intValue );
+		return Integer::NewSigned64( -static_cast<int64_t>( IntegerValueOf( oopInteger ) ) );
 	} else {
 		LargeIntegerOte* oteInteger = FromOop<LargeIntegerOte*>( oopInteger );
 		Oop oopNegated = LargeInteger::Negate( oteInteger );
@@ -399,188 +401,79 @@ static Oop NegateIntermediateResult( Oop oopInteger )
 
 /******************************************************************************
  *
- * Addition
+ * Addition and subtraction
  *
  ******************************************************************************/
 
-///////////////////////////////////////////////////////////////////////////////
-// liAddSingle - LargeInteger Single-precision Add
-//	Add a 32-bit Integer to a multi-limbed integer
-//
-LargeIntegerOte* LargeInteger::Add( const LargeIntegerOte* oteLi, const SmallInteger operand )
+// Append the digit that holds the sign, if the highest digit of a sum or
+// difference has the wrong sign
+static LargeIntegerOte* ExtendSign( LargeIntegerOte* ote, uint32_t signDigit )
 {
-	ASSERT( operand != 0 );
-
-	const uint32_t* const digits = oteLi->m_location->m_digits;
-	const size_t numLimbs = oteLi->WordSize();
-	ASSERT( numLimbs > 0 );
-
-	LargeIntegerOte* const oteSum = LargeInteger::NewWithLimbs( numLimbs );
-	uint32_t* sumDigits = oteSum->m_location->m_digits;
-
-	uint8_t carry = _addcarry_u32( 0, digits[ 0 ], operand, sumDigits );
-	const int32_t operandSign = operand >> 31;
-	for( size_t i = 1; i < numLimbs; i++ )
-		carry = _addcarry_u32( carry, digits[ i ], operandSign, sumDigits + i );
-
-	// Calculate an extra sign-only digit to see if it is required
-	auto liSign = static_cast<int32_t>( digits[ numLimbs - 1 ] ) >> 31;
-	int32_t requiredSign;
-	_addcarry_u32( carry, liSign, operandSign, reinterpret_cast<uint32_t*>( &requiredSign ) );
-
-	// We may need to add a extra limb for the sign if the current top limb has the wrong sign
-	auto sumSign = static_cast<int32_t>( sumDigits[ numLimbs - 1 ] ) >> 31;
-	if( sumSign != requiredSign ) {
-		// Add extra digit necessary to represent the sign
-		sumDigits = reinterpret_cast<LargeInteger*>( ObjectMemory::Resize( reinterpret_cast<BytesOte*>( oteSum ), ( numLimbs + 1 ) << 2 ) )->m_digits;
-		sumDigits[ numLimbs ] = requiredSign;
+	const size_t size = LargeInteger::DigitCount( ote );
+	if( SignBitOf( static_cast<int32_t>( ote->m_location->m_digits[ size - 1 ] ) ) != static_cast<int32_t>( signDigit ) ) {
+		ObjectMemory::Resize( reinterpret_cast<BytesOte*>( ote ), ( size + 1 ) * sizeof( uint32_t ) );
+		ote->m_location->m_digits[ size ] = signDigit;
 	}
-
-	return oteSum;
+	return ote;
 }
 
-///////////////////////////////////////////////////////////////////////////////
-// liAdd - LargeInteger multi-precision Add
-//
-//	Add a multi-precision Integer to another multi-precision integer.
+// Apply an operation to each pair of digits, with a carry (or borrow) from one
+// to the next. An operand with fewer digits is extended with its sign. The
+// result isn't normalized.
+template <auto OpWithCarry>
+static LargeIntegerOte* CombineWithCarry( const IntegerDigits& a, const IntegerDigits& b )
+{
+	const size_t sizeA = a.Count();
+	const size_t sizeB = b.Count();
+	LargeIntegerOte* const oteResult = LargeInteger::NewWithLimbs( std::max<size_t>( sizeA, sizeB ) );
+	uint32_t* const result = oteResult->m_location->m_digits;
+	const uint32_t signA = a.SignDigit();
+	const uint32_t signB = b.SignDigit();
+
+	uint8_t carry = 0;
+	size_t i = 0;
+	for( const size_t common = std::min<size_t>( sizeA, sizeB ); i < common; i++ )
+		carry = OpWithCarry( carry, a[ i ], b[ i ], result + i );
+	// Only one of these loops runs, for the digits that the longer operand has more
+	for( ; i < sizeA; i++ )
+		carry = OpWithCarry( carry, a[ i ], signB, result + i );
+	for( ; i < sizeB; i++ )
+		carry = OpWithCarry( carry, signA, b[ i ], result + i );
+
+	// One more digit, to see what the sign must be
+	uint32_t signDigit;
+	OpWithCarry( carry, signA, signB, &signDigit );
+	return ExtendSign( oteResult, signDigit );
+}
+
+static __forceinline uint8_t AddDigits( uint8_t carry, uint32_t a, uint32_t b, uint32_t* sum )
+{
+	return _addcarry_u32( carry, a, b, sum );
+}
+
+static __forceinline uint8_t SubtractDigits( uint8_t borrow, uint32_t a, uint32_t b, uint32_t* difference )
+{
+	return _subborrow_u32( borrow, a, b, difference );
+}
+
+LargeIntegerOte* LargeInteger::Add( const LargeIntegerOte* oteLi, SmallInteger operand )
+{
+	return CombineWithCarry<AddDigits>( IntegerDigits( oteLi ), IntegerDigits( operand ) );
+}
 
 LargeIntegerOte* LargeInteger::Add( const LargeIntegerOte* oteOp1, const LargeIntegerOte* oteOp2 )
 {
-	size_t size1 = oteOp1->WordSize();
-	size_t size2 = oteOp2->WordSize();
-
-	const uint32_t* digits1;
-	const uint32_t* digits2;
-
-	if( size1 < size2 ) {
-		// operand 2 is larger than operand 1, add op1 to op2
-		std::swap( size1, size2 );
-		digits1 = oteOp2->m_location->m_digits;
-		digits2 = oteOp1->m_location->m_digits;
-	} else {
-		digits1 = oteOp1->m_location->m_digits;
-		digits2 = oteOp2->m_location->m_digits;
-	}
-
-	ASSERT( size1 >= size2 );
-	ASSERT( size1 > 0 );
-
-	LargeIntegerOte* const oteSum = LargeInteger::NewWithLimbs( size1 );
-	uint32_t* sumDigits = oteSum->m_location->m_digits;
-
-	uint8_t carry = _addcarry_u32( 0, digits1[ 0 ], digits2[ 0 ], sumDigits );
-	size_t i;
-	// add up the least significant limbs up to the most-significant limb of the addend (the receiver is at least as large)
-	for( i = 1; i < size2; i++ )
-		carry = _addcarry_u32( carry, digits1[ i ], digits2[ i ], sumDigits + i );
-
-	// Ripply carry up through remaining limbs of the longer LI
-	int32_t sign2 = static_cast<int32_t>( digits2[ size2 - 1 ] ) >> 31;
-	for( ; i < size1; i++ )
-		carry = _addcarry_u32( carry, digits1[ i ], sign2, sumDigits + i );
-
-	// Calculate an extra sign-only digit to see if it is required
-	auto sign1 = static_cast<int32_t>( digits1[ size1 - 1 ] ) >> 31;
-	int32_t requiredSign;
-	_addcarry_u32( carry, sign1, sign2, reinterpret_cast<uint32_t*>( &requiredSign ) );
-
-	// We may need to add a extra limb for the sign if the current top limb has the wrong sign
-	auto sumSign = static_cast<int32_t>( sumDigits[ size1 - 1 ] ) >> 31;
-	if( sumSign != requiredSign ) {
-		// Add extra digit necessary to represent the sign
-		sumDigits = reinterpret_cast<LargeInteger*>( ObjectMemory::Resize( reinterpret_cast<BytesOte*>( oteSum ), ( size1 + 1 ) << 2 ) )->m_digits;
-		sumDigits[ size1 ] = requiredSign;
-	}
-
-	return oteSum;
+	return CombineWithCarry<AddDigits>( IntegerDigits( oteOp1 ), IntegerDigits( oteOp2 ) );
 }
-
-///////////////////////////////////////////////////////////////////////////////
-// liSubSingle - LargeInteger Single-precision Subtract
-//	Subtract a single-precision (32-bit) Integer from a multi-precision integer
-//	This is easy and fast (a ripple carry with special treatment for the sign digit)
-//
 
 LargeIntegerOte* LargeInteger::Sub( const LargeIntegerOte* oteLi, SmallInteger operand )
 {
-	const uint32_t* const digits = oteLi->m_location->m_digits;
-	const size_t differenceSize = oteLi->WordSize();
-
-	LargeIntegerOte* oteDifference = LargeInteger::NewWithLimbs( differenceSize );
-	uint32_t* difference = oteDifference->m_location->m_digits;
-	const size_t last = differenceSize - 1;
-
-	// The initial "borrow" is the argument
-	int32_t carry = operand * -1;
-
-	for( size_t i = 0; i < last; i++ ) {
-		// Must cast at least one operand to 64-bits so that 64-bit subtraction performed
-		int64_t accum = static_cast<int64_t>( digits[ i ] ) + carry;
-		difference[ i ] = LowLimb( accum );
-		carry = HighSLimb( accum );
-	}
-
-	// Last digit unrolled because we need to use signed arithmetic here
-	// May not sign extend correctly without cast
-	int64_t accum = static_cast<int64_t>( static_cast<int32_t>( digits[ last ] ) ) + carry;
-	difference[ last ] = LowLimb( accum );
-
-	// Now drop through to handle the final borrow (in accum.HighPart) in common
-	// code. This may involve growing the result if it cannot be represented as
-	// a two's complement number in the current number of digits..
-	if( accum < -static_cast<int64_t>( 0x80000000 ) || accum >= 0x80000000 ) {
-		// Not at 32-bit two's complement number, so there must be a remaining borrow...
-
-		// Add extra digit necessary to represent the sign
-		difference = reinterpret_cast<LargeInteger*>( ObjectMemory::Resize( reinterpret_cast<BytesOte*>( oteDifference ), ( differenceSize + 1 ) << 2 ) )->m_digits;
-		difference[ differenceSize ] = HighSLimb( accum );
-	}
-
-	// Made immutable by normalize
-	return oteDifference;
+	return CombineWithCarry<SubtractDigits>( IntegerDigits( oteLi ), IntegerDigits( operand ) );
 }
 
 LargeIntegerOte* LargeInteger::Sub( const LargeIntegerOte* oteLi, const LargeIntegerOte* oteOperand )
 {
-	const uint32_t* digits1 = oteLi->m_location->m_digits;
-	const uint32_t* digits2 = oteOperand->m_location->m_digits;
-
-	const size_t size = oteLi->WordSize();
-	const size_t operandSize = oteOperand->WordSize();
-
-	size_t differenceSize;
-	if( size > operandSize )
-		differenceSize = size;
-	else
-		differenceSize = operandSize;
-
-	LargeIntegerOte* oteDifference = LargeInteger::NewWithLimbs( differenceSize );
-	uint32_t* difference = oteDifference->m_location->m_digits;
-
-	int32_t carry = 0;
-
-	for( size_t i = 0; i < differenceSize; i++ ) {
-		// TODO: Unroll this loop to avoid conditionals in loop
-		// Compiler unable to optimize size() calls out
-		int64_t a = i < size ? ( i == size - 1 ? static_cast<int64_t>( static_cast<int32_t>( digits1[ i ] ) ) : digits1[ i ] ) : 0;
-		int64_t b = i < operandSize ? ( i == operandSize - 1 ? static_cast<int64_t>( static_cast<int32_t>( digits2[ i ] ) ) : digits2[ i ] ) : 0;
-
-		int64_t accum = a - b + carry;
-		difference[ i ] = LowLimb( accum );
-		carry = HighSLimb( accum );
-	}
-
-	int32_t signLimb = static_cast<int32_t>( difference[ differenceSize - 1 ] );
-	if( ( carry < 0 ) != ( signLimb < 0 ) ) {
-		// Not at 32-bit two's complement number, so there must be a remaining borrow...
-
-		// Add extra digit necessary to represent the sign
-		difference = reinterpret_cast<LargeInteger*>( ObjectMemory::Resize( reinterpret_cast<BytesOte*>( oteDifference ), ( differenceSize + 1 ) << 2 ) )->m_digits;
-		difference[ differenceSize ] = carry;
-	}
-
-	// Made immutable by normalize
-	return oteDifference;
+	return CombineWithCarry<SubtractDigits>( IntegerDigits( oteLi ), IntegerDigits( oteOperand ) );
 }
 
 /******************************************************************************
@@ -589,23 +482,53 @@ LargeIntegerOte* LargeInteger::Sub( const LargeIntegerOte* oteLi, const LargeInt
  *
  ******************************************************************************/
 
-///////////////////////////////////////////////////////////////////////////////
-// LargeInteger Single Precision Multiply
-//
-// Multiply a LargeInteger by a SmallInteger. Optimized for this most common case
-//
-Oop LargeInteger::Mul( const LargeIntegerOte* oteInner, SmallInteger outerDigit )
+// Subtract a number of count limbs from the one of the same size at digits,
+// dropping the final borrow
+static void SubtractLimbs( uint32_t* digits, const uint32_t* operand, size_t count )
 {
-	ASSERT( outerDigit != 0 );
+	uint8_t borrow = 0;
+	for( size_t i = 0; i < count; i++ )
+		borrow = _subborrow_u32( borrow, digits[ i ], operand[ i ], digits + i );
+}
 
+// Multiply two integers of any size. The result isn't normalized. It is faster
+// if the outer operand is the shorter one.
+static Oop MultiplyDigits( const IntegerDigits& outer, const IntegerDigits& inner )
+{
+	const size_t outerSize = outer.Count();
+	const size_t innerSize = inner.Count();
+	LargeIntegerOte* oteProduct = LargeInteger::NewWithLimbs( innerSize + outerSize );
+	uint32_t* product = oteProduct->m_location->m_digits;
+
+	// Multiply the limbs as if both operands were unsigned
+	for( size_t i = 0; i < outerSize; i++ ) {
+		const uint64_t outerDigit = outer[ i ];
+		uint32_t carry = 0;
+		for( size_t j = 0; j < innerSize; j++ ) {
+			// At most (2^32-1)^2 + 2*(2^32-1), which is 2^64-1
+			const uint64_t accum = outerDigit * inner[ j ] + product[ i + j ] + carry;
+			product[ i + j ] = static_cast<uint32_t>( accum );
+			carry = static_cast<uint32_t>( accum >> 32 );
+		}
+		product[ i + innerSize ] = carry;
+	}
+
+	// Read as unsigned, a negative operand of n limbs is 2^32n too large, and so
+	// the product is too large by the other operand shifted left by n limbs
+	if( static_cast<int32_t>( outer[ outerSize - 1 ] ) < 0 )
+		SubtractLimbs( product + outerSize, inner.Begin(), innerSize );
+	if( static_cast<int32_t>( inner[ innerSize - 1 ] ) < 0 )
+		SubtractLimbs( product + innerSize, outer.Begin(), outerSize );
+
+	return ToOop( oteProduct );
+}
+
+// Multiply by an integer of 32 bits, which is the most common case and faster
+static Oop MultiplyByDigit( const LargeIntegerOte* oteInner, int32_t outerDigit )
+{
 	const uint32_t* inner = oteInner->m_location->m_digits;
-	size_t innerSize = oteInner->WordSize();
-
-	// Can optimize case where multiplying by zero
-	ASSERT( innerSize > 0 || inner[ 0 ] != 0 );
-
-	const size_t productSize = innerSize + 1;
-	LargeIntegerOte* oteProduct = LargeInteger::NewWithLimbs( productSize );
+	const size_t innerSize = LargeInteger::DigitCount( oteInner );
+	LargeIntegerOte* oteProduct = LargeInteger::NewWithLimbs( innerSize + 1 );
 	uint32_t* product = oteProduct->m_location->m_digits;
 
 	int32_t carry = 0;
@@ -626,51 +549,22 @@ Oop LargeInteger::Mul( const LargeIntegerOte* oteInner, SmallInteger outerDigit 
 	return ToOop( oteProduct );
 }
 
-// Subtract a number of count limbs from the one of the same size at digits,
-// dropping the final borrow
-static void SubtractLimbs( uint32_t* digits, const uint32_t* operand, size_t count )
+Oop LargeInteger::Mul( const LargeIntegerOte* oteInner, SmallInteger outer )
 {
-	uint8_t borrow = 0;
-	for( size_t i = 0; i < count; i++ )
-		borrow = _subborrow_u32( borrow, digits[ i ], operand[ i ], digits + i );
+	return outer == static_cast<int32_t>( outer )
+			   ? MultiplyByDigit( oteInner, static_cast<int32_t>( outer ) )
+			   : MultiplyDigits( IntegerDigits( outer ), IntegerDigits( oteInner ) );
 }
 
-///////////////////////////////////////////////////////////////////////////////
-// LargeInteger::Mul - Multiply one LargeInteger by another
-//	Private - Answer the result of multiplying the receiver by the argument, anInteger
-//
-Oop LargeInteger::Mul( const LargeInteger* liOuter, const size_t outerSize, const LargeInteger* liInner, const size_t innerSize )
+Oop LargeInteger::Mul( const LargeIntegerOte* oteA, const LargeIntegerOte* oteB )
 {
-	// Can optimize case where multiplying by zero
-	ASSERT( innerSize > 0 || liInner->m_digits[ 0 ] != 0 );
+	const bool isAShorter = LargeInteger::DigitCount( oteA ) <= LargeInteger::DigitCount( oteB );
+	return MultiplyDigits( IntegerDigits( isAShorter ? oteA : oteB ), IntegerDigits( isAShorter ? oteB : oteA ) );
+}
 
-	const size_t productSize = innerSize + outerSize;
-	LargeIntegerOte* oteProduct = LargeInteger::NewWithLimbs( productSize );
-	uint32_t* product = oteProduct->m_location->m_digits;
-	const uint32_t* outer = liOuter->m_digits;
-	const uint32_t* inner = liInner->m_digits;
-
-	// Multiply the limbs as if both operands were unsigned
-	for( size_t i = 0; i < outerSize; i++ ) {
-		const uint64_t outerDigit = outer[ i ];
-		uint32_t carry = 0;
-		for( size_t j = 0; j < innerSize; j++ ) {
-			// At most (2^32-1)^2 + 2*(2^32-1), which is 2^64-1
-			const uint64_t accum = outerDigit * inner[ j ] + product[ i + j ] + carry;
-			product[ i + j ] = static_cast<uint32_t>( accum );
-			carry = static_cast<uint32_t>( accum >> 32 );
-		}
-		product[ i + innerSize ] = carry;
-	}
-
-	// Read as unsigned, a negative operand of n limbs is 2^32n too large, and so
-	// the product is too large by the other operand shifted left by n limbs
-	if( static_cast<int32_t>( outer[ outerSize - 1 ] ) < 0 )
-		SubtractLimbs( product + outerSize, inner, innerSize );
-	if( static_cast<int32_t>( inner[ innerSize - 1 ] ) < 0 )
-		SubtractLimbs( product + innerSize, outer, outerSize );
-
-	return ToOop( oteProduct );
+Oop LargeInteger::Mul( int64_t a, int64_t b )
+{
+	return MultiplyDigits( IntegerDigits( a ), IntegerDigits( b ) );
 }
 
 ///////////////////////////////////////////////////////////////////////////////
@@ -685,12 +579,9 @@ Oop LargeInteger::Mul( const LargeInteger* liOuter, const size_t outerSize, cons
 //	Answer the quotient and remainder resulting from dividing the first LargeInteger argument
 //	by the seond single precision integer argument
 
-static liDiv_t DivideSingleUnsigned( const LargeIntegerOte* oteLi, SmallUinteger v )
+static liDiv_t DivideSingleUnsigned( const LargeIntegerOte* oteLi, uint32_t v )
 {
-	// v could be 1 greater than MaxSmallInteger as may be negated MinSmallInteger
-	_ASSERTE( v <= 0x40000000 );
-
-	const size_t qSize = oteLi->WordSize();
+	const size_t qSize = LargeInteger::DigitCount( oteLi );
 	uint32_t* u = oteLi->m_location->m_digits;
 
 	LargeIntegerOte* oteQ = LargeInteger::NewWithLimbs( qSize );
@@ -716,146 +607,53 @@ static liDiv_t DivideSingleUnsigned( const LargeIntegerOte* oteLi, SmallUinteger
 	return quoAndRem;
 }
 
-liDiv_t LargeInteger::Divide( const LargeIntegerOte* oteU, SmallInteger v )
+liDiv_t LargeInteger::Divide( LargeIntegerOte* oteU, SmallInteger divisor )
 {
-	// Remainder will be SmallInteger, quotient is (potentially) unnormalized LI
+	// The quotient is (potentially) an unnormalized LargeInteger
 
 	// Division by -1 can result in overflow, so just pass off to negate
-	if( v == -1 ) {
+	if( divisor == -1 ) {
 		Oop oopQuo = LargeInteger::Negate( oteU );
 		ASSERT( oopQuo != ToOop( oteU ) );
 		return { oopQuo, ZeroPointer };
 	}
 
-	LargeInteger* liU = oteU->m_location;
-	const size_t qSize = oteU->WordSize();
+	const int64_t v = divisor;
 
 	// The primitives divide numbers of one or two limbs themselves, except by
 	// zero, which then raises the processor's exception here
-	if( qSize == 1 ) {
-		// 32-bit / 32-bit, optimized case
-		int32_t ui = liU->m_digits[ 0 ];
-		// VS2017 compiler recognises divide and mod sequence as needing only a single idiv
-		SmallInteger quot = ui / v;
-		SmallInteger rem = ui % v;
-		Oop oopQuo = LargeInteger::NewSigned32( quot );
-		_ASSERTE( IsIntegerValue( rem ) );
-		return { oopQuo, IntegerObjectOf( rem ) };
-	} else if( qSize == 2 ) {
-		// 64-bit / 32-bit optimized case
-		int64_t ui = *reinterpret_cast<int64_t*>( liU->m_digits );
-		int64_t quo = ui / v;
-		int32_t rem = static_cast<int32_t>( ui % v );
-		_ASSERTE( IsIntegerValue( rem ) );
-		Oop oopRem = IntegerObjectOf( rem );
-		return { LargeInteger::NewSigned64( quo ), oopRem };
-	} else {
-		// General case - numerator > 64-bits
-
-		// I've given up on my feeble attempts to implement signed 2's complement
-		// division, even by a single precision divisor, and in any case division by
-		// a positive divisor is much more common and will run faster this way
-
-		int32_t uHigh = liU->SignDigit( oteU );
-
-		// Note: Remainder will always have same sign as numerator
-
-		if( uHigh < 0 ) {
-			// Numerator is negative
-
-			LargeIntegerOte* absU = NegatePrivate( oteU );
-			ASSERT( !absU->IsFree() );
-			ASSERT( absU->m_count == 0 );
-
-			liDiv_t quoAndRem;
-
-			if( v < 0 ) {
-				// numerator -ve, denominator -ve, quo +ve, rem -ve
-				quoAndRem = DivideSingleUnsigned( absU, -v );
-
-				// Quo OK, but must overwrite remainder with itself negated.
-				// Remainder must always be SmallInteger because maximum remainder
-				// is one less than absolute value of minimum SmallInteger, i.e.
-				// maximum SmallInteger.
-				_ASSERTE( IsIntegerObject( quoAndRem.rem ) );
-				SmallInteger rem = IntegerValueOf( quoAndRem.rem );
-				quoAndRem.rem = IntegerObjectOf( -rem );
-			} else {
-				// numerator -ve, denominator +ve, quo -ve, rem -ve
-
-				quoAndRem = DivideSingleUnsigned( absU, v );
-
-				quoAndRem.quo = NegateIntermediateResult( quoAndRem.quo );
-
-				Oop oopRem = quoAndRem.rem;
-				_ASSERTE( IsIntegerObject( oopRem ) );
-
-				SmallInteger intValue = IntegerValueOf( oopRem );
-				// As negative SmallInteger range is larger, negated must still be small
-				intValue = -intValue;
-				_ASSERTE( IsIntegerValue( intValue ) );
-				quoAndRem.rem = IntegerObjectOf( intValue );
-			}
-
-			// We no longer need the absolute value of the numerator
-			LargeInteger::DeallocateIntermediateResult( absU );
-
-			return quoAndRem;
-		} else {
-			// Numerator is positive
-
-			if( v < 0 ) {
-				// numerator +ve, denominator -ve, quo -ve, rem +ve.
-				liDiv_t quoAndRem = DivideSingleUnsigned( oteU, -v );
-				quoAndRem.quo = NegateIntermediateResult( quoAndRem.quo );
-				return quoAndRem;
-			} else {
-				// numerator +ve, denominator +ve, quo +ve, rem +ve
-				return DivideSingleUnsigned( oteU, v );
-			}
-		}
+	if( IsInt64( oteU ) ) {
+		const int64_t u = Int64Value( oteU );
+		return { NewSigned64( u / v ), NewSigned64( u % v ) };
 	}
 
-	/*		unsigned last = qSize-1;
-			// Get the sign word
-			int32_t ui = liU->m_digits[last];
+	const uint64_t absV = v < 0 ? 0 - static_cast<uint64_t>( v ) : static_cast<uint64_t>( v );
+	if( absV > UINT32_MAX ) {
+		LargeIntegerOte* oteV = NewFromInt64( v );
+		const liDiv_t quoAndRem = Divide( oteU, oteV );
+		DeallocateIntermediateResult( oteV );
+		return quoAndRem;
+	}
 
-			if (ui == 0)
-			{
-				// Special zero top digit used to mark positive number where top bit of preceeding
-				// digit is set (would otherwise be negative)
-				q->m_digits[last] = SignBitOf(v);
-				rem = 0;
-			}
-			else
-			{
-				// Does not work for 32-bit numerator
-				ASSERT(qSize > 1);
+	// Divide the absolute values. The quotient is negative if the signs differ,
+	// and the remainder has the sign of the numerator. It is less than the
+	// divisor, so always a SmallInteger.
+	const uint32_t digitV = static_cast<uint32_t>( absV );
+	const bool isNegativeU = oteU->m_location->SignDigit( oteU ) < 0;
 
-				ldiv_t divAndRem = divRem(v, ui);
-				q->m_digits[last] = divAndRem.quot;
-				rem = divAndRem.rem;
-			}
+	liDiv_t quoAndRem;
+	if( isNegativeU ) {
+		LargeIntegerOte* absU = NegatePrivate( oteU );
+		quoAndRem = DivideSingleUnsigned( absU, digitV );
+		DeallocateIntermediateResult( absU );
+		_ASSERTE( IsIntegerObject( quoAndRem.rem ) );
+		quoAndRem.rem = IntegerObjectOf( -IntegerValueOf( quoAndRem.rem ) );
+	} else
+		quoAndRem = DivideSingleUnsigned( oteU, digitV );
 
-			for (int i=last-1;i>=0;i--)
-			{
-				int64_t ui = liU->m_digits[i] + (static_cast<int64_t>(rem) << 32);
-				//uint64_t ui = u->m_digits[i] + (static_cast<uint64_t>(rem) << 32);
-
-				// 64-bit division is done using a rather slow CRT function, but
-				// this is still much faster than doing it byte-by-byte because IDIV is
-				// a very slow instruction anyway.
-				// Its a shame the divide function doesn't also calculate the remainder!
-				q->m_digits[i] = ui / v;
-				rem = ui % v;
-			}
-		}
-
-		liDiv_t quoAndRem;
-		quoAndRem.quo = Oop(oteQ);
-		// Remainder might be 32-bit, but no guarantee it will fit in a SmallInteger
-		quoAndRem.rem = Integer::NewSigned32(rem);
-	*/
+	if( isNegativeU != ( v < 0 ) )
+		quoAndRem.quo = NegateIntermediateResult( quoAndRem.quo );
+	return quoAndRem;
 }
 
 static liDiv_t DivideUnsigned( LargeIntegerOte* oteEwe, LargeIntegerOte* oteVee )
@@ -866,13 +664,13 @@ static liDiv_t DivideUnsigned( LargeIntegerOte* oteEwe, LargeIntegerOte* oteVee 
 	LargeInteger* liEwe = oteEwe->m_location;
 	LargeInteger* liVee = oteVee->m_location;
 
-	ptrdiff_t eweSize = oteEwe->WordSize();
+	ptrdiff_t eweSize = LargeInteger::DigitCount( oteEwe );
 
 	// As this is an unsigned op., we don't need leading zero
 	// digit to distinguish positives
 	while( liEwe->m_digits[ eweSize - 1 ] == 0 )
 		eweSize--;
-	ptrdiff_t veeSize = oteVee->WordSize();
+	ptrdiff_t veeSize = LargeInteger::DigitCount( oteVee );
 	while( liVee->m_digits[ veeSize - 1 ] == 0 )
 		veeSize--;
 
@@ -906,11 +704,11 @@ static liDiv_t DivideUnsigned( LargeIntegerOte* oteEwe, LargeIntegerOte* oteVee 
 	// the d is 0, because this is a post-condition of LeftShift().
 	LargeIntegerOte* oteU = LargeInteger::LeftShift( oteEwe, d );
 	LargeInteger* liU = oteU->m_location;
-	ASSERT( oteU->WordSize() == oteEwe->WordSize() + 1 );
+	ASSERT( LargeInteger::DigitCount( oteU ) == LargeInteger::DigitCount( oteEwe ) + 1 );
 
 	LargeIntegerOte* oteV = LargeInteger::LeftShift( oteVee, d );
 	LargeInteger* liV = oteV->m_location;
-	ASSERT( oteV->WordSize() == oteVee->WordSize() + 1 );
+	ASSERT( LargeInteger::DigitCount( oteV ) == LargeInteger::DigitCount( oteVee ) + 1 );
 
 	// Allow one extra digit for sign as otherwise might get negative result
 	// (could do more intelligently or at end?)
@@ -989,7 +787,7 @@ static liDiv_t DivideUnsigned( LargeIntegerOte* oteEwe, LargeIntegerOte* oteVee 
 
 		// For each digit, including the extra one introduced by the shift...
 		for( ptrdiff_t i = 0; i <= n; i++ ) {
-			ASSERT( l >= 0 && l < static_cast<ptrdiff_t>( oteU->WordSize() ) );
+			ASSERT( l >= 0 && l < static_cast<ptrdiff_t>( LargeInteger::DigitCount( oteU ) ) );
 			auto uij = liU->m_digits[ l ];
 			auto vi = liV->m_digits[ i ];
 
@@ -1030,7 +828,7 @@ static liDiv_t DivideUnsigned( LargeIntegerOte* oteEwe, LargeIntegerOte* oteVee 
 			LARGE_INTEGER accum;
 			accum.HighPart = 0;
 			for( ptrdiff_t i = 0; i <= n; i++ ) {
-				ASSERT( l >= 0 && l < static_cast<ptrdiff_t>( oteU->WordSize() ) );
+				ASSERT( l >= 0 && l < static_cast<ptrdiff_t>( LargeInteger::DigitCount( oteU ) ) );
 				accum.QuadPart = static_cast<uint64_t>( accum.HighPart ) + liU->m_digits[ l ] + liV->m_digits[ i ];
 				liU->m_digits[ l ] = accum.LowPart;
 				l++;
@@ -1071,7 +869,7 @@ static liDiv_t DivideUnsigned( LargeIntegerOte* oteEwe, LargeIntegerOte* oteVee 
 ///////////////////////////////////////////////////////////////////////////////
 // Divide - LargeInteger Multi-Precision Divide
 //
-// Answers an 8-byte structure containing quotient and remainder (may require normalization)
+// Answers the quotient and remainder (may require normalization)
 // Note that truncation is toward zero, not negative infinity
 
 liDiv_t LargeInteger::Divide( LargeIntegerOte* oteU, LargeIntegerOte* oteV )
@@ -1132,304 +930,87 @@ liDiv_t LargeInteger::Divide( LargeIntegerOte* oteU, LargeIntegerOte* oteV )
 
 ///////////////////////////////////////////////////////////////////////////////
 //	Bit operations
+//
+//	These are easy (and fast), because we are using two's complement notation.
 
-///////////////////////////////////////////////////////////////////////////////
-// LargeInteger #bitAnd:
-//
-//	This is really pretty easy (and fast) to do, because we are using two's complement
-//	notation.
-//
+// Apply an operation to each pair of the lowest digits, size in all, extending
+// an operand that has fewer digits with its sign. Made immutable when the
+// result is normalized.
+template <class Op>
+static LargeIntegerOte* CombineBits( const IntegerDigits& a, const IntegerDigits& b, size_t size, Op op )
+{
+	LargeIntegerOte* const oteResult = LargeInteger::NewWithLimbs( size );
+	uint32_t* const result = oteResult->m_location->m_digits;
+	const size_t sizeA = std::min<size_t>( a.Count(), size );
+	const size_t sizeB = std::min<size_t>( b.Count(), size );
+
+	size_t i = 0;
+	for( const size_t common = std::min<size_t>( sizeA, sizeB ); i < common; i++ )
+		result[ i ] = op( a[ i ], b[ i ] );
+	// Only one of these loops runs, for the digits that the longer operand has more
+	for( const uint32_t signB = b.SignDigit(); i < sizeA; i++ )
+		result[ i ] = op( a[ i ], signB );
+	for( const uint32_t signA = a.SignDigit(); i < sizeB; i++ )
+		result[ i ] = op( signA, b[ i ] );
+
+	// The sign needs no more digits
+	ASSERT( static_cast<uint32_t>( SignBitOf( static_cast<int32_t>( result[ size - 1 ] ) ) ) == op( a.SignDigit(), b.SignDigit() ) );
+	return oteResult;
+}
+
+static Oop AndDigits( const IntegerDigits& a, const IntegerDigits& b )
+{
+	// Above the digits of a positive operand the result is all zeros
+	size_t size = std::max<size_t>( a.Count(), b.Count() );
+	if( a.SignDigit() == 0 )
+		size = std::min<size_t>( size, a.Count() );
+	if( b.SignDigit() == 0 )
+		size = std::min<size_t>( size, b.Count() );
+	return ToOop( CombineBits( a, b, size, std::bit_and<uint32_t>{} ) );
+}
 
 Oop LargeInteger::BitAnd( const LargeIntegerOte* oteA, const LargeIntegerOte* oteB )
 {
-	auto aSize = oteA->WordSize();
-	auto bSize = oteB->WordSize();
-
-	const uint32_t *digitsA, *digitsB;
-
-	// The algorithm is simpler if we know A is always the longer
-	if( aSize < bSize ) {
-		std::swap( aSize, bSize );
-		digitsA = oteB->m_location->m_digits;
-		digitsB = oteA->m_location->m_digits;
-	} else {
-		digitsA = oteA->m_location->m_digits;
-		digitsB = oteB->m_location->m_digits;
-	}
-	__assume( aSize >= bSize );
-
-	LargeIntegerOte* oteR;
-	uint32_t* digitsR;
-	if( static_cast<int32_t>( digitsB[ bSize - 1 ] ) < 0 ) {
-		// bitAnd with shorter negative number
-		// The answer must have the correct sign
-		oteR = LargeInteger::NewWithLimbs( aSize );
-		digitsR = oteR->m_location->m_digits;
-		for( auto i = bSize; i < aSize; i++ )
-			digitsR[ i ] = digitsA[ i ];
-	} else {
-		// bitAnd with shorter positive number
-		// Easier in the sense that only the digits up to the B's length
-		// need be considered, but we do need to be a bit careful to
-		// ensure the result is positive
-
-		oteR = LargeInteger::NewWithLimbs( bSize );
-		digitsR = oteR->m_location->m_digits;
-	}
-
-	for( size_t i = 0u; i < bSize; i++ )
-		digitsR[ i ] = digitsA[ i ] & digitsB[ i ];
-
-	// The result MUST have the correct sign, because if both negative then
-	// sign bit will be set in both, and hence in the result. OR if
-	// A is positive, it didn't have it sign bit set, hence the result
-	// cannot have its sign bit set. OR if B is positive then it cannot
-	// have its sign bit set, and hence the result cannot either.
-#ifdef _DEBUG
-	{
-		auto aSignBit = SignBitOf( static_cast<int32_t>( digitsA[ aSize - 1 ] ) );
-		auto bSignBit = SignBitOf( static_cast<int32_t>( digitsB[ bSize - 1 ] ) );
-		auto rSignBit = SignBitOf( static_cast<int32_t>( digitsR[ oteR->WordSize() - 1 ] ) );
-		ASSERT( ( aSignBit & bSignBit ) == rSignBit );
-	}
-#endif
-
-	// Made immutable when normalized later
-	return ToOop( oteR );
+	return AndDigits( IntegerDigits( oteA ), IntegerDigits( oteB ) );
 }
 
-// Optimized version for common case of multi-precision receiver and single-precision mask.
 Oop LargeInteger::BitAnd( const LargeIntegerOte* oteA, SmallInteger mask )
 {
 	if( mask >= 0 ) {
-		ASSERT( IsIntegerValue( mask ) );
-
-		// bitAnd with positive SmallInteger
-		// Only the low-limb need be considered and the result must be a positive SmallInteger
-
-		SmallInteger result = oteA->m_location->m_digits[ 0 ] & static_cast<uint32_t>( mask );
-		ASSERT( IsIntegerValue( result ) );
-		return IntegerObjectOf( result );
-	} else {
-		// bitAnd with negative SmallInteger
-		// Copy across all words except the least significant
-		const size_t aSize = oteA->WordSize();
-		ASSERT( aSize >= 1 );
-		const uint32_t* digitsA = oteA->m_location->m_digits;
-
-		LargeIntegerOte* oteR = LargeInteger::NewWithLimbs( aSize );
-		uint32_t* digitsR = oteR->m_location->m_digits;
-		digitsR[ 0 ] = digitsA[ 0 ] & static_cast<uint32_t>( mask );
-		for( auto i = 1u; i < aSize; i++ )
-			digitsR[ i ] = digitsA[ i ];
-
-		// The result MUST have the correct sign, because if both negative then
-		// sign bit will be set in both, and hence in the result. OR if
-		// A is positive, it didn't have it sign bit set, hence the result
-		// cannot have its sign bit set. OR if B is positive then it cannot
-		// have its sign bit set, and hence the result cannot either.
-
-#ifdef _DEBUG
-		{
-			int aSignBit = SignBitOf( static_cast<int32_t>( digitsA[ aSize - 1 ] ) );
-			int bSignBit = SignBitOf( static_cast<int32_t>( mask ) );
-			int rSignBit = SignBitOf( static_cast<int32_t>( digitsR[ oteR->WordSize() - 1 ] ) );
-			ASSERT( ( aSignBit & bSignBit ) == rSignBit );
-		}
-#endif
-
-		// Made immutable when normalized later
-		return ToOop( oteR );
+		// The result is a positive SmallInteger, whatever the higher digits are
+		const uint32_t* digits = oteA->m_location->m_digits;
+		const int64_t low = IsInt64( oteA ) ? Int64Value( oteA ) : *reinterpret_cast<const int64_t*>( digits );
+		return IntegerObjectOf( low & mask );
 	}
+	return AndDigits( IntegerDigits( oteA ), IntegerDigits( mask ) );
 }
 
-///////////////////////////////////////////////////////////////////////////////
-// LargeInteger #bitOr:
-//
-//	Again easy (and fast) to do, because we are using two's complement notation.
-//
+static LargeIntegerOte* OrDigits( const IntegerDigits& a, const IntegerDigits& b )
+{
+	return CombineBits( a, b, std::max<size_t>( a.Count(), b.Count() ), std::bit_or<uint32_t>{} );
+}
+
 LargeIntegerOte* LargeInteger::BitOr( const LargeIntegerOte* oteA, const LargeIntegerOte* oteB )
 {
-	size_t aSize = oteA->WordSize();
-	size_t bSize = oteB->WordSize();
-
-	const uint32_t *digitsA, *digitsB;
-
-	// The algorithm is simpler if we know A is always the longer
-	if( aSize < bSize ) {
-		std::swap( aSize, bSize );
-		digitsA = oteB->m_location->m_digits;
-		digitsB = oteA->m_location->m_digits;
-	} else {
-		digitsA = oteA->m_location->m_digits;
-		digitsB = oteB->m_location->m_digits;
-	}
-	__assume( aSize >= bSize );
-
-	LargeIntegerOte* oteR = LargeInteger::NewWithLimbs( aSize );
-	uint32_t* digitsR = oteR->m_location->m_digits;
-
-	// Treatment of digits of A (always longer) above size of B
-	// differs according to sign of B
-	if( static_cast<int32_t>( digitsB[ bSize - 1 ] ) < 0 ) {
-		// bitOr with shorter negative number
-		// The answer must be negative
-		// All the digits above the size of B will be -1
-		// (anything bitOr'd with 2's complement -1 is -1).
-		for( auto i = bSize; i < aSize; i++ )
-			digitsR[ i ] = static_cast<uint32_t>( -1 );
-	} else {
-		// bitOr with shorter positive number
-		// Just copy across the digits from A
-		for( auto i = bSize; i < aSize; i++ )
-			digitsR[ i ] = digitsA[ i ];
-	}
-
-	for( auto i = 0u; i < bSize; i++ )
-		digitsR[ i ] = digitsA[ i ] | digitsB[ i ];
-
-	// Debug check the result has the correct sign
-#ifdef _DEBUG
-	{
-		int aSignBit = SignBitOf( static_cast<int32_t>( digitsA[ aSize - 1 ] ) );
-		int bSignBit = SignBitOf( static_cast<int32_t>( digitsB[ bSize - 1 ] ) );
-		int rSignBit = SignBitOf( static_cast<int32_t>( digitsR[ oteR->WordSize() - 1 ] ) );
-		ASSERT( ( aSignBit | bSignBit ) == rSignBit );
-	}
-#endif
-
-	// Made immutable when normalized late
-	// oteR->BeImmutable();
-	return oteR;
+	return OrDigits( IntegerDigits( oteA ), IntegerDigits( oteB ) );
 }
 
-// Optimized version for common case of multi-precision receiver and single-precision mask.
 LargeIntegerOte* LargeInteger::BitOr( const LargeIntegerOte* oteA, SmallInteger mask )
 {
-	const uint32_t* digitsA = oteA->m_location->m_digits;
-	const size_t aSize = oteA->WordSize();
-	ASSERT( aSize >= 1 );
-
-	LargeIntegerOte* oteR = LargeInteger::NewWithLimbs( aSize );
-	uint32_t* digitsR = oteR->m_location->m_digits;
-	if( mask < 0 ) {
-		// bitOr with single-precision negative number
-		// All high digits must be -1 (anything bitOr'd
-		// with -1 is -1).
-		for( auto i = 1u; i < aSize; i++ )
-			digitsR[ i ] = static_cast<uint32_t>( -1 );
-	} else {
-		// bitOr with single-precision positive number
-		// Copy across digits other than the first from A
-		for( auto i = 1u; i < aSize; i++ )
-			digitsR[ i ] = digitsA[ i ];
-	}
-
-	digitsR[ 0 ] = digitsA[ 0 ] | static_cast<uint32_t>( mask );
-
-	// Debug check the result has the correct sign
-#ifdef _DEBUG
-	{
-		int aSignBit = SignBitOf( static_cast<int32_t>( digitsA[ aSize - 1 ] ) );
-		int bSignBit = SignBitOf( static_cast<int32_t>( mask ) );
-		int rSignBit = SignBitOf( static_cast<int32_t>( digitsR[ oteR->WordSize() - 1 ] ) );
-		ASSERT( ( aSignBit | bSignBit ) == rSignBit );
-	}
-#endif
-
-	// Made immutable when normalized late
-	// oteR->BeImmutable();
-	return oteR;
+	return OrDigits( IntegerDigits( oteA ), IntegerDigits( mask ) );
 }
 
-///////////////////////////////////////////////////////////////////////////////
-// LargeInteger #bitXor:
-//
+static LargeIntegerOte* XorDigits( const IntegerDigits& a, const IntegerDigits& b )
+{
+	return CombineBits( a, b, std::max<size_t>( a.Count(), b.Count() ), std::bit_xor<uint32_t>{} );
+}
 
 LargeIntegerOte* LargeInteger::BitXor( const LargeIntegerOte* oteA, const LargeIntegerOte* oteB )
 {
-	size_t aSize = oteA->WordSize();
-	size_t bSize = oteB->WordSize();
-
-	const uint32_t *digitsA, *digitsB;
-
-	// The algorithm is simpler if we know A is always the longer
-	if( aSize < bSize ) {
-		std::swap( aSize, bSize );
-
-		digitsA = oteB->m_location->m_digits;
-		digitsB = oteA->m_location->m_digits;
-	} else {
-		digitsA = oteA->m_location->m_digits;
-		digitsB = oteB->m_location->m_digits;
-	}
-	__assume( aSize >= bSize );
-
-	LargeIntegerOte* oteR = LargeInteger::NewWithLimbs( aSize );
-	uint32_t* digitsR = oteR->m_location->m_digits;
-
-	// Treatment of digits of A (always longer) above size of B
-	// differs according to sign of B
-	if( static_cast<int32_t>( digitsB[ bSize - 1 ] ) < 0 ) {
-		// bitXor with shorter negative number
-		for( auto i = bSize; i < aSize; i++ )
-			digitsR[ i ] = digitsA[ i ] ^ static_cast<uint32_t>( -1 );
-	} else {
-		// bitXor with shorter positive number
-		// Just copy across the digits from A
-		for( auto i = bSize; i < aSize; i++ )
-			digitsR[ i ] = digitsA[ i ];
-	}
-
-	for( auto i = 0u; i < bSize; i++ )
-		digitsR[ i ] = digitsA[ i ] ^ digitsB[ i ];
-
-	// Debug check the result has the correct sign
-#ifdef _DEBUG
-	{
-		int aSignBit = SignBitOf( static_cast<int32_t>( digitsA[ aSize - 1 ] ) );
-		int bSignBit = SignBitOf( static_cast<int32_t>( digitsB[ bSize - 1 ] ) );
-		int rSignBit = SignBitOf( static_cast<int32_t>( digitsR[ oteR->WordSize() - 1 ] ) );
-		ASSERT( ( aSignBit ^ bSignBit ) == rSignBit );
-	}
-#endif
-
-	// Made immutable when normalized later
-	return oteR;
+	return XorDigits( IntegerDigits( oteA ), IntegerDigits( oteB ) );
 }
 
-// Optimized version for common case of multi-precision receiver and single-precision mask.
 LargeIntegerOte* LargeInteger::BitXor( const LargeIntegerOte* oteA, SmallInteger mask )
 {
-	const uint32_t* digitsA = oteA->m_location->m_digits;
-	const size_t aSize = oteA->WordSize();
-	ASSERT( aSize >= 1 );
-
-	LargeIntegerOte* oteR = LargeInteger::NewWithLimbs( aSize );
-	uint32_t* digitsR = oteR->m_location->m_digits;
-	if( mask < 0 ) {
-		// bitXor with single-precision negative number
-		for( auto i = 1u; i < aSize; i++ )
-			digitsR[ i ] = digitsA[ i ] ^ static_cast<uint32_t>( -1 );
-	} else {
-		// bitXor with single-precision positive number
-		// Copy across digits other than the first from A
-		for( auto i = 1u; i < aSize; i++ )
-			digitsR[ i ] = digitsA[ i ];
-	}
-
-	digitsR[ 0 ] = digitsA[ 0 ] ^ static_cast<uint32_t>( mask );
-
-	// Debug check the result has the correct sign
-#ifdef _DEBUG
-	{
-		int aSignBit = SignBitOf( static_cast<int32_t>( digitsA[ aSize - 1 ] ) );
-		int bSignBit = SignBitOf( static_cast<int32_t>( mask ) );
-		int rSignBit = SignBitOf( static_cast<int32_t>( digitsR[ oteR->WordSize() - 1 ] ) );
-		ASSERT( ( aSignBit ^ bSignBit ) == rSignBit );
-	}
-#endif
-
-	// Made immutable when normalized later
-	return oteR;
+	return XorDigits( IntegerDigits( oteA ), IntegerDigits( mask ) );
 }

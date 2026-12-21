@@ -19,8 +19,8 @@ subjectClass
 
 testDivideLarge
 	| largeNeg largePos subject |
-	largeNeg := SmallInteger minimum - 1.
-	largePos := SmallInteger maximum + 1.
+	largeNeg := -16r40000001.
+	largePos := 16r40000000.
 	subject := self subjectClass x: largeNeg y: largePos.
 	self assert: subject / largeNeg equals: 1 @ ( largePos / largeNeg )! !
 

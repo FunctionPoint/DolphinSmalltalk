@@ -10,12 +10,13 @@
 	reference to an object table entry as an object holds it.
 
 	An Oop that isn't a SmallInteger is the offset in bytes of an object table
-	entry (an Ote, 24 bytes) from a base address, OopBase. So the table can be
-	anywhere in the address space, though an Oop is 4 bytes. The base is one
-	entry before the table, so that the first entry's Oop is 24, and 0 is no
-	object's. The base is at least 2-byte aligned, so the pointer that FromOop
-	makes of a SmallInteger's Oop is odd too, and ToOop gives the same Oop back:
-	the VM often makes the pointer before it has tested which of the two it has.
+	entry (an Ote, 32 bytes) from a base address, OopBase. So the table can be
+	anywhere in the address space, and the Oops in an image file need no change
+	when it is loaded. The base is one entry before the table, so that the first
+	entry's Oop is 32, and 0 is no object's. The base is at least 2-byte aligned,
+	so the pointer that FromOop makes of a SmallInteger's Oop is odd too, and
+	ToOop gives the same Oop back: the VM often makes the pointer before it has
+	tested which of the two it has.
 
 	No field of an object holds any other address. A place in a Process's stack is
 	its index there (Process::SlotAt), and anything else that a field can't hold
@@ -27,6 +28,8 @@
 	turn automatic inlining off.
 
 ******************************************************************************/
+
+#include "SmallIntegers.h"
 
 #include <cassert>
 #include <concepts>
@@ -63,19 +66,19 @@ concept TableEntry = IsTableEntry<std::remove_cv_t<T>>;
 
 // The Oop of an object, from the address of its object table entry
 template <TableEntry T>
-__forceinline uint32_t ToOop( T* ote )
+__forceinline Oop ToOop( T* ote )
 {
 	const uintptr_t offset = reinterpret_cast<uintptr_t>( ote ) - OopBase::Address();
 	// If this fails it's a null pointer, or not the address of an entry
-	assert( offset != 0 && offset <= UINT32_MAX );
-	return static_cast<uint32_t>( offset );
+	assert( offset != 0 && offset <= static_cast<Oop>( -1 ) );
+	return static_cast<Oop>( offset );
 }
 
 // The address of the object table entry of the object with an Oop, as a P (such
 // as Ote*): the inverse of ToOop
 template <class P>
 	requires( std::is_pointer_v<P> && TableEntry<std::remove_pointer_t<P>> )
-__forceinline P FromOop( uint32_t oop )
+__forceinline P FromOop( Oop oop )
 {
 	assert( oop != 0 );
 	return reinterpret_cast<P>( OopBase::Address() + oop );
@@ -118,7 +121,7 @@ public:
 		return reinterpret_cast<U*>( get() );
 	}
 
-	__forceinline explicit operator uint32_t() const
+	__forceinline explicit operator Oop() const
 	{
 		return m_oop;
 	}
@@ -159,17 +162,17 @@ public:
 		return FromOop<T*>( m_oop );
 	}
 
-	__forceinline uint32_t AsOop() const
+	__forceinline Oop AsOop() const
 	{
 		return m_oop;
 	}
 
 private:
-	uint32_t m_oop;
+	Oop m_oop;
 };
 
 template <class T>
-__forceinline uint32_t ToOop( OteRef<T> ref )
+__forceinline Oop ToOop( OteRef<T> ref )
 {
 	return ref.AsOop();
 }

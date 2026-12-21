@@ -113,7 +113,7 @@ asDays
 
 asMilliseconds
 	"Answer the number of milliseconds between a Time on January 1, 1901, and the same time in 
-	the receiver's day (this will probably be a LargeInteger). Can be used to perform 
+	the receiver's day. Can be used to perform 
 	arithmetic with Dates and Times."
 
 	^self asSeconds * 1000!
@@ -125,7 +125,7 @@ asParameter
 
 asSeconds
 	"Answer the number of seconds between a Time on January 1, 1901, and the same time in the receiver's
-	day (this could well be a LargeInteger). Can be used to perform arithmetic with Dates and
+	day. Can be used to perform arithmetic with Dates and
 	Times."
 
 	^self asDays * Duration.SecondsPerDay

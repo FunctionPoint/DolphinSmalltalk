@@ -233,9 +233,7 @@ extraIndex
 extraIndex: anInteger
 	"Private - Set the extraIndex in the method header - used as the primitive index."
 
-	"The header value must be a SmallInteger, but holds a 31-bit value so may be negative - asStackPointer is not well named, but ensures that the full 31-bits can be held in the SmallInteger range."
-
-	header := ( ( header bitAnd: 16r7FFFFF ) bitOr: ( ( anInteger bitAnd: 255 ) bitShift: 23 ) ) asStackPointer!
+	header := ( header bitAnd: 16r7FFFFF ) bitOr: ( ( anInteger bitAnd: 255 ) bitShift: 23 )!
 
 getDebugInfo
 	"Private - Invoke the compiler to answer a compilation result containing a 
@@ -744,16 +742,10 @@ onPreStripImage
 	InfoCacheKeys := InfoCacheValues := nil!
 
 packByteCodes: anArray
-	| bytes codes |
-	bytes := anArray asByteArray.
-	codes := ( bytes size == 4
-				ifTrue: [ bytes sdwordAtOffset: 0 ]
-				ifFalse: 
-					[ | packed |
-					packed := 0.
-					bytes reverseDo: [ :each | packed := ( packed bitShift: 8 ) + each ].
-					packed ] )
-					bitShift: -1.
+	| packed codes |
+	packed := 0.
+	anArray asByteArray reverseDo: [ :each | packed := ( packed bitShift: 8 ) + each ].
+	codes := packed bitShift: -1.
 	self assert: [ codes class == SmallInteger ].
 	^codes! !
 

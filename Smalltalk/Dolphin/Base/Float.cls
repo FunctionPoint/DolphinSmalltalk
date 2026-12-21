@@ -662,7 +662,10 @@ greaterOrEqualToFraction: aFraction
 greaterOrEqualToInteger: anInteger
 	"Private - Answer whether the receiver is greater than or equal to the known <integer> argument."
 
-	^anInteger asFloat <= self!
+	"The primitive compares with a SmallInteger exactly. Converting a LargeInteger to a Float could round it."
+
+	anInteger isImmediate ifTrue: [ ^self >= anInteger ].
+	^self isNaN not and: [ ( anInteger greaterThanFloat: self ) not ]!
 
 greaterThanFraction: aFraction
 	"Private - Answer whether the receiver is greater than the known <Fraction> argument."
@@ -676,7 +679,10 @@ greaterThanFraction: aFraction
 greaterThanInteger: anInteger
 	"Private - Answer whether the receiver is greater than the known <Integer> argument."
 
-	^self isNaN not and: [ anInteger asFloat < self ]!
+	"The primitive compares with a SmallInteger exactly. Converting a LargeInteger to a Float could round it."
+
+	anInteger isImmediate ifTrue: [ ^self > anInteger ].
+	^self isNaN not and: [ ( anInteger greaterOrEqualToFloat: self ) not ]!
 
 hash
 	"Answer the <SmallInteger> hash value for the receiver. If the receiver is a whole

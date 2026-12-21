@@ -340,7 +340,7 @@ testCeiling
 		ifTrue: 
 			[ self assert: Float fminDenormalized ceiling equals: 1.
 			self assert: Float fminDenormalized negated ceiling equals: 0 ].
-	{SmallInteger maximum. SmallInteger minimum. SmallInteger maximum + 1. 2 ** 63 - 1024}
+	{16r3FFFFFFF. -16r40000000. 16r3FFFFFFFFFFFFE00. SmallInteger minimum. SmallInteger maximum + 1. 2 ** 63 - 1024}
 		do: [ :each | self assert: each asFloat ceiling equals: each ].
 	self assert: Float fmax ceiling equals: Float fmax asInteger.
 	self assert: Float fmax negated ceiling equals: Float fmax negated asInteger.
@@ -536,7 +536,7 @@ testFloor
 		ifTrue: 
 			[ self assert: Float fminDenormalized floor equals: 0.
 			self assert: Float fminDenormalized negated floor equals: -1 ].
-	{SmallInteger maximum. SmallInteger minimum. 2 ** 63 - 1024}
+	{16r3FFFFFFF. -16r40000000. 16r3FFFFFFFFFFFFE00. SmallInteger minimum. SmallInteger maximum + 1. 2 ** 63 - 1024}
 		do: [ :each | self assert: each asFloat floor equals: each ].
 	self assert: Float fmax floor equals: Float fmax asInteger.
 	self assert: Float fmax negated floor equals: Float fmax negated asInteger.
@@ -665,7 +665,7 @@ testGreaterThanInteger
 
 testHash
 	| subject1 subject2 hashes hash1 hash2 |
-	{SmallInteger minimum. 0. 1. SmallInteger maximum. SmallInteger maximum + 1. 20 factorial. 1 / 2}
+	{SmallInteger minimum. -16r40000000. 0. 1. 16r3FFFFFFF. 16r40000000. 2 ** 53. 16r3FFFFFFFFFFFFE00. SmallInteger maximum + 1. 20 factorial. 1 / 2}
 		do: 
 			[ :each |
 			| subject hash |
@@ -772,6 +772,43 @@ testIntegerComparisons
 				self assert: each asFloat equals: each.
 				self assert: each hash isKindOf: SmallInteger.
 				self assert: each asFloat hash equals: each hash ]!
+
+testIntegerComparisonsExact
+	"A Float must compare with an Integer that it can't hold as if both were exact, whatever their classes."
+
+	{2 ** 53. 2 ** 54. 2 ** 60. SmallInteger maximum + 1. 2 ** 63. 2 ** 64. 2 ** 80} do: 
+			[ :power |
+			{1. -1} do: 
+					[ :sign |
+					| float |
+					float := ( power * sign ) asFloat.
+					#( -1 0 1 ) do: 
+							[ :offset |
+							| integer |
+							integer := power * sign + offset.
+							self assert: float = integer equals: offset = 0.
+							self assert: integer = float equals: offset = 0.
+							self assert: float ~= integer equals: offset ~= 0.
+							self assert: integer ~= float equals: offset ~= 0.
+							self assert: float < integer equals: offset > 0.
+							self assert: integer < float equals: offset < 0.
+							self assert: float > integer equals: offset < 0.
+							self assert: integer > float equals: offset > 0.
+							self assert: float <= integer equals: offset >= 0.
+							self assert: integer <= float equals: offset <= 0.
+							self assert: float >= integer equals: offset <= 0.
+							self assert: integer >= float equals: offset >= 0 ] ] ].
+	{5. SmallInteger maximum. SmallInteger maximum + 1} do: 
+			[ :each |
+			{each. each negated} do: 
+					[ :integer |
+					{Float nan < integer. Float nan <= integer. Float nan > integer. Float nan >= integer. Float nan = integer.
+						integer < Float nan. integer <= Float nan. integer > Float nan. integer >= Float nan. integer = Float nan}
+						do: [ :result | self deny: result ].
+					self assert: Float negativeInfinity < integer.
+					self assert: integer < Float infinity.
+					self deny: Float infinity <= integer.
+					self deny: integer <= Float negativeInfinity ] ]!
 
 testIntegerComparisonsImprecise
 	"Regression test for #772"
@@ -1461,12 +1498,14 @@ testTruncationAtIntegerLimits
 	"#truncated, #floor and #ceiling around the limits of the SmallInteger and 64-bit integer ranges, where the primitives switch from SmallInteger to LargeInteger results, and then fail into the Smalltalk fallback code."
 
 	| above below |
-	{SmallInteger maximum.
+	{16r3FFFFFFF.
+		16r40000000.
+		-16r40000000.
+		-16r40000001.
+		16r3FFFFFFFFFFFFE00.
 		SmallInteger maximum + 1.
 		SmallInteger minimum.
-		SmallInteger minimum - 1.
-		2 ** 62.
-		( 2 ** 62 ) negated.
+		SmallInteger minimum - 1024.
 		2 ** 63 - 1024.
 		( 2 ** 63 - 1024 ) negated.
 		2 ** 63.
@@ -1480,16 +1519,19 @@ testTruncationAtIntegerLimits
 				self assert: float truncated equals: each.
 				self assert: float floor equals: each.
 				self assert: float ceiling equals: each ].
-	above := SmallInteger maximum + 0.5.
-	self assert: above truncated equals: SmallInteger maximum.
+	self assert: 16r3FFFFFFFFFFFFE00 asFloat truncated class identicalTo: SmallInteger.
+	self assert: SmallInteger minimum asFloat truncated class identicalTo: SmallInteger.
+	self assert: SmallInteger maximum asFloat truncated equals: SmallInteger maximum + 1.
+	above := 16r3FFFFFFF + 0.5.
+	self assert: above truncated equals: 16r3FFFFFFF.
 	self assert: above truncated class identicalTo: SmallInteger.
-	self assert: above floor equals: SmallInteger maximum.
-	self assert: above ceiling equals: SmallInteger maximum + 1.
-	below := SmallInteger minimum - 0.5.
-	self assert: below truncated equals: SmallInteger minimum.
+	self assert: above floor equals: 16r3FFFFFFF.
+	self assert: above ceiling equals: 16r40000000.
+	below := -16r40000000 - 0.5.
+	self assert: below truncated equals: -16r40000000.
 	self assert: below truncated class identicalTo: SmallInteger.
-	self assert: below floor equals: SmallInteger minimum - 1.
-	self assert: below ceiling equals: SmallInteger minimum!
+	self assert: below floor equals: -16r40000001.
+	self assert: below ceiling equals: -16r40000000!
 
 testTruncationOfNonFiniteMasked
 	"With all FP exceptions masked, the truncation primitives used to answer 0 for a NaN."
@@ -1557,6 +1599,7 @@ testHash!public!unit tests! !
 testInfinityComparisons!public!unit tests! !
 testIntegerAsFloat!public!Testing!unit tests! !
 testIntegerComparisons!public!unit tests! !
+testIntegerComparisonsExact!public!unit tests! !
 testIntegerComparisonsImprecise!public!unit tests! !
 testIntegerPart!public!unit tests! !
 testIsFinite!public!unit tests! !

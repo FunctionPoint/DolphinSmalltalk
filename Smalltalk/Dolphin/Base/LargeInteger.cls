@@ -10,7 +10,7 @@ LargeInteger guid: ( GUID fromString: '{87b4c65e-026e-11d3-9fd7-00a0cc3e4a32}' )
 
 LargeInteger isIndirection: true!
 
-LargeInteger comment: 'Class LargeInteger is the class of Integers which are outside the range of SmallIntegers (i.e. outside (SmallInteger minimum..SmallInteger maximum). Basically any Integer requiring more than 31-bits to be represented in 2''s complement will be a LargeInteger.
+LargeInteger comment: 'Class LargeInteger is the class of Integers which are outside the range of SmallIntegers (i.e. outside (SmallInteger minimum..SmallInteger maximum). Any Integer that needs more bits to be represented in 2''s complement than a SmallInteger has will be a LargeInteger.
 
 LargeIntegers in Dolphin do not follow the standard signed-magnitude radix-256 Smalltalk representation, with separate subclasses for positive and negative integers. Dolphin''s LargeIntegers follow standard machine representation, in that they are 2''s complement, 32-bit granular (i.e. they might have 32, 64, 96, ...n*32 bits). This representation has the dual advantages of higher performance, and simplified external interfacing. In particular the 32 and 64-bit Integers have the same representation externally as they do in Dolphin. Note that all integers are considered immutable - attempts to update the individual bytes will fail.
 
@@ -493,6 +493,14 @@ signBit
 
 	^( self basicAt: self basicSize ) bitShift: -7!
 
+stbFixup: anSTBInFiler at: newObjectIndex
+	"Answer the true object that must be used to represent the receiver when read from anSTBInFiler. SmallIntegers of more than 31 bits are saved as LargeIntegers."
+
+	| answer |
+	answer := self normalize.
+	answer == self ifFalse: [ anSTBInFiler fixup: newObjectIndex to: answer ].
+	^answer!
+
 subtractFromInteger: anInteger 
 	"Private - Subtract the receiver from the known integer, anInteger
 	and answer the result.
@@ -549,6 +557,7 @@ reciprocal!arithmetic!public! !
 replaceBytesOf:from:to:startingAt:!double dispatch!primitives!private! !
 sdwordAtOffset:!accessing!private! !
 signBit!private!testing! !
+stbFixup:at:!binary filing!public! !
 subtractFromInteger:!double dispatch!private! !
 !
 

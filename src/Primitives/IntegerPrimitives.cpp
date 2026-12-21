@@ -36,25 +36,40 @@ Oop* IntegerPrimitives::Equal( Oop* const sp, primargcount_t )
 	}
 }
 
+// A hash has 30 bits, whatever the range of SmallIntegers, because the image
+// computes the same hashes and has collections filled by them
+static constexpr uint32_t HashMask = 0x3FFFFFFF;
+
+// Uses the low 64 bits. The upper half of those only counts where it isn't a copy
+// of the sign, so an integer of up to 32 bits has the hash of its low half.
 Oop* IntegerPrimitives::HashMultiply( Oop* const sp, primargcount_t )
 {
-	Oop arg = *sp;
-	if( IsIntegerObject( arg ) ) {
-		uint32_t seed = static_cast<uint32_t>( IntegerValueOf( arg ) );
-		uint32_t hash = ( seed * 48271 ) & MaxSmallInteger;
-		*sp = IntegerObjectOf( hash );
-		return sp;
+	Oop receiver = *sp;
+	uint32_t low, high, sign;
+	if( IsIntegerObject( receiver ) ) {
+		const SmallInteger value = IntegerValueOf( receiver );
+		low = static_cast<uint32_t>( value );
+		high = static_cast<uint32_t>( value >> 32 );
+		sign = static_cast<uint32_t>( value >> 63 );
 	} else {
-		LargeIntegerOte* oteArg = FromOop<LargeIntegerOte*>( arg );
-		uint32_t seed = oteArg->m_location->m_digits[ 0 ];
-		uint32_t hash = ( seed * 48271 ) & MaxSmallInteger;
-		*sp = IntegerObjectOf( hash );
-		return sp;
+		const LargeIntegerOte* oteReceiver = FromOop<LargeIntegerOte*>( receiver );
+		const LargeInteger* integer = oteReceiver->m_location;
+		sign = static_cast<uint32_t>( integer->SignBit( oteReceiver ) );
+		low = integer->m_digits[ 0 ];
+		high = LargeInteger::DigitCount( oteReceiver ) > 1 ? integer->m_digits[ 1 ] : sign;
 	}
+	*sp = IntegerObjectOf( ( ( low ^ high ^ sign ) * 48271 ) & HashMask );
+	return sp;
 }
 
 //////////////////////////////////////////////////////////////////////////////;
 // SmallInteger Bit Manipulation Primitives
+
+// One of the 32-bit digits of an integer, extended with its sign
+static uint32_t DigitOf( int64_t value, size_t index )
+{
+	return static_cast<uint32_t>( value >> ( index < 2 ? index * 32 : 63 ) );
+}
 
 Oop* IntegerPrimitives::AnyMask( Oop* const sp, primargcount_t )
 {
@@ -67,27 +82,14 @@ Oop* IntegerPrimitives::AnyMask( Oop* const sp, primargcount_t )
 	} else {
 		LargeIntegerOte* oteArg = FromOop<LargeIntegerOte*>( arg );
 		if( oteArg->m_oteClass == Pointers.ClassLargeInteger ) {
-			// If receiver -ve allMask could be true, depending on comparison with bottom limb
-			// If receiver +ve, can never be true
-			SmallInteger r = IntegerValueOf( receiver );
-			uint32_t* digits = oteArg->m_location->m_digits;
-			if( ( r & digits[ 0 ] ) != 0 ) {
-				// One or more bits are set in the first limb of the LI and in the SmallInteger
-				*( sp - 1 ) = ToOop( Pointers.True );
-				return sp - 1;
-			} else {
-				if( r < 0 ) {
-					for( size_t i = oteArg->WordSize() - 1; i > 0; i-- ) {
-						if( digits[ i ] != 0 ) {
-							*( sp - 1 ) = ToOop( Pointers.True );
-							return sp - 1;
-						}
-					}
-				}
-
-				*( sp - 1 ) = ToOop( Pointers.False );
-				return sp - 1;
-			}
+			const SmallInteger r = IntegerValueOf( receiver );
+			const uint32_t* digits = oteArg->m_location->m_digits;
+			const size_t size = LargeInteger::DigitCount( oteArg );
+			bool isAnySet = false;
+			for( size_t i = 0; i < size && !isAnySet; i++ )
+				isAnySet = ( DigitOf( r, i ) & digits[ i ] ) != 0;
+			*( sp - 1 ) = ToOop( isAnySet ? Pointers.True : Pointers.False );
+			return sp - 1;
 		} else
 			return Primitive::Failure( _PrimitiveFailureCode::InvalidParameter1 ); // Unhandled argument type
 	}
@@ -104,11 +106,13 @@ Oop* IntegerPrimitives::AllMask( Oop* const sp, primargcount_t )
 	} else {
 		LargeIntegerOte* oteArg = FromOop<LargeIntegerOte*>( arg );
 		if( oteArg->m_oteClass == Pointers.ClassLargeInteger ) {
-			// If receiver -ve allMask could be true, depending on comparison with bottom limb
-			// If receiver +ve, can never be true
-			SmallInteger r = IntegerValueOf( receiver );
-			uint32_t argLow = oteArg->m_location->m_digits[ 0 ];
-			*( sp - 1 ) = ToOop( r < 0 && ( ( static_cast<uint32_t>( r ) & argLow ) == argLow ) ? Pointers.True : Pointers.False );
+			const SmallInteger r = IntegerValueOf( receiver );
+			const uint32_t* digits = oteArg->m_location->m_digits;
+			const size_t size = LargeInteger::DigitCount( oteArg );
+			bool areAllSet = true;
+			for( size_t i = 0; i < size && areAllSet; i++ )
+				areAllSet = ( DigitOf( r, i ) & digits[ i ] ) == digits[ i ];
+			*( sp - 1 ) = ToOop( areAllSet ? Pointers.True : Pointers.False );
 			return sp - 1;
 		} else
 			return Primitive::Failure( _PrimitiveFailureCode::InvalidParameter1 ); // Unhandled argument type
@@ -117,9 +121,10 @@ Oop* IntegerPrimitives::AllMask( Oop* const sp, primargcount_t )
 
 Oop* IntegerPrimitives::LowBit( Oop* const sp, primargcount_t )
 {
-	SmallInteger value = *( sp ) ^ 1;
-	unsigned long index;
-	_BitScanForward( &index, value );
+	// The Oop without its SmallInteger flag is twice the value, so the bit's index
+	// is the answer. It is 0 for 0, for which the function doesn't set it.
+	unsigned long index = 0;
+	_BitScanForward64( &index, *sp ^ 1 );
 	*sp = IntegerObjectOf( index );
 	return sp;
 }
@@ -130,7 +135,7 @@ Oop* IntegerPrimitives::HighBit( Oop* const sp, primargcount_t )
 	SmallInteger value = static_cast<SmallInteger>( oopInteger );
 	if( value >= 0 ) {
 		unsigned long index;
-		_BitScanReverse( &index, value );
+		_BitScanReverse64( &index, oopInteger );
 		*sp = IntegerObjectOf( index );
 		return sp;
 	} else {
@@ -139,7 +144,7 @@ Oop* IntegerPrimitives::HighBit( Oop* const sp, primargcount_t )
 }
 
 // BitShift implements #bitShift: for SmallIntegers. The receiver is always a SmallInteger. The primitive fails if
-// the argument isn't a SmallInteger, or if a left shift is so large that the result may have more than 64 bits
+// the argument isn't a SmallInteger, or if the result of a left shift has more than 64 bits
 // (Smalltalk then answers it). A right shift is arithmetic, so negative receivers round towards negative infinity.
 Oop* IntegerPrimitives::BitShift( Oop* const sp, primargcount_t )
 {
@@ -147,21 +152,21 @@ Oop* IntegerPrimitives::BitShift( Oop* const sp, primargcount_t )
 	if( !IsIntegerObject( arg ) )
 		return Primitive::Failure( _PrimitiveFailureCode::InvalidParameter1 );
 
-	SmallInteger value = IntegerValueOf( *( sp - 1 ) );
-	SmallInteger shift = IntegerValueOf( arg );
-	SmallInteger result;
+	const int64_t value = IntegerValueOf( *( sp - 1 ) );
+	const SmallInteger shift = IntegerValueOf( arg );
 	if( shift < 0 ) {
-		// Shifting right by 31 or more places leaves only the sign
-		result = value >> ( shift < -31 ? 31 : -shift );
-	} else if( value == 0 ) {
-		result = 0;
-	} else {
-		if( shift > 33 )
-			return Primitive::Failure( _PrimitiveFailureCode::IntegerOverflow ); // May not fit in 64 bits
-		StackResult::Signed64( sp - 1, static_cast<int64_t>( value ) << shift );
+		// Shifting right by 63 or more places leaves only the sign
+		*( sp - 1 ) = IntegerObjectOf( value >> ( shift < -63 ? 63 : -shift ) );
 		return sp - 1;
 	}
-	*( sp - 1 ) = IntegerObjectOf( result );
+	if( value == 0 ) {
+		*( sp - 1 ) = ZeroPointer;
+		return sp - 1;
+	}
+	const int64_t shifted = shift < 64 ? value << shift : 0;
+	if( shift >= 64 || shifted >> shift != value )
+		return Primitive::Failure( _PrimitiveFailureCode::IntegerOverflow );
+	StackResult::Signed64( sp - 1, shifted );
 	return sp - 1;
 }
 
@@ -195,7 +200,7 @@ Oop* IntegerPrimitives::Add( Oop* const sp, primargcount_t )
 			}
 		} else if( oteArg->m_oteClass == Pointers.ClassFloat ) {
 			double floatA = reinterpret_cast<FloatOte*>( oteArg )->m_location->m_fValue;
-			double floatR = IntegerValueOf( receiver );
+			double floatR = static_cast<double>( IntegerValueOf( receiver ) );
 			FloatOte* oteResult = Float::New( floatR + floatA );
 			*( sp - 1 ) = ToOop( oteResult );
 			ZeroCountTable::Add( reinterpret_cast<Ote*>( oteResult ) );
@@ -207,10 +212,10 @@ Oop* IntegerPrimitives::Add( Oop* const sp, primargcount_t )
 		// However this doesn't matter much because this code path is only ever used when #perform'ing SmallInteger>>+
 		// Usually SmallInteger addition is performed inline in the bytecode interpreter
 
-		SmallInteger r = IntegerValueOf( receiver );
-		SmallInteger a = IntegerValueOf( arg );
+		int64_t r = IntegerValueOf( receiver );
+		int64_t a = IntegerValueOf( arg );
 
-		StackResult::Signed32( sp - 1, r + a );
+		StackResult::Signed64( sp - 1, r + a );
 		return sp - 1;
 	}
 }
@@ -242,7 +247,7 @@ Oop* IntegerPrimitives::Subtract( Oop* const sp, primargcount_t )
 			return sp - 1;
 		} else if( oteArg->m_oteClass == Pointers.ClassFloat ) {
 			double floatA = reinterpret_cast<FloatOte*>( oteArg )->m_location->m_fValue;
-			double floatR = IntegerValueOf( receiver );
+			double floatR = static_cast<double>( IntegerValueOf( receiver ) );
 			FloatOte* oteResult = Float::New( floatR - floatA );
 			*( sp - 1 ) = ToOop( oteResult );
 			ZeroCountTable::Add( reinterpret_cast<Ote*>( oteResult ) );
@@ -254,9 +259,9 @@ Oop* IntegerPrimitives::Subtract( Oop* const sp, primargcount_t )
 		// However this doesn't matter much because this code path is only ever used when #perform'ing SmallInteger>>+
 		// Usually SmallInteger addition is performed inline in the bytecode interpreter
 
-		SmallInteger r = IntegerValueOf( receiver );
-		SmallInteger a = IntegerValueOf( arg );
-		StackResult::Signed32( sp - 1, r - a );
+		int64_t r = IntegerValueOf( receiver );
+		int64_t a = IntegerValueOf( arg );
+		StackResult::Signed64( sp - 1, r - a );
 		return sp - 1;
 	}
 }
@@ -287,7 +292,7 @@ Oop* IntegerPrimitives::Multiply( Oop* const sp, primargcount_t )
 			}
 		} else if( oteArg->m_oteClass == Pointers.ClassFloat ) {
 			double floatA = reinterpret_cast<FloatOte*>( oteArg )->m_location->m_fValue;
-			double floatR = IntegerValueOf( receiver );
+			double floatR = static_cast<double>( IntegerValueOf( receiver ) );
 			FloatOte* oteResult = Float::New( floatR * floatA );
 			*( sp - 1 ) = ToOop( oteResult );
 			ZeroCountTable::Add( reinterpret_cast<Ote*>( oteResult ) );
@@ -301,13 +306,21 @@ Oop* IntegerPrimitives::Multiply( Oop* const sp, primargcount_t )
 
 		SmallInteger r = IntegerValueOf( receiver );
 		SmallInteger a = IntegerValueOf( arg );
-		int64_t result = __emul( r, a );
-
-		Oop oopResult = Integer::NewSigned64( result );
+		int64_t result;
+		Oop oopResult = LargeIntegerPrimitives::MulInt64( r, a, result )
+							? Integer::NewSigned64( result )
+							: LargeInteger::NormalizeIntermediateResult( LargeInteger::Mul( static_cast<int64_t>( r ), static_cast<int64_t>( a ) ) );
 		*( sp - 1 ) = oopResult;
 		ZeroCountTable::AddOop( oopResult );
 		return sp - 1;
 	}
+}
+
+// Is it the absolute value of the smallest SmallInteger? It is the only
+// LargeInteger that isn't larger in magnitude than every SmallInteger.
+static bool IsNegatedMinSmallInteger( const LargeIntegerOte* oteLi )
+{
+	return LargeInteger::IsInt64( oteLi ) && LargeInteger::Int64Value( oteLi ) == -static_cast<int64_t>( MinSmallInteger );
 }
 
 Oop* IntegerPrimitives::Divide( Oop* const sp, primargcount_t )
@@ -323,7 +336,7 @@ Oop* IntegerPrimitives::Divide( Oop* const sp, primargcount_t )
 			if( receiver == ZeroPointer ) {
 				*( sp - 1 ) = ZeroPointer;
 				return sp - 1;
-			} else if( receiver == IntegerObjectOf( MinSmallInteger ) && oteArg->WordSize() == 1 && oteArg->m_location->m_digits[ 0 ] == ( MinSmallInteger * -1 ) ) {
+			} else if( receiver == IntegerObjectOf( MinSmallInteger ) && IsNegatedMinSmallInteger( oteArg ) ) {
 				*( sp - 1 ) = MinusOnePointer;
 				return sp - 1;
 			}
@@ -332,7 +345,7 @@ Oop* IntegerPrimitives::Divide( Oop* const sp, primargcount_t )
 			double floatA = reinterpret_cast<FloatOte*>( oteArg )->m_location->m_fValue;
 			// To avoid generating a second ZeroDivide exception if the first is resumed, we detect and fail on division-by-zero here
 			if( floatA != 0 ) {
-				double floatR = IntegerValueOf( receiver );
+				double floatR = static_cast<double>( IntegerValueOf( receiver ) );
 				FloatOte* oteResult = Float::New( floatR / floatA );
 				*( sp - 1 ) = ToOop( oteResult );
 				ZeroCountTable::Add( reinterpret_cast<Ote*>( oteResult ) );
@@ -354,7 +367,7 @@ Oop* IntegerPrimitives::Divide( Oop* const sp, primargcount_t )
 		SmallInteger rem = r % a;
 
 		if( rem == 0 ) {
-			StackResult::Signed32( sp - 1, quot );
+			StackResult::Signed64( sp - 1, quot );
 			return sp - 1;
 		}
 	}
@@ -406,10 +419,10 @@ Oop* IntegerPrimitives::Div( Oop* const sp, primargcount_t )
 		SmallInteger rem = r % a;
 
 		if( quo > 0 || rem == 0 || !( ( a ^ rem ) < 0 ) ) {
-			StackResult::Signed32( sp - 1, quo );
+			StackResult::Signed64( sp - 1, quo );
 			return sp - 1;
 		} else {
-			StackResult::Signed32( sp - 1, quo - 1 );
+			StackResult::Signed64( sp - 1, quo - 1 );
 			return sp - 1;
 		}
 	} else {
@@ -437,7 +450,7 @@ Oop* IntegerPrimitives::Quo( Oop* const sp, primargcount_t )
 		SmallInteger r = IntegerValueOf( receiver );
 		SmallInteger a = IntegerValueOf( arg );
 
-		StackResult::Signed32( sp - 1, r / a );
+		StackResult::Signed64( sp - 1, r / a );
 		return sp - 1;
 	} else {
 		LargeIntegerOte* oteArg = FromOop<LargeIntegerOte*>( arg );
@@ -445,7 +458,7 @@ Oop* IntegerPrimitives::Quo( Oop* const sp, primargcount_t )
 			// Aside from the one case of `SmallInteger minimum quo: SmallInteger maximum + 1` the result is always zero because
 			// every other LargeInteger is larger in magnitude than every other SmallInteger.
 			SmallInteger r = IntegerValueOf( receiver );
-			*( sp - 1 ) = !( r == MinSmallInteger && oteArg->WordSize() == 1 && oteArg->m_location->m_digits[ 0 ] == MaxSmallInteger + 1 )
+			*( sp - 1 ) = !( r == MinSmallInteger && IsNegatedMinSmallInteger( oteArg ) )
 							  ? ZeroPointer
 							  : MinusOnePointer;
 			return sp - 1;
@@ -481,7 +494,7 @@ Oop* IntegerPrimitives::ByteAt( Oop* const sp, primargcount_t )
 		SmallInteger index = IntegerValueOf( oopIndex );
 
 		SmallInteger value = abs( IntegerValueOf( *( sp - 1 ) ) );
-		if( index > 0 && index <= 4 ) {
+		if( index > 0 && index <= static_cast<SmallInteger>( sizeof( SmallInteger ) ) ) {
 			uint8_t byte = ( value >> ( index - 1 ) * 8 ) & 0xff;
 			*( sp - 1 ) = IntegerObjectOf( byte );
 			return sp - 1;

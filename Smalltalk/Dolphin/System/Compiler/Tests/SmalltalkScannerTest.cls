@@ -142,10 +142,10 @@ testIntegerScanning
 	"Test Number>>readFrom: with Integers"
 
 	| source subject token |
-	#( '0' '-0' '1' '-1' '-1.' '123.' '123 ' '1073741823' '-1073741824' '1e1' '1e+1' '1073741823e0' '1073741823e-0' '-1073741823e-0' )
+	#( '0' '-0' '1' '-1' '-1.' '123.' '123 ' '1073741823' '-1073741824' '1e1' '1e+1' '1073741823e0' '1073741823e-0' '-1073741823e-0' '1073741824' '-1073741825' '2147483647' '2147483649' '-2147483648' '-2147483649' '4611686018427387903' '-4611686018427387904' '1e18' )
 		do: [ :each | self scanNumber: each valueClass: SmallInteger ].
 	#( '1e-1' '1e-307' ) do: [ :each | self scanNumber: each valueClass: Fraction ].
-	#( '1073741824' '-1073741825' '2147483647' '2147483649' '-2147483648' '-2147483649' '1e308' )
+	#( '4611686018427387904' '-4611686018427387905' '9223372036854775808' '-9223372036854775809' '1e19' '1e308' )
 		do: [ :each | self scanNumber: each valueClass: LargeInteger ].
 	#( '0A' '-0A' '123e' '1e1e2' '1e+-2' '2r2' '1eA' )
 		do: [ :each | self scanNonNumericEnd: each class: SmallInteger ].

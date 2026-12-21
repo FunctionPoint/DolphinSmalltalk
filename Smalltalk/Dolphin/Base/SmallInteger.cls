@@ -8,7 +8,7 @@ Integer subclass: #SmallInteger
 
 SmallInteger guid: ( GUID fromString: '{87b4c65f-026e-11d3-9fd7-00a0cc3e4a32}' )!
 
-SmallInteger comment: 'Class SmallInteger is an optimized representation of 31-bit 2''s complement integers.
+SmallInteger comment: 'Class SmallInteger is the class of integers that are held in the object reference itself, in 2''s complement, so that they need no memory of their own. They range from SmallInteger minimum to SmallInteger maximum, which are defined by VMConstants.
 
 Wherever an Integer may be represented as a SmallInteger, then its only truly valid representation is as a SmallInteger. (i.e their "normalized" representation is as a SmallInteger). The range is such that the majority of integers used for counting and indexing, and even arithmetical tasks, will be SmallIntegers.'!
 
@@ -114,7 +114,7 @@ _deepCopy: anIdentityDictionary
 	"The primitive fails if aNumber is not an Integer."
 
 	<primitive: 16>
-	^super = aNumber!
+	^aNumber understandsArithmetic and: [ aNumber equalToInteger: self ]!
 
 > aNumber
 	"Answer whether the receiver is greater than the argument, aNumber."
@@ -153,9 +153,6 @@ asFloat
 
 	<primitive: 168>
 	^self primitiveFailed: _failureCode!
-
-asStackPointer
-	^self!
 
 basicAt: index
 	"Private - Answer the receivers indexed instance variable at the
@@ -221,11 +218,11 @@ bitOr: anInteger
 bitShift: anInteger
 	"Answer an Integer whose value (in two's-complement representation) is the receiver's value (in 2's complement) shifted left by the number of bits indicated by the argument anInteger. 
 	Negative arguments shift right in left shifts. The sign bit is extended in right shifts.
-	A right shift of more than 30 bits will lose all significant bits, so the result will be 0 for positive receivers, and -1 for negative receivers (sign extension)."
+	A right shift by more bits than the receiver has will lose all of them, so the result will be 0 for positive receivers, and -1 for negative receivers (sign extension)."
 
 	"Primitive failure codes:
 		 InvalidParameter1	- anInteger is not a SmallInteger.
-		 IntegerOverflow		- a left shift by so many bits that the result may not fit in 64 bits."
+		 IntegerOverflow		- a left shift whose result does not fit in 64 bits."
 
 	<primitive: 43>
 	^( self becomeA: LargeInteger ) bitShift: anInteger!
@@ -244,7 +241,7 @@ byteAt: index
 
 	Primitive failure reasons:
 		InvalidParameter1	- the argument, index, is not a SmallInteger
-		OutOfBounds		- the argument index is not in the range 1..4."
+		OutOfBounds		- the argument index is not in the range 1 to the receiver's #byteSize."
 
 	<primitive: 158>
 	^index > self byteSize
@@ -256,10 +253,9 @@ byteAt: index
 
 byteSize
 	"Private - Answer the number of bytes in the receiver's 2's complement
-	representation. SmallIntegers are 31 bits, held in a 32-bit object pointer whatever the
-	size of a machine pointer."
+	representation, which is the same for all SmallIntegers."
 
-	^4!
+	^self class maxBytes!
 
 coerce: anArithmeticValue
 	"Private - Answer anArithmeticValue coerced to be a SmallInteger."
@@ -280,23 +276,19 @@ decimalDigitLength
 			[ ^self < 1000000
 				ifTrue: [ self < 100000 ifTrue: [ 5 ] ifFalse: [ 6 ] ]
 				ifFalse: [ self < 10000000 ifTrue: [ 7 ] ifFalse: [ 8 ] ] ].
-	self < 1000000000 ifTrue: [ ^9 ] 
-		ifFalse: [
-			"Special case while still 32-bit"
-			self <= 16r3FFFFFFF ifTrue: [ ^10 ] ].
-	"Allow for future 64-bit SmallIntegers. Can't get here at present"
-	self < 10000000000000
-		ifTrue:
-			[ ^self < 100000000000
-					ifTrue: [ self < 10000000000 ifTrue: [ 10 ] ifFalse: [ 11 ] ]
-					ifFalse: [ self < 1000000000000 ifTrue: [ 12 ] ifFalse: [ 13 ] ] ].
-	self < 100000000000000000 
-			ifTrue: [
-				^self < 1000000000000000 printString 
-					ifTrue: [ self < 100000000000000 ifTrue: [ 14 ] ifFalse: [ 15 ] ]
-					ifFalse: [ self < 10000000000000000 ifTrue: [ 16 ] ifFalse: [ 17 ] ] ].
-	^self < 1000000000000000000 printString size ifTrue: [ 18 ] ifFalse: [ 19 ]
-!
+	self < 1000000000000
+		ifTrue: 
+			[ ^self < 10000000000
+				ifTrue: [ self < 1000000000 ifTrue: [ 9 ] ifFalse: [ 10 ] ]
+				ifFalse: [ self < 100000000000 ifTrue: [ 11 ] ifFalse: [ 12 ] ] ].
+	self < 10000000000000000
+		ifTrue: 
+			[ ^self < 100000000000000
+				ifTrue: [ self < 10000000000000 ifTrue: [ 13 ] ifFalse: [ 14 ] ]
+				ifFalse: [ self < 1000000000000000 ifTrue: [ 15 ] ifFalse: [ 16 ] ] ].
+	^self < 1000000000000000000
+		ifTrue: [ self < 100000000000000000 ifTrue: [ 17 ] ifFalse: [ 18 ] ]
+		ifFalse: [ 19 ]!
 
 deepCopy
 	"SmallIntegers have an immediate representation - i.e. they have only
@@ -361,20 +353,10 @@ isImmediate
 	^true
 !
 
-isInt32
-	"Answer whether the receiver can be represented as a 32-bit two's complement signed integer."
-
-	^true!
-
 isInt64
 	"Answer whether the receiver can be represented as a 64-bit two's complement signed integer."
 
 	^true!
-
-isUInt32
-	"Answer whether the receiver can be represented as a 32-bit unsigned integer."
-
-	^self >= 0!
 
 isUInt64
 	"Answer whether the receiver can be represented as a 64-bit unsigned integer."
@@ -435,8 +417,7 @@ printOn: aWriteStream base: baseInteger
 				ifFalse: [ self ].
 	divisor := baseInteger == 10
 				ifTrue: 
-					[ "Allow for 64-bit SmallIntegers in future"
-					#( 1 10 100 1000 10000 100000 1000000 10000000 100000000 1000000000 10000000000 100000000000 1000000000000 10000000000000 100000000000000 1000000000000000 10000000000000000 100000000000000000 1000000000000000000 )
+					[ #( 1 10 100 1000 10000 100000 1000000 10000000 100000000 1000000000 10000000000 100000000000 1000000000000 10000000000000 100000000000000 1000000000000000 10000000000000000 100000000000000000 1000000000000000000 )
 						at: n decimalDigitLength ]
 				ifFalse: [ baseInteger raisedToInteger: ( n numberOfDigitsInBase: baseInteger ) - 1 ].
 	[ divisor > 1 ] whileTrue: 
@@ -547,7 +528,12 @@ species
 	Implementation Note: The primitive superclass implementation
 	will fail for immediate classes, so we must override here."
 
-	^SmallInteger! !
+	^SmallInteger!
+
+stbSaveOn: anSTBOutFiler
+	"Save out a binary representation of the receiver to anSTBOutFiler. This is only sent for an integer that is too large for the prefix, see STBOutFiler>>basicNextPut:."
+
+	anSTBOutFiler saveSmallInteger: self! !
 
 !SmallInteger categoriesForMethods!
 -!arithmetic!public! !
@@ -568,7 +554,6 @@ _deepCopy:!copying!private! !
 allMask:!bit manipulation!public! !
 anyMask:!bit manipulation!public! !
 asFloat!converting!public! !
-asStackPointer!converting!private! !
 basicAt:!accessing!private! !
 basicAt:put:!accessing!private! !
 basicIdentityHash!comparing!public! !
@@ -592,9 +577,7 @@ instVarAt:!accessing!private! !
 instVarAt:put:!accessing!private! !
 isAtomic!public!testing! !
 isImmediate!public!testing! !
-isInt32!public!testing! !
 isInt64!public!testing! !
-isUInt32!public!testing! !
 isUInt64!public!testing! !
 isZero!public!testing! !
 lowBit!bit manipulation!public! !
@@ -609,6 +592,7 @@ quo:!arithmetic!public! !
 refersToLiteral:!private!testing! !
 shallowCopy!copying!public! !
 species!accessing!public! !
+stbSaveOn:!binary filing!public! !
 !
 
 !SmallInteger class methodsFor!
@@ -627,9 +611,9 @@ hasImmediateInstances
 
 maxBytes
 	"Answer the largest number of radix-256 digits which can be represented
-	in a SmallInteger (31-bits, so not all 4 byte numbers will fit)."
+	in a SmallInteger. Not all numbers of that many bytes will fit."
 
-	^4!
+	^##( VMConstants.SmallIntegerMax highBit // 8 + 1 )!
 
 maximum
 	"Answer the largest positive integer value which can be

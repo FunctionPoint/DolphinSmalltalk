@@ -51,15 +51,12 @@ The argument/return types (and coercions) supported are:
 		is -16r80000000 (or -2147483648) because this is the largest negative number 
 		which can be represented in 32-bits in two''s complement notation.
 		Also accepts byte objects of length 4, assumed to be in an unsigned bit representation.
-		nil is passed as 0. As a return type, answers a SmallInteger, or a LargePositiveInteger if the
-		result cannot be represented as a positive SmallInteger (i.e. in 30 bits).
+		nil is passed as 0. As a return type, answers a positive SmallInteger.
 	sdword	Signed double word, accepts any Integer in the range -16r80000000..16r7FFFFFFF
-		(i.e. Integer''s with a 32-bit two''s complement representation - all SmallIntegers, 
-		some 4-byte LargePositiveIntegers and LargeNegativeIntegers). May also be other
+		(i.e. Integer''s with a 32-bit two''s complement representation - all of
+		these are SmallIntegers). May also be other
 		byte objects of length 4, which are assumed to contain a 2''s complement 32-bit number.
-		As a return type answers a SmallInteger, or if more than 31-bits are required 
-		to represent the two''s complement result, a LargePositiveInteger or LargeNegativeInteger 
-		depending on sign. Also accepts nil (passed as 0).
+		As a return type answers a SmallInteger. Also accepts nil (passed as 0).
 	qword	Unsigned quad word. Similar to dword, but 64-bit (i.e. the range is -16r8000000000000000,
 		the largest 64-bit two''s complement negative integer, up to 16rFFFFFFFFFFFFFFF the largest positive 
 		unsigned 64-bit integer). 8-byte objects are acceptable and assumed to contain the correct unsigned

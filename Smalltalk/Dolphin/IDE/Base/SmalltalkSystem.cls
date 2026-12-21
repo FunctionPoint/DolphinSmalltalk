@@ -1588,7 +1588,7 @@ defaultInspectorClass: toolClass
 
 defaultMaxStack
 	"Answer the default maximum stack size for a newly forked <Process>, expressed in 'K' (i.e. units of 1024 slots).
-	This represents the maximum number of slots (each of 4-bytes in a 32-bit VM) that can be allocated in the stack. 
+	This represents the maximum number of slots (each of 8 bytes) that can be allocated in the stack. 
 	The memory space is reserved and then allocated on demand if the stack grows to require it. Normally the stack 
 	will remain physically small, and increasing this maximum size will not directly impact physical memory usage. 
 	On the other hand each Process forked will block out the required maximum from the available virtual memory

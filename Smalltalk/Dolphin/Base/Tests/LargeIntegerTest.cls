@@ -19,6 +19,8 @@ canonicalInstance
 
 largeComparisonPairs
 	^{{SmallInteger maximum + 1. SmallInteger maximum + 2}.
+		{SmallInteger minimum - 2. SmallInteger minimum - 1}.
+		{SmallInteger minimum - 1. SmallInteger maximum + 1}.
 		#( 16r7FFFFFFE 16r7FFFFFFF ).
 		#( 16r7FFFFFFF 16r80000000 ).
 		#( -16r80000000 16r80000000 ).
@@ -48,10 +50,10 @@ largeComparisonPairs
 		{100 factorial - 1. 100 factorial}}!
 
 largeNegative
-	^{SmallInteger minimum - 1. -2 ** 31. -2 ** 31 - 1. 2 ** 32 * -1. -2 ** 63. -2 ** 63 - 1. 99 factorial * -1}!
+	^{SmallInteger minimum - 1. SmallInteger minimum - 2. -2 ** 63 + 1. -2 ** 63. -2 ** 63 - 1. 99 factorial * -1}!
 
 largePositive
-	^{SmallInteger maximum + 1. 2 ** 31 - 1. 2 ** 31. 2 ** 32 - 1. 2 ** 32. 2 ** 63 - 1. 2 ** 63. 99 factorial}!
+	^{SmallInteger maximum + 1. SmallInteger maximum + 2. 2 ** 63 - 1. 2 ** 63. 2 ** 64 - 1. 2 ** 64. 99 factorial}!
 
 smallIntegerComparisons
 	^{SmallInteger minimum. -1. 0. 1. SmallInteger maximum}!
@@ -187,10 +189,10 @@ testAddSingleToDoubleNeg
 		0
 		1
 		-1
-		16r3FFFFFFF	(max positive small integer)
-		16r7FFFFFFF	(max positive single limb large integer
-		-16r40000000	(max negative small integer)
-		-16r80000000 	(max negative single limb large integer).
+		16r3FFFFFFF	(largest 31-bit integer)
+		16r7FFFFFFF	(largest 32-bit integer)
+		-16r40000000	(smallest 31-bit integer)
+		-16r80000000 	(smallest 32-bit integer).
 	"
 
 	"Adding -1 to -2**63-1, no carry, but adding -2 or more requires sign word. Largest result possible with single limb addend is ((-2**63)-1 + (-2**31)) hex"
@@ -203,7 +205,7 @@ testAddSingleToDoubleNeg
 			[ :eachPair |
 			| b |
 			b := eachPair first.
-			self assert: b byteSize <= 4.	"Sanity check"
+			self assert: b isImmediate.	"Sanity check"
 			res := a + b.
 			self assert: res equals: eachPair second.
 			res := b + a.
@@ -217,7 +219,7 @@ testAddSingleToDoubleNeg
 			[ :eachPair |
 			| b |
 			b := eachPair first.
-			self assert: b byteSize equals: 4.	"Sanity check"
+			self assert: b isImmediate.	"Sanity check"
 			res := a + b.
 			self assert: res equals: eachPair second.
 			self assert: res byteSize equals: 8.
@@ -232,7 +234,7 @@ testAddSingleToDoubleNeg
 			[ :eachPair |
 			| b |
 			b := eachPair first.
-			self assert: b byteSize equals: 4.	"Sanity check"
+			self assert: b isImmediate.	"Sanity check"
 			res := a + b.
 			self assert: res equals: eachPair second.
 			self assert: res byteSize equals: ( b < -1 ifTrue: [ 12 ] ifFalse: [ 8 ] ).
@@ -248,7 +250,7 @@ testAddSingleToDoubleNeg
 			[ :eachPair |
 			| b |
 			b := eachPair first.
-			self assert: b byteSize equals: 4.	"Sanity check"
+			self assert: b isImmediate.	"Sanity check"
 			res := a + b.
 			self assert: res equals: eachPair second.
 			self assert: res byteSize equals: ( b < 0 ifTrue: [ 12 ] ifFalse: [ 8 ] ).
@@ -273,7 +275,7 @@ testAddSingleToDoublePos
 			[ :eachPair |
 			| b |
 			b := eachPair first.
-			self assert: b byteSize equals: 4.	"Sanity check"
+			self assert: b isImmediate.	"Sanity check"
 			res := a + b.
 			self assert: res >= a.
 			self assert: res equals: eachPair second.
@@ -291,7 +293,7 @@ testAddSingleToDoublePos
 			[ :eachPair |
 			| b |
 			b := eachPair first.
-			self assert: b byteSize equals: 4.	"Sanity check"
+			self assert: b isImmediate.	"Sanity check"
 			res := a + b.
 			self assert: res >= a.
 			self assert: res equals: eachPair second.
@@ -309,7 +311,7 @@ testAddSingleToDoublePos
 			[ :eachPair |
 			| b |
 			b := eachPair first.
-			self assert: b byteSize equals: 4.	"Sanity check"
+			self assert: b isImmediate.	"Sanity check"
 			res := a + b.
 			self assert: res equals: eachPair second.
 			self assert: res byteSize equals: ( b isZero ifTrue: [ 8 ] ifFalse: [ 12 ] ).
@@ -326,21 +328,20 @@ testAddSingleToSingleNeg
 		0
 		1
 		-1
-		16r3FFFFFFF	(max positive small integer)
-		16r7FFFFFFF	(max positive single limb large integer
-		-16r40000000	(max negative small integer)
-		-16r80000000 	(max negative single limb large integer).
+		16r3FFFFFFF	(largest 31-bit integer)
+		16r7FFFFFFF	(largest 32-bit integer)
+		-16r40000000	(smallest 31-bit integer)
+		-16r80000000 	(smallest 32-bit integer).
 	"
 
 	| res a |
 	a := -16r40000000.
-	self assert: a byteSize equals: 4.
 	#( #( -1 -16r40000001 ) #( -2 -16r40000002 ) #( -16r40000000 -16r80000000 ) #( -16r40000001 -16r80000001 ) #( -16r7FFFFFFF -16rBFFFFFFF ) #( -16r80000000 -16rC0000000 ) )
 		do: 
 			[ :eachPair |
 			| b |
 			b := eachPair first.
-			self assert: b byteSize equals: 4.	"Sanity check"
+			self assert: b isImmediate.	"Sanity check"
 			res := a + b.
 			self assert: res equals: eachPair second.
 			res := b + a.
@@ -348,13 +349,12 @@ testAddSingleToSingleNeg
 			self assert: res - b equals: a.
 			self assert: res - a equals: b ].
 	a := -16r7FFFFFFF.
-	self assert: a byteSize equals: 4.
 	#( #( -1 -16r80000000 ) #( -2 -16r80000001 ) #( -16r40000000 -16rBFFFFFFF ) #( -16r40000001 -16rC0000000 ) #( -16r7FFFFFFF -16rFFFFFFFE ) #( -16r80000000 -16rFFFFFFFF ) )
 		do: 
 			[ :eachPair |
 			| b |
 			b := eachPair first.
-			self assert: b byteSize equals: 4.	"Sanity check"
+			self assert: b isImmediate.	"Sanity check"
 			res := a + b.
 			self assert: res equals: eachPair second.
 			res := b + a.
@@ -362,13 +362,12 @@ testAddSingleToSingleNeg
 			self assert: res - b equals: a.
 			self assert: res - a equals: b ].
 	a := -16r80000000.
-	self assert: a byteSize equals: 4.
 	#( #( -1 -16r80000001 ) #( -2 -16r80000002 ) #( -16r40000000 -16rC0000000 ) #( -16r40000001 -16rC0000001 ) #( -16r7FFFFFFF -16rFFFFFFFF ) #( -16r80000000 -16r100000000 ) )
 		do: 
 			[ :eachPair |
 			| b |
 			b := eachPair first.
-			self assert: b byteSize equals: 4.	"Sanity check"
+			self assert: b isImmediate.	"Sanity check"
 			res := a + b.
 			self assert: res equals: eachPair second.
 			self assert: res byteSize equals: 8.
@@ -381,29 +380,26 @@ testAddSingleToSinglePos
 	"Test adding single limb addend to a large positive integer of 1, 2, and 3 limbs"
 
 	| res a |
-	a := 16r40000000.	"Min single-limb positive large integer"
-	self assert: a byteSize equals: 4.
+	a := 16r40000000.	"The smallest positive integer of 32 bits"
 	#( #( 0 16r40000000 ) #( 1 16r40000001 ) #( 2 16r40000002 ) #( 16r3FFFFFFF 16r7FFFFFFF ) #( 16r7FFFFFFF 16rBFFFFFFF ) #( -1 16r3FFFFFFF ) #( -16r40000000 0 ) #( -16r40000001 -1 ) #( -16r7FFFFFFF -16r3FFFFFFF ) #( -16r80000000 -16r40000000 ) )
 		do: 
 			[ :eachPair |
 			| b |
 			b := eachPair first.
-			self assert: b byteSize equals: 4.	"Sanity check"
+			self assert: b isImmediate.	"Sanity check"
 			res := a + b.
 			self assert: res equals: eachPair second.
 			self assert: res - b equals: a.
 			self assert: res - a equals: b ].
-	a := 16r7FFFFFFF.	"Max single-limb positive large integer, i.e. 2**31-1"
-	self assert: a byteSize equals: 4.
+	a := 16r7FFFFFFF.	"The largest positive integer of 32 bits"
 	#( #( 0 16r7FFFFFFF ) #( 1 16r80000000 ) #( 2 16r80000001 ) #( 16r3FFFFFFF 16rBFFFFFFE ) #( 16r7FFFFFFF 16rFFFFFFFE ) #( -1 16r7FFFFFFE ) #( -16r40000000 16r3FFFFFFF ) #( -16r40000001 16r3FFFFFFE ) #( -16r7FFFFFFF 0 ) #( -16r80000000 -1 ) )
 		do: 
 			[ :eachPair |
 			| b |
 			b := eachPair first.
-			self assert: b byteSize equals: 4.	"Sanity check"
+			self assert: b isImmediate.	"Sanity check"
 			res := a + b.
 			self assert: res equals: eachPair second.
-			self assert: res byteSize equals: ( b > 0 ifTrue: [ 8 ] ifFalse: [ 4 ] ).
 			self assert: res - b equals: a.
 			self assert: res - a equals: b ]!
 
@@ -415,10 +411,10 @@ testAddSingleToTripleNeg
 		0
 		1
 		-1
-		16r3FFFFFFF	(max positive small integer)
-		16r7FFFFFFF	(max positive single limb large integer
-		-16r40000000	(max negative small integer)
-		-16r80000000 	(max negative single limb large integer).
+		16r3FFFFFFF	(largest 31-bit integer)
+		16r7FFFFFFF	(largest 32-bit integer)
+		-16r40000000	(smallest 31-bit integer)
+		-16r80000000 	(smallest 32-bit integer).
 	"
 
 	"Adding -1 to -2**63-1, no carry, but adding -2 or more requires sign word. Largest result possible with single limb addend is ((-2**63)-1 + (-2**31)) hex"
@@ -431,7 +427,7 @@ testAddSingleToTripleNeg
 			[ :eachPair |
 			| b |
 			b := eachPair first.
-			self assert: b byteSize equals: 4.	"Sanity check"
+			self assert: b isImmediate.	"Sanity check"
 			res := a + b.
 			self assert: res equals: eachPair second.
 			self assert: res byteSize equals: 12.
@@ -446,7 +442,7 @@ testAddSingleToTripleNeg
 			[ :eachPair |
 			| b |
 			b := eachPair first.
-			self assert: b byteSize equals: 4.	"Sanity check"
+			self assert: b isImmediate.	"Sanity check"
 			res := a + b.
 			self assert: res equals: eachPair second.
 			self assert: res byteSize equals: 12.
@@ -461,7 +457,7 @@ testAddSingleToTripleNeg
 			[ :eachPair |
 			| b |
 			b := eachPair first.
-			self assert: b byteSize equals: 4.	"Sanity check"
+			self assert: b isImmediate.	"Sanity check"
 			res := a + eachPair first.
 			self assert: res equals: eachPair second.
 			self assert: res byteSize equals: ( eachPair first < -1 ifTrue: [ 16 ] ifFalse: [ 12 ] ).
@@ -478,7 +474,7 @@ testAddSingleToTripleNeg
 			[ :eachPair |
 			| b |
 			b := eachPair first.
-			self assert: b byteSize equals: 4.	"Sanity check"
+			self assert: b isImmediate.	"Sanity check"
 			res := a + b.
 			self assert: res equals: eachPair second.
 			self assert: res byteSize equals: ( eachPair first < 0 ifTrue: [ 16 ] ifFalse: [ 12 ] ).
@@ -489,21 +485,21 @@ testAddSingleToTripleNeg
 
 testAddSmall
 	| res a |
-	a := 16r40000000.
+	a := 16r4000000000000000.
 	self assert: a class identicalTo: LargeInteger.
 	res := a + 0.
 	"VM optimizes this caseas as a noop and returns the receiver"
 	self assert: res identicalTo: a.
 	res := a + 1.
-	self assert: res equals: 16r40000001.
+	self assert: res equals: 16r4000000000000001.
 	self assert: res class identicalTo: LargeInteger.
 	self assert: res isImmutable.
 	res := a + SmallInteger maximum.
-	self assert: res equals: 16r7FFFFFFF.
+	self assert: res equals: 16r7FFFFFFFFFFFFFFF.
 	self assert: res class identicalTo: LargeInteger.
 	self assert: res isImmutable.
 	res := a + -1.
-	self assert: res equals: 16r3FFFFFFF.
+	self assert: res equals: 16r3FFFFFFFFFFFFFFF.
 	self assert: res class identicalTo: SmallInteger.
 	self assert: res isImmutable.
 	res := a + SmallInteger minimum.
@@ -686,19 +682,19 @@ testBitAnd
 
 testBitAndSmall
 	| res a |
-	a := 16r7FFFFFFF.
+	a := 16r7FFFFFFFFFFFFFFF.
 	res := a + 0.
 	"VM optimizes this caseas as a noop and returns the receiver"
 	self assert: res identicalTo: a.
 	res := a bitAnd: 1.
 	self assert: res identicalTo: 1.
 	res := a bitAnd: SmallInteger maximum.
-	self assert: res identicalTo: 16r3FFFFFFF.
+	self assert: res identicalTo: 16r3FFFFFFFFFFFFFFF.
 	res := a bitAnd: -1.
 	self assert: res equals: a.
 	self assert: res isImmutable.
 	res := a bitAnd: SmallInteger minimum.
-	self assert: res equals: 16r40000000.
+	self assert: res equals: 16r4000000000000000.
 	self assert: res isImmutable!
 
 testBitOr
@@ -715,7 +711,7 @@ testBitOr
 
 testBitOrSmall
 	| res a |
-	a := 16r7FFFFFFF.
+	a := 16r7FFFFFFFFFFFFFFF.
 	res := a bitOr: 0.
 	"VM optimizes this case as as a noop and returns the receiver"
 	self assert: res identicalTo: a.
@@ -727,9 +723,9 @@ testBitOrSmall
 	self assert: res identicalTo: -1.
 	res := a bitOr: SmallInteger minimum.
 	self assert: res identicalTo: -1.
-	a := 16r40000000.
+	a := 16r4000000000000000.
 	res := a bitOr: SmallInteger maximum.
-	self assert: res equals: 16r7FFFFFFF!
+	self assert: res equals: 16r7FFFFFFFFFFFFFFF!
 
 testBitShiftRand2048n
 	| expectedNRightShift expectedNLeftShift shiftAmount n result |
@@ -776,25 +772,25 @@ testBitXor
 
 testBitXorSmall
 	| res a |
-	a := 16r7FFFFFFF.
+	a := 16r7FFFFFFFFFFFFFFF.
 	res := a bitXor: 0.
 	"VM optimizes this caseas as a noop and returns the receiver"
 	self assert: res identicalTo: a.
 	res := a bitXor: 1.
-	self assert: res equals: 16r7FFFFFFE.
+	self assert: res equals: 16r7FFFFFFFFFFFFFFE.
 	res := a bitXor: SmallInteger maximum.
-	self assert: res equals: 16r40000000.
+	self assert: res equals: 16r4000000000000000.
 	res := a bitXor: -1.
-	self assert: res equals: -16r80000000.
+	self assert: res equals: -16r8000000000000000.
 	self assert: res isImmutable.
-	"2's complement representation of -16r40000000 is actually 16rC0000000, so result is (in binary)
-	16rBFFFFFFF, which is 2's complement representation of -16r40000001"
+	"2's complement representation of -16r4000000000000000 is actually 16rC000000000000000, so result is (in binary)
+	16rBFFFFFFFFFFFFFFF, which is 2's complement representation of -16r4000000000000001"
 	res := a bitXor: SmallInteger minimum.
-	self assert: res equals: -16r40000001.
-	self assert: ( res dwordAtOffset: 0 ) equals: 16rBFFFFFFF.
-	a := 16r40000000.
+	self assert: res equals: -16r4000000000000001.
+	self assert: ( res dwordAtOffset: 4 ) equals: 16rBFFFFFFF.
+	a := 16r4000000000000000.
 	res := a bitXor: SmallInteger maximum.
-	self assert: res equals: 16r7FFFFFFF.
+	self assert: res equals: 16r7FFFFFFFFFFFFFFF.
 	res := a bitXor: a.
 	self assert: res identicalTo: 0!
 
@@ -807,8 +803,8 @@ testDigitLength
 			[ :each |
 			self assert: each isImmutable.
 			self assert: each digitLength identicalTo: 4 ].
-	self assert: ( SmallInteger minimum - 1 ) digitLength equals: 4.
-	self assert: ( SmallInteger maximum + 1 ) digitLength equals: 4.
+	self assert: ( SmallInteger minimum - 1 ) digitLength equals: 8.
+	self assert: ( SmallInteger maximum + 1 ) digitLength equals: 8.
 	8 to: 256
 		by: 8
 		do: 
@@ -825,42 +821,28 @@ testDigitLength
 			self assert: ( neg + 1 ) digitLength equals: digits ]!
 
 testDivideSmall
-	| int32 result int64 int96 |
-	int32 := SmallInteger maximum + 1.
-	self assert: int32 isImmutable.
-	self assert: int32 equals: 2 ** 30.
-	self assert: int32 class identicalTo: LargeInteger.
-	self assert: int32 / int32 equals: 1.
-	"Divide large pos 32-bit by pos small and get small"
-	result := int32 / 2.
-	self assert: result isImmutable.
-	self assert: result identicalTo: 2 ** 29.
-	self assert: result class identicalTo: SmallInteger.
-	"Repeat but neg. divisor"
-	result := int32 / -2.
-	self assert: result isImmutable.
-	self assert: result identicalTo: -2 ** 29.
-	self assert: result class identicalTo: SmallInteger.
-	"Smallest 64-bit positive integer"
-	int64 := 2 ** 31.
+	| int64 result int96 |
+	int64 := SmallInteger maximum + 1.
 	self assert: int64 isImmutable.
+	self assert: int64 equals: 2 ** 62.
+	self assert: int64 class identicalTo: LargeInteger.
 	self assert: int64 basicSize equals: 8.
 	self assert: int64 / int64 equals: 1.
+	"Divide the smallest positive LargeInteger by pos small and get small"
 	result := int64 / 2.
 	self assert: result isImmutable.
-	"Should shrink to 32-bits"
-	self assert: result basicSize equals: 4.
-	self assert: result class equals: LargeInteger.
-	self assert: result equals: 2 ** 30.
-	"Largest positive 32-bit divided by SmallInteger yielding ?"
+	self assert: result identicalTo: 2 ** 61.
+	self assert: result class identicalTo: SmallInteger.
+	"Repeat but neg. divisor"
+	result := int64 / -2.
+	self assert: result isImmutable.
+	self assert: result identicalTo: -2 ** 61.
+	self assert: result class identicalTo: SmallInteger.
+	"Largest positive 64-bit"
 	int64 := 2 ** 63 - 1.
 	self assert: int64 isImmutable.
 	self assert: int64 / int64 equals: 1.
-	""
-	int64 := 2 ** 62.
-	self assert: int64 isImmutable.
-	self assert: int64 basicSize equals: 8.
-	self assert: int64 / 2 equals: 2 ** 61.
+	self assert: int64 / 7 identicalTo: 1317624576693539401.
 	"96-bit"
 	int96 := 2 ** 63.
 	self assert: int96 isImmutable.
@@ -868,6 +850,7 @@ testDivideSmall
 	self assert: int96 basicSize equals: 12.
 	result := int96 / 2.
 	self assert: result isImmutable.
+	self assert: result class identicalTo: LargeInteger.
 	self assert: result basicSize equals: 8.
 	self assert: result equals: 2 ** 62!
 
@@ -895,15 +878,13 @@ testEven
 			self deny: ( each + 1 ) even ]!
 
 testFloorDivision
-	"Test #// and #\\ (primitives 32 and 31) against the floor of the exact quotient, for every combination of signs, divisors smaller and larger than the receiver, and results that must be normalized to SmallIntegers."
+	"Test #// and #\\, of both SmallIntegers and LargeIntegers, against the floor of the exact quotient, for every combination of signs, divisors smaller and larger than the receiver, and results that must be normalized to SmallIntegers."
 
 	| dividends divisors |
 	dividends := #( 16r40000000 16r80000000 16rFFFFFFFF 16r100000000 16r7FFFFFFFFFFFFFFF 16r8000000000000000 16rFFFFFFFFFFFFFFFF 16r10000000000000001 16r123456789ABCDEF0123456789 )
 				, { 100 factorial }.
-	"The primitives are LargeInteger methods (-16r40000000 is SmallInteger minimum, so it is only used as a divisor)"
-	dividends := dividends , ( dividends collect: [ :each | each negated ] ) , { SmallInteger minimum - 1 }.
+	dividends := dividends , ( dividends collect: [ :each | each negated ] ) , { SmallInteger minimum - 1. SmallInteger minimum. SmallInteger maximum }.
 	divisors := dividends , #( 1 -1 2 -2 7 -7 65536 -65536 ) , { SmallInteger maximum. SmallInteger minimum }.
-	dividends := dividends select: [ :each | each class == LargeInteger ].
 	dividends do:
 			[ :dividend |
 			self should: [ dividend // 0 ] raise: ZeroDivide.
@@ -935,7 +916,26 @@ testGcd
 	a := 16r7BC1FB0E0335547E0E85B7461E7554D277515958ADF072C8DB03EB22DCEDF7E28F923F6AF124052D55D623F429083F6266EAA78EFE819E63F8229BDEE155C05B.
 	b := 16rE5320F2E379803D724363D84FD61C43CA4E6CA6F16628F59DDEB6557D904639C55F59C2F6BA21E5481107AA947A4653CCC0A5889B6ABCAECF6B58D60F8CC7EEB.
 	expectedAgcdB := 16r00000001.
-	self assert: ( a gcd: b ) equals: expectedAgcdB!
+	self assert: ( a gcd: b ) equals: expectedAgcdB.
+	"Compare with Euclid's algorithm, for operands and divisors on both sides of 31, 63 and 64 bits"
+	#( 3 29 30 31 32 61 62 63 64 90 200 ) do: 
+			[ :i |
+			#( 0 5 30 31 62 63 100 ) do: 
+					[ :j |
+					| u v expected |
+					a := ( ( 2 raisedToInteger: i ) - 1 ) * ( ( 2 raisedToInteger: j ) + 1 ).
+					b := ( ( 3 raisedToInteger: i ) - 1 ) * ( ( 2 raisedToInteger: j ) + 1 ).
+					u := a.
+					v := b.
+					[ v = 0 ] whileFalse: 
+							[ | rem |
+							rem := u \\ v.
+							u := v.
+							v := rem ].
+					expected := u.
+					self assert: ( a gcd: b ) equals: expected.
+					self assert: ( b gcd: a ) equals: expected.
+					self assert: ( a negated gcd: b ) equals: expected ] ]!
 
 testGreaterOrEqual
 	self largePositive do: 
@@ -957,7 +957,7 @@ testGreaterOrEqual
 testGreaterOrEqualToFloat
 	| pos neg |
 	pos := SmallInteger maximum + 1.
-	neg := SmallInteger minimum - 1.
+	neg := SmallInteger minimum - 1024.	"Smaller differences are lost in a Float"
 	"+ve"
 	self deny: ( pos greaterOrEqualToFloat: Float infinity ).
 	self deny: ( pos greaterOrEqualToFloat: Float nan ).
@@ -1137,20 +1137,87 @@ testInt64Boundaries
 	self assert: ( max bitShift: -63 ) identicalTo: 0.
 	self assert: ( max bitShift: -1000 ) identicalTo: 0.
 	self assert: ( 1 bitShift: 62 ) equals: 16r4000000000000000.
-	self assert: ( SmallInteger minimum bitShift: 33 ) equals: min.
-	self assert: ( SmallInteger minimum bitShift: 34 ) equals: min * 2.
+	self assert: ( SmallInteger minimum bitShift: 1 ) equals: min.
+	self assert: ( SmallInteger minimum bitShift: 2 ) equals: min * 2.
+	self assert: ( -16r40000000 bitShift: 33 ) equals: min.
+	self assert: ( -16r40000000 bitShift: 34 ) equals: min * 2.
 	self should: [ max // 0 ] raise: ZeroDivide.
 	self should: [ max \\ 0 ] raise: ZeroDivide.
 	self should: [ max / 0 ] raise: ZeroDivide.
 	self should: [ max quo: 0 ] raise: ZeroDivide!
+
+testInt62Boundaries
+	"Arithmetic that crosses the limits at 62 and 63 bits, in both directions"
+
+	| max min |
+	max := 16r3FFFFFFFFFFFFFFF.
+	min := -16r4000000000000000.
+	self assert: max + 1 equals: 16r4000000000000000.
+	self assert: max + 1 - 1 equals: max.
+	self assert: min - 1 equals: -16r4000000000000001.
+	self assert: min - 1 + 1 equals: min.
+	self assert: max + max equals: 16r7FFFFFFFFFFFFFFE.
+	self assert: min + min equals: -16r8000000000000000.
+	self assert: max - min equals: 16r7FFFFFFFFFFFFFFF.
+	self assert: min - max equals: -16r7FFFFFFFFFFFFFFF.
+	self assert: max + min identicalTo: -1.
+	self assert: min negated equals: 16r4000000000000000.
+	self assert: min negated negated equals: min.
+	self assert: max negated equals: min + 1.
+	self assert: max bitInvert equals: min.
+	self assert: min bitInvert equals: max.
+	self assert: min * -1 equals: 16r4000000000000000.
+	self assert: min // -1 equals: 16r4000000000000000.
+	self assert: ( min quo: -1 ) equals: 16r4000000000000000.
+	self assert: min / -1 equals: 16r4000000000000000.
+	self assert: min \\ -1 identicalTo: 0.
+	self assert: max * 2 equals: 16r7FFFFFFFFFFFFFFE.
+	self assert: max * 4 equals: 16rFFFFFFFFFFFFFFFC.
+	self assert: max * max equals: 16rFFFFFFFFFFFFFFF8000000000000001.
+	self assert: min * min equals: 16r10000000000000000000000000000000.
+	self assert: max * min equals: -16rFFFFFFFFFFFFFFFC000000000000000.
+	self assert: max * max // max equals: max.
+	self assert: max * min // min equals: max.
+	self assert: 16r80000000 * 16r80000000 equals: max + 1.
+	self assert: 16r80000000 * -16r80000000 equals: min.
+	self assert: ( max bitShift: 1 ) equals: 16r7FFFFFFFFFFFFFFE.
+	self assert: ( min bitShift: 1 ) equals: -16r8000000000000000.
+	self assert: ( min bitShift: 2 ) equals: -16r10000000000000000.
+	self assert: ( min bitShift: -61 ) identicalTo: -2.
+	self assert: ( min bitShift: -62 ) identicalTo: -1.
+	self assert: ( min bitShift: -63 ) identicalTo: -1.
+	self assert: ( max bitShift: -61 ) identicalTo: 1.
+	self assert: ( max bitShift: -62 ) identicalTo: 0.
+	self assert: ( 1 bitShift: 62 ) - 1 equals: max.
+	self assert: ( -1 bitShift: 62 ) equals: min.
+	self assert: ( max bitXor: min ) identicalTo: -1.
+	self assert: ( max bitAnd: min ) identicalTo: 0.
+	self assert: ( max + 1 bitAnd: max ) identicalTo: 0.
+	self assert: ( max + 1 bitOr: max ) equals: 16r7FFFFFFFFFFFFFFF.
+	self assert: max highBit identicalTo: 62.
+	self assert: ( max + 1 ) highBit identicalTo: 63.
+	self assert: max printString equals: '4611686018427387903'.
+	self assert: min printString equals: '-4611686018427387904'.
+	self assert: '4611686018427387904' asNumber equals: max + 1.
+	self assert: min < max.
+	self assert: max < ( max + 1 ).
+	self assert: min - 1 < min.
+	{max. max + 1. min. min - 1. 16r7FFFFFFFFFFFFFFF. 16r8000000000000000. -16r8000000000000000} do: 
+			[ :each |
+			"Equal integers have the same class, whichever way they were calculated"
+			self assert: each * 3 // 3 equals: each.
+			self assert: ( each * 3 // 3 ) class identicalTo: each class.
+			self assert: ( each + 16r100000000 - 16r100000000 ) class identicalTo: each class.
+			self assert: ( each * 3 // 3 ) hash equals: each hash ]!
 
 testIsInt16
 	self largePositive do: [ :each | self deny: each isInt16 ].
 	self largeNegative do: [ :each | self deny: each isInt16 ]!
 
 testIsInt32
-	self assert: ( SmallInteger maximum + 1 ) isInt32.
-	self assert: ( SmallInteger minimum - 1 ) isInt32.
+	self deny: ( SmallInteger maximum + 1 ) isInt32.
+	self deny: ( SmallInteger minimum - 1 ) isInt32.
+	self deny: SmallInteger maximum isInt32.
 	self assert: 16r7FFFFFFF isInt32.
 	self assert: -16r80000000 isInt32.
 	self deny: 16r80000000 isInt32.
@@ -1223,7 +1290,7 @@ testLessThan
 testLessThanFloat
 	| pos neg zero |
 	pos := SmallInteger maximum + 1.
-	neg := SmallInteger minimum - 1.
+	neg := SmallInteger minimum - 1024.	"Smaller differences are lost in a Float"
 	"+ve"
 	self assert: pos < Float infinity.
 	self deny: pos < Float nan.
@@ -1232,6 +1299,7 @@ testLessThanFloat
 	self deny: pos < Float zero.
 	self deny: pos < Float pi.
 	self deny: pos < pos asFloat.
+	self assert: SmallInteger maximum < SmallInteger maximum asFloat.
 	self deny: pos < neg asFloat.
 	"-ve"
 	self assert: neg < Float infinity.
@@ -1304,7 +1372,7 @@ testMulLarge
 
 testMulSmall
 	| res a |
-	a := 16r40000000.
+	a := 16r4000000000000000.
 	self assert: a class identicalTo: LargeInteger.
 	res := a * 0.
 	self assert: res identicalTo: 0.
@@ -1313,15 +1381,15 @@ testMulSmall
 	self assert: res class identicalTo: LargeInteger.
 	self assert: res isImmutable.
 	res := a * SmallInteger maximum.
-	self assert: res equals: 16rFFFFFFFC0000000.
+	self assert: res equals: 16rFFFFFFFFFFFFFFFC000000000000000.
 	self assert: res class identicalTo: LargeInteger.
 	self assert: res isImmutable.
 	res := a * -1.
-	self assert: res equals: -16r40000000.
+	self assert: res equals: -16r4000000000000000.
 	self assert: res class identicalTo: SmallInteger.
 	self assert: res isImmutable.
 	res := a * SmallInteger minimum.
-	self assert: res equals: -16r1000000000000000.
+	self assert: res equals: -16r10000000000000000000000000000000.
 	self assert: res isImmutable.
 	"Two limbs"
 	a := 16r7FFFFFFFFFFFFFFF.
@@ -1341,7 +1409,7 @@ testMulSmall
 	self assert: res equals: -16r17FFFFFFFFFFFFFFD.
 	self assert: res isImmutable.
 	res := a * SmallInteger maximum.
-	self assert: res equals: 16r1FFFFFFF7FFFFFFFC0000001.
+	self assert: res equals: 16r1FFFFFFFFFFFFFFF4000000000000001.
 	self assert: res isImmutable!
 
 testMultiplySmallToSmall
@@ -1351,34 +1419,45 @@ testMultiplySmallToSmall
 	large := SmallInteger maximum + 1.
 	2000 timesRepeat: [ self assert: -1 * large identicalTo: SmallInteger minimum ]!
 
+testNeverHoldsSmallValue
+	"A value in the range of SmallIntegers must be a SmallInteger wherever it can be compared by identity, so after a collection, which removes the temporary buffers, no LargeInteger may hold one."
+
+	MemoryManager current collectGarbage.
+	self assert: ( LargeInteger primAllInstances select: [ :each | each normalize class ~~ LargeInteger ] ) equals: #()!
+
 testNegate
 	| res a |
 	a := SmallInteger minimum.
 	res := a negated.
-	self assert: res equals: 16r40000000.
+	self assert: res equals: 16r4000000000000000.
 	self assert: res class identicalTo: LargeInteger.
 	self assert: res isImmutable.
 	res := res negated.
 	self assert: res identicalTo: SmallInteger minimum.
-	"Largest single limb positive still single limb (simple case)"
+	"Largest 32-bit positive"
 	a := 16r7FFFFFFF.
-	self assert: ( a limbSize == 1 and: [ ( a + 1 ) limbSize == 2 ] ).
 	res := a negated.
 	self assert: a negated equals: -16r7FFFFFFF.
-	"Largest single limb negative becomes positive"
+	"Largest 32-bit negative becomes positive"
 	a := -16r80000000.
-	self assert: ( a limbSize == 1 and: [ ( a - 1 ) limbSize == 2 ] ).
 	res := a negated.
 	self assert: res equals: 16r80000000.
-	self assert: res limbSize identicalTo: 2.
 	res := res negated.
 	self assert: res equals: a.
-	"2 limbs - first smallest"
+	"33 bits - first smallest"
 	a := 16r80000000.
 	res := a negated.
 	self assert: res equals: -16r80000000.
 	res := res negated.
 	self assert: res equals: a.
+	"Smallest LargeInteger, and the largest"
+	a := SmallInteger maximum + 1.
+	self assert: a negated identicalTo: SmallInteger minimum.
+	a := SmallInteger maximum + 2.
+	res := a negated.
+	self assert: res equals: -16r4000000000000001.
+	self assert: res class identicalTo: LargeInteger.
+	self assert: res negated equals: a.
 	"Still no carry from least-significant limb"
 	a := 16r8FFFFFFE.
 	res := a negated.
@@ -1596,30 +1675,30 @@ testSubFromQuadNeg
 
 testSubtractSmall
 	| res |
-	res := 16r40000000 - 1.
-	self assert: res equals: 16r3FFFFFFF.
+	res := 16r4000000000000000 - 1.
+	self assert: res equals: 16r3FFFFFFFFFFFFFFF.
 	self assert: res class identicalTo: SmallInteger.
 	self assert: res isImmutable.
-	res := 16r80000000 - 1.
-	self assert: res equals: 16r7FFFFFFF.
+	res := 16r8000000000000000 - 1.
+	self assert: res equals: 16r7FFFFFFFFFFFFFFF.
 	self assert: res class identicalTo: LargeInteger.
 	self assert: res isImmutable.
-	res := 16r80000000 - SmallInteger maximum.
-	self assert: res equals: 16r40000001.
+	res := 16r8000000000000000 - SmallInteger maximum.
+	self assert: res equals: 16r4000000000000001.
 	self assert: res class identicalTo: LargeInteger.
 	self assert: res isImmutable.
-	res := 16r40000000 - SmallInteger minimum.
-	self assert: res equals: 16r80000000.
+	res := 16r4000000000000000 - SmallInteger minimum.
+	self assert: res equals: 16r8000000000000000.
 	self assert: res class identicalTo: LargeInteger.
 	self assert: res isImmutable.
-	res := 16r80000000 - SmallInteger minimum.
-	self assert: res equals: 16rC0000000.
+	res := 16r8000000000000000 - SmallInteger minimum.
+	self assert: res equals: 16rC000000000000000.
 	self assert: res class identicalTo: LargeInteger.
 	self assert: res isImmutable.
-	res := ( 16r7FFFFFFF - SmallInteger minimum ).
-	self assert: res equals: 16rBFFFFFFF.
+	res := 16r7FFFFFFFFFFFFFFF - SmallInteger minimum.
+	self assert: res equals: 16rBFFFFFFFFFFFFFFF.
 	self assert: res class identicalTo: LargeInteger.
-	self assert: res isImmutable! !
+	self assert: res isImmutable!
 
 !LargeIntegerTest categoriesForMethods!
 canonicalInstance!constants!private! !
@@ -1661,6 +1740,7 @@ testGreaterThan!public!unit tests! !
 testGreaterThanFloat!public!unit tests! !
 testHighBit!public!unit tests! !
 testImmutable!public!unit tests! !
+testInt62Boundaries!public!unit tests! !
 testInt64Boundaries!public!unit tests! !
 testIsInt16!public!unit tests! !
 testIsInt32!public!unit tests! !
@@ -1674,6 +1754,7 @@ testModulo!public!unit tests! !
 testMulLarge!public!unit tests! !
 testMulSmall!public!unit tests! !
 testMultiplySmallToSmall!public!unit tests! !
+testNeverHoldsSmallValue!public!unit tests! !
 testNegate!public!unit tests! !
 testOdd!public!unit tests! !
 testPrintLargeBase2!public!unit tests! !

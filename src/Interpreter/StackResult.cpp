@@ -16,28 +16,6 @@ void StackResult::SmallValue( Oop* const sp, SmallInteger value )
 	*sp = IntegerObjectOf( value );
 }
 
-void StackResult::Signed32( Oop* const sp, int32_t value )
-{
-	if( IsIntegerValue( value ) ) {
-		*sp = IntegerObjectOf( value );
-	} else {
-		LargeIntegerOte* oteLi = LargeInteger::NewFromInt32( value );
-		*sp = ToOop( oteLi );
-		ZeroCountTable::Add( (Ote*) oteLi );
-	}
-}
-
-void StackResult::Unsigned32( Oop* const sp, uint32_t value )
-{
-	if( IsPositiveIntegerValue( value ) ) {
-		*sp = IntegerObjectOf( value );
-	} else {
-		LargeIntegerOte* oteLi = LargeInteger::NewFromUint32( value );
-		*sp = ToOop( oteLi );
-		ZeroCountTable::Add( (Ote*) oteLi );
-	}
-}
-
 void StackResult::IntPtr( Oop* const sp, intptr_t value )
 {
 	if( IsIntegerValue( value ) ) {

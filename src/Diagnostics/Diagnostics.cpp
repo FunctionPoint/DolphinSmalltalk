@@ -296,7 +296,7 @@ public:
 	{
 		m_method = method;
 		if( IsIntegerObject( method->m_byteCodes ) ) {
-			m_cBytes = sizeof( SmallInteger );
+			m_cBytes = MaxPackedBytecodes;
 			m_pBytes = reinterpret_cast<uint8_t*>( &( method->m_byteCodes ) );
 		} else {
 			ByteArrayOte* oteBytes = FromOop<ByteArrayOte*>( method->m_byteCodes );
@@ -369,7 +369,7 @@ void Diagnostics::DecodeMethod( CompiledMethod* method, std::wostream* pstream )
 	BytecodeDisassembler disassembler( info );
 
 	const size_t size = IsIntegerObject( method->m_byteCodes )
-							? sizeof( SmallInteger )
+							? MaxPackedBytecodes
 							: FromOop<ByteArrayOte*>( method->m_byteCodes )->BytesSize();
 
 	size_t i = 0;

@@ -957,34 +957,18 @@ fromInteger: anInteger
 	greater than 2^63-1. It is an error if the argument is too large to be represented in 
 	64 bits."
 
-	^anInteger asInteger asVariant!
-
-fromLargeInteger: aLargeInteger 
-	"Answer a new instance of the receiver holding the specified <LargeInteger> value.
-	 The VT will be VT_I8 for the 64-bit 2's complement range, or VT_UI8 for 64-bit positive 
-	numbers that are greater than 2^63-1. It is an error if the argument is too large to be 
-	represented in 64 bits."
-
-	| answer words |
+	| answer integer |
 	answer := self new.
-	words := aLargeInteger limbSize.
-	words <= 1 
-		ifTrue: [ answer sdword: aLargeInteger ]
+	integer := anInteger asInteger.
+	integer isInt32
+		ifTrue: [ answer sdword: integer ]
 		ifFalse: 
-			[ words > 2 
-				ifTrue: 
-					[ "Might error if too large (or negative)"
-					answer qword: aLargeInteger ]
-				ifFalse: [ answer sqword: aLargeInteger ] ].
+			[ integer isInt64
+				ifTrue: [ answer sqword: integer ]
+				ifFalse: 
+					[ "Raises an error if too large (or negative)"
+					answer qword: integer ] ].
 	^answer!
-
-fromSmallInteger: aSmallInteger 
-	"Answer a new VT_I4/VT_I8 instance of the receiver holding the specified <SmallInteger> value.
-	It is an error if the argument is too large to be represented in 32/64 bits."
-
-	^( self new )
-		sdword: aSmallInteger;
-		yourself!
 
 fromString: aString
 	"Answer a new BSTR instance of the receiver pointing at a copy of the 
@@ -1187,8 +1171,6 @@ fromDATE:!instance creation!public! !
 fromDispatch:!instance creation!public! !
 fromFloat:!instance creation!public! !
 fromInteger:!instance creation!public! !
-fromLargeInteger:!instance creation!public! !
-fromSmallInteger:!instance creation!public! !
 fromString:!instance creation!public! !
 fromUnknown:!instance creation!public! !
 getFieldNames!**compiled accessors**!constants!private! !

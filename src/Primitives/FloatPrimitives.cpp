@@ -20,6 +20,8 @@
 #include "StFloat.h"
 #include "StInteger.h"
 
+#include <algorithm>
+#include <climits>
 #include <cmath>
 #include <functional>
 
@@ -33,7 +35,7 @@ using namespace St;
 
 Oop* FloatPrimitives::AsFloat( Oop* const sp, primargcount_t )
 {
-	FloatOte* oteResult = Float::New( IntegerValueOf( *sp ) );
+	FloatOte* oteResult = Float::New( static_cast<double>( IntegerValueOf( *sp ) ) );
 	*sp = ToOop( oteResult );
 	ZeroCountTable::Add( (Ote*) oteResult );
 	return sp;
@@ -44,7 +46,8 @@ Oop* FloatPrimitives::TimesTwoPower( Oop* const sp, primargcount_t )
 	Oop oopArg = *sp;
 
 	if( IsIntegerObject( oopArg ) ) {
-		SmallInteger arg = IntegerValueOf( oopArg );
+		// Beyond the range of an int the result is infinity or zero anyway
+		const int arg = static_cast<int>( std::clamp<int64_t>( IntegerValueOf( oopArg ), INT_MIN, INT_MAX ) );
 
 		FloatOte* oteResult = Float::New();
 		FloatOte* oteReceiver = FromOop<FloatOte*>( *( sp - 1 ) );
@@ -64,8 +67,10 @@ Oop* FloatPrimitives::Exponent( Oop* const sp, primargcount_t )
 {
 	FloatOte* oteReceiver = FromOop<FloatOte*>( *sp );
 	double fValue = oteReceiver->m_location->m_fValue;
-	SmallInteger exponent = ilogb( fValue );
-	*sp = IntegerObjectOf( exponent );
+	const int exponent = ilogb( fValue );
+	// Zero, infinities and NaNs have no exponent. Answer 0 for zero and -1 for
+	// the others, as the results of ilogb may not fit in a SmallInteger.
+	*sp = exponent == FP_ILOGB0 ? ZeroPointer : exponent == INT_MAX ? MinusOnePointer : IntegerObjectOf( exponent );
 	return sp;
 }
 
@@ -200,8 +205,9 @@ Oop* FloatPrimitives::TruncationOp( Oop* const sp, primargcount_t )
 	double fValue = Op( oteFloat->m_location->m_fValue );
 
 	// Every comparison with a NaN is false, so a NaN receiver fails the primitive, as do the infinities. The upper bound is
-	// MaxSmallInteger + 1, a power of 2, because on x64 MaxSmallInteger itself has no exact double representation.
-	if( fValue >= MinSmallInteger && fValue < double( MaxSmallInteger ) + 1.0 ) {
+	// MaxSmallInteger + 1, a power of 2, because MaxSmallInteger itself has no exact double representation.
+	constexpr double MinSmallFloat = static_cast<double>( MinSmallInteger );
+	if( fValue >= MinSmallFloat && fValue < -MinSmallFloat ) {
 		*sp = IntegerObjectOf( static_cast<SmallInteger>( fValue ) );
 		return sp;
 	}
@@ -210,7 +216,6 @@ Oop* FloatPrimitives::TruncationOp( Oop* const sp, primargcount_t )
 	// int64_t, and its negation 2^63 is the nearest double above INT64_MAX, which itself has no double representation.
 	constexpr double TwoToThe63 = -double( INT64_MIN );
 	if( fValue >= -TwoToThe63 && fValue < TwoToThe63 ) {
-		// The truncated value might actually be a SmallInteger, e.g. (SmallInteger maximum + 0.1) truncated
 		Oop truncated = Integer::NewSigned64( static_cast<int64_t>( fValue ) );
 		*sp = truncated;
 		ZeroCountTable::AddOop( truncated );
@@ -219,6 +224,19 @@ Oop* FloatPrimitives::TruncationOp( Oop* const sp, primargcount_t )
 
 	// Not finite, or needs more than 64 bits: the Smalltalk fallback code handles it
 	return Primitive::Failure( _PrimitiveFailureCode::IntegerOverflow );
+}
+
+// Compare a number that isn't a NaN with a SmallInteger, which may have no exact
+// double representation: answer a negative number, zero or a positive number.
+static int CompareWithInteger( double x, SmallInteger value )
+{
+	const double rounded = static_cast<double>( value );
+	if( x != rounded )
+		return x < rounded ? -1 : 1;
+	// Rounding may have made them equal, so compare the integers. The rounded
+	// value is at most 2^62, so it can be converted back.
+	const int64_t whole = static_cast<int64_t>( rounded );
+	return whole == value ? 0 : whole < value ? -1 : 1;
 }
 
 template <auto Pred>
@@ -241,7 +259,7 @@ Oop* FloatPrimitives::Compare( Oop* const sp, primargcount_t )
 				return Primitive::Failure( _PrimitiveFailureCode::InvalidParameter1 );
 			}
 		} else {
-			*( sp - 1 ) = ToOop( Pred( receiver->m_fValue, IntegerValueOf( oopArg ) ) ? Pointers.True : Pointers.False );
+			*( sp - 1 ) = ToOop( Pred( CompareWithInteger( receiver->m_fValue, IntegerValueOf( oopArg ) ), 0 ) ? Pointers.True : Pointers.False );
 			return sp - 1;
 		}
 	}
@@ -297,7 +315,7 @@ Oop* FloatPrimitives::BinaryOp( Oop* const sp, primargcount_t )
 			return Primitive::Failure( _PrimitiveFailureCode::InvalidParameter1 );
 		}
 	} else {
-		oteResult = Float::New( Op( receiver->m_fValue, IntegerValueOf( oopArg ) ) );
+		oteResult = Float::New( Op( receiver->m_fValue, static_cast<double>( IntegerValueOf( oopArg ) ) ) );
 		*( sp - 1 ) = ToOop( oteResult );
 		ZeroCountTable::Add( (Ote*) oteResult );
 		return sp - 1;

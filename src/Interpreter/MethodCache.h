@@ -28,7 +28,7 @@ public:
 
 	// The slot for classPointer>>selector, which holds its method if the
 	// selector and class match. The hash is the exclusive or of the two object
-	// pointers, whose low 4 bits are always zero.
+	// pointers, whose low 5 bits are always zero.
 	static Entry* SlotFor( const BehaviorOte* classPointer, const SymbolOte* selector );
 
 	// Cache method, with its primitive, as the method for

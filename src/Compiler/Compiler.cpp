@@ -728,7 +728,7 @@ void Compiler::GenPushVariable( const std::u8string& strName, const TextRange& r
 	}
 }
 
-void Compiler::GenInteger( int32_t val, const TextRange& range )
+void Compiler::GenInteger( int64_t val, const TextRange& range )
 {
 	// Generates code to push a small integer constant.
 	if( val >= -1 && val <= 2 )
@@ -737,11 +737,7 @@ void Compiler::GenInteger( int32_t val, const TextRange& range )
 		GenInstructionExtended( OpCode::PushImmediate, static_cast<uint8_t>( val ) );
 	else if( val >= _I16_MIN && val <= _I16_MAX )
 		GenLongInstruction( OpCode::LongPushImmediate, static_cast<uint16_t>( val ) );
-	else if( val >= _I32_MIN && val <= _I32_MAX && IsIntegerValue( val ) ) {
-		// Although the instruction has room for any 32-bit integer, values outside the SmallInteger
-		// range (31 bits) aren't pushed this way, since they would have to be allocated each time,
-		// rather than read from a constant in the literal frame.
-
+	else if( val >= _I32_MIN && val <= _I32_MAX ) {
 		GenInstruction( OpCode::ExLongPushImmediate );
 		GenData( val & UINT8_MAX );
 		GenData( ( val >> 8 ) & UINT8_MAX );

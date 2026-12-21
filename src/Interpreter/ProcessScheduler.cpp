@@ -144,7 +144,7 @@ void ProcessScheduler::SignalSemaphore( SemaphoreOte* aSemaphore )
 #ifdef _DEBUG
 			{
 				if( ( excessSignals % 1000 ) == 0 )
-					CrashDump::TraceStatus( L"signalSemaphore: Very large excess signal count %d", excessSignals );
+					CrashDump::TraceStatus( L"signalSemaphore: Very large excess signal count %lld", excessSignals );
 			}
 #endif
 
@@ -326,7 +326,7 @@ ProcessOte* ProcessScheduler::Resume( ProcessOte* aProcess )
 	}
 
 #ifdef _DEBUG
-	int newActivePriority = ActiveProcess()->Priority();
+	SmallUinteger newActivePriority = ActiveProcess()->Priority();
 	int highestPriorityWaiting = HighestWaitingPriority();
 	// assert(newActivePriority >= highestPriorityWaiting);
 #endif

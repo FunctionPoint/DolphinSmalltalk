@@ -32,6 +32,17 @@ testBasicNext
 	"It is an error to attempt to read from a WriteStream"
 	self readOperationNotImplemented: [ stream basicNext ]!
 
+testBasicNextPut
+	"With room in the buffer the primitive stores the element. It must answer its argument."
+
+	| bytes characters |
+	bytes := WriteStream on: ( ByteArray new: 4 ).
+	#( 0 65 66 255 ) do: [ :each | self assert: ( bytes basicNextPut: each ) equals: each ].
+	self assert: bytes contents equals: #[0 65 66 255].
+	characters := WriteStream on: ( String new: 2 ).
+	#( 104 105 ) do: [ :each | self assert: ( characters basicNextPut: each ) equals: each ].
+	self assert: characters contents equals: 'hi'!
+
 testContents
 	| stream |
 	stream := self streamWith: ''.
@@ -139,6 +150,7 @@ testUpToUtf
 streamClass!helpers!private! !
 streamOn:!helpers!private! !
 testBasicNext!public!unit tests! !
+testBasicNextPut!public!unit tests! !
 testContents!public!unit tests! !
 testNewContents!public!unit tests! !
 testNext!public!unit tests! !

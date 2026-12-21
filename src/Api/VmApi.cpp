@@ -190,9 +190,9 @@ ObjectPtr VmApi::NewUtf8String( const char* sz )
 	return (ObjectPtr) Utf8String::New( sz, strlen( sz ) );
 }
 
-Oop VmApi::NewSignedInteger( int32_t value )
+Oop VmApi::NewSignedInteger( int64_t value )
 {
-	return Integer::NewSigned32( value );
+	return Integer::NewSigned64( value );
 }
 
 ObjectPtr VmApi::NewCharacter( char32_t codePoint )

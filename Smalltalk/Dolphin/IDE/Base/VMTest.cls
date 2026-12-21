@@ -504,50 +504,61 @@ testCallbackDoubleArgs
 
 testCallbackInt64Args
 	"Callback arguments of the 64-bit integer types that are too large for a SmallInteger arrive
-	as new LargeIntegers, which must be freed when the callback doesn't keep them (the VM used to
-	push them without adding them to the Zero Count Table, so they lived until the next GC).
-	CopyFileExW passes its progress routine the sizes of the file and of the stream as 64-bit
-	integers by value; here the callback cancels each copy at its first call. Note that this
-	needs 1Gb free on the drive of the temporary files folder (though nothing is written)."
+	as new LargeIntegers, which must be freed when the callback doesn't keep them.
+	EnumWindows passes its lParam on to the callback unchanged; here the callback stops each
+	enumeration at its first call."
 
-	| source dest calls received callback copy before after |
-	source := File temporaryFilename.
-	dest := source , '.copy'.
+	| calls received enumerate before after signed unsigned method |
 	calls := 0.
-	callback := ExternalCallback block: 
-					[ :total :done :streamSize :streamDone :streamNumber :reason :sourceHandle :destHandle :data |
-					calls := calls + 1.
-					calls = 1 ifTrue: [ received := {total. streamSize} ].
-					1	"PROGRESS_CANCEL"	]
-				descriptor: ( ExternalDescriptor returnType: 'dword'
-						argumentTypes: 'qword qword sqword sqword dword dword handle handle lpvoid' ).
-	copy := 
-			[ KernelLibrary default
-				copyFileEx: source
-				lpNewFileName: dest
-				lpProgressRoutine: callback asParameter
-				lpData: nil
-				pbCancel: nil
-				dwCopyFlags: 0 ].
+	unsigned := ExternalCallback block: 
+						[ :hwnd :lparam |
+						calls := calls + 1.
+						received := lparam.
+						false ]
+				descriptor: ( ExternalDescriptor returnType: 'bool' argumentTypes: 'handle qword' ).
+	signed := ExternalCallback block: 
+						[ :hwnd :lparam |
+						calls := calls + 1.
+						received := lparam.
+						false ]
+				descriptor: ( ExternalDescriptor returnType: 'bool' argumentTypes: 'handle sqword' ).
+	method := self compile: 'enumWindows: callback lParam: anInteger
+	<stdcall: bool EnumWindows lpvoid qword>
+	^self invalidCall: _failureCode' in: UserLibrary.
+	enumerate := [ :callback :value | method value: UserLibrary default withArguments: {callback asParameter. value} ].
 	
-	[ | file |
-	file := File open: source mode: #open.
-	[ file size: SmallInteger maximum + 1 ] ensure: [ file close ].
-	self deny: copy value.
-	self assert: calls equals: 1.
-	self assert: received equals: {SmallInteger maximum + 1. SmallInteger maximum + 1}.
-	self assert: ( received allSatisfy: [ :each | each class == LargeInteger ] ).
+	[ {SmallInteger maximum + 1. 16r7FFFFFFFFFFFFFFF. 16r8000000000000000. 16rFFFFFFFFFFFFFFFF} do: 
+			[ :each |
+			calls := 0.
+			enumerate value: unsigned value: each.
+			self assert: calls equals: 1.
+			self assert: received equals: each.
+			self assert: received class identicalTo: LargeInteger ].
+	{SmallInteger minimum - 1. -16r8000000000000000. SmallInteger maximum + 1} do: 
+			[ :each |
+			enumerate value: signed value: each.
+			self assert: received equals: each.
+			self assert: received class identicalTo: LargeInteger ].
+	{0. 1. 16r80000000. 16r100000000. SmallInteger maximum} do: 
+			[ :each |
+			{unsigned. signed} do: 
+					[ :callback |
+					enumerate value: callback value: each.
+					self assert: received identicalTo: each ] ].
+	{-1. -16r80000000. -16r100000000. SmallInteger minimum} do: 
+			[ :each |
+			enumerate value: signed value: each.
+			self assert: received identicalTo: each ].
+	calls := 0.
 	before := LargeInteger primAllInstances size.
-	100 timesRepeat: [ copy value ].
+	200 timesRepeat: [ enumerate value: unsigned value: 16rFFFFFFFFFFFFFFFF ].
 	after := LargeInteger primAllInstances size.
-	self assert: calls equals: 101.
-	"Unfixed, the 100 copies leave 200 LargeIntegers behind. Allow for any that other processes
-	have made meanwhile."
+	self assert: calls equals: 200.
+	"Allow for any LargeIntegers that other processes have made meanwhile."
 	self assert: after - before < 50 ]
 			ensure: 
-				[ callback free.
-				File delete: source.
-				( File exists: dest ) ifTrue: [ File delete: dest ] ]!
+				[ unsigned free.
+				signed free ]!
 
 testDwordAtOffsetPut
 	| bytes dword max |
@@ -1070,8 +1081,7 @@ testIndirectDwordAtOffsetPrimitives
 	| nullPointer b p |
 	b := ByteArray newFixed: 12.
 	p := b yourAddress asExternalAddress.
-	#( 0 1 -1 ##( SmallInteger minimum ) ##( SmallInteger maximum ) ##( SmallInteger maximum + 1 ) ##( SmallInteger
-		minimum - 1 ) 16rFFFFFFFF -16r80000000 )
+	#( 0 1 -1 -16r40000000 16r3FFFFFFF 16r40000000 -16r40000001 16rFFFFFFFF -16r80000000 )
 		do: 
 			[ :each |
 			"Should be able to write any 32-bit integer value, and read it back"
@@ -1123,8 +1133,7 @@ testIndirectSdwordAtOffsetPrimitives
 	| nullPointer b p |
 	b := ByteArray newFixed: 12.
 	p := b yourAddress asExternalAddress.
-	#( 0 1 -1 ##( SmallInteger minimum ) ##( SmallInteger maximum ) ##( SmallInteger maximum + 1 ) ##( SmallInteger
-		minimum - 1 ) 16r7FFFFFFF -16r80000000 )
+	#( 0 1 -1 -16r40000000 16r3FFFFFFF 16r40000000 -16r40000001 16r7FFFFFFF -16r80000000 )
 		do: 
 			[ :each |
 			"Should be able to write any 32-bit integer value, and read it back"
@@ -1364,7 +1373,7 @@ testMakeLargeUnsigned
 	self assert: ( VMLibrary default makeLargeUnsigned: Float fmax )
 		equals: ( #[ 255 255 255 255 255 255 239 127 ] qwordAtOffset: 0 ).
 	self assert: ( VMLibrary default makeLargeUnsigned: Float fminNormalized )
-		equals: ( Float fminNormalized shallowCopy becomeA: LargeInteger ).
+		equals: ( Float fminNormalized shallowCopy becomeA: LargeInteger ) normalize.
 	"#1130"
 	#( 16r7FFFFFFFFFFFFFFF 16rFFFFFFFFFFFFFFFF )
 		do: [ :each | ( VMLibrary default makeLargeUnsigned: each ) = each ]!
@@ -1531,12 +1540,14 @@ testPrimitiveBitShift
 	{'s'. 1 / 2. 1.0. SmallInteger maximum + 1. SmallInteger minimum - 1}
 		do: [ :each | self assert: ( method value: 1 withArguments: {each} ) equals: 'InvalidParameter1' ].
 	"At present this primitive does not handle LargeInteger args, unlike some other integer arithmetic primitives"
-	"It answers a LargeInteger where the result needs one, but only for left shifts of at most 33 bits, whose result always fits in 64 bits"
-	self assert: ( method value: 1 withArguments: #( 33 ) ) equals: 16r200000000.
-	self assert: ( method value: SmallInteger minimum withArguments: #( 33 ) ) equals: -16r8000000000000000.
-	self assert: ( method value: 1 withArguments: #( 34 ) ) equals: 'IntegerOverflow'.
+	"It answers a LargeInteger where the result needs one, but only for left shifts whose result fits in 64 bits"
+	self assert: ( method value: 1 withArguments: #( 34 ) ) equals: 16r400000000.
+	self assert: ( method value: 1 withArguments: #( 62 ) ) equals: 16r4000000000000000.
+	self assert: ( method value: -16r40000000 withArguments: #( 33 ) ) equals: -16r8000000000000000.
+	#( #( 1 63 ) #( 1 64 ) #( -1 64 ) #( 3 62 ) #( -16r40000000 34 ) #( 16r3FFFFFFF 34 ) )
+		do: [ :each | self assert: ( method value: each first withArguments: {each second} ) equals: 'IntegerOverflow' ].
 	cases := SmallIntegerTest bitShiftTestCases.
-	overflowCases := cases select: [ :each | each first ~~ 0 and: [ each second > 33 ] ].
+	overflowCases := cases reject: [ :each | each third isInt64 ].
 	self verifyBinaryPrimitive: method forCases: ( cases difference: overflowCases ).
 	overflowCases
 		do: [ :each | self assert: ( method value: each first withArguments: {each second} ) equals: 'IntegerOverflow' ]!
@@ -1645,7 +1656,7 @@ testPrimitiveChangeBehavior
 		{OrderedCollection with: 'a' with: 'b'. Array. #( 1 2 'a' 'b' )}.
 		{OrderedCollection new. Set. Set with: 0}.
 		{123. SmallInteger. 123}.
-		{16r3FFFFFFF. ByteArray. #[ 255 255 255 63 ]}.
+		{16r3FFFFFFF. ByteArray. #[ 255 255 255 63 0 0 0 0 ]}.
 		{Utf8String with: $a. Utf8String. 'a'}.
 		{ByteArray with: 128. ByteArray. #[ 128 ]}.
 		{{'a'. 'b'}. Array. #( 'a' 'b' )}} do: 
@@ -1776,10 +1787,10 @@ testPrimitiveDivide
 	self verifyBinaryPrimitive: method
 		forCases: #( #( 0 1 0 ) #( 1 1 1 ) #( 2 1 2 ) #( 2 2 1 ) #( 6 2 3 ) #( 0 16r3FFFFFFF 0 ) #( 0 -1 0 ) #( 0 -16r40000000 0 ) #( 16r3FFFFFFF 1 16r3FFFFFFF ) #( 16r3FFFFFFF 16r3FFFFFFF 1 ) #( 16r3FFFFFFE 2 16r1FFFFFFF ) ).
 	"A boundary case - SmallInteger minimum / -1 is a large integer result"
-	self assert: ( method value: SmallInteger minimum withArguments: #( -1 ) ) equals: 16r40000000.
+	self assert: ( method value: SmallInteger minimum withArguments: #( -1 ) ) equals: 16r4000000000000000.
 	"LargeInteger arguments - zero numerator is a special case, as is min small integer divided by its absolute value"
 	self verifyBinaryPrimitive: method
-		forCases: #( #( 0 1 0 ) #( 0 16r3FFFFFFF 0 ) #( 0 -1 0 ) #( 0 -16r40000000 0 ) #( 16r3FFFFFFF 1 16r3FFFFFFF ) #( 16r3FFFFFFF -1 -16r3FFFFFFF ) #( 16r3FFFFFFF 16r3FFFFFFF 1 ) #( 16r3FFFFFFE 2 16r1FFFFFFF ) #( 16r3FFFFFFF 16r40000000 'Unsuccessful' ) #( 16r3FFFFFFF 1.0 1.073741823e9 ) #( -16r40000000 1 -16r40000000 ) #( -16r40000000 -1 16r40000000 ) ).
+		forCases: #( #( 0 1 0 ) #( 0 16r3FFFFFFF 0 ) #( 0 -1 0 ) #( 0 -16r40000000 0 ) #( 16r3FFFFFFF 1 16r3FFFFFFF ) #( 16r3FFFFFFF -1 -16r3FFFFFFF ) #( 16r3FFFFFFF 16r3FFFFFFF 1 ) #( 16r3FFFFFFE 2 16r1FFFFFFF ) #( 16r3FFFFFFF 16r40000000 'Unsuccessful' ) #( 16r3FFFFFFFFFFFFFFF 16r4000000000000000 'Unsuccessful' ) #( 16r3FFFFFFFFFFFFFFF 16r7FFFFFFF 16r80000001 ) #( 16r3FFFFFFFFFFFFFFF -1 -16r3FFFFFFFFFFFFFFF ) #( 16r100000000 16r10000 16r10000 ) #( 16rFFFFFFFF 16r100000000 'Unsuccessful' ) #( -16r100000000 16r100000000 -1 ) #( 16r3FFFFFFF 1.0 1.073741823e9 ) #( -16r40000000 1 -16r40000000 ) #( -16r40000000 -1 16r40000000 ) ).
 	self assert: ( method value: SmallInteger minimum withArguments: {SmallInteger minimum abs} )
 		equals: -1.
 
@@ -1905,21 +1916,24 @@ testPrimitiveGreaterOrEqual
 		{SmallInteger maximum. SmallInteger maximum. true}.
 		{SmallInteger maximum. SmallInteger maximum - 1. true}.
 		{SmallInteger maximum. SmallInteger minimum. true}.
-		{0. SmallInteger maximum + 1. false}.
+		{SmallInteger maximum. 16r7FFFFFFF00000000. false}.
+				{SmallInteger maximum. 16r100000000. true}.
+				{SmallInteger minimum. -16r100000000. false}.
+				{0. SmallInteger maximum + 1. false}.
 		{SmallInteger maximum. SmallInteger maximum + 1. false}.
 		{SmallInteger minimum. SmallInteger maximum + 1. false}.
 		{0. SmallInteger minimum - 1. true}.
 		{SmallInteger maximum. SmallInteger minimum - 1. true}.
 		{SmallInteger minimum. SmallInteger minimum - 1. true}.
-		{SmallInteger maximum. 16r7FFFFFFF. false}.
-		{SmallInteger maximum. 16r80000000. false}.
-		{SmallInteger maximum. 16r100000000. false}.
-		{SmallInteger maximum. 16r7FFFFFFF00000000. false}.
+		{16r3FFFFFFF. 16r7FFFFFFF. false}.
+		{16r3FFFFFFF. 16r80000000. false}.
+		{16r3FFFFFFF. 16r100000000. false}.
+		{16r3FFFFFFF. 16r7FFFFFFF00000000. false}.
 		{SmallInteger maximum. 16r8000000000000000. false}.
 		{SmallInteger maximum. 16r10000000000000000. false}.
-		{SmallInteger minimum. -16r80000000. true}.
-		{SmallInteger minimum. -16r80000001. true}.
-		{SmallInteger minimum. -16r100000000. true}.
+		{-16r40000000. -16r80000000. true}.
+		{-16r40000000. -16r80000001. true}.
+		{-16r40000000. -16r100000000. true}.
 		{SmallInteger minimum. -16r8000000000000000. true}.
 		{SmallInteger minimum. -16r8000000000000001. true}.
 		{SmallInteger minimum. -16r10000000000000000. true}}
@@ -1943,21 +1957,24 @@ testPrimitiveGreaterThan
 		{SmallInteger maximum. SmallInteger maximum. false}.
 		{SmallInteger maximum. SmallInteger maximum - 1. true}.
 		{SmallInteger maximum. SmallInteger minimum. true}.
-		{0. SmallInteger maximum + 1. false}.
+		{SmallInteger maximum. 16r7FFFFFFF00000000. false}.
+				{SmallInteger maximum. 16r100000000. true}.
+				{SmallInteger minimum. -16r100000000. false}.
+				{0. SmallInteger maximum + 1. false}.
 		{SmallInteger maximum. SmallInteger maximum + 1. false}.
 		{SmallInteger minimum. SmallInteger maximum + 1. false}.
 		{0. SmallInteger minimum - 1. true}.
 		{SmallInteger maximum. SmallInteger minimum - 1. true}.
 		{SmallInteger minimum. SmallInteger minimum - 1. true}.
-		{SmallInteger maximum. 16r7FFFFFFF. false}.
-		{SmallInteger maximum. 16r80000000. false}.
-		{SmallInteger maximum. 16r100000000. false}.
-		{SmallInteger maximum. 16r7FFFFFFF00000000. false}.
+		{16r3FFFFFFF. 16r7FFFFFFF. false}.
+		{16r3FFFFFFF. 16r80000000. false}.
+		{16r3FFFFFFF. 16r100000000. false}.
+		{16r3FFFFFFF. 16r7FFFFFFF00000000. false}.
 		{SmallInteger maximum. 16r8000000000000000. false}.
 		{SmallInteger maximum. 16r10000000000000000. false}.
-		{SmallInteger minimum. -16r80000000. true}.
-		{SmallInteger minimum. -16r80000001. true}.
-		{SmallInteger minimum. -16r100000000. true}.
+		{-16r40000000. -16r80000000. true}.
+		{-16r40000000. -16r80000001. true}.
+		{-16r40000000. -16r100000000. true}.
 		{SmallInteger minimum. -16r8000000000000000. true}.
 		{SmallInteger minimum. -16r8000000000000001. true}.
 		{SmallInteger minimum. -16r10000000000000000. true}}
@@ -1988,7 +2005,7 @@ testPrimitiveHashBytes
 testPrimitiveHighBit
 	| method |
 	method := self createPrimitiveMethodLike: SmallInteger >> #highBit.
-	{0. 0. 1. 1. 2. 2. SmallInteger maximum. 30. -1. 'IntegerOutOfRange'. SmallInteger minimum. 'IntegerOutOfRange'}
+	{0. 0. 1. 1. 2. 2. 16r3FFFFFFF. 30. 16r80000000. 32. SmallInteger maximum. 62. -1. 'IntegerOutOfRange'. SmallInteger minimum. 'IntegerOutOfRange'}
 		pairsDo: [ :each :expected | self assert: ( method value: each withArguments: #() ) equals: expected ]!
 
 testPrimitiveIdentical
@@ -2214,21 +2231,24 @@ testPrimitiveLessOrEqual
 		{SmallInteger maximum. SmallInteger maximum. true}.
 		{SmallInteger maximum. SmallInteger maximum - 1. false}.
 		{SmallInteger maximum. SmallInteger minimum. false}.
-		{0. SmallInteger maximum + 1. true}.
+		{SmallInteger maximum. 16r7FFFFFFF00000000. true}.
+				{SmallInteger maximum. 16r100000000. false}.
+				{SmallInteger minimum. -16r100000000. true}.
+				{0. SmallInteger maximum + 1. true}.
 		{SmallInteger maximum. SmallInteger maximum + 1. true}.
 		{SmallInteger minimum. SmallInteger maximum + 1. true}.
 		{0. SmallInteger minimum - 1. false}.
 		{SmallInteger maximum. SmallInteger minimum - 1. false}.
 		{SmallInteger minimum. SmallInteger minimum - 1. false}.
-		{SmallInteger maximum. 16r7FFFFFFF. true}.
-		{SmallInteger maximum. 16r80000000. true}.
-		{SmallInteger maximum. 16r100000000. true}.
-		{SmallInteger maximum. 16r7FFFFFFF00000000. true}.
+		{16r3FFFFFFF. 16r7FFFFFFF. true}.
+		{16r3FFFFFFF. 16r80000000. true}.
+		{16r3FFFFFFF. 16r100000000. true}.
+		{16r3FFFFFFF. 16r7FFFFFFF00000000. true}.
 		{SmallInteger maximum. 16r8000000000000000. true}.
 		{SmallInteger maximum. 16r10000000000000000. true}.
-		{SmallInteger minimum. -16r80000000. false}.
-		{SmallInteger minimum. -16r80000001. false}.
-		{SmallInteger minimum. -16r100000000. false}.
+		{-16r40000000. -16r80000000. false}.
+		{-16r40000000. -16r80000001. false}.
+		{-16r40000000. -16r100000000. false}.
 		{SmallInteger minimum. -16r8000000000000000. false}.
 		{SmallInteger minimum. -16r8000000000000001. false}.
 		{SmallInteger minimum. -16r10000000000000000. false}}
@@ -2252,21 +2272,24 @@ testPrimitiveLessThan
 		{SmallInteger maximum. SmallInteger maximum. false}.
 		{SmallInteger maximum. SmallInteger maximum - 1. false}.
 		{SmallInteger maximum. SmallInteger minimum. false}.
-		{0. SmallInteger maximum + 1. true}.
+		{SmallInteger maximum. 16r7FFFFFFF00000000. true}.
+				{SmallInteger maximum. 16r100000000. false}.
+				{SmallInteger minimum. -16r100000000. true}.
+				{0. SmallInteger maximum + 1. true}.
 		{SmallInteger maximum. SmallInteger maximum + 1. true}.
 		{SmallInteger minimum. SmallInteger maximum + 1. true}.
 		{0. SmallInteger minimum - 1. false}.
 		{SmallInteger maximum. SmallInteger minimum - 1. false}.
 		{SmallInteger minimum. SmallInteger minimum - 1. false}.
-		{SmallInteger maximum. 16r7FFFFFFF. true}.
-		{SmallInteger maximum. 16r80000000. true}.
-		{SmallInteger maximum. 16r100000000. true}.
-		{SmallInteger maximum. 16r7FFFFFFF00000000. true}.
+		{16r3FFFFFFF. 16r7FFFFFFF. true}.
+		{16r3FFFFFFF. 16r80000000. true}.
+		{16r3FFFFFFF. 16r100000000. true}.
+		{16r3FFFFFFF. 16r7FFFFFFF00000000. true}.
 		{SmallInteger maximum. 16r8000000000000000. true}.
 		{SmallInteger maximum. 16r10000000000000000. true}.
-		{SmallInteger minimum. -16r80000000. false}.
-		{SmallInteger minimum. -16r80000001. false}.
-		{SmallInteger minimum. -16r100000000. false}.
+		{-16r40000000. -16r80000000. false}.
+		{-16r40000000. -16r80000001. false}.
+		{-16r40000000. -16r100000000. false}.
 		{SmallInteger minimum. -16r8000000000000000. false}.
 		{SmallInteger minimum. -16r8000000000000001. false}.
 		{SmallInteger minimum. -16r10000000000000000. false}}
@@ -2712,19 +2735,22 @@ testPrimitiveSize
 testPrimitiveSmallIntegerByteAt
 	| method |
 	method := self createPrimitiveMethodLike: SmallInteger >> #byteAt:.
-	1 to: 4 do: [ :each | self assert: ( method value: 0 withArguments: {each} ) equals: 0 ].
+	1 to: 8 do: [ :each | self assert: ( method value: 0 withArguments: {each} ) equals: 0 ].
 	{-255. 255} do: 
 			[ :subject |
 			self assert: ( method value: subject withArguments: #( 1 ) ) equals: subject abs.
-			2 to: 4 do: [ :each | self assert: ( method value: subject withArguments: {each} ) equals: 0 ].
-			{-1. 0. 5. SmallInteger maximum. SmallInteger minimum}
+			2 to: 8 do: [ :each | self assert: ( method value: subject withArguments: {each} ) equals: 0 ].
+			{-1. 0. 9. SmallInteger maximum. SmallInteger minimum}
 				do: [ :each | self assert: ( method value: subject withArguments: {each} ) equals: 'OutOfBounds' ] ].
 	self assert: ( method value: 16r3F7FDEAD withArguments: #( 1 ) ) equals: 16rAD.
 	self assert: ( method value: 16r3F7FDEAD withArguments: #( 2 ) ) equals: 16rDE.
 	self assert: ( method value: 16r3F7FDEAD withArguments: #( 3 ) ) equals: 16r7F.
 	self assert: ( method value: 16r3F7FDEAD withArguments: #( 4 ) ) equals: 16r3F.
-	1 to: 3 do: [ :each | self assert: ( method value: SmallInteger minimum withArguments: {each} ) equals: 0 ].
-	self assert: ( method value: SmallInteger minimum withArguments: #( 4 ) ) equals: 16r40.
+	1 to: 3 do: [ :each | self assert: ( method value: -16r40000000 withArguments: {each} ) equals: 0 ].
+	self assert: ( method value: -16r40000000 withArguments: #( 4 ) ) equals: 16r40.
+	1 to: 8 do: [ :each | self assert: ( method value: 16r1122334455667788 withArguments: {each} ) equals: 9 - each * 16r11 ].
+	1 to: 7 do: [ :each | self assert: ( method value: SmallInteger minimum withArguments: {each} ) equals: 0 ].
+	self assert: ( method value: SmallInteger minimum withArguments: #( 8 ) ) equals: 16r40.
 	self assert: ( method value: 1 withArguments: #( nil ) ) equals: 'InvalidParameter1'!
 
 testPrimitiveStringAt
@@ -2742,21 +2768,17 @@ testPrimitiveStringAt
 	self assert: ( method value: array withArguments: {2} ) equals: 'OutOfBounds'.
 	self assert: ( method value: array withArguments: {SmallInteger maximum} ) equals: 'OutOfBounds'.
 	self assert: ( method value: array withArguments: {SmallInteger minimum} ) equals: 'OutOfBounds'.
+	{( 2 raisedToInteger: 31 ) - 1. 2 raisedToInteger: 31. ( 2 raisedToInteger: 32 ) + 1. ( 2 raisedToInteger: 61 ) + 1. -2 raisedToInteger: 31}
+		do: [ :each | self assert: ( method value: array withArguments: {each} ) equals: 'OutOfBounds' ].
 
 	"LargeIntegers"
 	self assert: ( method value: array withArguments: {SmallInteger maximum + 1} )
 		equals: 'InvalidParameter1'.
-	self assert: ( method value: array withArguments: {( 2 raisedToInteger: 31 ) - 1} )
-		equals: 'InvalidParameter1'.
-	self assert: ( method value: array withArguments: {2 raisedToInteger: 31} )
-		equals: 'InvalidParameter1'.
-	self assert: ( method value: array withArguments: {( 2 raisedToInteger: 32 ) - 1} )
-		equals: 'InvalidParameter1'.
-	self assert: ( method value: array withArguments: {2 raisedToInteger: 32} )
+	self assert: ( method value: array withArguments: {2 raisedToInteger: 64} )
 		equals: 'InvalidParameter1'.
 	self assert: ( method value: array withArguments: {SmallInteger minimum - 1} )
 		equals: 'InvalidParameter1'.
-	self assert: ( method value: array withArguments: {-2 raisedToInteger: 31} )
+	self assert: ( method value: array withArguments: {-2 raisedToInteger: 63} )
 		equals: 'InvalidParameter1'.
 	"Two elements"
 	array := 'ab' copy.
@@ -3049,7 +3071,7 @@ testPrimitiveYourAddress
 	self assert: ( method value: nil withArguments: #() ) equals: 0!
 
 testQwordAtOffset
-	"Note that this test assumes running on a little-endian machine with 32-bit SmallIntegers."
+	"Note that this test assumes running on a little-endian machine."
 
 	| bytes actual |
 	bytes := #[].
@@ -3067,26 +3089,22 @@ testQwordAtOffset
 	"SmallIntegers"
 	bytes := ByteArray fromHexString: 'FFFFFFFF0000000000000000'.
 	self assert: ( bytes qwordAtOffset: 4 ) equals: 0.
-	self assert: SmallInteger maximum byteSize equals: 4.	"Inconclusive if this is not so"
 	bytes := ByteArray fromHexString: 'FFFFFF3F00000000'.
 	self assert: ( bytes qwordAtOffset: 0 ) identicalTo: 16r3FFFFFFF.
-	"Overflows SmallInteger"
 	bytes := ByteArray fromHexString: '0000004000000000'.
-	actual := bytes qwordAtOffset: 0.
-	self assert: actual isKindOf: LargeInteger.
-	self assert: actual equals: 16r40000000.
-	"Largest 4-byte large integer"
+	self assert: ( bytes qwordAtOffset: 0 ) identicalTo: 16r40000000.
 	bytes := ByteArray fromHexString: 'FFFFFF7F00000000'.
-	actual := bytes qwordAtOffset: 0.
-	self assert: actual isKindOf: LargeInteger.
-	self assert: actual byteSize equals: 4.
-	self assert: actual equals: 16r7FFFFFFF.
-	"Smallest 8-byte large integer"
+	self assert: ( bytes qwordAtOffset: 0 ) identicalTo: 16r7FFFFFFF.
 	bytes := ByteArray fromHexString: '0000008000000000'.
+	self assert: ( bytes qwordAtOffset: 0 ) identicalTo: 16r80000000.
+	bytes := ByteArray fromHexString: 'FFFFFFFFFFFFFF3F'.
+	self assert: ( bytes qwordAtOffset: 0 ) identicalTo: SmallInteger maximum.
+	"Overflows SmallInteger"
+	bytes := ByteArray fromHexString: '0000000000000040'.
 	actual := bytes qwordAtOffset: 0.
 	self assert: actual isKindOf: LargeInteger.
 	self assert: actual byteSize equals: 8.
-	self assert: actual equals: 16r80000000.
+	self assert: actual equals: 16r4000000000000000.
 	"Largest 8-byte large integer"
 	bytes := ByteArray fromHexString: 'FFFFFFFFFFFFFF7F'.
 	actual := bytes qwordAtOffset: 0.
@@ -3127,7 +3145,7 @@ testSignedFromUnsigned
 	self should: [ VMLibrary default signedFromUnsigned: ( 2 raisedToInteger: 32 ) + 1 ] raise: Error!
 
 testSqwordAtOffset
-	"Note that this test assumes running on a little-endian machine with 32-bit SmallIntegers."
+	"Note that this test assumes running on a little-endian machine."
 
 	| bytes actual |
 	bytes := #[].
@@ -3145,28 +3163,31 @@ testSqwordAtOffset
 	"SmallIntegers"
 	bytes := ByteArray fromHexString: 'FFFFFFFF0000000000000000'.
 	self assert: ( bytes sqwordAtOffset: 4 ) equals: 0.
-	self assert: SmallInteger maximum byteSize equals: 4.	"Inconclusive if this is not so"
 	bytes := ByteArray fromHexString: 'FFFFFF3F00000000'.
 	self assert: ( bytes sqwordAtOffset: 0 ) identicalTo: 16r3FFFFFFF.
 	bytes := ByteArray fromHexString: '000000C0FFFFFFFF'.
 	self assert: ( bytes sqwordAtOffset: 0 ) identicalTo: -16r40000000.
-	"Overflows SmallInteger (any value in lower 32-bits is treated as positive)"
 	bytes := ByteArray fromHexString: '0000004000000000'.
-	actual := bytes sqwordAtOffset: 0.
-	self assert: actual isKindOf: LargeInteger.
-	self assert: actual equals: 16r40000000.
-	"Largest 4-byte large integer"
+	self assert: ( bytes sqwordAtOffset: 0 ) identicalTo: 16r40000000.
 	bytes := ByteArray fromHexString: 'FFFFFF7F00000000'.
-	actual := bytes sqwordAtOffset: 0.
-	self assert: actual isKindOf: LargeInteger.
-	self assert: actual byteSize equals: 4.
-	self assert: actual equals: 16r7FFFFFFF.
-	"Smallest 8-byte large integer"
+	self assert: ( bytes sqwordAtOffset: 0 ) identicalTo: 16r7FFFFFFF.
 	bytes := ByteArray fromHexString: '0000008000000000'.
+	self assert: ( bytes sqwordAtOffset: 0 ) identicalTo: 16r80000000.
+	bytes := ByteArray fromHexString: 'FFFFFFFFFFFFFF3F'.
+	self assert: ( bytes sqwordAtOffset: 0 ) identicalTo: SmallInteger maximum.
+	"Overflows SmallInteger"
+	bytes := ByteArray fromHexString: '0000000000000040'.
 	actual := bytes sqwordAtOffset: 0.
 	self assert: actual isKindOf: LargeInteger.
 	self assert: actual byteSize equals: 8.
-	self assert: actual equals: 16r80000000.
+	self assert: actual equals: 16r4000000000000000.
+	"Smallest SmallInteger, and the LargeInteger below it"
+	bytes := ByteArray fromHexString: '00000000000000C0'.
+	self assert: ( bytes sqwordAtOffset: 0 ) identicalTo: SmallInteger minimum.
+	bytes := ByteArray fromHexString: 'FFFFFFFFFFFFFFBF'.
+	actual := bytes sqwordAtOffset: 0.
+	self assert: actual isKindOf: LargeInteger.
+	self assert: actual equals: SmallInteger minimum - 1.
 	"Largest 8-byte large positive integer"
 	bytes := ByteArray fromHexString: 'FFFFFFFFFFFFFF7F'.
 	actual := bytes sqwordAtOffset: 0.
@@ -3394,8 +3415,8 @@ verifyExtCallRetErrno: aBoolean
 				in: VMLibrary.
 	self assert: ( method value: VMLibrary default withArguments: {0} ) identicalTo: 0.
 
-	"Any non-zero result should fail. It is assumed the codes don't exceed the SmallInteger range"
-	{SmallInteger minimum. -1. 1. SmallInteger maximum} do: 
+	"Any non-zero result should fail"
+	{-16r80000000. -16r40000000. -1. 1. 16r3FFFFFFF. 16r7FFFFFFF} do: 
 			[ :each |
 			| result |
 			result := method value: VMLibrary default withArguments: {each}.
@@ -3500,7 +3521,8 @@ verifyPrimitiveAt: opAt performBlock: performAt
 						matching: [ :ex | ex messageText = ( notAnIntFormat expandMacrosWith: each ) ] ] ].
 
 	"Now attempt some out of bounds accesses in mutable and immutable arrays"
-	outOfBounds := {-1. 0. 2. SmallInteger maximum. SmallInteger minimum}.
+	"An index whose offset in bytes doesn't fit in 64 bits mustn't wrap around to a valid one"
+	outOfBounds := {-1. 0. 2. 2 ** 31. -2 ** 31. 2 ** 32 + 1. 2 ** 60 + 1. 2 ** 61 + 1. SmallInteger maximum. SmallInteger minimum}.
 	{{2}. ByteArray with: 2. #( 1 ). #[ 1 ]} do: 
 			[ :subject |
 			outOfBounds do: 
@@ -3525,18 +3547,17 @@ verifyPrimitiveAt: opAt performBlock: performAt
 			lit == WeakArray or: [ ( lit isKindOf: VariableBinding ) and: [ lit value == WeakArray ] ] ].
 	self assert: ( opAt value: array value: 3 ) identicalTo: #setDependents:.
 	self assert: ( opAt value: array value: array size ) identicalTo: #ifTrue:.
-	{-1. 0. array size + 1. SmallInteger maximum. SmallInteger minimum} do: 
+	{-1. 0. array size + 1. 2 ** 32 + 1. 2 ** 61 + 1. SmallInteger maximum. SmallInteger minimum} do: 
 			[ :each |
 			self should: [ opAt value: array value: each ] raise: BoundsError.
 			self should: [ performAt value: array value: each ] raise: BoundsError ].
 	"LargeIntegers"
 	{SmallInteger maximum + 1.
-		( 2 raisedToInteger: 31 ) - 1.
-		2 raisedToInteger: 31.
-		( 2 raisedToInteger: 32 ) - 1.
-		2 raisedToInteger: 32.
+		( 2 raisedToInteger: 63 ) - 1.
+		2 raisedToInteger: 63.
+		( 2 raisedToInteger: 64 ) + 1.
 		SmallInteger minimum - 1.
-		-2 raisedToInteger: 31} do: 
+		-2 raisedToInteger: 63} do: 
 				[ :each |
 				self
 					should: [ opAt value: array value: each ]

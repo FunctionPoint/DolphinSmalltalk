@@ -1664,7 +1664,7 @@ ObjectPtr Compiler::NewMethod()
 
 		// We go ahead and generate the bytes anyway, as they'll fit in a SmallInteger and
 		// may be of interest for debugging/browsing
-		_ASSERTE( CodeSize() < sizeof( Oop ) );
+		_ASSERTE( CodeSize() < MaxPackedBytecodes );
 	} else if( byte0 == OpCode::ShortPushConst && static_cast<OpCode>( byte1 ) == OpCode::ReturnMessageStackTop ) {
 		// Primitive return of literal zero
 		_ASSERTE( !bNeedsContext );
@@ -1775,7 +1775,7 @@ ObjectPtr Compiler::NewMethod()
 		_ASSERTE( m_primitiveIndex == 0 );
 		Oop oopChar = ToOop( VmApi::NewCharacter( byte1 ) );
 		InsertImmediateAsFirstLiteral( oopChar );
-	} else if( ( byte0 == OpCode::ShortPushTemp && ArgumentCount() == 1 && CodeSize() <= sizeof( Oop ) ) && ( ( static_cast<OpCode>( byte1 ) == OpCode::PopStoreInstVar && m_bytecodes[ ip_t::three ].Opcode() == OpCode::ReturnSelf ) || ( m_bytecodes[ ip_t::one ].IsShortPopStoreInstVar() && static_cast<OpCode>( byte2 ) == OpCode::ReturnSelf ) ) ) {
+	} else if( ( byte0 == OpCode::ShortPushTemp && ArgumentCount() == 1 && CodeSize() <= MaxPackedBytecodes ) && ( ( static_cast<OpCode>( byte1 ) == OpCode::PopStoreInstVar && m_bytecodes[ ip_t::three ].Opcode() == OpCode::ReturnSelf ) || ( m_bytecodes[ ip_t::one ].IsShortPopStoreInstVar() && static_cast<OpCode>( byte2 ) == OpCode::ReturnSelf ) ) ) {
 		// instance variable set method
 		_ASSERTE( !bNeedsContext );
 		_ASSERTE( ( static_cast<uint8_t>( byte0 ) & 1 ) != 0 ); // First must be odd, as VM assumes will be a packed method
@@ -1825,7 +1825,7 @@ ObjectPtr Compiler::NewMethod()
 
 	// Install bytecodes
 	if( !WantDebugMethod() //&& blockCount == 0
-		&& ( CodeSize() < sizeof( Oop ) || ( CodeSize() == sizeof( Oop ) && ( ( static_cast<uint8_t>( byte0 ) & 1 ) != 0 ) ) ) ) {
+		&& ( CodeSize() < MaxPackedBytecodes || ( CodeSize() == MaxPackedBytecodes && ( ( static_cast<uint8_t>( byte0 ) & 1 ) != 0 ) ) ) ) {
 		Oop bytes = IntegerObjectOf( 0 );
 		auto pByteCodes = (uint8_t*) &bytes;
 		// Little endian, so the first byte must be odd for the SmallInteger flag
@@ -1849,7 +1849,7 @@ ObjectPtr Compiler::NewMethod()
 			}
 		}
 		const size_t loopEnd = CodeSize();
-		for( size_t i = 0; i < loopEnd && i < sizeof( Oop ); i++ )
+		for( size_t i = 0; i < loopEnd && i < MaxPackedBytecodes; i++ )
 			pByteCodes[ i ] = m_bytecodes[ static_cast<ip_t>( i ) ].m_byte;
 		VmApi::StorePointerWithValue( &cmpldMethod.byteCodes, bytes );
 	} else {

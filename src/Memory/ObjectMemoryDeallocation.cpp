@@ -65,10 +65,6 @@ void ObjectMemory::Deallocate( Ote* ote )
 		OtePools::Contexts().Deallocate( ote );
 		break;
 
-	case Spaces::Dwords:
-		OtePools::Dwords().Deallocate( ote );
-		break;
-
 	case Spaces::Qwords:
 		OtePools::Qwords().Deallocate( ote );
 		break;

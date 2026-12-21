@@ -45,7 +45,6 @@ enum class Spaces {
 	Virtual,
 	Blocks,
 	Contexts,
-	Dwords,
 	Qwords,
 	Floats,
 	Pools
@@ -96,14 +95,14 @@ class TypedOte
 public:
 	// The largest reference count, which is sticky: it never changes again
 	static constexpr count_t maxCount = static_cast<count_t>( -1 );
-	static constexpr uint32_t SizeMask = 0x7FFFFFFF;
-	static constexpr uint32_t ImmutabilityBit = 0x80000000;
-	// The largest body in bytes, which leaves the immutability bit of m_size
-	// clear, as a multiple of the size of an Oop. ObjectHeap refuses to allocate
-	// more. An index is a SmallInteger, so an object can't have more than
-	// MaxSmallInteger elements either, which limits a byte array or a string of
-	// bytes to 1 GB.
-	static constexpr size_t MaxSize = SizeMask & ~( sizeof( Oop ) - 1 );
+	// The part of m_size that holds the size. It leaves out all of the upper half,
+	// so that reading the size is a plain 32-bit load, without a mask that would
+	// take up a CPU register in the bytecode loop.
+	static constexpr uint64_t SizeMask = UINT32_MAX;
+	static constexpr uint64_t ImmutabilityBit = 1ull << 63;
+	// The largest body in bytes: the most that fits in 31 bits, as a multiple of
+	// the size of an Oop. ObjectHeap refuses to allocate more.
+	static constexpr size_t MaxSize = INT32_MAX & ~( sizeof( Oop ) - 1 );
 
 	///////////////////////////////////////////////////////////////////////////
 	// Reference counting
@@ -159,8 +158,8 @@ public:
 
 	__forceinline void SetSize( size_t size )
 	{
-		assert( size <= SizeMask );
-		m_size = static_cast<uint32_t>( size );
+		assert( size <= MaxSize );
+		m_size = size;
 	}
 
 	__forceinline size_t WordSize() const
@@ -178,7 +177,7 @@ public:
 	__forceinline ptrdiff_t PointersSizeForUpdate() const
 	{
 		ASSERT( IsPointers() );
-		return static_cast<ptrdiff_t>( SignedSize() ) / static_cast<ptrdiff_t>( sizeof( Oop ) );
+		return SignedSize() / static_cast<ptrdiff_t>( sizeof( Oop ) );
 	}
 
 	__forceinline size_t BytesSize() const
@@ -208,7 +207,7 @@ public:
 	// The number of elements, or a negative number if the object is immutable
 	__forceinline ptrdiff_t SizeForUpdate() const
 	{
-		return static_cast<ptrdiff_t>( SignedSize() ) / static_cast<ptrdiff_t>( ElementSize() );
+		return SignedSize() / static_cast<ptrdiff_t>( ElementSize() );
 	}
 
 	// The number of elements
@@ -225,9 +224,9 @@ public:
 	}
 
 	// The size with the immutability bit as its sign
-	__forceinline int32_t SignedSize() const
+	__forceinline ptrdiff_t SignedSize() const
 	{
-		return static_cast<int32_t>( m_size );
+		return static_cast<ptrdiff_t>( m_size );
 	}
 
 	///////////////////////////////////////////////////////////////////////////
@@ -363,7 +362,7 @@ public:
 	T* m_location;					// Pointer to array of elements which is the object
 	OteRef<BehaviorOte> m_oteClass; // Class Oop
 	// Size is now in the OTE too, if zero then m_location should be NULL
-	uint32_t m_size; // In practice max size is maximum positive SmallInteger, i.e. 16r3FFFFFFF, around 1GB
+	uint64_t m_size; // In bytes, at most MaxSize, and the immutability bit
 
 	union {
 		struct

@@ -366,7 +366,7 @@ Oop* StringPrimitives::NextIndexOfFromTo( Oop* const sp, primargcount_t )
 Oop* StringPrimitives::At( Oop* const sp, const primargcount_t argCount )
 {
 	Oop* newSp = sp - argCount;
-	SmallInteger oopIndex = *( newSp + 1 );
+	const Oop oopIndex = *( newSp + 1 );
 	if( IsIntegerObject( oopIndex ) ) {
 		SmallInteger index = IntegerValueOf( oopIndex ) - 1;
 		AnsiStringOte* oteReceiver = FromOop<AnsiStringOte*>( *newSp );
@@ -478,10 +478,10 @@ Oop* StringPrimitives::AtPut( Oop* const sp, primargcount_t )
 {
 	Oop* const newSp = sp - 2;
 	Ote* __restrict oteReceiver = FromOop<Ote*>( *newSp );
-	int index = *( sp - 1 );
-	if( IsIntegerObject( index ) ) {
-		index = IntegerValueOf( index ) - 1;
-		int receiverSize = static_cast<int>( oteReceiver->BytesSizeForUpdate() );
+	const Oop oopIndex = *( sp - 1 );
+	if( IsIntegerObject( oopIndex ) ) {
+		const SmallInteger index = IntegerValueOf( oopIndex ) - 1;
+		const ptrdiff_t receiverSize = oteReceiver->BytesSizeForUpdate();
 		// Note that we don't mask off the immutability bit, so if receiver immutable, size will be < 0, and the condition will be false
 		if( index >= 0 ) {
 			const Oop oopValue = *sp;

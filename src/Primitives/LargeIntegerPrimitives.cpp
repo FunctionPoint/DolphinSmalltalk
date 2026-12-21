@@ -5,7 +5,7 @@
 	Description:
 
 	The LargeInteger primitives (class LargeIntegerPrimitives). The arithmetic
-	is in class LargeInteger (StInteger.cpp).
+	is in class LargeInteger (StLargeInteger.cpp).
 
 ******************************************************************************/
 
@@ -40,7 +40,7 @@ Oop* LargeIntegerPrimitives::BitInvert( Oop* const sp, primargcount_t )
 
 	LargeInteger* li = oteLi->m_location;
 
-	size_t size = oteLi->WordSize();
+	size_t size = LargeInteger::DigitCount( oteLi );
 	size_t invertedSize = size;
 
 	LargeIntegerOte* oteInverted = LargeInteger::NewWithLimbs( invertedSize );
@@ -101,12 +101,13 @@ Oop* LargeIntegerPrimitives::Divide( Oop* const sp, primargcount_t )
 			return Primitive::Failure( _PrimitiveFailureCode::InvalidParameter1 ); // Divisor not an Integer
 
 		quoAndRem = LargeInteger::Divide( oteU, oteV );
-		// If divisor is greater than dividend, then the result is all
-		// remainder. Of course the primitive cannot succeed in this case anyway
-		if( quoAndRem.rem == ToOop( oteU ) ) {
-			ASSERT( quoAndRem.quo == ZeroPointer );
-			return Primitive::Failure( _PrimitiveFailureCode::Unsuccessful );
-		}
+	}
+
+	// If divisor is greater than dividend, then the result is all
+	// remainder. Of course the primitive cannot succeed in this case anyway
+	if( quoAndRem.rem == ToOop( oteU ) ) {
+		ASSERT( quoAndRem.quo == ZeroPointer );
+		return Primitive::Failure( _PrimitiveFailureCode::Unsuccessful );
 	}
 
 	Oop rem = LargeInteger::NormalizeIntermediateResult( quoAndRem.rem );
@@ -214,7 +215,7 @@ static Oop* FloorDivide( Oop* const sp, _PrimitiveFailureCode& failureCode )
 			if( IsIntegerObject( rem ) ) {
 				SmallInteger r = IntegerValueOf( rem );
 				sum = IsIntegerObject( oopV )
-						  ? Integer::NewSigned32( r + IntegerValueOf( oopV ) )
+						  ? Integer::NewSigned64( static_cast<int64_t>( r ) + IntegerValueOf( oopV ) )
 						  : ToOop( LargeInteger::Add( FromOop<LargeIntegerOte*>( oopV ), r ) );
 			} else {
 				LargeIntegerOte* oteRem = FromOop<LargeIntegerOte*>( rem );
@@ -233,7 +234,7 @@ static Oop* FloorDivide( Oop* const sp, _PrimitiveFailureCode& failureCode )
 		if( !correct ) {
 			result = quo;
 		} else if( IsIntegerObject( quo ) ) {
-			result = Integer::NewSigned32( IntegerValueOf( quo ) - 1 );
+			result = Integer::NewSigned64( static_cast<int64_t>( IntegerValueOf( quo ) ) - 1 );
 		} else {
 			LargeIntegerOte* oteQuo = FromOop<LargeIntegerOte*>( quo );
 			result = LargeInteger::NormalizeIntermediateResult( ToOop( LargeInteger::Sub( oteQuo, 1 ) ) );
@@ -392,7 +393,7 @@ Oop* LargeIntegerPrimitives::HighBit( Oop* const sp, primargcount_t )
 	LargeIntegerOte* oteReceiver = FromOop<LargeIntegerOte*>( *sp );
 
 	LargeInteger* liReceiver = oteReceiver->m_location;
-	size_t i = oteReceiver->WordSize() - 1;
+	size_t i = LargeInteger::DigitCount( oteReceiver ) - 1;
 	uint32_t digit = liReceiver->m_digits[ i ];
 	if( static_cast<int32_t>( digit ) >= 0 ) {
 		// Integers should be normalized, and this would mean that a LargeInteger cannot be zero, nor can it's bottom limb be zero.
@@ -424,7 +425,7 @@ Oop* LargeIntegerPrimitives::AsFloat( Oop* const sp, primargcount_t )
 {
 	LargeIntegerOte* oteReceiver = FromOop<LargeIntegerOte*>( *sp );
 	LargeInteger* liReceiver = oteReceiver->m_location;
-	const size_t size = oteReceiver->WordSize();
+	const size_t size = LargeInteger::DigitCount( oteReceiver );
 	if( size <= 2 ) {
 		FloatOte* oteResult = Float::New();
 		oteResult->m_location->m_fValue = size <= 1
@@ -442,13 +443,7 @@ Oop* LargeIntegerPrimitives::AsFloat( Oop* const sp, primargcount_t )
 
 Oop LargeIntegerPrimitives::Mul( const LargeIntegerOte* oteOuter, const LargeIntegerOte* oteInner )
 {
-	const LargeInteger* liOuter = oteOuter->m_location;
-	size_t outerSize = oteOuter->WordSize();
-	const LargeInteger* liInner = oteInner->m_location;
-	size_t innerSize = oteInner->WordSize();
-
-	// The algorithm is substantially faster if the outer loop is shorter
-	return outerSize > innerSize ? LargeInteger::Mul( liInner, innerSize, liOuter, outerSize ) : LargeInteger::Mul( liOuter, outerSize, liInner, innerSize );
+	return LargeInteger::Mul( oteOuter, oteInner );
 }
 
 Oop LargeIntegerPrimitives::MulSingle( const LargeIntegerOte* oteInner, SmallInteger outerDigit )
@@ -664,8 +659,8 @@ static bool CompareLargeIntegers( const LargeIntegerOte* oteA, const LargeIntege
 
 	// Same sign
 
-	const auto ai = oteA->WordSize();
-	const auto bi = oteB->WordSize();
+	const auto ai = LargeInteger::DigitCount( oteA );
+	const auto bi = LargeInteger::DigitCount( oteB );
 
 	if( ai == bi ) {
 		ptrdiff_t i = ai - 1;

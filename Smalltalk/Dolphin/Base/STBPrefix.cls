@@ -35,7 +35,7 @@ Pools:
 
 The encodings are as follows (this is best viewed in a non-proportional font):
 
-	SSSSSSSS SSSSSSSS SSSSSSSS SSSSSS11    a SmallInteger
+	SSSSSSSS SSSSSSSS SSSSSSSS SSSSSS11    a SmallInteger of 31 bits. Larger ones have the form of a LargeInteger
 	RRRRRRRR RRRRRRRR RRRRRRRR RRRR0000    an Object Reference
 	RRRRRRRR RRRRRRRR RRRRRRRR RRRR0010    a Class Reference (Non-proxy object)
 	???????? ????CCCC CCCCCCCC CCCC0100    a Character
@@ -53,7 +53,7 @@ The encodings are as follows (this is best viewed in a non-proportional font):
 	                            | -------> isVariable
 	                             --------> isNonZeroVersion
 
-	0SSSSSSS SSSSSSSS SSSSSSSS SSSSSSS1 -> 30 bit SmallInteger value (low bit always 1)
+	0SSSSSSS SSSSSSSS SSSSSSSS SSSSSSS1 -> 31 bit SmallInteger value (low bit always 1)
 	00000000 00000000 CCCCCCCC CCCCCCCC -> 16 bit Charater value
 	0000RRRR RRRRRRRR RRRRRRRR RRRRRRRR -> 28 bit Reference index
 	00000000 00000000 LLLLLLLL LLLLLLLL -> 16 bit Class name length
@@ -241,6 +241,8 @@ encodeObjectRef: anInteger
 	^anInteger bitShift: 4!
 
 encodeSmallInteger: aSmallInteger
+	"Answer the prefix that holds the <SmallInteger> argument, which must be in the 31-bit range."
+
 	^( aSmallInteger bitShift: 1 ) bitOr: 1!
 
 forData

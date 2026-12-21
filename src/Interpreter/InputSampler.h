@@ -18,7 +18,7 @@ public:
 
 	// Start the periodic timer at newInterval milliseconds (or, if 0, at the current interval), or change its interval.
 	// Answers false (with the Windows error in GetLastError) if the timer can't be set.
-	bool SetTimer( SmallInteger newInterval );
+	bool SetTimer( SmallInteger interval );
 	void CancelTimer();
 
 	// Start the count down again. It starts at 2, because the timer must fire twice before the count down is

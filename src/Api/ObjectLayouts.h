@@ -47,7 +47,7 @@ typedef struct StVariableBinding {
 	Oop value;
 } StVariableBinding;
 
-typedef struct StInstSpec {
+typedef struct alignas( Oop ) StInstSpec {
 	uint16_t isInt : 1;			 // MUST be 1 (to avoid treatment as object)
 	uint16_t fixedFields : 8;	 // Number of instance variables (must be zero for byte objects)
 	uint16_t unusedSpecBits : 2; // 2 free bits for other nice things
@@ -113,13 +113,13 @@ typedef struct StBlockClosure {
 // An object table entry, as far as the helpers below need it. VmApi.cpp checks
 // it against the VM's own definition (Ote.h).
 struct StObjectTableEntry {
-	static constexpr uint32_t SizeMask = INT32_MAX; // The top bit is the immutability flag
+	static constexpr uint64_t SizeMask = UINT32_MAX; // The upper half holds the immutability flag
 	static constexpr uint8_t PointersFlag = 0x02;
 	static constexpr uint8_t NullTerminatedFlag = 0x10; // In a byte object
 
 	StVarObject* location;
 	Oop oteClass;
-	uint32_t size; // In bytes, and the immutability flag
+	uint64_t size; // In bytes, and the immutability flag
 	uint8_t flags;
 };
 

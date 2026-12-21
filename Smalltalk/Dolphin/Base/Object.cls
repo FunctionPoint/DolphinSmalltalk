@@ -413,7 +413,7 @@ become: anObject
 becomeA: aClass
 	"Change the class of the receiver to aClass, iff they are of the same 'shape' - e.g. pointer objects cannot be converted to byte objects and vice versa.
 	
-	SmallIntegers	can be mutated to new byte objects which are always of length 4.
+	SmallIntegers	can be mutated to new byte objects which are always of length 8.
 	
 	Primitive failure reasons:
 		InvalidParameter1	- argument, aClass, is not a Behavior

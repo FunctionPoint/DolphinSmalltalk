@@ -64,7 +64,7 @@ Oop* StreamPrimitives::Next( Oop* const sp, primargcount_t )
 						auto ansiCodeUnit = static_cast<uint8_t>( reinterpret_cast<AnsiStringOte*>( oteBuf )->m_location->m_characters[ index ] );
 						// When incrementing the index we must allow for it overflowing a SmallInteger, even though
 						// this is extremely unlikely in practice
-						readStream->m_index = Integer::NewSigned32WithRef( index + 1 );
+						readStream->m_index = Integer::NewSigned64WithRef( index + 1 );
 						StackResult::CodePoint( sp, static_cast<char32_t>( VirtualMachine::Current().Characters().AnsiToUnicode( ansiCodeUnit ) ) );
 						return sp;
 					}
@@ -76,12 +76,12 @@ Oop* StreamPrimitives::Next( Oop* const sp, primargcount_t )
 					if( static_cast<size_t>( index ) < size ) {
 						const Utf8String::CodeUnit* psz = reinterpret_cast<Utf8StringOte*>( oteBuf )->m_location->m_characters;
 
-						SmallInteger codePoint;
+						UChar32 codePoint;
 						// The macro (from icucommon.h) advances the index as well as calculating the code point
 						U8_NEXT( psz, index, static_cast<SmallInteger>( size ), codePoint );
 
 						if( U_IS_UNICODE_CHAR( codePoint ) ) {
-							readStream->m_index = Integer::NewSigned32WithRef( index );
+							readStream->m_index = Integer::NewSigned64WithRef( index );
 							StackResult::CodePoint( sp, codePoint );
 							return sp;
 						}
@@ -99,12 +99,12 @@ Oop* StreamPrimitives::Next( Oop* const sp, primargcount_t )
 					size_t size = oteString->BytesSize();
 					if( static_cast<size_t>( index ) < size / sizeof( Utf16String::CodeUnit ) ) {
 						const Utf16String::CodeUnit* pwsz = oteString->m_location->m_characters;
-						SmallInteger codePoint;
+						UChar32 codePoint;
 						// The macro (from icucommon.h) advances the index as well as calculating the code point
-						U16_NEXT( pwsz, index, size, codePoint );
+						U16_NEXT( pwsz, index, static_cast<SmallInteger>( size ), codePoint );
 
 						if( U_IS_UNICODE_CHAR( codePoint ) && !U16_IS_SURROGATE( codePoint ) ) {
-							readStream->m_index = Integer::NewSigned32WithRef( index );
+							readStream->m_index = Integer::NewSigned64WithRef( index );
 							StackResult::CodePoint( sp, codePoint );
 							return sp;
 						}
@@ -123,7 +123,7 @@ Oop* StreamPrimitives::Next( Oop* const sp, primargcount_t )
 						Utf32String::CodeUnit codePoint = oteString->m_location->m_characters[ index ];
 
 						if( U_IS_UNICODE_CHAR( codePoint ) ) {
-							readStream->m_index = Integer::NewSigned32WithRef( index + 1 );
+							readStream->m_index = Integer::NewSigned64WithRef( index + 1 );
 							StackResult::CodePoint( sp, codePoint );
 							return sp;
 						}
@@ -145,7 +145,7 @@ Oop* StreamPrimitives::Next( Oop* const sp, primargcount_t )
 				ByteArrayOte* oteBytes = reinterpret_cast<ByteArrayOte*>( oteBuf );
 				if( static_cast<size_t>( index ) < oteBytes->BytesSize() ) {
 					*sp = IntegerObjectOf( oteBytes->m_location->m_elements[ index ] );
-					readStream->m_index = Integer::NewSigned32WithRef( index + 1 );
+					readStream->m_index = Integer::NewSigned64WithRef( index + 1 );
 					return sp;
 				}
 				return Primitive::Failure( _PrimitiveFailureCode::OutOfBounds );
@@ -155,7 +155,7 @@ Oop* StreamPrimitives::Next( Oop* const sp, primargcount_t )
 				ArrayOte* oteArray = reinterpret_cast<ArrayOte*>( oteBuf );
 				if( static_cast<size_t>( index ) < oteArray->PointersSize() ) {
 					*sp = oteArray->m_location->m_elements[ index ];
-					readStream->m_index = Integer::NewSigned32WithRef( index + 1 );
+					readStream->m_index = Integer::NewSigned64WithRef( index + 1 );
 					return sp;
 				}
 				return Primitive::Failure( _PrimitiveFailureCode::OutOfBounds );
@@ -206,7 +206,7 @@ Oop* StreamPrimitives::NextPut( Oop* const sp, primargcount_t )
 								switch( character->Encoding() ) {
 								case StringEncoding::Ansi:
 									oteStringBuf->m_location->m_characters[ index ] = codeUnit & 0xff;
-									writeStream->m_index = Integer::NewSigned32WithRef( index + 1 ); // Increment the stream index
+									writeStream->m_index = Integer::NewSigned64WithRef( index + 1 ); // Increment the stream index
 									*newSp = value;
 									return newSp;
 
@@ -232,7 +232,7 @@ Oop* StreamPrimitives::NextPut( Oop* const sp, primargcount_t )
 								AnsiString::CodeUnit ch = 0;
 								if( codePoint == 0 || ( U_IS_BMP( codePoint ) && ( ch = VirtualMachine::Current().Characters().UnicodeToAnsi( codePoint ) ) != 0 ) ) {
 									oteStringBuf->m_location->m_characters[ index ] = ch;
-									writeStream->m_index = Integer::NewSigned32WithRef( index + 1 ); // Increment the stream index
+									writeStream->m_index = Integer::NewSigned64WithRef( index + 1 ); // Increment the stream index
 									*newSp = value;
 									return newSp;
 								}
@@ -259,7 +259,7 @@ Oop* StreamPrimitives::NextPut( Oop* const sp, primargcount_t )
 								// UTF-8 Character into UTF-8 string, write it directly as is (so will also work for surrogates)
 								if( index < oteStringBuf->SizeForUpdate() ) {
 									oteStringBuf->m_location->m_characters[ index ] = static_cast<Utf8String::CodeUnit>( codeUnit );
-									writeStream->m_index = Integer::NewSigned32WithRef( index + 1 ); // Increment the stream index
+									writeStream->m_index = Integer::NewSigned64WithRef( index + 1 ); // Increment the stream index
 									*newSp = value;
 									return newSp;
 								}
@@ -283,7 +283,7 @@ Oop* StreamPrimitives::NextPut( Oop* const sp, primargcount_t )
 
 								if( index < oteStringBuf->SizeForUpdate() ) {
 									oteStringBuf->m_location->m_characters[ index ] = static_cast<Utf8String::CodeUnit>( codePoint );
-									writeStream->m_index = Integer::NewSigned32WithRef( index + 1 ); // Increment the stream index
+									writeStream->m_index = Integer::NewSigned64WithRef( index + 1 ); // Increment the stream index
 									*newSp = value;
 									return newSp;
 								}
@@ -296,7 +296,7 @@ Oop* StreamPrimitives::NextPut( Oop* const sp, primargcount_t )
 									Utf8String::CodeUnit* pChars = oteStringBuf->m_location->m_characters;
 									pChars[ index ] = 0xC0 | static_cast<Utf8String::CodeUnit>( codePoint >> 6 );
 									pChars[ index + 1 ] = 0x80 | static_cast<Utf8String::CodeUnit>( codePoint & 0x3f );
-									writeStream->m_index = Integer::NewSigned32WithRef( index + 2 ); // Increment the stream index
+									writeStream->m_index = Integer::NewSigned64WithRef( index + 2 ); // Increment the stream index
 									*newSp = value;
 									return newSp;
 								}
@@ -310,7 +310,7 @@ Oop* StreamPrimitives::NextPut( Oop* const sp, primargcount_t )
 										pChars[ index ] = 0xe0 | static_cast<Utf8String::CodeUnit>( codePoint >> 12 );
 										pChars[ index + 1 ] = 0x80 | static_cast<Utf8String::CodeUnit>( ( codePoint >> 6 ) & 0x3f );
 										pChars[ index + 2 ] = 0x80 | static_cast<Utf8String::CodeUnit>( codePoint & 0x3f );
-										writeStream->m_index = Integer::NewSigned32WithRef( index + 3 ); // Increment the stream index
+										writeStream->m_index = Integer::NewSigned64WithRef( index + 3 ); // Increment the stream index
 										*newSp = value;
 										return newSp;
 									}
@@ -325,7 +325,7 @@ Oop* StreamPrimitives::NextPut( Oop* const sp, primargcount_t )
 									pChars[ index + 1 ] = 0x80 | static_cast<Utf8String::CodeUnit>( ( codePoint >> 12 ) & 0x3f );
 									pChars[ index + 2 ] = 0x80 | static_cast<Utf8String::CodeUnit>( ( codePoint >> 6 ) & 0x3f );
 									pChars[ index + 3 ] = 0x80 | static_cast<Utf8String::CodeUnit>( codePoint & 0x3f );
-									writeStream->m_index = Integer::NewSigned32WithRef( index + 4 ); // Increment the stream index
+									writeStream->m_index = Integer::NewSigned64WithRef( index + 4 ); // Increment the stream index
 									*newSp = value;
 									return newSp;
 								}
@@ -359,7 +359,7 @@ Oop* StreamPrimitives::NextPut( Oop* const sp, primargcount_t )
 								// UTF-16 into UTF-16, can just write it, whether a surrogate or not
 								if( index < oteStringBuf->SizeForUpdate() ) {
 									oteStringBuf->m_location->m_characters[ index ] = static_cast<Utf16String::CodeUnit>( codeUnit );
-									writeStream->m_index = Integer::NewSigned32WithRef( index + 1 ); // Increment the stream index
+									writeStream->m_index = Integer::NewSigned64WithRef( index + 1 ); // Increment the stream index
 									*newSp = value;
 									return newSp;
 								} else {
@@ -382,7 +382,7 @@ Oop* StreamPrimitives::NextPut( Oop* const sp, primargcount_t )
 
 									if( index < oteStringBuf->SizeForUpdate() ) {
 										oteStringBuf->m_location->m_characters[ index ] = static_cast<Utf16String::CodeUnit>( codePoint );
-										writeStream->m_index = Integer::NewSigned32WithRef( index + 1 ); // Increment the stream index
+										writeStream->m_index = Integer::NewSigned64WithRef( index + 1 ); // Increment the stream index
 										*newSp = value;
 										return newSp;
 									} else {
@@ -396,7 +396,7 @@ Oop* StreamPrimitives::NextPut( Oop* const sp, primargcount_t )
 										Utf16String::CodeUnit* pChars = oteStringBuf->m_location->m_characters;
 										pChars[ index ] = 0xd800 + static_cast<Utf16String::CodeUnit>( ( codePoint >> 10 ) & 0xffff );
 										pChars[ index + 1 ] = 0xdc00 + static_cast<Utf16String::CodeUnit>( codePoint & 0x3ff );
-										writeStream->m_index = Integer::NewSigned32WithRef( index + 2 ); // Increment the stream index
+										writeStream->m_index = Integer::NewSigned64WithRef( index + 2 ); // Increment the stream index
 										*newSp = value;
 										return newSp;
 									} else {
@@ -441,7 +441,7 @@ Oop* StreamPrimitives::NextPut( Oop* const sp, primargcount_t )
 
 								if( U_IS_UNICODE_CHAR( codePoint ) ) {
 									oteStringBuf->m_location->m_characters[ index ] = codePoint;
-									writeStream->m_index = Integer::NewSigned32WithRef( index + 1 ); // Increment the stream index
+									writeStream->m_index = Integer::NewSigned64WithRef( index + 1 ); // Increment the stream index
 									*newSp = value;
 									return newSp;
 								} else {
@@ -471,7 +471,7 @@ Oop* StreamPrimitives::NextPut( Oop* const sp, primargcount_t )
 								oteByteArray->m_location->m_elements[ index ] = static_cast<uint8_t>( intValue );
 
 								// Increment the stream index
-								writeStream->m_index = Integer::NewSigned32WithRef( index + 1 );
+								writeStream->m_index = Integer::NewSigned64WithRef( index + 1 );
 								// Return the argument
 								*newSp = value;
 								return newSp;
@@ -493,7 +493,7 @@ Oop* StreamPrimitives::NextPut( Oop* const sp, primargcount_t )
 					ObjectMemory::StorePointerWithValue( buf->m_elements[ index ], value );
 
 					// Increment the stream index
-					writeStream->m_index = Integer::NewSigned32WithRef( index + 1 );
+					writeStream->m_index = Integer::NewSigned64WithRef( index + 1 );
 					// Return the value
 					*newSp = value;
 					return newSp;
@@ -539,7 +539,7 @@ Oop* StreamPrimitives::BasicNext( Oop* const sp, primargcount_t )
 					if( static_cast<size_t>( index ) < oteBuf->BytesSize() ) {
 						uint8_t value = reinterpret_cast<BytesOte*>( oteBuf )->m_location->m_fields[ index ];
 						*sp = IntegerObjectOf( value );
-						readStream->m_index = Integer::NewSigned32WithRef( index + 1 );
+						readStream->m_index = Integer::NewSigned64WithRef( index + 1 );
 						return sp;
 					} else
 						// Out of bounds
@@ -549,7 +549,7 @@ Oop* StreamPrimitives::BasicNext( Oop* const sp, primargcount_t )
 					if( static_cast<size_t>( index ) < ( oteBuf->BytesSize() / 2 ) ) {
 						uint16_t value = reinterpret_cast<WordsOte*>( oteBuf )->m_location->m_fields[ index ];
 						*sp = IntegerObjectOf( value );
-						readStream->m_index = Integer::NewSigned32WithRef( index + 1 );
+						readStream->m_index = Integer::NewSigned64WithRef( index + 1 );
 						return sp;
 					} else
 						// Out of bounds
@@ -558,8 +558,8 @@ Oop* StreamPrimitives::BasicNext( Oop* const sp, primargcount_t )
 				case ByteElementSize::Quads:
 					if( static_cast<size_t>( index ) < ( oteBuf->BytesSize() / 4 ) ) {
 						uint32_t value = reinterpret_cast<QuadsOte*>( oteBuf )->m_location->m_fields[ index ];
-						readStream->m_index = Integer::NewSigned32WithRef( index + 1 );
-						StackResult::Unsigned32( sp, value );
+						readStream->m_index = Integer::NewSigned64WithRef( index + 1 );
+						StackResult::SmallValue( sp, value );
 						return sp;
 					} else
 						// Out of bounds
@@ -575,7 +575,7 @@ Oop* StreamPrimitives::BasicNext( Oop* const sp, primargcount_t )
 				ArrayOte* oteArray = reinterpret_cast<ArrayOte*>( oteBuf );
 				if( static_cast<size_t>( index ) < oteArray->PointersSize() ) {
 					*sp = oteArray->m_location->m_elements[ index ];
-					readStream->m_index = Integer::NewSigned32WithRef( index + 1 );
+					readStream->m_index = Integer::NewSigned64WithRef( index + 1 );
 					return sp;
 				}
 				return Primitive::Failure( _PrimitiveFailureCode::OutOfBounds );
@@ -606,14 +606,15 @@ Oop* StreamPrimitives::BasicNextPut( Oop* const sp, primargcount_t )
 			Ote* oteBuf = writeStream->m_array;
 
 			if( oteBuf->IsBytes() ) {
-				value = IntegerValueOf( value );
+				// A negative value is too large, as it is compared as unsigned
+				const SmallUinteger element = IntegerValueOf( value );
 
 				switch( ObjectMemory::GetBytesElementSize( reinterpret_cast<BytesOte*>( oteBuf ) ) ) {
 				case ByteElementSize::Bytes:
-					if( value <= 0xFF ) {
+					if( element <= 0xFF ) {
 						if( index < limit && index < oteBuf->BytesSizeForUpdate() ) {
-							reinterpret_cast<BytesOte*>( oteBuf )->m_location->m_fields[ index ] = value;
-							writeStream->m_index = Integer::NewSigned32WithRef( index + 1 ); // Increment the stream index
+							reinterpret_cast<BytesOte*>( oteBuf )->m_location->m_fields[ index ] = static_cast<uint8_t>( element );
+							writeStream->m_index = Integer::NewSigned64WithRef( index + 1 ); // Increment the stream index
 							*newSp = value;
 							return newSp;
 						}
@@ -622,10 +623,10 @@ Oop* StreamPrimitives::BasicNextPut( Oop* const sp, primargcount_t )
 					return Primitive::Failure( _PrimitiveFailureCode::IntegerOutOfRange ); // Arg too large
 
 				case ByteElementSize::Words:
-					if( value <= 0xffff ) {
+					if( element <= 0xffff ) {
 						if( index < limit && index < oteBuf->BytesSizeForUpdate() / 2 ) {
-							reinterpret_cast<WordsOte*>( oteBuf )->m_location->m_fields[ index ] = value;
-							writeStream->m_index = Integer::NewSigned32WithRef( index + 1 ); // Increment the stream index
+							reinterpret_cast<WordsOte*>( oteBuf )->m_location->m_fields[ index ] = static_cast<uint16_t>( element );
+							writeStream->m_index = Integer::NewSigned64WithRef( index + 1 ); // Increment the stream index
 							*newSp = value;
 							return newSp;
 						}
@@ -634,9 +635,11 @@ Oop* StreamPrimitives::BasicNextPut( Oop* const sp, primargcount_t )
 					return Primitive::Failure( _PrimitiveFailureCode::IntegerOutOfRange ); // Arg too large
 
 				case ByteElementSize::Quads:
+					if( !FitsIn32Bits( IntegerValueOf( value ) ) )
+						return Primitive::Failure( _PrimitiveFailureCode::IntegerOutOfRange ); // Arg too large
 					if( index < limit && index < oteBuf->BytesSizeForUpdate() / 4 ) {
-						reinterpret_cast<QuadsOte*>( oteBuf )->m_location->m_fields[ index ] = value;
-						writeStream->m_index = Integer::NewSigned32WithRef( index + 1 ); // Increment the stream index
+						reinterpret_cast<QuadsOte*>( oteBuf )->m_location->m_fields[ index ] = static_cast<uint32_t>( element );
+						writeStream->m_index = Integer::NewSigned64WithRef( index + 1 ); // Increment the stream index
 						*newSp = value;
 						return newSp;
 					}
@@ -656,7 +659,7 @@ Oop* StreamPrimitives::BasicNextPut( Oop* const sp, primargcount_t )
 					ObjectMemory::StorePointerWithValue( buf->m_elements[ index ], value );
 
 					// Increment the stream index
-					writeStream->m_index = Integer::NewSigned32WithRef( index + 1 );
+					writeStream->m_index = Integer::NewSigned64WithRef( index + 1 );
 					// Return the value
 					*newSp = value;
 					return newSp;
@@ -891,7 +894,7 @@ Oop* StreamPrimitives::NextPutAll( Oop* const sp, primargcount_t )
 			} else
 				return Primitive::Failure( _PrimitiveFailureCode::NotSupported );
 
-			writeStream->m_index = Integer::NewUnsigned32WithRef( static_cast<uint32_t>( newIndex ) ); // Increment the stream index
+			writeStream->m_index = Integer::NewSigned64WithRef( static_cast<int64_t>( newIndex ) ); // Increment the stream index
 
 			// As we no longer pop stack here, the receiver is still under the argument
 			*( sp - 1 ) = value;
@@ -969,18 +972,11 @@ Oop* StreamPrimitives::NextInt32( Oop* const sp, primargcount_t )
 	if( static_cast<size_t>( newIndex ) > oteBytes->BytesSize() )
 		return Primitive::Failure( _PrimitiveFailureCode::OutOfBounds );
 
-	const Oop oopNewIndex = IntegerObjectOf( newIndex );
-	if( static_cast<SmallInteger>( oopNewIndex ) < 0 )
-		return Primitive::Failure( _PrimitiveFailureCode::OutOfBounds ); // index overflowed SmallInteger range
-
-	// When incrementing the index we must allow for it overflowing a SmallInteger, even though
-	// this is extremely unlikely in practice
-	readStream->m_index = oopNewIndex;
+	readStream->m_index = IntegerObjectOf( newIndex );
 
 	// Receiver is overwritten
 	ByteArray* byteArray = oteBytes->m_location;
 
-	*sp = Integer::NewSigned32( *reinterpret_cast<int32_t*>( byteArray->m_elements + index ) );
-	ZeroCountTable::AddOop( *sp );
+	*sp = IntegerObjectOf( *reinterpret_cast<int32_t*>( byteArray->m_elements + index ) );
 	return sp;
 }

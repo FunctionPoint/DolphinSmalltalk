@@ -610,6 +610,24 @@ inline Context* Interpreter::OuterContext( size_t depth )
 	return context;
 }
 
+// The quotient of two SmallIntegers, rounded towards zero, and the remainder. On many processors a 64-bit division
+// takes much longer than one of 32 bits, so that is used if both operands are positive and fit.
+struct Division
+{
+	SmallInteger quotient;
+	SmallInteger remainder;
+};
+
+static __forceinline Division DivideSmallIntegers( SmallInteger dividend, SmallInteger divisor )
+{
+	if( ( ( dividend | divisor ) >> 32 ) == 0 ) [[likely]] {
+		const uint32_t a = static_cast<uint32_t>( dividend );
+		const uint32_t b = static_cast<uint32_t>( divisor );
+		return { a / b, a % b };
+	}
+	return { dividend / divisor, dividend % divisor };
+}
+
 // The main bytecode loop, entered from Interpret(). It never returns: callback exits and faults leave it by exceptions.
 //
 // The inner loop executes instructions with its own copies of the IP, SP and BP, and the outer loop makes new copies. So an
@@ -620,7 +638,8 @@ inline Context* Interpreter::OuterContext( size_t depth )
 //
 // How the compiler allocates CPU registers here makes a large difference to the VM's speed, and small changes can upset it
 // (one shared reload after the switch, for example, or __assume( 0 ) as the default case, which stops it inlining anything),
-// so compare benchmarks after a change.
+// so compare benchmarks after a change. A constant or mask of more than 32 bits, or one in a conditional move, can take up
+// a register for the whole loop, which is then loaded again after every instruction.
 void Interpreter::ByteCodeLoop()
 {
 	for( ;; ) {
@@ -782,7 +801,7 @@ void Interpreter::ByteCodeLoop()
 			case Case( OpCode::IncrementStackTop ): {
 				const Oop top = *sp;
 				if( IsIntegerObject( top ) ) {
-					StackResult::Signed32( sp, static_cast<int32_t>( IntegerValueOf( top ) ) + 1 );
+					StackResult::IntPtr( sp, IntegerValueOf( top ) + 1 );
 					continue;
 				} else {
 					*++sp = OnePointer;
@@ -794,7 +813,7 @@ void Interpreter::ByteCodeLoop()
 			case Case( OpCode::DecrementStackTop ): {
 				const Oop top = *sp;
 				if( IsIntegerObject( top ) ) {
-					StackResult::Signed32( sp, static_cast<int32_t>( IntegerValueOf( top ) ) - 1 );
+					StackResult::IntPtr( sp, IntegerValueOf( top ) - 1 );
 					continue;
 				} else {
 					*++sp = OnePointer;
@@ -876,13 +895,12 @@ void Interpreter::ByteCodeLoop()
 				const Oop arg = *sp;
 				if( IsIntegerObject( receiver ) && IsIntegerObject( arg ) ) {
 					sp--;
-					// An Oop is twice the value plus 1, so this is the Oop of the sum,
-					// and overflows 32 bits just when the sum isn't a SmallInteger
-					int32_t result;
-					if( !_add_overflow_i32( 0, static_cast<int32_t>( receiver ), static_cast<int32_t>( arg - 1 ), &result ) ) [[likely]]
+					// Without the flag bit of one of them the result is an Oop too
+					SmallInteger result;
+					if( !_add_overflow_i64( 0, static_cast<SmallInteger>( receiver ), static_cast<SmallInteger>( arg - 1 ), &result ) ) [[likely]]
 						*sp = static_cast<Oop>( result );
 					else
-						StackResult::Signed32( sp, static_cast<int32_t>( IntegerValueOf( receiver ) + IntegerValueOf( arg ) ) );
+						StackResult::Signed64( sp, IntegerValueOf( receiver ) + IntegerValueOf( arg ) );
 					continue;
 				} else {
 					SendSelectorToReceiver( Pointers.specialSelectors[ opcode - Op( OpCode::ShortSpecialSend ) ], 1 );
@@ -895,12 +913,12 @@ void Interpreter::ByteCodeLoop()
 				const Oop arg = *sp;
 				if( IsIntegerObject( receiver ) && IsIntegerObject( arg ) ) {
 					sp--;
-					// The Oop of the difference (see SendArithmeticAdd)
-					int32_t result;
-					if( !_sub_overflow_i32( 0, static_cast<int32_t>( receiver ), static_cast<int32_t>( arg - 1 ), &result ) ) [[likely]]
+					// Without the flag bit of one of them the result is an Oop too
+					SmallInteger result;
+					if( !_sub_overflow_i64( 0, static_cast<SmallInteger>( receiver ), static_cast<SmallInteger>( arg - 1 ), &result ) ) [[likely]]
 						*sp = static_cast<Oop>( result );
 					else
-						StackResult::Signed32( sp, static_cast<int32_t>( IntegerValueOf( receiver ) - IntegerValueOf( arg ) ) );
+						StackResult::Signed64( sp, IntegerValueOf( receiver ) - IntegerValueOf( arg ) );
 					continue;
 				} else {
 					SendSelectorToReceiver( Pointers.specialSelectors[ opcode - Op( OpCode::ShortSpecialSend ) ], 1 );
@@ -954,9 +972,10 @@ void Interpreter::ByteCodeLoop()
 				const Oop arg = *sp;
 				if( IsIntegerObject( receiver ) && IsIntegerObject( arg ) ) {
 					// Only a product that is a SmallInteger is done inline, larger ones are sent
-					const int64_t product = static_cast<int64_t>( static_cast<SmallInteger>( receiver ^ 1 ) ) * IntegerValueOf( arg );
-					if( product == static_cast<int32_t>( product ) ) {
-						*--sp = static_cast<Oop>( static_cast<int32_t>( product ) ) | 1;
+					// (one factor is doubled, so that the product is an Oop without its flag bit)
+					SmallInteger product;
+					if( !_mul_overflow_i64( IntegerValueOf( receiver ), static_cast<SmallInteger>( arg - 1 ), &product ) ) {
+						*--sp = static_cast<Oop>( product ) | 1;
 						continue;
 					}
 				}
@@ -969,13 +988,15 @@ void Interpreter::ByteCodeLoop()
 				const Oop arg = *sp;
 				if( IsIntegerObject( receiver ) && IsIntegerObject( arg ) ) {
 					// Only exact divisions are done inline (and not division by zero, which the primitive handles)
-					const int32_t a = static_cast<int32_t>( IntegerValueOf( receiver ) );
-					const int32_t b = static_cast<int32_t>( IntegerValueOf( arg ) );
-					if( b != 0 && a % b == 0 ) {
-						sp--;
-						// SmallInteger minVal / -1 overflows
-						StackResult::Signed32( sp, a / b );
-						continue;
+					const SmallInteger b = IntegerValueOf( arg );
+					if( b != 0 ) {
+						const auto [ quotient, remainder ] = DivideSmallIntegers( IntegerValueOf( receiver ), b );
+						if( remainder == 0 ) {
+							sp--;
+							// SmallInteger minVal / -1 overflows
+							StackResult::Signed64( sp, quotient );
+							continue;
+						}
 					}
 				}
 				SendSelectorToReceiver( Pointers.specialSelectors[ opcode - Op( OpCode::ShortSpecialSend ) ], 1 );
@@ -987,8 +1008,8 @@ void Interpreter::ByteCodeLoop()
 				const Oop arg = *sp;
 				if( IsIntegerObject( receiver ) && IsIntegerObject( arg ) && IntegerValueOf( arg ) != 0 ) {
 					// The remainder of the division rounded down, so with the sign of the divisor
-					const int32_t b = static_cast<int32_t>( IntegerValueOf( arg ) );
-					int32_t remainder = static_cast<int32_t>( IntegerValueOf( receiver ) ) % b;
+					const SmallInteger b = IntegerValueOf( arg );
+					SmallInteger remainder = DivideSmallIntegers( IntegerValueOf( receiver ), b ).remainder;
 					if( remainder != 0 && ( remainder ^ b ) < 0 )
 						remainder += b;
 					*--sp = IntegerObjectOf( remainder );
@@ -1004,15 +1025,13 @@ void Interpreter::ByteCodeLoop()
 				const Oop arg = *sp;
 				if( IsIntegerObject( receiver ) && IsIntegerObject( arg ) && IntegerValueOf( arg ) != 0 ) {
 					// The quotient rounded down
-					const int32_t a = static_cast<int32_t>( IntegerValueOf( receiver ) );
-					const int32_t b = static_cast<int32_t>( IntegerValueOf( arg ) );
-					int32_t quotient = a / b;
-					const int32_t remainder = a % b;
+					const SmallInteger b = IntegerValueOf( arg );
+					auto [ quotient, remainder ] = DivideSmallIntegers( IntegerValueOf( receiver ), b );
 					if( remainder != 0 && ( remainder ^ b ) < 0 )
 						quotient--;
 					sp--;
 					// SmallInteger minVal // -1 overflows
-					StackResult::Signed32( sp, quotient );
+					StackResult::Signed64( sp, quotient );
 					continue;
 				} else {
 					SendSelectorToReceiver( Pointers.specialSelectors[ opcode - Op( OpCode::ShortSpecialSend ) ], 1 );
@@ -1027,8 +1046,8 @@ void Interpreter::ByteCodeLoop()
 					const SmallInteger value = IntegerValueOf( receiver );
 					const SmallInteger shift = IntegerValueOf( arg );
 					if( shift < 0 ) {
-						// Right shifts of 31 or more places lose all the bits
-						*--sp = IntegerObjectOf( value >> ( -shift < 31 ? -shift : 31 ) );
+						// Right shifts of 63 or more places lose all the bits
+						*--sp = IntegerObjectOf( shift > -63 ? value >> -shift : value >> 63 );
 						continue;
 					}
 					if( value == 0 ) {
@@ -1036,10 +1055,12 @@ void Interpreter::ByteCodeLoop()
 						continue;
 					}
 					// Left shifts that overflow a SmallInteger are sent
-					if( shift <= 30 ) {
-						const int64_t result = static_cast<int64_t>( value ) * ( static_cast<int64_t>( 1 ) << shift );
-						if( result >= MinSmallInteger && result <= MaxSmallInteger ) {
-							*--sp = IntegerObjectOf( static_cast<SmallInteger>( result ) );
+					if( shift < 63 ) {
+						// The Oop without its flag bit is twice the value, so the result fits if it loses no bits
+						const SmallInteger doubled = static_cast<SmallInteger>( receiver - 1 );
+						const SmallInteger shifted = doubled << shift;
+						if( shifted >> shift == doubled ) {
+							*--sp = static_cast<Oop>( shifted ) | 1;
 							continue;
 						}
 					}
@@ -1134,7 +1155,7 @@ void Interpreter::ByteCodeLoop()
 					const Ote* oteReceiver = FromOop<const Ote*>( receiver );
 					const size_t index = IntegerValueOf( arg );
 					if( oteReceiver->IsPointers() ) {
-						if( oteReceiver->m_oteClass == Pointers.ClassArray && index * sizeof( Oop ) <= oteReceiver->Size() ) {
+						if( oteReceiver->m_oteClass == Pointers.ClassArray && index <= oteReceiver->PointersSize() ) {
 							*--sp = FieldsOf( receiver )[ index - 1 ];
 							continue;
 						}
@@ -1156,13 +1177,13 @@ void Interpreter::ByteCodeLoop()
 					const SmallInteger index = IntegerValueOf( arg );
 					const Oop value = *sp;
 					if( oteReceiver->IsPointers() ) {
-						if( oteReceiver->m_oteClass == Pointers.ClassArray && index <= static_cast<SmallInteger>( oteReceiver->m_size ) >> 2 ) {
+						if( oteReceiver->m_oteClass == Pointers.ClassArray && index <= oteReceiver->PointersSizeForUpdate() ) {
 							ObjectMemory::StorePointerWithValue( FieldsOf( receiver )[ index - 1 ], value );
 							*( sp - 2 ) = value;
 							sp -= 2;
 							continue;
 						}
-					} else if( oteReceiver->m_oteClass == Pointers.ClassByteArray && index <= static_cast<SmallInteger>( oteReceiver->m_size ) && IsIntegerObject( value ) && static_cast<SmallUinteger>( IntegerValueOf( value ) ) <= 0xFF ) {
+					} else if( oteReceiver->m_oteClass == Pointers.ClassByteArray && index <= oteReceiver->SignedSize() && IsIntegerObject( value ) && static_cast<SmallUinteger>( IntegerValueOf( value ) ) <= 0xFF ) {
 						FromOop<BytesOte*>( receiver )->m_location->m_fields[ index - 1 ] = static_cast<uint8_t>( IntegerValueOf( value ) );
 						*( sp - 2 ) = value;
 						sp -= 2;
@@ -1213,7 +1234,7 @@ void Interpreter::ByteCodeLoop()
 					const Ote* oteReceiver = FromOop<const Ote*>( receiver );
 					if( oteReceiver->IsPointers() ) {
 						const size_t index = IntegerValueOf( arg ) + oteReceiver->m_oteClass->m_location->m_instanceSpec.fixedFields;
-						if( index <= oteReceiver->Size() / sizeof( Oop ) ) {
+						if( index <= oteReceiver->PointersSize() ) {
 							*--sp = FieldsOf( receiver )[ index - 1 ];
 							continue;
 						}
@@ -1231,7 +1252,7 @@ void Interpreter::ByteCodeLoop()
 					const Ote* oteReceiver = FromOop<const Ote*>( receiver );
 					if( oteReceiver->IsPointers() ) {
 						const SmallInteger index = IntegerValueOf( arg ) + oteReceiver->m_oteClass->m_location->m_instanceSpec.fixedFields;
-						if( index <= static_cast<SmallInteger>( oteReceiver->m_size ) >> 2 ) {
+						if( index <= oteReceiver->PointersSizeForUpdate() ) {
 							const Oop value = *sp;
 							ObjectMemory::StorePointerWithValue( FieldsOf( receiver )[ index - 1 ], value );
 							*( sp - 2 ) = value;
@@ -1670,8 +1691,9 @@ void Interpreter::ByteCodeLoop()
 				const bool increment = opcode == Op( OpCode::IncrementTemp ) || opcode == Op( OpCode::IncrementPushTemp );
 				const size_t index = ip[ 1 ];
 				const Oop value = bp[ index ];
-				if( IsIntegerObject( value ) && IntegerValueOf( value ) != ( increment ? MaxSmallInteger : MinSmallInteger ) ) {
-					const Oop result = increment ? value + 2 : value - 2;
+				SmallInteger sum;
+				if( IsIntegerObject( value ) && !( increment ? _add_overflow_i64( 0, static_cast<SmallInteger>( value ), 2, &sum ) : _sub_overflow_i64( 0, static_cast<SmallInteger>( value ), 2, &sum ) ) ) {
+					const Oop result = static_cast<Oop>( sum );
 					bp[ index ] = result;
 					if( opcode == Op( OpCode::IncrementPushTemp ) || opcode == Op( OpCode::DecrementPushTemp ) )
 						*++sp = result;

@@ -621,8 +621,8 @@ int Interpreter::InterpreterExceptionFilter( const LPEXCEPTION_POINTERS pExInfo 
 
 void Interpreter::SendZeroDivideInterrupt( const LPEXCEPTION_POINTERS pExInfo )
 {
-	// SmallInteger division is 32-bit, so the dividend is in EAX, the low half of RAX
-	SendVmInterrupt( VmInterrupt::ZeroDivide, Integer::NewSigned32WithRef( static_cast<int32_t>( pExInfo->ContextRecord->Rax ) ) );
+	// The dividend is in RAX
+	SendVmInterrupt( VmInterrupt::ZeroDivide, Integer::NewSigned64WithRef( static_cast<SmallInteger>( pExInfo->ContextRecord->Rax ) ) );
 }
 
 int Interpreter::OutOfMemory( const LPEXCEPTION_POINTERS pExInfo )

@@ -56,15 +56,16 @@ public:
 	// The places in the stack that a frame, a Context and m_suspendedFrame refer
 	// to are held as their one-based index in m_stack, a SmallInteger, with zero
 	// for none. So they don't depend on where the process is in memory. The
-	// SmallInteger n is the Oop 2n+1, so a slot's address is twice the Oop, plus
-	// something that depends on the process only (StackBias). These three run
+	// SmallInteger n is the Oop 2n+1, so a slot's address is the Oop times half
+	// the size of a slot, plus something that depends on the process only
+	// (StackBias). These three run
 	// for every send and return, so they are __forceinline.
 
 	// The address of the stack slot with an index
 	__forceinline Oop* SlotAt( Oop index ) const
 	{
 		assert( IsIntegerObject( index ) );
-		return reinterpret_cast<Oop*>( StackBias() + static_cast<uintptr_t>( index ) * 2 );
+		return reinterpret_cast<Oop*>( StackBias() + static_cast<uintptr_t>( index ) * ( sizeof( Oop ) / 2 ) );
 	}
 
 	// The address of the frame that starts at the stack slot with an index
@@ -77,7 +78,7 @@ public:
 	__forceinline Oop IndexOf( const void* slot ) const
 	{
 		assert( slot >= m_stack - 1 );
-		return static_cast<Oop>( ( reinterpret_cast<uintptr_t>( slot ) - StackBias() ) / 2 );
+		return static_cast<Oop>( ( reinterpret_cast<uintptr_t>( slot ) - StackBias() ) / ( sizeof( Oop ) / 2 ) );
 	}
 
 	// The same, as a number rather than an Oop
@@ -142,7 +143,7 @@ private:
 	// The first slot's index is 1, the Oop 3
 	__forceinline uintptr_t StackBias() const
 	{
-		return reinterpret_cast<uintptr_t>( m_stack ) - 6;
+		return reinterpret_cast<uintptr_t>( m_stack ) - 3 * ( sizeof( Oop ) / 2 );
 	}
 };
 

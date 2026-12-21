@@ -222,7 +222,7 @@ std::wostream& operator<<( std::wostream& st, const LargeIntegerOte* ote )
 
 	LargeInteger* li = ote->m_location;
 	st << L"a LargeInteger(" << std::hex << std::setfill( L'0' );
-	const size_t size = ote->WordSize();
+	const size_t size = LargeInteger::DigitCount( ote );
 	if( size < MaxWords ) {
 		for( ptrdiff_t i = size - 1; i >= 0; i-- )
 			st << std::setw( 8 ) << li->m_digits[ i ] << L' ';

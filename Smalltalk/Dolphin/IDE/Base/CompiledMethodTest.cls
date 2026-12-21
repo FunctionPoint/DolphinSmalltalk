@@ -31,6 +31,7 @@ testExtraIndex
 	copy extraIndex: 0.
 	self assert: copy argumentCount equals: 1.
 	copy extraIndex: 219.
+	self assert: copy extraIndex equals: 219.
 	self assert: copy header equals: subject header!
 
 testIsQuick

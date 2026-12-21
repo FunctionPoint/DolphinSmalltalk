@@ -85,7 +85,7 @@ on: aValueModel prompt: aStringPrompt caption: aStringCaptionOrNil
 		on: aValueModel
 		prompt: aStringPrompt
 		caption: aStringCaptionOrNil
-		interval: ( 1 to: SmallInteger maximum )!
+		interval: ( 1 to: 16r3FFFFFFF )!
 
 on: aValueModel prompt: aStringPrompt caption: aStringCaptionOrNil interval: anInterval 
 	"Creates an instance of the receiver on aValueModel with and aStringPrompt. 

@@ -12,9 +12,7 @@
 	Included first by the precompiled header (pch.h).
 
 	It also checks the target: the VM is x64 only, so the sources need no
-	checks for other architectures. The Smalltalk object memory keeps the
-	32-bit layout of the image format (4-byte Oops), so code that stores an
-	address in an object or object table entry converts it explicitly.
+	checks for other architectures.
 
 ******************************************************************************/
 

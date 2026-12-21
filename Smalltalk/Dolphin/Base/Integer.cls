@@ -138,11 +138,9 @@ asCharacter
 
 asDword
 	"Answer the receiver as an unsigned double word value. Assumes the receiver is 
-	a 32 bit integer.
-	Implementation Note: LargeInteger constant receiver 
-	to avoid always failing the SmallInteger bitAnd: primitive."
+	a 32 bit integer."
 
-	^16rFFFFFFFF bitAnd: self!
+	^self bitAnd: 16rFFFFFFFF!
 
 asExternalAddress
 	"Answer the receiver as an ExternalAddress."
@@ -184,13 +182,6 @@ asSDword
 	for us."
 
 	^VMLibrary default signedFromUnsigned: self!
-
-asStackPointer
-	"Private - Answer a <SmallInteger> value which can be stored into a stack slot and which will be
-	correctly interpreted by the VM when processing stack frames as a pointer to the value at
-	the address represented by the receiver."
-
-	^( 16r40000000 + self bitAnd: 16r7FFFFFFF ) + -16r40000000!
 
 asUIntPtr
 	"Answer the receiver as an unsigned double word value. Assumes the receiver is 
@@ -495,11 +486,14 @@ greaterThanFraction: aFraction
 	^aFraction numerator < ( self * aFraction denominator )!
 
 hashMultiply
-	"Answer a new positive <SmallInteger> hash value calculated from the receiver by using it's low-order bits as the seed for a simple Park-Miller LCG.
+	"Answer a new positive <SmallInteger> hash value calculated from the receiver by using its low-order bits, combined with those above bit 32, as the seed for a simple Park-Miller LCG.
 	This can be used to generate a better distributed hash value for SmallIntegers, but also for combining hash values to generate a hash for a composite object."
 
 	<primitive: 109>
-	^( self bitAnd: VMConstants.IntPtrMask ) * 48271 bitAnd: VMConstants.SmallIntegerMax!
+	| folded |
+	"Values of up to 32 bits, signed or not, are unchanged by this"
+	folded := self bitXor: ( ( self bitShift: -32 ) bitXor: ( self < 0 ifTrue: [ -1 ] ifFalse: [ 0 ] ) ).
+	^( folded bitAnd: 16rFFFFFFFF ) * 48271 bitAnd: ##( ( 1 bitShift: VMConstants.HashBits ) - 1 )!
 
 hex
 	"Answer a <readableString> whose characters are a description of 
@@ -884,7 +878,6 @@ asInteger!converting!public! !
 asResourceId!converting!public! !
 asScaledDecimal:!converting!public! !
 asSDword!converting!public! !
-asStackPointer!converting!private! !
 asUIntPtr!converting!public! !
 at:!accessing!public! !
 at:put:!accessing!public! !

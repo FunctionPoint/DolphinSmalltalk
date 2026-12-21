@@ -182,6 +182,10 @@ private:
 	static Ote* AllocateOop( POBJECT pLocation );
 	static POBJECT AllocObject( size_t objectSize, Ote*& ote );
 	static POBJECT AllocLargeObject( size_t objectSize, Ote*& ote );
+	// The size in bytes of a number of elements. If that is more than an object
+	// can hold, raise the exception that an allocation of it would. Without this
+	// the product could overflow, and look like a small size.
+	static size_t SizeOfElements( size_t count, size_t elementSize );
 
 	// Check the constants PageSize and AllocationGranularity against those of
 	// Windows. Answers false if they differ, after telling the user.

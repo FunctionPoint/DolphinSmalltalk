@@ -23,6 +23,8 @@
 #include "StByteArray.h"
 #include "StString.h"
 
+#include <algorithm>
+
 using namespace St;
 
 ///////////////////////////////////////////////////////////////////////////////
@@ -57,6 +59,13 @@ BytesOte* ObjectMemory::NewByteObject( BehaviorOte* classPointer, size_t cBytes,
 	BytesOte* oteBytes = NewByteObject<false, false>( classPointer, cBytes );
 	memcpy( oteBytes->m_location->m_fields, pBytes, cBytes );
 	return oteBytes;
+}
+
+size_t ObjectMemory::SizeOfElements( size_t count, size_t elementSize )
+{
+	if( count > Ote::MaxSize / elementSize ) [[unlikely]]
+		ObjectHeap::RaiseNoMemory( count > SIZE_MAX / elementSize ? SIZE_MAX : count * elementSize );
+	return count * elementSize;
 }
 
 // No auto-inlining of the functions below please
@@ -183,8 +192,7 @@ PointersOte* ObjectMemory::NewPointerObject( BehaviorOte* classPointer, size_t o
 
 PointersOte* ObjectMemory::NewUninitializedPointerObject( BehaviorOte* classPointer, size_t oops )
 {
-	// Don't worry, compiler will not really use multiply instruction here
-	size_t objectSize = SizeOfPointers( oops );
+	const size_t objectSize = SizeOfElements( oops, sizeof( Oop ) );
 	Ote* ote;
 	AllocObject( objectSize, ote );
 	ASSERT( ( objectSize > ObjectHeap::MaxPooledSize && ote->HeapSpace() == Spaces::Normal ) || ote->HeapSpace() == Spaces::Pools );
@@ -235,10 +243,10 @@ BytesOte* ObjectMemory::NewByteObject( BehaviorOte* classPointer, size_t element
 			objectSize = elementCount * sizeof( AnsiString::CodeUnit );
 			break;
 		case StringEncoding::Utf16:
-			objectSize = elementCount * sizeof( Utf16String::CodeUnit );
+			objectSize = SizeOfElements( elementCount, sizeof( Utf16String::CodeUnit ) );
 			break;
 		case StringEncoding::Utf32:
-			objectSize = elementCount * sizeof( Utf32String::CodeUnit );
+			objectSize = SizeOfElements( elementCount, sizeof( Utf32String::CodeUnit ) );
 			break;
 		default:
 			__assume( false );
@@ -280,11 +288,6 @@ template BytesOte* ObjectMemory::NewByteObject<true, true>( BehaviorOte*, size_t
 template <class T>
 TypedOte<T>* ObjectMemory::NewUninitializedNullTermObject( size_t byteSize )
 {
-	// A string made from others, or converted from another encoding, can be
-	// longer than any index, which is a SmallInteger
-	if( byteSize / sizeof( typename T::CodeUnit ) > MaxSmallInteger )
-		ObjectHeap::RaiseNoMemory( byteSize );
-
 	Ote* ote;
 	AllocObject( byteSize + NullTermSize + SizeOfPointers( 0 ), ote );
 	ote->m_oteClass = FromOop<BehaviorOte*>( Pointers.pointers[ T::PointersIndex - 1 ] );
@@ -315,7 +318,7 @@ Ote* ObjectMemory::CopyElements( Ote* oteObj, size_t startingAt, size_t count )
 		BytesOte* oteBytes = reinterpret_cast<BytesOte*>( oteObj );
 		size_t elementSizeShift = static_cast<size_t>( ObjectMemory::GetBytesElementSize( oteBytes ) );
 
-		if( count == 0 || ( ( ( startingAt + count ) << elementSizeShift ) <= oteBytes->BytesSize() ) ) {
+		if( count == 0 || ( startingAt + count <= oteBytes->BytesSize() >> elementSizeShift ) ) {
 			size_t objectSize = count << elementSizeShift;
 
 			if( oteBytes->m_flags.weakOrZ ) {
@@ -405,6 +408,9 @@ VirtualOte* ObjectMemory::NewVirtualObject( BehaviorOte* classPointer, size_t in
 		ASSERT( behavior.IsIndexable() );
 	}
 #endif
+
+	// Too large a size would overflow below
+	SizeOfElements( std::max<size_t>( initialSize, maxSize ), sizeof( Oop ) );
 
 	// Trim the sizes to acceptable bounds
 	if( initialSize <= OopsPerPage )

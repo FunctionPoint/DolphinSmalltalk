@@ -12,7 +12,7 @@
 typedef _Return_type_success_( return >= 0 ) int32_t NTSTATUS;
 
 // Define a macro that packs an HRESULT. Then use these for the primitive failure codes. There is already image code to unpack
-#define PFC_FROM_HRESULT( hr ) ( (SmallInteger) ( ( ( hr ) & 0x7ffffff ) << 1 | ( ( hr ) & 0xf0000000 ) | 1 ) )
+#define PFC_FROM_HRESULT( hr ) ( static_cast<SmallInteger>( static_cast<int32_t>( ( ( hr ) & 0x7ffffff ) << 1 | ( ( hr ) & 0xf0000000 ) | 1 ) ) )
 #define PFC_FROM_NT( nt ) PFC_FROM_HRESULT( HRESULT_FROM_NT( nt ) )
 #define PFC_FROM_WIN32( err ) PFC_FROM_HRESULT( __HRESULT_FROM_WIN32( err ) )
 

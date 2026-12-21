@@ -209,7 +209,7 @@ Oop* OlePrimitives::VariantValue( Oop* const sp, primargcount_t )
 
 		case VT_INT:
 		case VT_I4:
-			value = Integer::NewSigned32( V_I4( pVar ) );
+			value = IntegerObjectOf( V_I4( pVar ) );
 			break;
 
 		case VT_I8:
@@ -258,7 +258,7 @@ Oop* OlePrimitives::VariantValue( Oop* const sp, primargcount_t )
 
 		case VT_UINT:
 		case VT_UI4:
-			value = Integer::NewUnsigned32( V_UI4( pVar ) );
+			value = IntegerObjectOf( V_UI4( pVar ) );
 			break;
 
 		case VT_UI8:

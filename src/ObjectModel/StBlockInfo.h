@@ -9,7 +9,9 @@
 
 #include "StMethodHeader.h"
 
-struct BlockInfo {
+// The size of an Oop, of which only the low 4 bytes are used: whoever fills it in
+// clears the others.
+struct alignas( Oop ) BlockInfo {
 	uint8_t isInteger;				  // Must be 1, so that the word is a SmallInteger
 	methodargcount_t argumentCount;	  // Number of arguments expected
 	stacktempcount_t stackTempsCount; // Number of extra temp slots to allocate in the stack when activated

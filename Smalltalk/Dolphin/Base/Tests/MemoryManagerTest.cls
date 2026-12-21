@@ -29,31 +29,31 @@ testBytesUsedByObject
 	self assert: ( meman bytesUsedByObject: 1 ) equals: 0.
 	"Byte object"
 	"Zero length object has no body"
-	self assert: ( meman bytesUsedByObject: #[] ) equals: 0 + 24.
-	self assert: ( meman bytesUsedByObject: #[ 1 ] ) equals: granularity + 24.
-	self assert: ( meman bytesUsedByObject: #[ 1 2 ] ) equals: granularity + 24.
-	self assert: ( meman bytesUsedByObject: #[ 1 2 3 ] ) equals: granularity + 24.
-	self assert: ( meman bytesUsedByObject: ( 1 to: granularity ) asByteArray ) equals: granularity + 24.
+	self assert: ( meman bytesUsedByObject: #[] ) equals: 0 + 32.
+	self assert: ( meman bytesUsedByObject: #[ 1 ] ) equals: granularity + 32.
+	self assert: ( meman bytesUsedByObject: #[ 1 2 ] ) equals: granularity + 32.
+	self assert: ( meman bytesUsedByObject: #[ 1 2 3 ] ) equals: granularity + 32.
+	self assert: ( meman bytesUsedByObject: ( 1 to: granularity ) asByteArray ) equals: granularity + 32.
 	self assert: ( meman bytesUsedByObject: ( 1 to: granularity + 1 ) asByteArray )
-		equals: granularity * 2 + 24.
+		equals: granularity * 2 + 32.
 
 	"Null termianted byte object"
 	"Cannot have a zero length string because they are null terminated"
-	self assert: ( meman bytesUsedByObject: '' ) equals: granularity + 24.
-	self assert: ( meman bytesUsedByObject: '1' ) equals: granularity + 24.
-	self assert: ( meman bytesUsedByObject: '12' ) equals: granularity + 24.
-	self assert: ( meman bytesUsedByObject: '123' ) equals: granularity + 24.
-	self assert: ( meman bytesUsedByObject: '1234' ) equals: granularity + 24.
+	self assert: ( meman bytesUsedByObject: '' ) equals: granularity + 32.
+	self assert: ( meman bytesUsedByObject: '1' ) equals: granularity + 32.
+	self assert: ( meman bytesUsedByObject: '12' ) equals: granularity + 32.
+	self assert: ( meman bytesUsedByObject: '123' ) equals: granularity + 32.
+	self assert: ( meman bytesUsedByObject: '1234' ) equals: granularity + 32.
 	"The null terminator takes 2 bytes"
-	self assert: ( meman bytesUsedByObject: '123456' ) equals: granularity + 24.
-	self assert: ( meman bytesUsedByObject: '1234567' ) equals: granularity * 2 + 24.
-	self assert: ( meman bytesUsedByObject: '123' asUtf16String ) equals: granularity + 24.
-	self assert: ( meman bytesUsedByObject: '1234' asUtf16String ) equals: granularity * 2 + 24.
+	self assert: ( meman bytesUsedByObject: '123456' ) equals: granularity + 32.
+	self assert: ( meman bytesUsedByObject: '1234567' ) equals: granularity * 2 + 32.
+	self assert: ( meman bytesUsedByObject: '123' asUtf16String ) equals: granularity + 32.
+	self assert: ( meman bytesUsedByObject: '1234' asUtf16String ) equals: granularity * 2 + 32.
 
 	"Pointer object with no inst vars"
-	self assert: ( meman bytesUsedByObject: #() ) equals: 0 + 24.
-	self assert: ( meman bytesUsedByObject: #( 1 ) ) equals: granularity + 24.
-	self assert: ( meman bytesUsedByObject: #( 1 2 ) ) equals: 4 * 2 + 24!
+	self assert: ( meman bytesUsedByObject: #() ) equals: 0 + 32.
+	self assert: ( meman bytesUsedByObject: #( 1 ) ) equals: 8 + 32.
+	self assert: ( meman bytesUsedByObject: #( 1 2 ) ) equals: 8 * 2 + 32!
 
 testCollectGarbageDeepChain
 	"Collect garbage while a chain of a million objects, each referring to the next, is reachable,
@@ -205,13 +205,10 @@ testInstanceStatsOver1GB
 	self assert: ( stats at: ( stats indexOf: ByteArray ) + 2 ) > ( arrays size * 16r800000 )!
 
 testMaxObjects
-	"The most objects the VM allows is the most that object pointers, offsets of 32 bits in a table
-	with entries of 24 bytes, can refer to. An image can't be saved with a higher maximum."
+	"An image can't be saved with a higher maximum number of objects than the VM allows."
 
 	| limit fileName |
-	limit := 2730 * 65536.
-	self assert: limit * 24 < ( 2 raisedTo: 32 ).
-	self assert: ( limit + 65536 ) * 24 > ( 2 raisedTo: 32 ).
+	limit := 16384 * 65536.
 	self assert: MemoryManager current maxObjects equals: limit.
 	fileName := File temporaryFilename.
 	File delete: fileName.
@@ -228,13 +225,23 @@ testObjectTooLarge
 
 	| array |
 	{[ Array new: SmallInteger maximum ].
+		[ Array new: 16r10000000 ].
 		[ Array new: 16r20000000 ].
 		[ Array new: 16r20000000 withAll: 0 ].
 		[ Utf16String new: SmallInteger maximum ].
-		[ Array new: 1 max: SmallInteger maximum ]}
+		[ Array new: 1 max: SmallInteger maximum ].
+		"The number of bytes doesn't fit in 64 bits, and would wrap around to a small one"
+		[ Array new: 2 ** 61 ].
+		[ Array new: 2 ** 61 + 1 ].
+		[ Utf16String new: 2 ** 61 + 1 ].
+		[ ByteArray new: SmallInteger maximum ].
+		[ ByteArray new: 2 ** 31 ].
+		[ ByteArray new: 2 ** 32 ].
+		[ String new: SmallInteger maximum ]}
 			do: [ :each | self should: each raise: OutOfMemoryError ].
 	array := Array with: 1 with: 'two'.
-	self should: [ array resize: 16r20000000 ] raise: OutOfMemoryError.
+	{16r20000000. 2 ** 61. 2 ** 61 + 1. SmallInteger maximum}
+		do: [ :each | self should: [ array resize: each ] raise: OutOfMemoryError ].
 	self assert: array equals: #( 1 'two' ).
 	array := Array new: 1000 withAll: 3.
 	self should: [ array resize: 16r20000000 ] raise: OutOfMemoryError.
@@ -257,13 +264,14 @@ testOtOverflow
 	self assert: events notEmpty!
 
 testStringTooLong
-	"A string can't have more elements than the largest index, SmallInteger maximum, so concatenating two strings can fail."
+	"A string can't be larger than 2GB, so concatenating two strings can fail."
 
 	| string |
 	self skipUnless: [ self isLargeAddressAware ].
 	string := AnsiString new: 16r20000000.
-	self should: [ string , string ] raise: OutOfMemoryError.
-	self assert: ( string , 'abc' ) size equals: 16r20000003! !
+	self assert: ( string , 'abc' ) size equals: 16r20000003.
+	string := AnsiString new: 16r40000000.
+	self should: [ string , string ] raise: OutOfMemoryError! !
 
 !MemoryManagerTest categoriesForMethods!
 isLargeAddressAware!helpers!private! !
