@@ -2,7 +2,7 @@
 
 Object subclass: #SessionManager
 	instanceVariableNames: 'inputState resourceLibrary imagePath servers argv cmdLineFlags state sentry startupArgs consoleHandler stdioStreams eventLogHandle flags sessionId hConsole settingsChanged events'
-	classVariableNames: 'Current EmbeddingMask PreStartFile SettingsChangeTimerId'
+	classVariableNames: 'Current EmbeddingMask Initialized PreStartFile SettingsChangeTimerId'
 	poolDictionaries: 'Win32Constants Win32Errors'
 	classInstanceVariableNames: ''!
 
@@ -307,6 +307,12 @@ fileStreamClass
 
 	^StdioUtf8FileStream!
 
+flags
+	"Private - Answer the <integer> flags of the session, such as whether it was
+	started unattended or embedded."
+
+	^flags!
+
 forkMain
 	"Start a new main process appropriate for the session.
 	Override this to fork a specific main process. The default is to fork
@@ -430,6 +436,7 @@ initializeFromSessionManager: oldSessionManager
 	stdioStreams := oldSessionManager basicStdioStreams.
 	startupArgs := oldSessionManager startupArgs.
 	events := oldSessionManager getEvents.
+	flags := oldSessionManager flags ifNil: [ 0 ].
 	^self!
 
 inputState
@@ -1216,6 +1223,7 @@ eventLogSource!constants!public! !
 exit!must not strip!operations-shutdown!public! !
 exit:!operations-shutdown!public! !
 fileStreamClass!constants!private! !
+flags!accessing!private! !
 forkMain!operations!public! !
 free!public!realizing/unrealizing! !
 freeConsole!operations!private! !
@@ -1375,6 +1383,13 @@ initialize
 			Current := BootSessionManager basicNew.	"For boot reasons, do not initialize"
 			Current imagePath: '.\Dolphin' ]!
 
+initialized: aBoolean
+	"Record whether the packages of the image have run their initialization. An
+	image built in one pass starts with false, and BootSessionManager runs it.
+	The boot, which initializes each package as it loads it, sets it to true."
+
+	Initialized := aBoolean!
+
 inputState
 	"Answer the InputState of the current session manager."
 
@@ -1399,6 +1414,12 @@ isDLL
 
 	^false!
 
+isInitialized
+	"Answer whether the packages of the image have run their initialization. Only
+	an image that is explicitly marked as uninitialized hasn't."
+
+	^Initialized ~~ false!
+
 isRuntime
 	"Answer whether the sessions managed by instances of the receiver are for a run-time applications 
 	(as opposed to development, or abstract)."
@@ -1422,10 +1443,12 @@ current!accessing!public! !
 current:!accessing!public! !
 imageExtension!constants!public! !
 initialize!initializing!must strip!private! !
+initialized:!initializing!public! !
 inputState!accessing!public! !
 installNew!instance creation!public! !
 isConsoleApplication!public!testing! !
 isDLL!private!testing! !
+isInitialized!public!testing! !
 isRuntime!public!testing! !
 new!instance creation!public! !
 uninitialize!class hierarchy-removing!private! !

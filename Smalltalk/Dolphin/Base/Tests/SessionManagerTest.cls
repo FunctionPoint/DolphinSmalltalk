@@ -30,6 +30,34 @@ testGetEnv
 	self assert: ( File isDirectory: actual ).
 	self assert: ( File exists: ( File composePath: actual subPath: 'win.ini' ) )!
 
+testInitializeFromSessionManager
+	"A session manager that takes over the session keeps its state, the flags
+	included, as #isUnattended needs them."
+
+	| current successor |
+	current := SessionManager current.
+	successor := current class basicNew initializeFromSessionManager: current.
+	self assert: successor imagePath equals: current imagePath.
+	self assert: successor flags equals: current flags.
+	( current respondsTo: #isUnattended ) ifTrue: [ self assert: successor isUnattended equals: current isUnattended ]!
+
+testIsInitialized
+	"The boot initializes each package as it loads it, so the image it builds
+	doesn't run the initialization again when it starts."
+
+	self assert: SessionManager isInitialized!
+
+testProductPackagePaths
+	"Smalltalk\Product.txt lists the packages of the product, starting with the
+	base package, and the image holds each of them."
+
+	| paths |
+	paths := BootSessionManager productPackagePaths.
+	self assert: paths first equals: 'Smalltalk\Dolphin\Base\Dolphin.pax'.
+	self assert: ( paths allSatisfy: [ :each | ( each beginsWith: 'Smalltalk\' ) and: [ each endsWith: '.pax' ] ] ).
+	self assert: ( BootSessionManager productPackages collect: [ :each | each name ] ) asArray
+		equals: ( paths collect: [ :each | File splitStemFrom: each ] ) asArray!
+
 testRuntimeArgumentsFrom
 	"To an application the image file is the program, and the arguments that follow are its own."
 
@@ -64,6 +92,9 @@ testWindowsDirectory
 testComputerName!public!unit tests! !
 testDocumentsDirectory!public!unit tests! !
 testGetEnv!public!unit tests! !
+testInitializeFromSessionManager!public!unit tests! !
+testIsInitialized!public!unit tests! !
+testProductPackagePaths!public!unit tests! !
 testRuntimeArgumentsFrom!public!unit tests! !
 testSystemDirectory!public!unit tests! !
 testUsername!public!unit tests! !

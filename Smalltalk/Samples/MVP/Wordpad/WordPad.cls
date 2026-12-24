@@ -101,6 +101,11 @@ DISCLAIMER: This software is freely provided purely as an educational sample and
 is provided "as is", WITHOUT ANY WARRANTY; without even the implied warranty of 
 MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.'!
 
+boot
+	"Initialize the package Wordpad after its classes."
+
+	Smalltalk developmentSystem addSamplesFolderIconFor: self helpId: 10624!
+
 defaultAdditionalAccelerators
 	"Answer a collection of additional accelerator definitions for commands not on the menu bar of the receiver's view(s).
 	Each element of the collection should be a two element <Array>, the first element of which is the command symbol
@@ -143,6 +148,7 @@ resource_Default_view
 !WordPad class categoriesForMethods!
 about!enquiries!private! !
 aboutTemplate!enquiries!private! !
+boot!initializing!public! !
 defaultAdditionalAccelerators!private! !
 fileTypes!public! !
 icon!constants!public! !

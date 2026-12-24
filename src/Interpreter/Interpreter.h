@@ -41,6 +41,10 @@ public:
 	// Start-up, running and shutdown
 
 	static bool Initialize( ImageFile& imageFile );
+	// Initialise with an empty object table, which has room for the kernel and
+	// the product without growing: the fault handler that grows it isn't
+	// installed until the interpreter runs
+	static bool InitializeEmpty();
 	static bool InitializeAfterLoad();
 
 	// Fire off the startup message
@@ -71,6 +75,10 @@ public:
 	static void CheckReferencesNoFix();
 
 	static void ReincrementVmReferences();
+
+	// Make the Array of the objects referenced only from the VM, and its free
+	// list. The constant space must be writable.
+	static void InitializeVmReferenceTable();
 #endif
 
 	///////////////////////////////////////////////////////////////////////////

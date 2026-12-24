@@ -1,7 +1,7 @@
 @ECHO OFF
 REM Zip the current folder tree into ..\<folder name>.zip, leaving out the files that
-REM Visual Studio and the VM build generate. The Smalltalk images (Image\DBOOT.img/.sml and
-REM Image\Dolphin.img/.sml/.chg) are included.
+REM Visual Studio and the VM build generate. The Smalltalk image (Image\Dolphin.img/.sml/.chg)
+REM is included.
 REM Usage: zipit [output.zip]      (default: ..\<current folder name>.zip)
 REM Needs zip.exe (Info-ZIP) on the PATH.
 SETLOCAL

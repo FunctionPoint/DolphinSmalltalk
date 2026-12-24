@@ -84,6 +84,12 @@ bool Interpreter::Initialize( ImageFile& imageFile )
 	return InitializeAfterLoad();
 }
 
+bool Interpreter::InitializeEmpty()
+{
+	constexpr size_t initialEntries = 512 * 1024;
+	return InitializeBeforeLoad() && ObjectTable::Allocate( ObjectTable::MaxSizeLimit, initialEntries );
+}
+
 bool Interpreter::InitializeBeforeLoad()
 {
 	m_bShutDown = m_bAsyncGcDisabled = m_bStepping = false;
@@ -165,13 +171,9 @@ void Interpreter::InitializeHandles()
 	ConstantSpace::MakeReadOnly();
 }
 
-void Interpreter::InitializeVmReferences()
-{
-	ASSERT( IS_ERROR( EXCEPTION_ACCESS_VIOLATION ) );
-
-	ConstantSpace::MakeWritable();
-	// We must obviously re-establish pointers every time
 #ifdef _DEBUG
+void Interpreter::InitializeVmReferenceTable()
+{
 	if( _Pointers.VmReferences == reinterpret_cast<ArrayOte*>( Pointers.Nil.get() ) ) {
 		ArrayOte* newArray = Array::New( vmRefsInitial );
 		_Pointers.VmReferences = reinterpret_cast<ArrayOte*>( newArray );
@@ -188,6 +190,17 @@ void Interpreter::InitializeVmReferences()
 	for( auto i = 0; i < loopEnd; i++ )
 		m_pVmRefs[ i ] = IntegerObjectOf( i + 1 );
 	m_nFreeVmRef = 0;
+}
+#endif
+
+void Interpreter::InitializeVmReferences()
+{
+	ASSERT( IS_ERROR( EXCEPTION_ACCESS_VIOLATION ) );
+
+	ConstantSpace::MakeWritable();
+	// We must obviously re-establish pointers every time
+#ifdef _DEBUG
+	InitializeVmReferenceTable();
 #else
 	ObjectMemory::StorePointerWithValue( (Oop&) _Pointers.VmReferences, _Pointers.Nil );
 #endif

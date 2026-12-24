@@ -91,6 +91,15 @@ put_UpperBound:!COM Interfaces-IRandomStream!private! !
 
 !COMRandomStream class methodsFor!
 
+boot
+	"Initialize the package COM Random Stream after its classes: register a class
+	factory for the random number stream."
+
+	ShellLibrary default isUserAnAdmin
+		ifTrue: [ self registerClassFactory ]
+		ifFalse: [ Notification signal: 'Unable to register Random Stream sample COM object due to insufficient privileges' ].
+	self registerClassFactory!
+
 clsid
 	"Answer the receiver's CLSID."
 
@@ -103,6 +112,7 @@ progID
 	^'Dolphin.RandomStream.1'! !
 
 !COMRandomStream class categoriesForMethods!
+boot!initializing!public! !
 clsid!constants!private! !
 progID!constants!public! !
 !

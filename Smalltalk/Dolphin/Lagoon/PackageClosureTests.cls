@@ -50,7 +50,7 @@ environmentForAppDeployment: aCollectionOfPackages
 						, ImageStripper classBuildingMethodCategoryNames , ImageStripper classRemovingMethodCategoryNames
 						, #( 'class initialization' 'template definition' 'source filing' 'source filing-methods' 'compiling' 'categories-accessing' 'categories-removing' 'categories-adding' 'categories-testing' 'source filing-class definition' ).
 	devMethods := devMethods | ( BrowserEnvironment new
-						selectMethods: [ :each | each selector == #initialize and: [ each methodClass isMeta ] ] )
+						selectMethods: [ :each | ( #( #initialize #boot ) includes: each selector ) and: [ each methodClass isMeta ] ] )
 				& ( BrowserEnvironment new forMethodCategories: #( 'must not strip' ) ) not.
 	"We can speed things up a bit by taking a snapshot of the devMethods environment."
 	devMethods := BrowserEnvironment new forMethodsIn: devMethods.

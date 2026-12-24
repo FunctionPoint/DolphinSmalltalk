@@ -40,9 +40,11 @@ void VirtualMachine::ExitInstance()
 	m_calls->DestroyVtable();
 }
 
-void VirtualMachine::RunInterpreter( uintptr_t arg )
+void VirtualMachine::RunInterpreter( bool isStartup, uintptr_t arg )
 {
-	Interpreter::SendStartup( m_imagePath.c_str(), arg );
+	// A loaded image is told that it starts; a kernel runs its first frame
+	if( isStartup )
+		Interpreter::SendStartup( m_imagePath.c_str(), arg );
 
 	// Start the interpreter (should not return here)
 	__try {
@@ -69,7 +71,29 @@ bool VirtualMachine::Load( ImageFile& imageFile )
 	return Interpreter::Initialize( imageFile );
 }
 
+bool VirtualMachine::StartEmpty( const std::wstring& imagePath )
+{
+	InitInstance();
+	m_imagePath = imagePath;
+	return Interpreter::InitializeEmpty();
+}
+
 int VirtualMachine::Run( uintptr_t arg )
+{
+	return Run( true, arg );
+}
+
+int VirtualMachine::RunKernel()
+{
+	return Run( false, 0 );
+}
+
+void VirtualMachine::ShutDown()
+{
+	ExitInstance();
+}
+
+int VirtualMachine::Run( bool isStartup, uintptr_t arg )
 {
 	int exitCode = 0;
 	EXCEPTION_RECORD exRec = { 0 };
@@ -77,7 +101,7 @@ int VirtualMachine::Run( uintptr_t arg )
 	m_faults.Install();
 
 	__try {
-		RunInterpreter( arg );
+		RunInterpreter( isStartup, arg );
 	} __except( m_faults.RunFilter( GetExceptionInformation(), exRec ) ) {
 		m_faults.Restore();
 

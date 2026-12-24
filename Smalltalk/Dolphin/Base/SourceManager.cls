@@ -369,10 +369,11 @@ sourcesFileStream
 storeCommentString: aString forClass: aClass 
 	"Private - Append the <readableString> comment, aString, for the <Class>, aClass, to the
 	change log, saving the position and index so that it may be retrieved later. If a valid
-	source file is not available then just store aString directly in the class."
+	source file is not available then store aString in the class, as the literal that
+	Class>>comment reads."
 
 	self changesFiler 
-		ifNil: [ aClass sourceDescriptor: aString ]
+		ifNil: [ aClass sourceDescriptor: aString printString ]
 		ifNotNil: 
 			[ :filer | 
 			mutex critical: 
@@ -500,10 +501,12 @@ default: aSourceManager
 	DefaultInstance notNil ifTrue: [ DefaultInstance openSources ].!
 
 initialize
-	"Initialize the class variables of the receiver"
+	"Initialize the class variables of the receiver, and the global SourceFiles,
+	whose first two elements hold the sources and the change log"
 
 	SourcesIndex := 1.
-	ChangesIndex := 2!
+	ChangesIndex := 2.
+	SourceFiles isNil ifTrue: [ SourceFiles := Array new: 4 ]!
 
 new
 	^super new initialize!

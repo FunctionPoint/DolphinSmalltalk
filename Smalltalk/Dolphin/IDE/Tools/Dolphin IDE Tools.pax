@@ -2,6 +2,7 @@
 package := Package name: 'Dolphin IDE Tools'.
 package paxVersion: 1;
 	preDeclareClassesOnLoad: false;
+	bootClassName: #EnvironmentBrowserShell;
 	basicComment: 'Dolphin Smalltalk Additional Tools.
 Copyright (c) Object Arts Ltd, 1999-2006.
 
@@ -24,8 +25,6 @@ SourceBrowser - A tool for viewing and managing the list of changed "source" obj
 System Browser - A class browser that includes a package filter, so that one can refine that part of the hierarchy displayed in the browser to only those parts relevant to a group of selected packages.'.
 
 package basicPackageVersion: '7.5'.
-
-package basicScriptAt: #postinstall put: 'EnvironmentBrowserShell initializeTool'.
 
 package classNames
 	add: #AXControlBrowser;

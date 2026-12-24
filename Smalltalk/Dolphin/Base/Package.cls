@@ -281,6 +281,37 @@ binaryGlobalVariables
 
 	^self globalVariables reject: [ :e | self isSourceGlobal: e value ]!
 
+boot
+	"Run the initialization of the receiver that goes beyond the class-side
+	#initialize methods of its classes, by sending #boot to its boot class, if it
+	has one. This follows the initialization of the classes."
+
+	self bootClass ifNotNil: [ :aClass | aClass boot ]!
+
+bootClass
+	"Answer the class whose class method #boot runs the initialization of the
+	receiver, or nil if the receiver has none."
+
+	^self bootClassName ifNotNil: [ :className | self environment at: className ]!
+
+bootClassName
+	"Answer the <Symbol> name of the class whose class method #boot runs the
+	initialization of the receiver, or nil if the receiver has none. The class is
+	usually one of the receiver's own; a package without classes names a class
+	for which it has a loose class method #boot."
+
+	^self propertyAt: #bootClassName ifAbsent: []!
+
+bootClassName: aSymbol
+	"Set the name of the class whose class method #boot runs the initialization
+	of the receiver. Nil means that the receiver has none."
+
+	self bootClassName = aSymbol ifTrue: [ ^self ].
+	aSymbol
+		ifNil: [ self removePropertyAt: #bootClassName ifAbsent: [] ]
+		ifNotNil: [ self propertyAt: #bootClassName put: aSymbol asSymbol ].
+	self isChanged: true!
+
 buildPrerequisiteNames
 	"Private - Calculate the names of the receiver's prerequisite packages."
 
@@ -646,6 +677,14 @@ initializeClasses
 
 	self classesInHierarchyOrder do: [ :aClass | aClass initializeAfterLoad ]!
 
+initializeAndBoot
+	"Run the initialization of the receiver: the class-side #initialize methods of
+	its classes, in hierarchy order, and the initialization of its other globals,
+	then its #boot."
+
+	self initializeGlobals.
+	self boot!
+
 initializeGlobals
 	"Private - Initialize all globals (including classes) that require it."
 
@@ -760,7 +799,7 @@ loadPAX
 	filer fileIn.
 	self fileInClasses.
 	self loadBinaryGlobals.
-	self initializeGlobals.
+	self initializeAndBoot.
 	self fileInScript: #postinstall ]
 			ensure: [ filer close ]!
 
@@ -1700,6 +1739,10 @@ behaviorsDo:!enumerating!public! !
 binaryGlobalNames!accessing!private! !
 binaryGlobalNames:!accessing!private! !
 binaryGlobalVariables!private!source filing! !
+boot!operations!public! !
+bootClass!accessing!public! !
+bootClassName!accessing!public! !
+bootClassName:!accessing!public! !
 buildPrerequisiteNames!helpers!private! !
 calculatePrerequisites!operations!private! !
 canShowAbout!public!testing! !
@@ -1749,6 +1792,7 @@ includesGlobalNamed:!public!searching! !
 includesMethod:!public!searching! !
 includesResourceIdentifier:!private!searching! !
 initialize!initializing!private! !
+initializeAndBoot!operations!public! !
 initializeClasses!initializing!private! !
 initializeGlobals!initializing!private! !
 isBaseImagePackage!public! !

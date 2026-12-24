@@ -2,14 +2,8 @@
 package := Package name: 'Dolphin Source Fileout'.
 package paxVersion: 1;
 	preDeclareClassesOnLoad: false;
+	bootClassName: #Package;
 	basicComment: ''.
-
-package basicScriptAt: #postinstall put: '(MethodProtocol name: #sourceObject)
-	addAllSelectors: #(#canFileOut #fileOut #fileOutName #isChanged #isChanged: #owningPackage);
-	addClass: Class;
-	addClass: Package;
-	addClass: PoolDictionary;
-	addClass: PoolConstantsDictionary'.
 
 package methodNames
 	add: #BootSessionManager -> #saveImageTo:;
@@ -125,6 +119,7 @@ package methodNames
 	add: #SourceManager -> #newSourceFiler:;
 	add: #SourceManager -> #storeCategoriesForClass:;
 	add: #SourceManager -> #storeCategoriesForMethod:;
+	add: 'Package class' -> #boot;
 	yourself.
 
 package binaryGlobalNames: (Set new
@@ -933,6 +928,15 @@ savePAXPackageOn: aPuttableStream
 				print: preDeclareClassesOnLoad;
 				nextPut: $;;
 				crtab].
+	self bootClassName
+		ifNotNil: 
+			[:className |
+			aPuttableStream
+				nextPutAll: #bootClassName:;
+				space;
+				print: className;
+				nextPut: $;;
+				crtab].
 	aPuttableStream
 		nextPutAll: #basicComment:;
 		space;
@@ -1066,6 +1070,24 @@ savePAXScriptsOn:!private!source filing-pax! !
 savePAXStripperBytesOn:!private!source filing-pax! !
 savePAXUntracedGlobalsOn:!public!source filing-pax! !
 updateTimestamp!helpers!private! !
+!
+
+!Package class methodsFor!
+
+boot
+	"Initialize the package Dolphin Source Fileout, which owns this method: define
+	the protocol <sourceObject> of the objects that are filed out to source files
+	of their own."
+
+	(MethodProtocol name: #sourceObject)
+		addAllSelectors: #(#canFileOut #fileOut #fileOutName #isChanged #isChanged: #owningPackage);
+		addClass: Class;
+		addClass: Package;
+		addClass: PoolDictionary;
+		addClass: PoolConstantsDictionary! !
+
+!Package class categoriesForMethods!
+boot!initializing!public! !
 !
 
 !PoolConstantsDictionary methodsFor!
@@ -1431,8 +1453,13 @@ compressPackageCommentsOn: aSourceFiler
 
 compressSources
 	"Compresses the change log into the sources file. The result is a new empty changes log.
-	The image must be saved to keep it in sync."
+	The image must be saved to keep it in sync. An image without source files, such as one
+	that the VM has built from the sources, gets new ones first."
 
+	self hasSources
+		ifFalse: 
+			[self createSources: SessionManager current imagePath.
+			self openSources: SessionManager current imagePath].
 	self basicCompressSources: [:x | ]
 
 !

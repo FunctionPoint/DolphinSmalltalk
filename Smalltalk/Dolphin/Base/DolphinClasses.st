@@ -306,6 +306,12 @@ Object subclass: #ProcessorScheduler
 	poolDictionaries: 'Win32Errors'
 	classInstanceVariableNames: ''!
 
+Object subclass: #ProductBuilder
+	instanceVariableNames: 'descriptions packages deferredMethods'
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
 Object subclass: #PropertyManager
 	instanceVariableNames: 'register'
 	classVariableNames: ''

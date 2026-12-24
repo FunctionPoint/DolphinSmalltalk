@@ -215,12 +215,18 @@ shGetFolderPath:nFolder:hToken:dwFlags:pszPath:!**auto generated**!public!win32 
 
 !ShellLibrary class methodsFor!
 
+boot
+	"Initialize the package Windows Shell after its classes."
+
+	View registerShellMessages!
+
 fileName
 	"Answer the file name of the external library which the receiver represents."
 
 	^'Shell32'! !
 
 !ShellLibrary class categoriesForMethods!
+boot!initializing!public! !
 fileName!constants!public! !
 !
 

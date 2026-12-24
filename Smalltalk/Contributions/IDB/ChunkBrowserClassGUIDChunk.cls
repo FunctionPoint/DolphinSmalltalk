@@ -49,15 +49,17 @@ chunkType
 isChunkClassFor: aString
 	"Abc guid: (GUID fromString: '{6AA41459-4B33-412A-95A7-261C78522521}'
 	Abc guid: (IID fromString: '{6AA41459-4B33-412A-95A7-261C78522521}'
-	Abc guid: (CLSID fromString: '{6AA41459-4B33-412A-95A7-261C78522521}'"
+	Abc guid: (CLSID fromString: '{6AA41459-4B33-412A-95A7-261C78522521}'
+	with or without a space inside the brackets."
 
 	| firstSpaceIndex |
-	^( firstSpaceIndex := aString indexOf: Character space ) ~= 0
-		and:
-			[ ( aString indexOfSubCollection: ' guid: (GUID fromString: ''{' ) = firstSpaceIndex
-				or:
-					[ ( aString indexOfSubCollection: ' guid: (IID fromString: ''{' ) = firstSpaceIndex
-						or: [ ( aString indexOfSubCollection: ' guid: (CLSID fromString: ''{' ) = firstSpaceIndex ] ] ]! !
+	firstSpaceIndex := aString indexOf: Character space.
+	firstSpaceIndex = 0 ifTrue: [ ^false ].
+	^#( '(' '( ' ) anySatisfy:
+			[ :open |
+			#( 'GUID' 'IID' 'CLSID' ) anySatisfy:
+					[ :guidClass |
+					( aString indexOfSubCollection: ' guid: ' , open , guidClass , ' fromString: ''{' ) = firstSpaceIndex ] ]! !
 
 !ChunkBrowserClassGUIDChunk class categoriesForMethods!
 chunkType!constants!public! !

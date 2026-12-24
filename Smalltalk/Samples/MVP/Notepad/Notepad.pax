@@ -2,6 +2,7 @@
 package := Package name: 'Notepad'.
 package paxVersion: 1;
 	preDeclareClassesOnLoad: false;
+	bootClassName: #Notepad;
 	basicComment: 'Dolphin Smalltalk Notepad Sample. 
 Copyright (c) Object Arts Ltd, 2000-2001.
 
@@ -36,10 +37,6 @@ And to examine the content:
 ```
 Smalltalk developmentSystem browseDeploymentLog: ''DNotepad.xml''
 ```'.
-
-package basicScriptAt: #postinstall put: 'Smalltalk developmentSystem
-	addSamplesFolderIconFor: Notepad
-	helpId: 10623'.
 
 package classNames
 	add: #Notepad;

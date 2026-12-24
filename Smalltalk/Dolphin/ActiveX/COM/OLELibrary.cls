@@ -359,6 +359,36 @@ uninitialize!private!realizing/unrealizing! !
 
 !OLELibrary class methodsFor!
 
+boot
+	"Initialize the package OLE COM after its classes."
+
+	"Cause the OLELibrary to be reinitialized"
+	self closeDefault.
+	COMInterface registerSubclasses.
+	VMLibrary default registryAt: #IUnknown put: IUnknown.
+	Smalltalk at: #Debugger
+		ifPresent: 
+			[ :debugger | 
+			"Skip all COMFunction function callback methods"
+			debugger
+				skipSelector: #callback:vfn:withArgumentsAt:
+					of: COMObjectStub
+					type: 0;
+				skipSelector: #comCallback:id:subId:withArgumentsAt:cookie:
+					of: ProcessorScheduler
+					type: 0;
+				skipSelector: #callback:vfn:withArgumentsAt:
+					of: COMInterface
+					type: 0.
+			COMFunction withAllSubclassesDo: 
+					[ :c | 
+					( c includesSelector: #callback:interface:withArgumentsAt: )
+						ifTrue: 
+							[ debugger
+								skipSelector: #callback:interface:withArgumentsAt:
+								of: c
+								type: 0 ] ] ]!
+
 fileName
 	"Answer the host system file name of the external library which
 	the receiver represents."
@@ -366,6 +396,7 @@ fileName
 	^'OLE32'! !
 
 !OLELibrary class categoriesForMethods!
+boot!initializing!public! !
 fileName!constants!public! !
 !
 

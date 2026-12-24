@@ -31,8 +31,21 @@ public:
 	// needed after that.
 	bool Load( ImageFile& imageFile );
 
+	// Initialise the VM with an empty object memory, in which KernelBuilder
+	// makes the objects, for the image at imagePath (which needn't exist; its
+	// errors file gets the crash reports). Answers false if that fails, after
+	// telling the user why.
+	bool StartEmpty( const std::wstring& imagePath );
+
 	// Run the loaded image until it exits, and answer its exit code. arg is passed on to the image's startup.
 	int Run( uintptr_t arg );
+
+	// Run the kernel that KernelBuilder made and started, from the frame of
+	// its first process, until it exits, and answer its exit code
+	int RunKernel();
+
+	// Shut down a VM that was started on a kernel, without running it
+	void ShutDown();
 
 	// The full path of the loaded image. It has no length limit: Dolphin.exe is long path aware.
 	const std::wstring& ImagePath() const;
@@ -56,7 +69,8 @@ public:
 private:
 	void InitInstance();
 	void ExitInstance();
-	void RunInterpreter( uintptr_t arg );
+	int Run( bool isStartup, uintptr_t arg );
+	void RunInterpreter( bool isStartup, uintptr_t arg );
 
 	std::wstring m_imagePath;
 	FaultHandler m_faults;

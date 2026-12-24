@@ -107,6 +107,15 @@ loadTestPackage: aString
 	self assert: notifications size > 0.
 	^notifications!
 
+paxHeaderOf: aPackage
+	"Private - Answer the part of the package file of aPackage that describes the
+	package itself, from its name to its comment."
+
+	| stream |
+	stream := String writeStream.
+	aPackage savePAXPackageOn: stream.
+	^stream contents!
+
 setUp
 	| var |
 	var := Package classPool associationAt: 'CheckTimestamps'.
@@ -120,6 +129,7 @@ tearDown
 	self uninstallTestPackages.
 	"Manually remove the test components in case the uninstall failed or the test package didn't load correctly."
 	Smalltalk at: #ScribbleTest ifPresent: [ :class | class removeFromSystem ].
+	Smalltalk at: #BootTestClass ifPresent: [ :class | class removeFromSystem ].
 	scribbleClass := Smalltalk at: #Scribble.
 	#( #looseA #looseC ) do: [ :each | scribbleClass removeSelector: each ifAbsent: [] ].
 	#( #resource_Scribble_test ) do: [ :each | scribbleClass class removeSelector: each ifAbsent: [] ].
@@ -134,6 +144,25 @@ testBehaviorFromName
 	subject := ( ClassBuilder forAnonymousSubclassOf: Package ) createNewClass new.
 	subject class compile: 'classFromName: aString ifAbsent: aBlock ^aString = ''Camión'''.
 	self assert: ( subject behaviorFromName: 'Camión class' ifAbsent: [] ) equals: true class!
+
+testBootClass
+	"Loading a package runs the class-side #initialize methods of its classes, then
+	the #boot of its boot class, which the package file names."
+
+	| package bootTestClass |
+	self loadTestPackage: 'BootTest\BootTest.pax'.
+	package := loadedPackages detect: [ :each | each name = 'BootTest' ].
+	self assert: package bootClassName identicalTo: #BootTestClass.
+	bootTestClass := Smalltalk at: #BootTestClass.
+	self assert: package bootClass identicalTo: bootTestClass.
+	self assert: bootTestClass log asArray equals: #( #initialize #boot ).
+	"The boot of an image built in one pass initializes its packages the same way."
+	BootSessionManager bootPackages: { package }.
+	self assert: bootTestClass log asArray equals: #( #initialize #boot ).
+	self assert: ( ( self paxHeaderOf: package ) indexOfSubCollection: 'bootClassName: #BootTestClass;' ) > 0.
+	package bootClassName: nil.
+	self assertIsNil: package bootClass.
+	self assert: ( ( self paxHeaderOf: package ) indexOfSubCollection: 'bootClassName:' ) equals: 0!
 
 testLoad60Pax
 	| notifications scribble6pax |
@@ -365,9 +394,11 @@ fileNamesIn:!helpers!private! !
 loadAndTestPackage:!helpers!private! !
 loadTestAndUninstallPackage:!helpers!private! !
 loadTestPackage:!helpers!private! !
+paxHeaderOf:!helpers!private! !
 setUp!private!running! !
 tearDown!private!running! !
 testBehaviorFromName!public!unit tests! !
+testBootClass!public!unit tests! !
 testLoad60Pax!public!unit tests! !
 testLoad70Pax!public!unit tests! !
 testLoadPacRefused!public!unit tests! !

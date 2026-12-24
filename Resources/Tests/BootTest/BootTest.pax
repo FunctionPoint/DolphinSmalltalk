@@ -1,0 +1,37 @@
+﻿| package |
+package := Package name: 'BootTest'.
+package paxVersion: 1;
+	bootClassName: #BootTestClass;
+	basicComment: 'A package for PackageTest, with a class whose class-side #initialize and #boot record the order in which they run.'.
+
+
+package classNames
+	add: #BootTestClass;
+	yourself.
+
+package binaryGlobalNames: (Set new
+	yourself).
+
+package globalAliases: (Set new
+	yourself).
+
+package setPrerequisites: #(
+	'..\..\..\Smalltalk\Dolphin\Base\Dolphin').
+
+package!
+
+"Class Definitions"!
+
+Object subclass: #BootTestClass
+	instanceVariableNames: ''
+	classVariableNames: 'Log'
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+"Global Aliases"!
+
+
+"Loose Methods"!
+
+"End of package definition"!
+

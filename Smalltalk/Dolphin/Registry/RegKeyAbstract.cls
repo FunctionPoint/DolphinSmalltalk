@@ -1007,6 +1007,8 @@ defaultMode!constants!public! !
 fromPredefinedKey:!instance creation!public! !
 fromPredefinedKey:mode:!instance creation!public! !
 fromPredefinedKey:sam:!instance creation!private! !
+hive:handle:mode:!instance creation!public! !
+hive:handle:sam:!instance creation!public! !
 icon!constants!public! !
 initialize!development!initializing!private! !
 localMachineRoot!instance creation!public! !

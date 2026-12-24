@@ -34,6 +34,11 @@ model:!public! !
 
 !BetterHelloWorld class methodsFor!
 
+boot
+	"Initialize the package Better Hello World after its classes."
+
+	Smalltalk developmentSystem addSamplesFolderIconFor: self description: 'Better Hello World'!
+
 defaultModel
 	^'Hello World' asValue!
 
@@ -65,6 +70,7 @@ resource_Editable_view
 	^#( #'!!STL' 4 788558 11 ##( Smalltalk.STBViewProxy ) ##( Smalltalk.ShellView ) 34 27 nil nil 8 #( 13565952 65536 ) 416 nil 327686 ##( Smalltalk.Color ) #default nil 5 nil nil nil 416 nil 170 192 34 2 410 ##( Smalltalk.TextEdit ) 34 16 nil 416 34 2 8 1140916353 1 528 nil nil nil 5 nil 263494 1 ##( Smalltalk.Font ) nil true 524550 ##( Smalltalk.LOGFONTW ) 8 #[ 224 255 255 255 0 0 0 0 0 0 0 0 0 0 0 0 144 1 0 0 0 0 0 0 3 2 1 0 86 0 101 0 114 0 100 0 97 0 110 0 97 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 ] 193 nil nil 528 466 #coral 8 1759000288 852486 ##( Smalltalk.NullConverter ) nil nil 1 983302 ##( Smalltalk.MessageSequence ) 138 144 34 2 721670 ##( Smalltalk.MessageSend ) #createWindow: 34 1 787462 ##( Smalltalk.CreateWindow ) 262406 ##( Smalltalk.RECT ) 8 #[ 95 0 0 0 75 0 0 0 239 1 0 0 150 0 0 0 ] 193 560 nil 528 802 #setMarginWidths: 34 1 8 #( 10 10 ) 528 3 8 #() 328198 ##( Smalltalk.Point ) 193 193 nil 27 8 'textToDisplay' nil nil nil nil nil 1 nil nil nil nil 1 nil 193 738 138 144 34 1 802 #createWindow: 34 1 850 590342 ##( Smalltalk.Rectangle ) 994 1 1 994 1201 801 193 448 8 '' 416 1 34 1 528 994 193 193 nil 27 )! !
 
 !BetterHelloWorld class categoriesForMethods!
+boot!initializing!public! !
 defaultModel!public! !
 icon!constants!public! !
 resource_Default_view!public!resources-views! !

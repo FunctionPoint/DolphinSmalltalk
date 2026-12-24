@@ -204,6 +204,9 @@ void MemoryChecker::CheckStackReferences( Oop* const sp )
 {
 	size_t zeroCountNotInZct = 0;
 	Process* pProcess = Interpreter::m_registers.m_pActiveProcess;
+	// Before the first process exists there are no stack references
+	if( pProcess == nullptr )
+		return;
 	for( Oop* pOop = pProcess->m_stack; pOop <= sp; pOop++ ) {
 		Oop oop = *pOop;
 		if( !IsIntegerObject( oop ) ) {

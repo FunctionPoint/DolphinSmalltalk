@@ -19,12 +19,10 @@
 # (they hold absolute paths)
 /.vscode/compile_commands.*.json
 
-# The built image and what the VM and the scripts write next to it;
-# DBOOT.img and DBOOT.sml are sources and stay
+# The built image and what the VM and the scripts write next to it
 /Image/Dolphin.img
 /Image/Dolphin.sml
 /Image/Dolphin.chg
-/Image/DBOOT.chg
 /Image/DolphinProbe.*
 /Image/*.errors
 /Image/*.ERRORS

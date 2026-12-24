@@ -77,6 +77,26 @@ Continuation methodProtocol: #monadicValuable attributes: #( #readOnly ) selecto
 
 !Continuation class methodsFor!
 
+boot
+	"Initialize the package Dolphin Continuations after its classes. Copying a
+	process can't be debugged into, because the copy isn't right for the frames
+	of a debugged stack. Breakpoints can still be set in ProcessCopier>>copyStack:,
+	after the basic copy has been made."
+
+	Smalltalk at: #Debugger
+		ifPresent: 
+			[ :debugger |
+			debugger
+				skipSelector: #callCC
+					of: BlockClosure
+					type: 3;
+				skipSelector: #copy
+					of: Process
+					type: 3;
+				skipSelector: #continueWith:
+					of: Process
+					type: 3 ]!
+
 factorialExample: x
 	"Modified from the example given in Dybvig p. 81 (the example is 
 	explained adequately there). Evaluate each of the following expressions 
@@ -103,6 +123,7 @@ fromContext: aStackFrame
 	^self new stack: aStackFrame copyStack! !
 
 !Continuation class categoriesForMethods!
+boot!initializing!public! !
 factorialExample:!examples!public! !
 fromContext:!instance creation!public! !
 !

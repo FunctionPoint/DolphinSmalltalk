@@ -8,7 +8,7 @@ SessionManager subclass: #BootSessionManager
 
 BootSessionManager guid: ( GUID fromString: '{9dbc5fa6-dace-4809-88b9-83242b7f7d72}' )!
 
-BootSessionManager comment: 'BootSessionManager is the class of <SessionManager>s installed when the Dolphin image is booting from sources.'!
+BootSessionManager comment: 'BootSessionManager is the class of the <SessionManager> of an image that the VM has built from the sources of the base package (Dolphin.exe -bootstrap). Its session (#bootstrap:) runs the script Image\Bootstrap.st, which boots the product and saves the image, and writes its progress and errors to the standard output.'!
 
 !BootSessionManager categoriesForClass!Development! !
 
@@ -42,28 +42,19 @@ bootStarted
 	self stdout nextPutAll: 'Boot started at'; print: startTime; cr
 !
 
-fileInClass: aClass 
-	aClass sourceManager fileIn: aClass fileOutName!
+deleteSourceFiles
+	"Private - Delete any source files with names derived from the current image path."
 
-initializeBootPackages
-	"Initialize any base system classes that require initialization not performed to create the boot image.
-	We cannot reinitialize all the base system classes after re-load as the class initialize methods are not
-	all safe to re-run. Therefore we must do this selectively."
-
-	PackageManager systemPackage basicComment: PackageManager systemPackageComment.
-	STBPrefix initialize.
-	Delay initializeTimingSemaphore.
-	CompilerNotification initialize.
-	( Smalltalk at: #Utf8String ) initialize.
-	( Smalltalk at: #SmalltalkLocale ) initialize.
-	UserLibrary initialize!
+	#( 'sml' 'chg' ) do: 
+			[ :each |
+			| path |
+			path := File path: self imagePath extension: each.
+			( File exists: path ) ifTrue: [ File delete: path ] ]!
 
 installationDirectory
 	"Answer the directory in which Dolphin is installed, i.e. the root of the source tree: the folder of the VM, or
 	its parent if that folder is named bin (as DevelopmentSessionManager>>getInstallationDirectory). Package paths
-	are relative to this folder rather than the image's, so the boot image can be kept in a folder of its own.
-	It's worked out once and cached, because #reloadBootPackages resolves package paths while it reloads the base
-	classes from source, and part way through that some String methods can't be used."
+	are relative to this folder rather than the image's. It's worked out once and cached."
 
 	InstallationDirectory isNil
 		ifTrue: 
@@ -112,8 +103,7 @@ main
 
 	self stdout nextPutAll: 'Loading boot script...'; cr; flush.
 
-	self class sourceManager fileIn: 'Boot.st'.
-!
+	self class sourceManager fileIn: ( FileLocator installRelative localFileSpecFor: 'Image\Bootstrap.st' )!
 
 onPreSaveImage
 	"Private - Perform pre-image save actions (but without the MemoryManager>>onPreSaveImage,
@@ -133,10 +123,14 @@ openConsole
 		openConsoleStreams!
 
 openSources
-	"Private - Open the source files with names derived from the current image path."
+	"Private - Open the source files with names derived from the current image path.
+	An image that the VM has built from the sources (#bootstrap:) has none until
+	the boot compresses the sources (SourceManager>>compressSources): the methods
+	and comments keep their source as Strings. So delete any that a previous boot
+	left there."
 
+	self deleteSourceFiles.
 	self class sourceManager openSources: self imagePath.
-	( File exists: 'Rescue.st' ) ifTrue: [ SourceManager default fileIn: 'Rescue.st' ].
 	self stdout
 		nextPutAll: 'Dolphin Smalltalk Boot';
 		cr.
@@ -186,96 +180,6 @@ quit: anInteger
 
 	self onExit == true ifTrue: [ self primQuit: anInteger ].
 	^false	"cancelled"!
-
-reloadBootPackages
-	| srcMgr basePackage baseClasses obsoleteMethodFilter missingClasses classesBefore |
-	basePackage := PackageManager systemPackage.
-	srcMgr := SourceManager default.
-	"First load the constants pools to ensure all constants ref'd in new code are defined"
-	Notification signal: 'Reloading BCL constants pools...'.
-	basePackage sourceGlobalVariables
-		collect: [ :each | srcMgr fileIn: each value fileOutName ].
-	Notification signal: 'Updating ClassBuilder...'.
-	self fileInClass: ClassBuilder.
-	classesBefore := ( Package manager allPackagedClasses collect: [ :each | each name ] ) asSet.
-	Notification signal: 'Reloading BCL class definitions...'.
-	srcMgr fileIn: basePackage classDefinitionsFileName.
-	Class subclasses: nil.
-	"Ensure all base classes (including any defined after the boot image was created) are packaged"
-	Object withAllSubclassesDo: 
-			[ :each |
-			( classesBefore includes: each name )
-				ifFalse: 
-					[ Notification signal: 'Adding new class ' , each name , ' to BCL package'.
-					each owningPackage: basePackage ] ].
-	"Remove names of any classes that have been renamed"
-	classesBefore do: 
-			[ :each |
-			| class |
-			class := basePackage classFromName: each.
-			class name == each
-				ifFalse: 
-					[ Notification signal: 'Boot class ' , each , ' renamed to ' , class name.
-					basePackage removeClassName: each ] ].
-	Smalltalk clearCachedClasses.
-	"Then reload all base package classes in breadth-first order"
-	Notification signal: 'Reloading BCL classes...'.
-	baseClasses := basePackage classesInHierarchyOrder.
-	missingClasses := OrderedCollection new.
-	baseClasses do: 
-			[ :each |
-			( #( #BootSessionManager #ClassBuilder ) identityIncludes: each name )
-				ifFalse: 
-					[ | path |
-					path := each fileOutName.
-					( File exists: path )
-						ifTrue: [ srcMgr fileIn: path ]
-						ifFalse: [ missingClasses add: each ] ] ].
-	missingClasses reverseDo: 
-			[ :each |
-			Notification signal: 'Removing obsolete boot class ' , each printString , '...'.
-			each removeFromSystem.
-			basePackage basicRemoveClass: each ].
-	Package manager packages do: [ :each | each == basePackage ifFalse: [ self reloadPackage: each ] ].
-	Notification signal: 'Deleting obsolete boot image methods...'.
-	obsoleteMethodFilter := [ :each | each hasChanged not ].
-	( baseClasses difference: missingClasses ) do: 
-			[ :each |
-			each setInstanceVariables: each instVarNames.
-			( ( ( each selectMethods: obsoleteMethodFilter )
-				asSortedCollection: [ :a :b | a printString <= b printString ] )
-				addAll: ( each class selectMethods: obsoleteMethodFilter );
-				yourself ) do: 
-						[ :m |
-						Notification signal: 'Removing obsolete boot image method ' , m printString.
-						m methodClass removeSelector: m selector ] ].
-	self initializeBootPackages!
-
-reloadPackage: aPackage
-	| newPackage missingClasses |
-	Notification signal: 'Reloading ' , aPackage name, ' ...'.
-	newPackage := Package fromFile: aPackage fileOutName.
-	Package manager
-		basicRemovePackage: aPackage;
-		forgetLooseMethods;
-		basicAddPackage: newPackage;
-		basicInstall: newPackage;
-		observePackage: newPackage.
-
-	"Remove names of any classes that have been renamed from the old package"
-	aPackage classNames do: 
-			[ :each |
-			| class |
-			class := newPackage classFromName: each.
-			class name == each
-				ifFalse: 
-					[ Notification signal: 'Boot class ' , each , ' renamed to ' , class name.
-					aPackage removeClassName: each ] ].
-	missingClasses := aPackage classesInHierarchyOrder difference: newPackage classes.
-	missingClasses reverseDo: 
-			[ :each |
-			Notification signal: 'Removing obsolete boot class ' , each printString , '...'.
-			each removeFromSystem ]!
 
 saveImageDefault
 	"Save an image of the current session to the default persistant store (whatever that is)."
@@ -332,22 +236,14 @@ unhandledException: anException
 	  want to override this behaviour to just #terminate the faulting <Process>."
 	anException isUserResumable ifFalse: [
 		self quit: -1 ].
-	^anException!
-
-updateBootImage
-	"Update the boot image with any changes made since it was last created."
-
-	"The only thing done currently is to reload the BCL."
-
-	self reloadBootPackages! !
+	^anException! !
 
 !BootSessionManager categoriesForMethods!
 allocConsole!operations!private! !
 basicTertiaryStartup!operations-startup!public! !
 bootFinished!event handling!public! !
 bootStarted!event handling!public! !
-fileInClass:!private! !
-initializeBootPackages!initializing!public! !
+deleteSourceFiles!operations-source files!private! !
 installationDirectory!constants!public! !
 keepAlive!idling!public! !
 logError:!operations-logging!public! !
@@ -360,8 +256,6 @@ productDetails!accessing!private!product! !
 productDetails:!accessing!private!product! !
 productVersion!accessing!product!public! !
 quit:!operations-shutdown!private! !
-reloadBootPackages!operations-startup!public! !
-reloadPackage:!operations-startup!public! !
 saveImageDefault!operations-saving!public! !
 shellClosed:!operations-startup!private! !
 shellOpened:!operations-startup!private! !
@@ -370,17 +264,52 @@ snapshot!operations-saving!private! !
 startUI!operations-startup!public! !
 traceStream!accessing!operations-logging!public! !
 unhandledException:!exceptions!private! !
-updateBootImage!operations-startup!public! !
 !
 
 !BootSessionManager class methodsFor!
 
+bootstrap: aString
+	"Start the first session of an image that the VM has built from the
+	sources of the base package, as the VM starts that of a saved image. Its
+	main process runs the script Image\Bootstrap.st, which boots the product
+	and saves it as the image at the path aString."
+
+	self initialized: false.
+	self current onStartup: { aString. 0 }!
+
+bootPackages: aCollection
+	"Run the initialization of each <Package> in aCollection, in order: the
+	class-side #initialize methods of its classes, then its #boot."
+
+	aCollection do: [ :each | each initializeAndBoot ]!
+
 imageExtension
 	"Answer the suffix for an executable image file"
 
-	^'img'.! !
+	^'img'.!
+
+productPackagePaths
+	"Answer an <OrderedCollection> of the paths of the packages of the product,
+	relative to the installation folder, in the order in which they are loaded
+	and initialized. Smalltalk\Product.txt lists them, one on each line, and
+	leaves out empty lines and lines that start with #."
+
+	| lines |
+	lines := ( File readAllText: ( FileLocator installRelative: 'Smalltalk\Product.txt' ) ) lines
+				collect: [ :each | each trimBlanks ].
+	^( lines reject: [ :each | each isEmpty or: [ each first == $# ] ] ) asOrderedCollection!
+
+productPackages
+	"Answer an <OrderedCollection> of the installed packages of the product, in
+	the order in which they are loaded and initialized."
+
+	^self productPackagePaths collect: [ :each | Package manager packageNamed: ( File splitStemFrom: each ) ]! !
 
 !BootSessionManager class categoriesForMethods!
+bootstrap:!operations-startup!public! !
+bootPackages:!initializing!public! !
 imageExtension!constants!public! !
+productPackagePaths!accessing!public! !
+productPackages!accessing!public! !
 !
 

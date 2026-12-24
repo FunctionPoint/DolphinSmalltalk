@@ -37,11 +37,11 @@ emitGUIDOfClass: aClass
 	guid := aClass guid.
 	stream
 		nextPutAll: aClass name;
-		nextPutAll: ' guid: (';
+		nextPutAll: ' guid: ( ';
 		nextPutAll: guid class name;
 		nextPutAll: ' fromString: ';
 		print: guid asString;
-		nextPut: $);
+		nextPutAll: ' )';
 		nextPut: $!!;
 		cr;
 		cr!

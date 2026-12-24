@@ -2,6 +2,7 @@
 package := Package name: 'Windows Shell'.
 package paxVersion: 1;
 	preDeclareClassesOnLoad: false;
+	bootClassName: #ShellLibrary;
 	basicComment: 'Dolphin Smalltalk Windows Shell Basics
 Copyright (c) Object Arts Ltd, 1998-2000. 
 
@@ -9,7 +10,6 @@ This package wraps some of the basic functionality of the Windows Shell that is 
 
 package basicPackageVersion: '6.1'.
 
-package basicScriptAt: #postinstall put: 'View registerShellMessages.'.
 package basicScriptAt: #preuninstall put: 'View unregisterShellMessages'.
 
 package classNames

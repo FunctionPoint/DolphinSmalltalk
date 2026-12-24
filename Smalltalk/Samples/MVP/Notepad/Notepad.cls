@@ -110,6 +110,11 @@ DISCLAIMER: This software is freely provided purely as an educational sample and
 is provided "as is", WITHOUT ANY WARRANTY; without even the implied warranty of 
 MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.'!
 
+boot
+	"Initialize the package Notepad after its classes."
+
+	Smalltalk developmentSystem addSamplesFolderIconFor: self helpId: 10623!
+
 closeResourceLib
 	ResourceLib isNil ifFalse: [ ResourceLib close. ResourceLib := nil ].
 !
@@ -152,6 +157,7 @@ uninitialize
 !Notepad class categoriesForMethods!
 about!enquiries!private! !
 aboutTemplate!enquiries!private! !
+boot!initializing!public! !
 closeResourceLib!helpers!private! !
 icon!constants!public! !
 onPreStripImage!class hierarchy-removing!private! !

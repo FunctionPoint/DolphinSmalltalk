@@ -761,8 +761,7 @@ bool Compiler::ParseToByDoBlock( textpos_t exprStart, ip_t toPointer, ip_t byPoi
 				bNegativeStep = *pfValue < 0;
 			} else {
 				// Have to call into Smalltalk to find out if it is negative
-				Oop oopIsNegative = VmApi::Perform( oopStep, WellKnownObject( WellKnown::negativeSymbol ) );
-				bNegativeStep = oopIsNegative == ToOop( WellKnownObject( WellKnown::True ) );
+				bNegativeStep = VmApi::IsNegative( oopStep );
 			}
 		}
 

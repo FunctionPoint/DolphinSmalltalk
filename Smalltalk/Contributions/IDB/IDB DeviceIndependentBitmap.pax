@@ -1,6 +1,7 @@
 ﻿| package |
 package := Package name: 'IDB DeviceIndependentBitmap'.
 package paxVersion: 1;
+	bootClassName: #DeviceIndependentBitmap;
 	basicComment: 'DeviceIndependentBitmap classes
 Version 6a - May 2005
 For Version 6 of Dolphin Smalltalk
@@ -11,8 +12,6 @@ Public Domain Freeware
 '.
 
 package basicPackageVersion: '6a'.
-
-package basicScriptAt: #postinstall put: 'Clipboard current initializeForDeviceIndependentBitmap!!'.
 
 package classNames
 	add: #BITMAPFILEHEADER;

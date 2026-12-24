@@ -1,10 +1,10 @@
 @ECHO OFF
-REM Boot Dolphin.img from DBOOT.img. The script and Boot.st are in Image\, next to the images, and the boot
-REM starts here because the boot image files in Boot.st from the current folder; Boot.st then switches to
-REM the root folder, which all its other paths are relative to.
-CD /D "%~dp0"
-del DBOOT.errors 2>nul
-..\bin\Dolphin "%~dp0DBOOT.img"
+REM Boot Dolphin.img from the sources alone, with the VM in bin\. The VM builds the kernel from the base package
+REM and starts a session in it, which boots the product with Bootstrap.st and saves it as Image\Dolphin.img.
+REM Errors go to Dolphin.errors, next to the image.
+CD /D "%~dp0.."
+del Image\Dolphin.errors 2>nul
+bin\Dolphin -bootstrap "%~dp0Dolphin.img"
 IF %ERRORLEVEL% NEQ 0 (
   ECHO Boot failed, Code=%ERRORLEVEL%
   PAUSE

@@ -2,6 +2,7 @@
 package := Package name: 'XmlPad'.
 package paxVersion: 1;
 	preDeclareClassesOnLoad: false;
+	bootClassName: #XmlPad;
 	basicComment: 'Dolphin Smalltalk XmlPad Sample. 
 Copyright (c) Object Arts Ltd, 2005
 
@@ -41,10 +42,6 @@ Smalltalk developmentSystem browseDeploymentLog: ''XmlPad.xml''.
 "Or view the log"
 XmlPad openOn: ''XmlPad.xml''
 ```'.
-
-package basicScriptAt: #postinstall put: 'Smalltalk developmentSystem 
-	addSamplesFolderIconFor: XmlPad
-	helpId: 10625'.
 
 package classNames
 	add: #XmlFormatter;

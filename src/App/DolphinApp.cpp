@@ -10,8 +10,8 @@
 #include "ImageFile.h"
 #include "DolphinApp.h"
 #include "ErrorReport.h"
-
-/////////////////////////////////////////////////////////////////////
+#include "BootCheck.h"
+#include "Bootstrap.h"
 
 DolphinApp::DolphinApp( HINSTANCE hInstance ) :
 	m_hInstance( hInstance )
@@ -51,6 +51,18 @@ const wchar_t* DolphinApp::FindImageNameArg()
 
 int DolphinApp::Start()
 {
+	// -bootcheck reads the sources of the product instead of running an image,
+	// -kernelcheck makes the kernel from them, and -bootstrap builds the image
+	// from them
+	for( auto i = 1; i < __argc; i++ ) {
+		if( ::_wcsicmp( __wargv[ i ], L"-bootstrap" ) == 0 )
+			return Bootstrap::Run( i + 1 < __argc ? __wargv[ i + 1 ] : nullptr );
+		if( ::_wcsicmp( __wargv[ i ], L"-bootcheck" ) == 0 )
+			return BootCheck::Run();
+		if( ::_wcsicmp( __wargv[ i ], L"-kernelcheck" ) == 0 )
+			return BootCheck::RunKernel( i + 1 < __argc ? __wargv[ i + 1 ] : nullptr );
+	}
+
 	const wchar_t* szImageName = FindImageNameArg();
 	if( szImageName == nullptr ) {
 		ErrorReport::Report( IDP_OPEN_IMAGE_FAILURE, L"" );

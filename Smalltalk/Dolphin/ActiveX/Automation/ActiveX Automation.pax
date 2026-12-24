@@ -2,6 +2,7 @@
 package := Package name: 'ActiveX Automation'.
 package paxVersion: 1;
 	preDeclareClassesOnLoad: false;
+	bootClassName: #IDispatch;
 	basicComment: 'Dolphin Smalltalk ActiveX Automation Support.
 Copyright (c) Object Arts Ltd, 2000-2003.
 
@@ -11,13 +12,6 @@ This package is the basis of Dolphin''s extensive Active-X Automation support (f
 
 package basicPackageVersion: '6.1'.
 
-package basicScriptAt: #postinstall put: 'VMLibrary default
-	registryAt: #BSTR put: BSTR;
-	registryAt: #VARIANT put: VARIANT;
-	registryAt: #IDispatch put: IDispatch.
-
-"Register all the existing ExternalStructures so that they can support IRecordInfo"
-ExternalStructure registerSubclasses.'.
 package basicScriptAt: #postuninstall put: 'ExternalStructure classPool at: ''RecordClasses'' put: nil.'.
 
 package classNames

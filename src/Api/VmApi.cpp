@@ -21,6 +21,8 @@
 
 using namespace St;
 
+CompilerServices* VmApi::s_services;
+
 static Oop ExternaliseRef( Oop oop )
 {
 #ifdef _DEBUG
@@ -165,6 +167,95 @@ Oop VmApi::PerformWithWithWith( Oop receiver, ObjectPtr selector, Oop arg1, Oop 
 	return ExternaliseRef( VirtualMachine::Current().Calls().PerformWithWithWith( receiver, reinterpret_cast<SymbolOte*>( selector ), arg1, arg2, arg3 ) );
 }
 
+void VmApi::SetServices( CompilerServices* services )
+{
+	s_services = services;
+}
+
+ObjectPtr VmApi::InternSymbol( const char* name )
+{
+	if( s_services )
+		return s_services->InternSymbol( name );
+	return (ObjectPtr) VirtualMachine::Current().Calls().InternSymbol( name );
+}
+
+Oop VmApi::FullBindingFor( Oop scope, const char* name )
+{
+	if( s_services )
+		return s_services->FullBindingFor( scope, name );
+	return PerformWith( scope, WellKnownObject( WellKnown::fullBindingForSymbol ), ToOop( NewUtf8String( name ) ) );
+}
+
+Oop VmApi::LookupKey( Oop dictionary, const char* name )
+{
+	if( s_services )
+		return s_services->LookupKey( dictionary, name );
+	return PerformWith( dictionary, WellKnownObject( WellKnown::lookupKeySymbol ), ToOop( NewUtf8String( name ) ) );
+}
+
+Oop VmApi::AtPut( Oop dictionary, const char* name, Oop value )
+{
+	if( s_services )
+		return s_services->AtPut( dictionary, name, value );
+	// A SystemDictionary makes the String a Symbol
+	return PerformWithWith( dictionary, InternSymbol( "at:put:" ), ToOop( NewUtf8String( name ) ), value );
+}
+
+Oop VmApi::AllInstVarNames( Oop behavior )
+{
+	if( s_services )
+		return s_services->AllInstVarNames( behavior );
+	return Perform( behavior, WellKnownObject( WellKnown::allInstVarNamesSymbol ) );
+}
+
+bool VmApi::CanUnderstand( Oop behavior, Oop selector )
+{
+	if( s_services )
+		return s_services->CanUnderstand( behavior, selector );
+	Oop answer = PerformWith( behavior, WellKnownObject( WellKnown::canUnderstandSymbol ), selector );
+	RemoveReference( answer );
+	return answer == ToOop( WellKnownObject( WellKnown::True ) );
+}
+
+Oop VmApi::NewNumber( const char* text )
+{
+	if( s_services )
+		return s_services->NewNumber( text );
+	return Perform( ToOop( NewString( text ) ), WellKnownObject( WellKnown::asNumberSymbol ) );
+}
+
+bool VmApi::UnderstandsArithmetic( Oop literal )
+{
+	if( s_services )
+		return s_services->UnderstandsArithmetic( literal );
+	Oop answer = Perform( literal, WellKnownObject( WellKnown::understandsArithmeticSymbol ) );
+	RemoveReference( answer );
+	return answer == ToOop( WellKnownObject( WellKnown::True ) );
+}
+
+bool VmApi::IsNegative( Oop number )
+{
+	if( s_services )
+		return s_services->IsNegative( number );
+	Oop answer = Perform( number, WellKnownObject( WellKnown::negativeSymbol ) );
+	RemoveReference( answer );
+	return answer == ToOop( WellKnownObject( WellKnown::True ) );
+}
+
+Oop VmApi::EvaluateExpression( Oop method, const char* text, Oop context, Oop pools )
+{
+	if( s_services )
+		return s_services->EvaluateExpression( method, text, context, pools );
+	return PerformWithWithWith( method, WellKnownObject( WellKnown::evaluateExpressionSelector ), ToOop( NewUtf8String( text ) ), context, pools );
+}
+
+Oop VmApi::Notify( Oop compiler, Oop arguments )
+{
+	if( s_services )
+		return s_services->Notify( compiler, arguments );
+	return PerformWith( compiler, WellKnownObject( WellKnown::compilerNotificationCallback ), arguments );
+}
+
 int VmApi::CallbackExceptionFilter( EXCEPTION_POINTERS* info )
 {
 	return CallIn::CallbackExceptionFilter( info );
@@ -208,11 +299,6 @@ ObjectPtr VmApi::NewArray( size_t size )
 ObjectPtr VmApi::NewFloat( double value )
 {
 	return (ObjectPtr) Float::New( value );
-}
-
-ObjectPtr VmApi::InternSymbol( const char* name )
-{
-	return (ObjectPtr) VirtualMachine::Current().Calls().InternSymbol( name );
 }
 
 void VmApi::StorePointerWithValue( Oop* slot, Oop value )

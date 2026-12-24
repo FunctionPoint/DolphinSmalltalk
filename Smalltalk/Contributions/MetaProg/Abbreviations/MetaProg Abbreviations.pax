@@ -1,6 +1,7 @@
 ﻿| package |
 package := Package name: 'MetaProg Abbreviations'.
 package paxVersion: 1;
+	bootClassName: #SmalltalkWorkspace;
 	basicComment: 'The MetaProg Abbreviations package adds an enhancement to all code windows. 
 
 A global abbreviations dictionary contains a bunch of (single- or multi-character) abbreviations for code fragments, where the key is the abbreviation and the value is the code fragment. Multi-line code fragments.are supported.
@@ -27,10 +28,6 @@ mailto:jpelrine@metaprog.com
 
 (Some modifications for Dolphin integration by Blair McGlashan, Object Arts, March 2003)'.
 
-package basicScriptAt: #postinstall put: 'SmalltalkWorkspace acceleratorKeyBindings: ((SmalltalkWorkspace acceleratorKeyBindings)
-			at: ''Shift+Space'' put: #expandAbbreviation;
-			at: ''Ctrl+Space'' put: #snatchAbbreviation;
-			yourself)!!'.
 package basicScriptAt: #postuninstall put: 'SmalltalkWorkspace classPool removeKey: ''Abbreviations'' ifAbsent: []!!
 | bindings |
 bindings := SmalltalkWorkspace acceleratorKeyBindings.
@@ -42,6 +39,7 @@ package methodNames
 	add: #SmalltalkWorkspace -> #findSeparatorLeftAndKey:;
 	add: #SmalltalkWorkspace -> #snatchAbbreviation;
 	add: 'SmalltalkWorkspace class' -> #abbreviations;
+	add: 'SmalltalkWorkspace class' -> #boot;
 	add: 'SmalltalkWorkspace class' -> #defaultAbbreviations;
 	yourself.
 
@@ -119,6 +117,15 @@ abbreviations
 	^(pool at: 'Abbreviations' ifAbsent: []) 
 		ifNil: [pool at: 'Abbreviations' put: self defaultAbbreviations]!
 
+boot
+	"Initialize the package MetaProg Abbreviations, which owns this method: bind
+	the keys that expand abbreviations."
+
+	self acceleratorKeyBindings: (self acceleratorKeyBindings
+				at: 'Shift+Space' put: #expandAbbreviation;
+				at: 'Ctrl+Space' put: #snatchAbbreviation;
+				yourself)!
+
 defaultAbbreviations
 	^(Dictionary new)
 		at: 'in' put: 'isNil ';
@@ -152,6 +159,7 @@ defaultAbbreviations
 
 !SmalltalkWorkspace class categoriesForMethods!
 abbreviations!constants!development!public! !
+boot!initializing!public! !
 defaultAbbreviations!constants!development!private! !
 !
 

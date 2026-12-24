@@ -8,7 +8,7 @@ Object subclass: #DolphinProduct
 
 DolphinProduct guid: ( GUID fromString: '{0bcc007b-10ed-40ce-940e-83882e2f70d8}' )!
 
-DolphinProduct comment: 'DolphinProduct describes the Dolphin Smalltalk product: its name and version, and the packages that it contains. The boot script (Image\Boot.st) uses it to load those packages into the product image.'!
+DolphinProduct comment: 'DolphinProduct describes the Dolphin Smalltalk product: its name and version, and the packages that it contains, which Smalltalk\Product.txt lists. The boot script (Image\Bootstrap.st) uses it to load those packages into the product image.'!
 
 !DolphinProduct categoriesForClass!System-Support! !
 
@@ -25,22 +25,11 @@ allPackages
 	^set asOrderedCollection.!
 
 basicLoad
-	"Private - Loads the required packages into the image for the receiver. 
-	Does not remove any packages that should not be present"
+	"Private - Loads the required packages into the image for the receiver, in one pass from
+	the sources that the VM reads. Does not remove any packages that should not be present"
 
-	"Inform the development system of it's new product state"
-
-	| packageManager |
 	self installProductDetails.
-	packageManager := Package manager.
-	self contents do: 
-			[ :each | 
-			| name |
-			name := File splitStemFrom: each.
-			packageManager packageNamed: name
-				ifNone: 
-					[ [ packageManager install: each ] on: packageManager prerequisiteNotFoundSignal
-						do: [ :ex | ex resume: ( File splitPathFrom: each ) ] ] ].
+	ProductBuilder build.
 	Smalltalk developmentSystem beNotChanged!
 
 beCurrent
@@ -49,7 +38,7 @@ beCurrent
 
 	Current := self!
 
-boot
+build
 	self loadShrinkAndCompress.
 	self installSystemFolderOptions
 
@@ -72,326 +61,9 @@ calcSystemFolderExtentFor: aPoint
 
 contents
 	"Answer an <OrderedCollection> of the paths of the packages in the product image, relative to the
-	installation folder, in the order in which they are loaded."
+	installation folder, in the order in which they are loaded. Smalltalk\Product.txt lists them."
 
-	| answer |
-	answer := OrderedCollection new.
-	"Some loaded by boot part 2 script"
-	answer
-		add: 'Smalltalk\Dolphin\Base\Dolphin.pax';
-		add: 'Smalltalk\Dolphin\Base\Dolphin Message Box.pax';
-		add: 'Smalltalk\Dolphin\Base\Dolphin Source Fileout.pax';
-		add: 'Smalltalk\Dolphin\Base\Dolphin Anonymous Classes.pax';
-		add: 'Smalltalk\Dolphin\Base\Dolphin Command-line Parser.pax';
-		add: 'Smalltalk\Dolphin\Base\Dolphin SizeIs Fields.pax';
-		add: 'Smalltalk\Dolphin\Base\Dolphin Conformant Array Fields.pax';
-		add: 'Smalltalk\Dolphin\System\Filer\Dolphin Literal Filer.pax';
-		add: 'Smalltalk\Dolphin\Registry\Dolphin Registry Access.pax';
-		add: 'Smalltalk\Dolphin\System\Base64\Dolphin Base64.pax';
-		add: 'Smalltalk\Dolphin\System\Compiler\Smalltalk Parser.pax';
-		add: 'Smalltalk\Dolphin\System\Compiler\Smalltalk Compiler.pax';
-		add: 'Smalltalk\Dolphin\System\Recent\Dolphin Recent Menu.pax';
-		add: 'Smalltalk\Dolphin\MVP\Models\Value\Dolphin Value Models.pax';
-		add: 'Smalltalk\Dolphin\MVP\Type Converters\Dolphin Type Converters.pax';
-		add: 'Smalltalk\Dolphin\System\Random\Dolphin Random Stream.pax';
-		add: 'Smalltalk\Dolphin\MVP\Base\Dolphin Basic Geometry.pax';
-		add: 'Smalltalk\Dolphin\MVP\Base\Dolphin MVP Base.pax';
-		add: 'Smalltalk\Dolphin\MVP\Dialogs\Common\Dolphin Common Dialogs.pax';
-		add: 'Smalltalk\Dolphin\MVP\Dialogs\Common\Dolphin Common Print Dialog.pax';
-		add: 'Smalltalk\Dolphin\MVP\Presenters\Text\Dolphin Text Presenter.pax';
-		add: 'Smalltalk\Dolphin\Base\Dolphin Additional Sort Algorithms.pax';
-		add: 'Smalltalk\Dolphin\MVP\Presenters\List\Dolphin List Presenter.pax';
-		add: 'Smalltalk\Dolphin\MVP\Models\List\Dolphin List Models.pax';
-		add: 'Smalltalk\Dolphin\MVP\Presenters\Choice\Dolphin Choice Presenter.pax';
-		add: 'Smalltalk\Dolphin\MVP\Views\Scrollbars\Dolphin Scrollbars.pax';
-		add: 'Smalltalk\Dolphin\MVP\Presenters\Number\Dolphin Number Presenter.pax';
-		add: 'Smalltalk\Dolphin\MVP\Presenters\Shell\Dolphin Document Presenter.pax';
-		add: 'Smalltalk\Dolphin\MVP\Presenters\Shell\Dolphin Legacy Document Presenter.pax';
-		yourself.
-	answer
-		add: 'Smalltalk\Dolphin\MVP\Models\Tree\Dolphin Tree Models.pax';
-		add: 'Smalltalk\Dolphin\MVP\Presenters\Tree\Dolphin Tree Presenter.pax';
-		add: 'Smalltalk\Dolphin\MVP\Presenters\Boolean\Dolphin Boolean Presenter.pax';
-		add: 'Smalltalk\Dolphin\MVP\Views\Common Controls\Dolphin Common Controls.pax';
-		add: 'Smalltalk\Dolphin\MVP\Views\Control Bars\Dolphin Control Bars.pax';
-		add: 'Smalltalk\Dolphin\MVP\Views\Styled Views\Dolphin Styled Views.pax';
-		add: 'Smalltalk\Dolphin\MVP\Presenters\Collection\Dolphin Collection Presenters.pax';
-		add: 'Smalltalk\Dolphin\MVP\Presenters\Folder\Dolphin Folder Presenter.pax';
-		add: 'Smalltalk\Dolphin\MVP\Presenters\Tree\Dolphin Tree List Presenter.pax';
-		add: 'Smalltalk\Dolphin\MVP\Presenters\Accelerator\Dolphin Accelerator Presenter.pax';
-		add: 'Smalltalk\Dolphin\MVP\Presenters\Font\Dolphin Font Presenter.pax';
-		add: 'Smalltalk\Dolphin\MVP\Presenters\Image\Dolphin Image Presenter.pax';
-		add: 'Smalltalk\Dolphin\MVP\Views\MoenTree\Dolphin MoenTree View.pax';
-		yourself.
-	"These views have to be loaded before the development system because they have #publishedAspects, etc, methods"
-	answer
-		add: 'Smalltalk\Dolphin\Base\Dolphin Legacy Date & Time.pax';
-		add: 'Smalltalk\Dolphin\MVP\Presenters\Date Time\Dolphin Date Time Presenters.pax';
-		add: 'Smalltalk\Dolphin\MVP\Presenters\Radio\Dolphin Radio Buttons.pax';
-		add: 'Smalltalk\Dolphin\MVP\Views\Date Time\Dolphin Date Time Controls.pax';
-		add: 'Smalltalk\Dolphin\MVP\Views\Slider\Dolphin Slider Control.pax';
-		add: 'Smalltalk\Dolphin\MVP\Views\SpinButton\Dolphin SpinButton Control.pax';
-		add: 'Smalltalk\Dolphin\MVP\Views\Tooltips\Dolphin Tooltips.pax';
-		add: 'Smalltalk\Dolphin\MVP\Views\Cards\Dolphin Card Containers.pax';
-		add: 'Smalltalk\Dolphin\MVP\Presenters\Color\Dolphin Color Presenter.pax';
-		add: 'Smalltalk\Dolphin\MVP\Views\Scintilla\Dolphin Scintilla View.pax';
-		add: 'Smalltalk\Dolphin\MVP\Dialogs\Find\Dolphin Find Dialog.pax';
-		add: 'Smalltalk\Dolphin\MVP\Views\Sliding Tray\Dolphin Slidey-Inney-Outey Thing.pax';
-		yourself.
-
-	"Load up the Transcript - still dependent upon RichTextEdit at present"
-	answer
-		add: 'Smalltalk\Dolphin\MVP\Dialogs\Progress\Dolphin Progress Dialog.pax';
-		add: 'Smalltalk\Dolphin\MVP\Presenters\Text\Dolphin Rich Text Presenter.pax';
-		add: 'Smalltalk\Dolphin\IDE\Base\Dolphin Transcript.pax';
-		yourself.
-
-	"The development system itself"
-	answer
-		add: 'Smalltalk\Dolphin\System\Trace\Debug Trace Stream.pax';
-		add: 'Smalltalk\Contributions\Refactory\Refactoring Browser\Parser\RBParser.pax';
-		add: 'Smalltalk\Contributions\Refactory\Refactoring Browser\Environments\RBEnvironments.pax';
-		add: 'Smalltalk\Contributions\Refactory\Refactoring Browser\Change Objects\RBChangeObjects.pax';
-		add: 'Smalltalk\Dolphin\IDE\Base\Development System.pax';
-		yourself.
-
-	"Hmmm, try and break dependency of Installation Manager on the development system"
-	answer
-		add: 'Smalltalk\Dolphin\Installation Manager\Dolphin Products.pax';
-		yourself.
-
-	"Base"
-	answer
-		add: 'Smalltalk\Dolphin\MVP\Views\SysLink\Dolphin SysLink Control.pax';
-		add: 'Smalltalk\Contributions\Refactory\Refactoring Browser\Formatters\RBFormatters.pax';
-		add: 'Smalltalk\Dolphin\System\Announcements\Dolphin Announcements.pax';
-		addAll: #( 'Smalltalk\Dolphin\MVP\Presenters\Prompters\Dolphin Choice Prompter.pax' 'Smalltalk\Dolphin\MVP\Presenters\Prompters\Dolphin In-place Text Editor.pax' 'Smalltalk\Dolphin\MVP\Presenters\Prompters\Dolphin Integer Prompter.pax' 'Smalltalk\Dolphin\MVP\Presenters\Prompters\Dolphin Key-Value Prompter.pax' 'Smalltalk\Dolphin\MVP\Presenters\Prompters\Dolphin Prompter.pax' );
-
-		add: 'Smalltalk\Dolphin\ActiveX\COM\OLE COM.pax';
-		add: 'Smalltalk\Dolphin\ActiveX\Structured Storage\OLE Structured Storage.pax';
-		add: 'Smalltalk\Dolphin\ActiveX\Shell\Windows Shell.pax';
-		add: 'Smalltalk\Dolphin\ActiveX\Automation\ActiveX Automation.pax';
-		add: 'Smalltalk\Dolphin\ActiveX\Components\Font\OLE Font.pax';
-		add: 'Smalltalk\Dolphin\MVP\Presenters\ListTree\Dolphin List Tree Presenter.pax';
-		yourself.
-
-	"Active-X control hosting and support packages"
-	answer
-		add: 'Smalltalk\Dolphin\ActiveX\Persist\OLE Persistence Base.pax';
-		add: 'Smalltalk\Dolphin\ActiveX\Persist\OLE Persistence and Data Transfer.pax';
-		add: 'Smalltalk\Dolphin\ActiveX\Connection Points\ActiveX Connection Points.pax';
-		add: 'Smalltalk\Dolphin\ActiveX\Categories\ActiveX Categories.pax';
-		add: 'Smalltalk\Dolphin\ActiveX\OCX\ActiveX Control Hosting.pax';
-		yourself.
-
-	"GDI+"
-	answer
-		add: 'Smalltalk\Dolphin\MVP\Gdiplus\Gdiplus.pax';
-		add: 'Smalltalk\Dolphin\MVP\Gdiplus\Gdiplus ImageView.pax';
-		yourself.
-
-	"Base System Icons"
-	answer
-		add: 'Smalltalk\Dolphin\MVP\Icons\Dolphin Text Tile Icons.pax';
-		add: 'Smalltalk\Dolphin\MVP\Icons\Dolphin Base Icons.pax';
-		yourself.
-
-	"Additional development tools"
-	answer
-		add: 'Smalltalk\Dolphin\IDE\Tools\ActiveX Automation Development.pax';
-		yourself.
-
-	"Deprecated pieces"
-	answer
-		add: 'Smalltalk\Dolphin\MVP\Views\Scintilla\Dolphin Scintilla View (Deprecated).pax';
-		yourself.
-
-	"Add-ons"
-	answer
-		add: 'Smalltalk\Dolphin\Sockets\Dolphin Sockets.pax';
-		add: 'Smalltalk\Dolphin\Sockets\Sockets Connection.pax';
-		add: 'Smalltalk\Dolphin\Sockets\WinInet.pax';
-		add: 'Smalltalk\Dolphin\ActiveX\Components\ADO\ADODB.pax';
-		add: 'Smalltalk\Dolphin\ActiveX\Components\CDO\CDO.pax';
-		yourself.
-
-	"Burning River"
-	answer
-		add: 'Smalltalk\Contributions\Burning River\KernelLibraryExtensions\KernelLibraryExtensions.pax';
-		add: 'Smalltalk\Contributions\Burning River\InheritableFile\InheritableFile.pax';
-		add: 'Smalltalk\Contributions\Burning River\ExternalProcess\ExternalProcess.pax'.
-
-	"Udo Schneider"
-	answer add: 'Smalltalk\Contributions\Udo Schneider\US ExternalProcess Extensions.pax'.
-
-	"Active-X components"
-	answer
-		add: 'Smalltalk\Dolphin\ActiveX\Components\XML DOM\XML DOM.pax';
-		add: 'Smalltalk\Dolphin\ActiveX\Components\XML DOM\XML DOM Visitor.pax';
-		add: 'Smalltalk\Dolphin\ActiveX\Components\Scripting\ActiveX Scripting.pax';
-		add: 'Smalltalk\Dolphin\ActiveX\Components\VBScript\VBScript Regular Expressions.pax'.
-
-	"Camp Smalltalk SUnit"
-	answer
-		add: 'Smalltalk\Contributions\Camp Smalltalk\SUnit\SUnitPreload.pax';
-		add: 'Smalltalk\Contributions\Camp Smalltalk\SUnit\SUnit.pax';
-		add: 'Smalltalk\Contributions\Camp Smalltalk\SUnit\SUnitUI.pax';
-		yourself.
-
-	"GDI+"
-	answer
-		add: 'Smalltalk\Dolphin\MVP\Gdiplus\Samples\Gdiplus ImageView Sample.pax';
-		yourself.
-
-	"Add-ons"
-	answer
-		add: 'Smalltalk\Dolphin\ActiveX\Shell\Windows Shell Namespace.pax';
-		add: 'Smalltalk\Dolphin\IDE\Tools\Dolphin IDE Tools.pax';
-		add: 'Smalltalk\Dolphin\ActiveX\Components\WebView2\WebView2.pax';
-		yourself.
-
-	"Now the samples"
-	answer
-		add: 'Smalltalk\Samples\MVP\Animal Game\Animals.pax';
-		add: 'Smalltalk\Samples\MVP\RegEdit\RegEdit.pax';
-		add: 'Smalltalk\Samples\MVP\Playground\Playground.pax';
-		add: 'Smalltalk\Samples\MVP\Scribble\Scribble.pax';
-		add: 'Smalltalk\Samples\MVP\Etch-a-Sketch\Etch-a-Sketch.pax';
-		add: 'Smalltalk\Samples\MVP\Notepad\Notepad.pax';
-		add: 'Smalltalk\Samples\MVP\Hello World\Hello World.pax';
-		add: 'Smalltalk\Samples\MVP\Better Hello World\Better Hello World.pax';
-		add: 'Smalltalk\Samples\ActiveX\EnumRECT\EnumRECT.pax';
-		add: 'Smalltalk\Samples\ActiveX\Web Browser\Simple Web Browser.pax';
-		add: 'Smalltalk\Samples\MVP\Calculator\Calculator.pax';
-		add: 'Smalltalk\Samples\MVP\Personal Money\PersonalMoney.pax';
-		add: 'Smalltalk\Samples\MVP\Video Library\Video Library.pax';
-		add: 'Smalltalk\Samples\MVP\Bouncing Balls\Bouncing Balls.pax';
-		add: 'Smalltalk\Samples\MVP\Sliding Ball Demo\SlidingBallDemo.pax';
-		add: 'Smalltalk\Samples\IDE\Dolphin IDE Extension Example.pax';
-		add: 'Smalltalk\Samples\MVP\Wordpad\Wordpad.pax';
-		add: 'Smalltalk\Samples\Database\DumpTable\DumpTable.pax';
-		yourself.
-
-	"Differences Presenter"
-	answer
-		add: 'Smalltalk\Dolphin\MVP\Presenters\Difference\Diff Algorithm.pax';
-		add: 'Smalltalk\Dolphin\MVP\Presenters\Difference\Dolphin Differences Presenter.pax';
-		yourself.
-
-	"OA SUnit extensions"
-	answer add: 'Smalltalk\Contributions\Camp Smalltalk\SUnit\OA SUnit Extensions.pax'.
-
-	"Metaprog contributions"
-	answer add: 'Smalltalk\Contributions\MetaProg\Abbreviations\MetaProg Abbreviations.pax'.
-
-	"Jeff Odell's SUnit browser"
-	answer
-		add: 'Smalltalk\Contributions\Odellsoft\SUnitBrowser\SUnitBrowserModelApp.pax';
-		add: 'Smalltalk\Contributions\Odellsoft\SUnitBrowser\SUnitBrowser.pax';
-		yourself.
-
-	"Add-ons"
-	answer
-		add: 'Smalltalk\Dolphin\System\Win32\Windows Service Manager.pax';
-		add: 'Smalltalk\Dolphin\Database\Database Connection Base.pax';
-		add: 'Smalltalk\Dolphin\Database\Database Connection.pax';
-		add: 'Smalltalk\Dolphin\Database\Database Connection (Deprecated).pax';
-		add: 'Smalltalk\Dolphin\System\Continuations\Dolphin Continuations.pax';
-		add: 'Smalltalk\Contributions\Refactory\Refactoring Browser\Refactorings\RBReferenceFinder.pax';
-		yourself.
-
-	"More Samples"
-	answer
-		add: 'Smalltalk\Samples\Sockets\Chat\Chat.pax'.
-
-	"XmlPad Sample"
-	answer
-		add: 'Smalltalk\Dolphin\Registry\Dolphin Registry Serialisation.pax';
-		add: 'Smalltalk\Samples\MVP\XmlPad\XmlPad.pax';
-		yourself.
-
-	"Ian's bits"
-	answer
-		add: 'Smalltalk\Contributions\IDB\IDB Method History.pax';
-		add: 'Smalltalk\Contributions\IDB\IDB Common.pax';
-		add: 'Smalltalk\Contributions\IDB\IDB Chunk Browser.pax';
-		add: 'Smalltalk\Contributions\IDB\IDB Profiler.pax';
-		add: 'Smalltalk\Contributions\IDB\IDB File Browser.pax';
-		add: 'Smalltalk\Contributions\IDB\IDB DeviceIndependentBitmap.pax';
-		add: 'Smalltalk\Contributions\IDB\IDB Image Library.pax';
-		add: 'Smalltalk\Contributions\IDB\IDB MultipleFileOpenDialog.pax';
-		add: 'Smalltalk\Contributions\IDB\IDB IDE Package Backup.pax';
-		yourself.
-
-	"Solutions Software components"
-	answer
-		add: 'Smalltalk\Contributions\Solutions Software\SSW ListView Extensions.pax';
-		add: 'Smalltalk\Contributions\Solutions Software\SSW Widget Enhancements.pax';
-		add: 'Smalltalk\Contributions\Solutions Software\SSW EditableListView.pax';
-		add: 'Smalltalk\Contributions\Solutions Software\SSW Widget Development.pax';
-		add: 'Smalltalk\Contributions\Solutions Software\SSW EditableListView Demo.pax';
-		yourself.
-		
-	"STON"
-	answer
-		add: 'Smalltalk\Contributions\svenc\STON\STON-Core.pax';
-		add: 'Smalltalk\Contributions\svenc\STON\STON-Text support.pax';
-		add: 'Smalltalk\Dolphin\System\STON\Dolphin STON.pax';
-		add: 'Smalltalk\Dolphin\System\STON\Dolphin STON-Core.pax';
-		add: 'Smalltalk\Dolphin\System\STON\Dolphin STON-MVP.pax';
-		add: 'Smalltalk\Dolphin\System\STON\Dolphin STON-Legacy Date & Time.pax';
-		yourself.
-
-	"ITC Gorisek"
-	answer
-		add: 'Smalltalk\Contributions\ITC Gorisek\Yaxo\YAXO Base.pax';
-		add: 'Smalltalk\Contributions\ITC Gorisek\Yaxo\YAXO DOM.pax';
-		yourself.
-
-	"Add-ons"
-	answer
-		add: 'Smalltalk\Dolphin\Lagoon\Lagoon Image Stripper.pax';
-		add: 'Smalltalk\Dolphin\Lagoon\Application Deployment Kit.pax';
-		add: 'Smalltalk\Dolphin\System\Win32\Dolphin File System Watcher.pax';
-		add: 'Smalltalk\Dolphin\System\Win32\Dolphin Memory-Mapped Files.pax';
-		add: 'Smalltalk\Dolphin\System\Win32\Dolphin Overlapped IO.pax';
-		add: 'Smalltalk\Dolphin\ActiveX\Components\WinHttp\WinHttp.pax';
-		add: 'Smalltalk\Dolphin\System\Win32\Windows HTTP Server.pax';
-		add: 'Smalltalk\Dolphin\System\Win32\Windows Data Protection API.pax';
-		add: 'Smalltalk\Dolphin\System\Win32\Windows Ini Files.pax';
-		add: 'Smalltalk\Dolphin\ActiveX\Property Bags\ActiveX Property Bags.pax';
-		addAll: #( 'Smalltalk\Dolphin\MVP\Metafiles\Dolphin Metafile Records.pax' 'Smalltalk\Dolphin\MVP\Metafiles\Dolphin Metafiles.pax' );
-		add: 'Smalltalk\Dolphin\Utilities\Tutorials\Tutorial Player.pax';
-		add: 'Smalltalk\Dolphin\Utilities\Tutorials\Learn Smalltalk.pax';
-		add: 'Smalltalk\Dolphin\Utilities\IPHelp\IP Help API.pax';
-		yourself.
-
-	"Samples"
-	answer
-		add: 'Smalltalk\Samples\ActiveX\Random\COM Random Stream.pax';
-		add: 'Smalltalk\Samples\Console\Hello World\Hello World (Console).pax';
-		add: 'Smalltalk\Samples\Console\Catenate\Catenate.pax';
-		add: 'Smalltalk\Samples\Console\Calculator\Calculator (Console).pax';
-		add: 'Smalltalk\Samples\Utilities\File System Monitor.pax';
-		add: 'Smalltalk\Samples\Lagoon\Autoplay\Autoplay.pax';
-		add: 'Smalltalk\Samples\MVP\Generative Music\Midi.pax';
-		add: 'Smalltalk\Samples\MVP\Generative Music\Plimbole.pax'.
-	"add: 'Smalltalk\Samples\Code Mentor Partner\Code Mentor Partner.pax';"
-
-	"Refactoring Browser (third party) - First load dummy RBParser package which aliases all the RB parser classes to Smalltalk Parser"
-	answer
-		add: 'Smalltalk\Contributions\Refactory\Refactoring Browser\Refactorings\RBRefactorings.pax';
-		add: 'Smalltalk\Contributions\Refactory\Refactoring Browser\SmallLint\RBSmallLint.pax'.
-
-	"Camp Smalltalk Custom refactorings"
-	answer
-		add: 'Smalltalk\Contributions\Camp Smalltalk\Refactoring Browser\Refactorings\CSRefactorings.pax'.
-
-	"Dolphin native Refactoring Browser integration"
-	answer
-		add: 'Smalltalk\Dolphin\IDE\Tools\Dolphin Refactoring Browser.pax'.
-
-	^answer!
+	^BootSessionManager productPackagePaths!
 
 defaultSystemFolderColor
 	"Private - Reference Color indirectly to eliminate hard dependency on Dolphin MVP Base.
@@ -596,7 +268,7 @@ warnOfUnlistedContent
 allPackages!accessing!public! !
 basicLoad!operations!private! !
 beCurrent!operations!public! !
-boot!operations!private! !
+build!operations!private! !
 calcSystemFolderExtentFor:!helpers!private! !
 contents!accessing!public! !
 defaultSystemFolderColor!constants!private! !
@@ -636,10 +308,10 @@ warnOfUnlistedContent!operations!private! !
 
 !DolphinProduct class methodsFor!
 
-boot
-	"Loads an instance of the receiver"
+build
+	"Build the product image from the packages of an instance of the receiver"
 
-	self new boot!
+	self new build!
 
 current
 	"Answer the singleton instance which represents the current product of this image"
@@ -693,7 +365,7 @@ versionMask: versionMask
 		yourself! !
 
 !DolphinProduct class categoriesForMethods!
-boot!operations!public! !
+build!operations!public! !
 current!accessing!public! !
 icon!constants!public! !
 loadAndShrink!operations!public! !

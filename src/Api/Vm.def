@@ -35,6 +35,9 @@ RegisterAsEventSource
 CompileForClass=PrimCompileForClass
 CompileForEval=PrimCompileForEval
 
+; The reader of the sources of the product, for the image's ProductBuilder (Api\BootstrapExports.cpp)
+ReadProduct
+
 ; The VM's own entry points and data, whose addresses the image uses: they can't be forwarded
 ; Window and dialog procedures of the image's windows (Interpreter\CallIn.cpp, Interpreter\WindowBridge.cpp)
 WndProc=?WndProc@CallIn@@SA_JPEAUHWND__@@I_K_J@Z

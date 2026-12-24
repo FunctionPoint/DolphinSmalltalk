@@ -370,8 +370,7 @@ StaticType Compiler::FindNameAsStatic( const std::u8string& name, ObjectPtr& ote
 	oteStatic = nil;
 
 	Oop scope = ToOop( m_class == nil ? WellKnownObject( WellKnown::ClassUndefinedObject ) : m_class );
-	ObjectPtr oteBinding = FromOop<ObjectPtr>( VmApi::PerformWith( scope, WellKnownObject( WellKnown::fullBindingForSymbol ),
-															   ToOop( NewUtf8String( name ) ) ) );
+	ObjectPtr oteBinding = FromOop<ObjectPtr>( VmApi::FullBindingFor( scope, reinterpret_cast<const char*>( name.c_str() ) ) );
 	StVarObject* pools = nullptr;
 	// Look in Workspace pools (if any) next
 	if( oteBinding == nil && m_oopWorkspacePools != nil ) {
@@ -794,10 +793,8 @@ Oop Compiler::LastIsPushNumber() const
 
 	if( IsIntegerObject( literal ) )
 		return literal;
-	else {
-		Oop oopIsNumber = VmApi::Perform( literal, WellKnownObject( WellKnown::understandsArithmeticSymbol ) );
-		return oopIsNumber == ToOop( WellKnownObject( WellKnown::True ) ) ? literal : NULL;
-	}
+	else
+		return VmApi::UnderstandsArithmetic( literal ) ? literal : NULL;
 }
 
 Oop Compiler::IsPushLiteral( ip_t pos ) const
@@ -856,7 +853,7 @@ Oop Compiler::IsPushLiteral( ip_t pos ) const
 // Remember this if storing as literal or whatever
 Oop Compiler::NewNumber( LPUTF8 textvalue ) const // throws SE_VMCALLBACKUNWIND
 {
-	return VmApi::Perform( ToOop( NewAnsiString( textvalue ) ), WellKnownObject( WellKnown::asNumberSymbol ) );
+	return VmApi::NewNumber( reinterpret_cast<const char*>( textvalue ) );
 }
 
 Oop Compiler::GenNumber( LPUTF8 textvalue, const TextRange& range )
@@ -3327,7 +3324,7 @@ Oop Compiler::Notification( int code, const TextRange& range, std::span<const Oo
 		VmApi::StorePointerWithValue( &arrayExtras.fields[ i ], extras[ i ] );
 	}
 
-	Oop result = VmApi::PerformWith( m_compilerObject, WellKnownObject( WellKnown::compilerNotificationCallback ), ToOop( argsPointer ) );
+	Oop result = VmApi::Notify( m_compilerObject, ToOop( argsPointer ) );
 	VmApi::RemoveReference( result );
 	return result;
 }

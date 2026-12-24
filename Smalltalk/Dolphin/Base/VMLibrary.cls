@@ -457,6 +457,14 @@ productName
 	^self versionInfo productName
 !
 
+readProduct: aString
+	"Private - Answer the description of the packages of the product, which the
+	VM reads from the sources in the installation folder, the <Utf16String>
+	aString. ProductBuilder builds them from it."
+
+	<cdecl: oop ReadProduct lpwstr>
+	^self invalidCall: _failureCode!
+
 registerEventSource: aString
 	<stdcall: handle RegisterAsEventSource lpwstr>
 	^self invalidCall: _failureCode!
@@ -847,6 +855,7 @@ makeLargeUnsigned:!helpers!private! !
 makeLargeUnsigned:highPart:!helpers!private! !
 onStartup!event handling!public! !
 productName!accessing!public! !
+readProduct:!development!private! !
 registerEventSource:!arithmetic!public! !
 registry!accessing!private! !
 registryAt:!accessing-registry!private! !

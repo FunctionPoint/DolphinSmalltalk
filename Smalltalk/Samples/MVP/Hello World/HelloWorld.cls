@@ -89,6 +89,21 @@ onPositionChanged:!event handling!public! !
 
 !HelloWorld class methodsFor!
 
+boot
+	"Initialize the package Hello World after its classes."
+
+	"The icon classes are looked up, so that the package doesn't need the
+	development system."
+	Smalltalk developmentSystem addSamplesFolderIcon: ( ( Smalltalk at: #SmalltalkSystemIcon )
+				tool: self
+				icon: ( ( Smalltalk at: #TextTileIcon )
+						text: $\xED3A
+						fontName: 'Segoe Fluent Icons'
+						color: ( ARGB named: #darkOrchid ) )
+				description: 'Hello World'
+				openBlock: nil
+				helpId: 10739 )!
+
 icon
 	"Answer an icon for the receiver and its instances."
 
@@ -102,6 +117,7 @@ show
 	! !
 
 !HelloWorld class categoriesForMethods!
+boot!initializing!public! !
 icon!constants!public! !
 show!instance creation!public! !
 !

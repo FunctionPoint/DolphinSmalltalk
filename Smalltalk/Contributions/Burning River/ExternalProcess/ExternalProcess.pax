@@ -21,8 +21,6 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
 			script.  This classes structure definition is apparently not compiled in
 			the base image.'.
 
-package basicScriptAt: #preinstall put: 'Win32Constants at: ''STILL_ACTIVE'' ifAbsentPut: [ 259 ].'.
-
 package classNames
 	add: #ExternalProcess;
 	add: #ExternalProcessExecuteError;

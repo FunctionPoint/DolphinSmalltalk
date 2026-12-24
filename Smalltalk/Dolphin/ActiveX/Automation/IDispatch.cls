@@ -768,6 +768,16 @@ IDispatch methodProtocol: #IDispatch attributes: #( #readOnly ) selectors: #( #G
 
 !IDispatch class methodsFor!
 
+boot
+	"Initialize the package ActiveX Automation after its classes."
+
+	VMLibrary default
+		registryAt: #BSTR put: BSTR;
+		registryAt: #VARIANT put: VARIANT;
+		registryAt: #IDispatch put: IDispatch.
+	"Register all the existing ExternalStructures so that they can support IRecordInfo"
+	ExternalStructure registerSubclasses!
+
 defineFunctions
 	"Declare the virtual function table for the COM interface 'stdole.IDispatch'
 		IDispatch withAllSubclassesDo: [:e | e defineVTable]
@@ -820,6 +830,7 @@ vt
 	^VT_DISPATCH! !
 
 !IDispatch class categoriesForMethods!
+boot!initializing!public! !
 defineFunctions!initializing!public! !
 icon!constants!public! !
 uninitialize!class hierarchy-removing!private! !

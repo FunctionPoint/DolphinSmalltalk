@@ -1,0 +1,267 @@
+# The packages of the product image, in the order in which they are loaded and
+# initialized. Each line is a path relative to the installation folder. Empty
+# lines and lines that start with # are left out. The first is the base package,
+# which the boot loads from its class files rather than from a package file.
+#
+# The basic packages
+Smalltalk\Dolphin\Base\Dolphin.pax
+Smalltalk\Dolphin\Base\Dolphin Message Box.pax
+Smalltalk\Dolphin\Base\Dolphin Source Fileout.pax
+Smalltalk\Dolphin\Base\Dolphin Anonymous Classes.pax
+Smalltalk\Dolphin\Base\Dolphin Command-line Parser.pax
+Smalltalk\Dolphin\Base\Dolphin SizeIs Fields.pax
+Smalltalk\Dolphin\Base\Dolphin Conformant Array Fields.pax
+Smalltalk\Dolphin\System\Filer\Dolphin Literal Filer.pax
+Smalltalk\Dolphin\Registry\Dolphin Registry Access.pax
+Smalltalk\Dolphin\System\Base64\Dolphin Base64.pax
+Smalltalk\Dolphin\System\Compiler\Smalltalk Parser.pax
+Smalltalk\Dolphin\System\Compiler\Smalltalk Compiler.pax
+Smalltalk\Dolphin\System\Recent\Dolphin Recent Menu.pax
+Smalltalk\Dolphin\MVP\Models\Value\Dolphin Value Models.pax
+Smalltalk\Dolphin\MVP\Type Converters\Dolphin Type Converters.pax
+Smalltalk\Dolphin\System\Random\Dolphin Random Stream.pax
+Smalltalk\Dolphin\MVP\Base\Dolphin Basic Geometry.pax
+Smalltalk\Dolphin\MVP\Base\Dolphin MVP Base.pax
+Smalltalk\Dolphin\MVP\Dialogs\Common\Dolphin Common Dialogs.pax
+Smalltalk\Dolphin\MVP\Dialogs\Common\Dolphin Common Print Dialog.pax
+Smalltalk\Dolphin\MVP\Presenters\Text\Dolphin Text Presenter.pax
+Smalltalk\Dolphin\Base\Dolphin Additional Sort Algorithms.pax
+Smalltalk\Dolphin\MVP\Presenters\List\Dolphin List Presenter.pax
+Smalltalk\Dolphin\MVP\Models\List\Dolphin List Models.pax
+Smalltalk\Dolphin\MVP\Presenters\Choice\Dolphin Choice Presenter.pax
+Smalltalk\Dolphin\MVP\Views\Scrollbars\Dolphin Scrollbars.pax
+Smalltalk\Dolphin\MVP\Presenters\Number\Dolphin Number Presenter.pax
+Smalltalk\Dolphin\MVP\Presenters\Shell\Dolphin Document Presenter.pax
+Smalltalk\Dolphin\MVP\Presenters\Shell\Dolphin Legacy Document Presenter.pax
+Smalltalk\Dolphin\MVP\Models\Tree\Dolphin Tree Models.pax
+Smalltalk\Dolphin\MVP\Presenters\Tree\Dolphin Tree Presenter.pax
+Smalltalk\Dolphin\MVP\Presenters\Boolean\Dolphin Boolean Presenter.pax
+Smalltalk\Dolphin\MVP\Views\Common Controls\Dolphin Common Controls.pax
+Smalltalk\Dolphin\MVP\Views\Control Bars\Dolphin Control Bars.pax
+Smalltalk\Dolphin\MVP\Views\Styled Views\Dolphin Styled Views.pax
+Smalltalk\Dolphin\MVP\Presenters\Collection\Dolphin Collection Presenters.pax
+Smalltalk\Dolphin\MVP\Presenters\Folder\Dolphin Folder Presenter.pax
+Smalltalk\Dolphin\MVP\Presenters\Tree\Dolphin Tree List Presenter.pax
+Smalltalk\Dolphin\MVP\Presenters\Accelerator\Dolphin Accelerator Presenter.pax
+Smalltalk\Dolphin\MVP\Presenters\Font\Dolphin Font Presenter.pax
+Smalltalk\Dolphin\MVP\Presenters\Image\Dolphin Image Presenter.pax
+Smalltalk\Dolphin\MVP\Views\MoenTree\Dolphin MoenTree View.pax
+
+# Views that must load before the development system, because they have
+# #publishedAspects methods
+Smalltalk\Dolphin\Base\Dolphin Legacy Date & Time.pax
+Smalltalk\Dolphin\MVP\Presenters\Date Time\Dolphin Date Time Presenters.pax
+Smalltalk\Dolphin\MVP\Presenters\Radio\Dolphin Radio Buttons.pax
+Smalltalk\Dolphin\MVP\Views\Date Time\Dolphin Date Time Controls.pax
+Smalltalk\Dolphin\MVP\Views\Slider\Dolphin Slider Control.pax
+Smalltalk\Dolphin\MVP\Views\SpinButton\Dolphin SpinButton Control.pax
+Smalltalk\Dolphin\MVP\Views\Tooltips\Dolphin Tooltips.pax
+Smalltalk\Dolphin\MVP\Views\Cards\Dolphin Card Containers.pax
+Smalltalk\Dolphin\MVP\Presenters\Color\Dolphin Color Presenter.pax
+Smalltalk\Dolphin\MVP\Views\Scintilla\Dolphin Scintilla View.pax
+Smalltalk\Dolphin\MVP\Dialogs\Find\Dolphin Find Dialog.pax
+Smalltalk\Dolphin\MVP\Views\Sliding Tray\Dolphin Slidey-Inney-Outey Thing.pax
+
+# The Transcript, which needs RichTextEdit
+Smalltalk\Dolphin\MVP\Dialogs\Progress\Dolphin Progress Dialog.pax
+Smalltalk\Dolphin\MVP\Presenters\Text\Dolphin Rich Text Presenter.pax
+Smalltalk\Dolphin\IDE\Base\Dolphin Transcript.pax
+
+# The development system
+Smalltalk\Dolphin\System\Trace\Debug Trace Stream.pax
+Smalltalk\Contributions\Refactory\Refactoring Browser\Parser\RBParser.pax
+Smalltalk\Contributions\Refactory\Refactoring Browser\Environments\RBEnvironments.pax
+Smalltalk\Contributions\Refactory\Refactoring Browser\Change Objects\RBChangeObjects.pax
+Smalltalk\Dolphin\IDE\Base\Development System.pax
+
+# The Installation Manager, which needs the development system
+Smalltalk\Dolphin\Installation Manager\Dolphin Products.pax
+
+# Prompters
+Smalltalk\Dolphin\MVP\Views\SysLink\Dolphin SysLink Control.pax
+Smalltalk\Contributions\Refactory\Refactoring Browser\Formatters\RBFormatters.pax
+Smalltalk\Dolphin\System\Announcements\Dolphin Announcements.pax
+Smalltalk\Dolphin\MVP\Presenters\Prompters\Dolphin Choice Prompter.pax
+Smalltalk\Dolphin\MVP\Presenters\Prompters\Dolphin In-place Text Editor.pax
+Smalltalk\Dolphin\MVP\Presenters\Prompters\Dolphin Integer Prompter.pax
+Smalltalk\Dolphin\MVP\Presenters\Prompters\Dolphin Key-Value Prompter.pax
+Smalltalk\Dolphin\MVP\Presenters\Prompters\Dolphin Prompter.pax
+Smalltalk\Dolphin\ActiveX\COM\OLE COM.pax
+Smalltalk\Dolphin\ActiveX\Structured Storage\OLE Structured Storage.pax
+Smalltalk\Dolphin\ActiveX\Shell\Windows Shell.pax
+Smalltalk\Dolphin\ActiveX\Automation\ActiveX Automation.pax
+Smalltalk\Dolphin\ActiveX\Components\Font\OLE Font.pax
+Smalltalk\Dolphin\MVP\Presenters\ListTree\Dolphin List Tree Presenter.pax
+
+# Active-X control hosting and support packages
+Smalltalk\Dolphin\ActiveX\Persist\OLE Persistence Base.pax
+Smalltalk\Dolphin\ActiveX\Persist\OLE Persistence and Data Transfer.pax
+Smalltalk\Dolphin\ActiveX\Connection Points\ActiveX Connection Points.pax
+Smalltalk\Dolphin\ActiveX\Categories\ActiveX Categories.pax
+Smalltalk\Dolphin\ActiveX\OCX\ActiveX Control Hosting.pax
+
+# GDI+
+Smalltalk\Dolphin\MVP\Gdiplus\Gdiplus.pax
+Smalltalk\Dolphin\MVP\Gdiplus\Gdiplus ImageView.pax
+
+# Base System Icons
+Smalltalk\Dolphin\MVP\Icons\Dolphin Text Tile Icons.pax
+Smalltalk\Dolphin\MVP\Icons\Dolphin Base Icons.pax
+
+# Additional development tools
+Smalltalk\Dolphin\IDE\Tools\ActiveX Automation Development.pax
+
+# Deprecated pieces
+Smalltalk\Dolphin\MVP\Views\Scintilla\Dolphin Scintilla View (Deprecated).pax
+
+# Add-ons
+Smalltalk\Dolphin\Sockets\Dolphin Sockets.pax
+Smalltalk\Dolphin\Sockets\Sockets Connection.pax
+Smalltalk\Dolphin\Sockets\WinInet.pax
+Smalltalk\Dolphin\ActiveX\Components\ADO\ADODB.pax
+Smalltalk\Dolphin\ActiveX\Components\CDO\CDO.pax
+
+# Burning River
+Smalltalk\Contributions\Burning River\KernelLibraryExtensions\KernelLibraryExtensions.pax
+Smalltalk\Contributions\Burning River\InheritableFile\InheritableFile.pax
+Smalltalk\Contributions\Burning River\ExternalProcess\ExternalProcess.pax
+
+# Udo Schneider
+Smalltalk\Contributions\Udo Schneider\US ExternalProcess Extensions.pax
+
+# Active-X components
+Smalltalk\Dolphin\ActiveX\Components\XML DOM\XML DOM.pax
+Smalltalk\Dolphin\ActiveX\Components\XML DOM\XML DOM Visitor.pax
+Smalltalk\Dolphin\ActiveX\Components\Scripting\ActiveX Scripting.pax
+Smalltalk\Dolphin\ActiveX\Components\VBScript\VBScript Regular Expressions.pax
+
+# Camp Smalltalk SUnit
+Smalltalk\Contributions\Camp Smalltalk\SUnit\SUnitPreload.pax
+Smalltalk\Contributions\Camp Smalltalk\SUnit\SUnit.pax
+Smalltalk\Contributions\Camp Smalltalk\SUnit\SUnitUI.pax
+
+# GDI+
+Smalltalk\Dolphin\MVP\Gdiplus\Samples\Gdiplus ImageView Sample.pax
+
+# Add-ons
+Smalltalk\Dolphin\ActiveX\Shell\Windows Shell Namespace.pax
+Smalltalk\Dolphin\IDE\Tools\Dolphin IDE Tools.pax
+Smalltalk\Dolphin\ActiveX\Components\WebView2\WebView2.pax
+
+# Samples
+Smalltalk\Samples\MVP\Animal Game\Animals.pax
+Smalltalk\Samples\MVP\RegEdit\RegEdit.pax
+Smalltalk\Samples\MVP\Playground\Playground.pax
+Smalltalk\Samples\MVP\Scribble\Scribble.pax
+Smalltalk\Samples\MVP\Etch-a-Sketch\Etch-a-Sketch.pax
+Smalltalk\Samples\MVP\Notepad\Notepad.pax
+Smalltalk\Samples\MVP\Hello World\Hello World.pax
+Smalltalk\Samples\MVP\Better Hello World\Better Hello World.pax
+Smalltalk\Samples\ActiveX\EnumRECT\EnumRECT.pax
+Smalltalk\Samples\ActiveX\Web Browser\Simple Web Browser.pax
+Smalltalk\Samples\MVP\Calculator\Calculator.pax
+Smalltalk\Samples\MVP\Personal Money\PersonalMoney.pax
+Smalltalk\Samples\MVP\Video Library\Video Library.pax
+Smalltalk\Samples\MVP\Bouncing Balls\Bouncing Balls.pax
+Smalltalk\Samples\MVP\Sliding Ball Demo\SlidingBallDemo.pax
+Smalltalk\Samples\IDE\Dolphin IDE Extension Example.pax
+Smalltalk\Samples\MVP\Wordpad\Wordpad.pax
+Smalltalk\Samples\Database\DumpTable\DumpTable.pax
+
+# Differences Presenter
+Smalltalk\Dolphin\MVP\Presenters\Difference\Diff Algorithm.pax
+Smalltalk\Dolphin\MVP\Presenters\Difference\Dolphin Differences Presenter.pax
+
+# OA SUnit extensions
+Smalltalk\Contributions\Camp Smalltalk\SUnit\OA SUnit Extensions.pax
+
+# Metaprog contributions
+Smalltalk\Contributions\MetaProg\Abbreviations\MetaProg Abbreviations.pax
+
+# Jeff Odell's SUnit browser
+Smalltalk\Contributions\Odellsoft\SUnitBrowser\SUnitBrowserModelApp.pax
+Smalltalk\Contributions\Odellsoft\SUnitBrowser\SUnitBrowser.pax
+
+# Add-ons
+Smalltalk\Dolphin\System\Win32\Windows Service Manager.pax
+Smalltalk\Dolphin\Database\Database Connection Base.pax
+Smalltalk\Dolphin\Database\Database Connection.pax
+Smalltalk\Dolphin\Database\Database Connection (Deprecated).pax
+Smalltalk\Dolphin\System\Continuations\Dolphin Continuations.pax
+Smalltalk\Contributions\Refactory\Refactoring Browser\Refactorings\RBReferenceFinder.pax
+
+# Samples
+Smalltalk\Samples\Sockets\Chat\Chat.pax
+
+# XmlPad Sample
+Smalltalk\Dolphin\Registry\Dolphin Registry Serialisation.pax
+Smalltalk\Samples\MVP\XmlPad\XmlPad.pax
+
+# Ian's bits
+Smalltalk\Contributions\IDB\IDB Method History.pax
+Smalltalk\Contributions\IDB\IDB Common.pax
+Smalltalk\Contributions\IDB\IDB Chunk Browser.pax
+Smalltalk\Contributions\IDB\IDB Profiler.pax
+Smalltalk\Contributions\IDB\IDB File Browser.pax
+Smalltalk\Contributions\IDB\IDB DeviceIndependentBitmap.pax
+Smalltalk\Contributions\IDB\IDB Image Library.pax
+Smalltalk\Contributions\IDB\IDB MultipleFileOpenDialog.pax
+Smalltalk\Contributions\IDB\IDB IDE Package Backup.pax
+
+# Solutions Software components
+Smalltalk\Contributions\Solutions Software\SSW ListView Extensions.pax
+Smalltalk\Contributions\Solutions Software\SSW Widget Enhancements.pax
+Smalltalk\Contributions\Solutions Software\SSW EditableListView.pax
+Smalltalk\Contributions\Solutions Software\SSW Widget Development.pax
+Smalltalk\Contributions\Solutions Software\SSW EditableListView Demo.pax
+
+# STON
+Smalltalk\Contributions\svenc\STON\STON-Core.pax
+Smalltalk\Contributions\svenc\STON\STON-Text support.pax
+Smalltalk\Dolphin\System\STON\Dolphin STON.pax
+Smalltalk\Dolphin\System\STON\Dolphin STON-Core.pax
+Smalltalk\Dolphin\System\STON\Dolphin STON-MVP.pax
+Smalltalk\Dolphin\System\STON\Dolphin STON-Legacy Date & Time.pax
+
+# ITC Gorisek
+Smalltalk\Contributions\ITC Gorisek\Yaxo\YAXO Base.pax
+Smalltalk\Contributions\ITC Gorisek\Yaxo\YAXO DOM.pax
+
+# Add-ons
+Smalltalk\Dolphin\Lagoon\Lagoon Image Stripper.pax
+Smalltalk\Dolphin\Lagoon\Application Deployment Kit.pax
+Smalltalk\Dolphin\System\Win32\Dolphin File System Watcher.pax
+Smalltalk\Dolphin\System\Win32\Dolphin Memory-Mapped Files.pax
+Smalltalk\Dolphin\System\Win32\Dolphin Overlapped IO.pax
+Smalltalk\Dolphin\ActiveX\Components\WinHttp\WinHttp.pax
+Smalltalk\Dolphin\System\Win32\Windows HTTP Server.pax
+Smalltalk\Dolphin\System\Win32\Windows Data Protection API.pax
+Smalltalk\Dolphin\System\Win32\Windows Ini Files.pax
+Smalltalk\Dolphin\ActiveX\Property Bags\ActiveX Property Bags.pax
+Smalltalk\Dolphin\MVP\Metafiles\Dolphin Metafile Records.pax
+Smalltalk\Dolphin\MVP\Metafiles\Dolphin Metafiles.pax
+Smalltalk\Dolphin\Utilities\Tutorials\Tutorial Player.pax
+Smalltalk\Dolphin\Utilities\Tutorials\Learn Smalltalk.pax
+Smalltalk\Dolphin\Utilities\IPHelp\IP Help API.pax
+
+# Samples
+Smalltalk\Samples\ActiveX\Random\COM Random Stream.pax
+Smalltalk\Samples\Console\Hello World\Hello World (Console).pax
+Smalltalk\Samples\Console\Catenate\Catenate.pax
+Smalltalk\Samples\Console\Calculator\Calculator (Console).pax
+Smalltalk\Samples\Utilities\File System Monitor.pax
+Smalltalk\Samples\Lagoon\Autoplay\Autoplay.pax
+Smalltalk\Samples\MVP\Generative Music\Midi.pax
+Smalltalk\Samples\MVP\Generative Music\Plimbole.pax
+
+# The Refactoring Browser. Its package RBParser comes first: it makes the names
+# of the parser classes of the Refactoring Browser aliases of those of the
+# Smalltalk Parser
+Smalltalk\Contributions\Refactory\Refactoring Browser\Refactorings\RBRefactorings.pax
+Smalltalk\Contributions\Refactory\Refactoring Browser\SmallLint\RBSmallLint.pax
+
+# Camp Smalltalk Custom refactorings
+Smalltalk\Contributions\Camp Smalltalk\Refactoring Browser\Refactorings\CSRefactorings.pax
+
+# Dolphin native Refactoring Browser integration
+Smalltalk\Dolphin\IDE\Tools\Dolphin Refactoring Browser.pax

@@ -2,6 +2,7 @@
 package := Package name: 'OLE COM'.
 package paxVersion: 1;
 	preDeclareClassesOnLoad: false;
+	bootClassName: #OLELibrary;
 	basicComment: 'Dolphin Smalltalk OLE COM Support. 
 Copyright (c) Object Arts Ltd 1997-2006. Portions copyright (c) CGI Group (Europe) Ltd, 1997.
 
@@ -9,31 +10,6 @@ This package implements basic COM Functionality for interfacing to externally im
 
 package basicPackageVersion: '6.1'.
 
-package basicScriptAt: #postinstall put: 'OLELibrary closeDefault.	"Cause the OLELibrary to be reinitialized"
-COMInterface registerSubclasses.
-VMLibrary default registryAt: #IUnknown put: IUnknown.
-Smalltalk at: #Debugger
-	ifPresent: 
-		[:debugger | 
-		"Skip all COMFunction function callback methods"
-		debugger
-			skipSelector: #callback:vfn:withArgumentsAt:
-				of: COMObjectStub
-				type: 0;
-			skipSelector: #comCallback:id:subId:withArgumentsAt:cookie:
-				of: ProcessorScheduler
-				type: 0;
-			skipSelector: #callback:vfn:withArgumentsAt:
-				of: COMInterface
-				type: 0.
-		COMFunction withAllSubclassesDo: 
-				[:c | 
-				(c includesSelector: #callback:interface:withArgumentsAt:) 
-					ifTrue: 
-						[debugger 
-							skipSelector: #callback:interface:withArgumentsAt:
-							of: c
-							type: 0]]]!!'.
 package basicScriptAt: #preuninstall put: 'Smalltalk at: #Debugger
 	ifPresent: 
 		[:dbg | 

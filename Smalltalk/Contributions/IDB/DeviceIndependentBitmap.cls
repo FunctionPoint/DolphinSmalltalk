@@ -213,6 +213,11 @@ width:height:depth:!initializing!public! !
 
 !DeviceIndependentBitmap class methodsFor!
 
+boot
+	"Initialize the package IDB DeviceIndependentBitmap after its classes."
+
+	Clipboard current initializeForDeviceIndependentBitmap!
+
 colorTableDepth1
 	"Answer a default color table to be used for depth 1 (monochrome) bitmaps"
 
@@ -456,6 +461,7 @@ width: width height: height depth: depth
 		depth: depth! !
 
 !DeviceIndependentBitmap class categoriesForMethods!
+boot!initializing!public! !
 colorTableDepth1!constants!public! !
 colorTableDepth16!constants!public! !
 colorTableDepth24!constants!public! !

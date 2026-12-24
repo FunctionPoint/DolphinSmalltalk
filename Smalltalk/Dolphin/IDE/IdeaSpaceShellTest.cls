@@ -68,7 +68,7 @@ newWorkspaceCard
 	workspace := presenter newEmbeddedCardOfClass: SmalltalkWorkspaceDocument.
 	self assert: workspace workspace view isKindOf: ScintillaView.
 	^workspace
-		filename: ( FileLocator installRelative localFileSpecFor: 'Image\Boot.st' );
+		filename: ( FileLocator installRelative localFileSpecFor: 'Image\Bootstrap.st' );
 		fileLoad;
 		yourself!
 

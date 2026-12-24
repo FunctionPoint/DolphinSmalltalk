@@ -342,6 +342,11 @@ DISCLAIMER: This software is freely provided purely as an educational sample and
 is provided "as is", WITHOUT ANY WARRANTY; without even the implied warranty of 
 MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.'!
 
+boot
+	"Initialize the package XmlPad after its classes."
+
+	Smalltalk developmentSystem addSamplesFolderIconFor: self helpId: 10625!
+
 defaultFileExtension
 	"Answer a default extension that will be used for files saved from
 	the receiver"
@@ -399,6 +404,7 @@ userSettingsRootKey
 !XmlPad class categoriesForMethods!
 about!enquiries!private! !
 aboutTemplate!enquiries!private! !
+boot!initializing!public! !
 defaultFileExtension!constants!public! !
 explicitDependencies!must not strip!private! !
 fileTypes!constants!public! !

@@ -206,6 +206,9 @@ void ZeroCountTable::Empty( Oop* const sp )
 void Interpreter::IncStackRefs( Oop* const sp )
 {
 	Process* pProcess = ActualActiveProcess();
+	// Before the first process exists there are no stack references
+	if( pProcess == nullptr )
+		return;
 	for( Oop* pOop = pProcess->m_stack; pOop <= sp; pOop++ ) {
 		if( !IsIntegerObject( *pOop ) ) {
 			Ote* ote = FromOop<Ote*>( *pOop );
@@ -217,6 +220,9 @@ void Interpreter::IncStackRefs( Oop* const sp )
 void Interpreter::DecStackRefs( Oop* const sp )
 {
 	Process* pProcess = ActualActiveProcess();
+	// Before the first process exists there are no stack references
+	if( pProcess == nullptr )
+		return;
 	for( Oop* pOop = pProcess->m_stack; pOop <= sp; pOop++ ) {
 		if( !IsIntegerObject( *pOop ) ) {
 			Ote* rootOte = FromOop<Ote*>( *pOop );

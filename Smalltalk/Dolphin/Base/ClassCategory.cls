@@ -83,7 +83,7 @@ initialize
 
 	"During the boot, weakness doesn't work properly, so some repairs may be needed"
 	Unclassified := self newNamed: self unclassifiedName.
-	Table 
+	self table
 		at: self unclassifiedName put: Unclassified;
 		removeKey: 'No category' ifAbsent: []!
 

@@ -199,6 +199,7 @@
     <ClCompile Include="src\Common\ModuleInfo.cpp" />
     <ClCompile Include="src\Api\ImageExports.cpp" />
     <ClCompile Include="src\Api\CompilerExports.cpp" />
+    <ClCompile Include="src\Api\BootstrapExports.cpp" />
     <ClCompile Include="src\Interpreter\InterpreterExternalArgs.cpp" />
     <ClCompile Include="src\Memory\FinalizationQueues.cpp" />
     <ClCompile Include="src\Memory\FixedSizePool.cpp" />
@@ -404,13 +405,29 @@
       <ProxyFileName>ActiveXHost_p.c</ProxyFileName>
     </Midl>
   </ItemGroup>
-  <!-- The executable's own sources: the application (src\App\) and the VM's start-up -->
+  <!-- The executable's own sources: the application (src\App\), the reader of the sources (src\Bootstrap\) and the VM's start-up -->
   <ItemGroup>
     <ClCompile Include="src\Common\pch.cpp">
       <PrecompiledHeader>Create</PrecompiledHeader>
     </ClCompile>
     <ClCompile Include="src\App\main.cpp" />
     <ClCompile Include="src\App\DolphinApp.cpp" />
+    <ClCompile Include="src\Bootstrap\Base64Decoder.cpp" />
+    <ClCompile Include="src\Bootstrap\BootCheck.cpp" />
+    <ClCompile Include="src\Bootstrap\BootCheckKernel.cpp" />
+    <ClCompile Include="src\Bootstrap\Bootstrap.cpp" />
+    <ClCompile Include="src\Bootstrap\ChunkFile.cpp" />
+    <ClCompile Include="src\Bootstrap\ChunkParser.cpp" />
+    <ClCompile Include="src\Bootstrap\KernelBuilder.cpp" />
+    <ClCompile Include="src\Bootstrap\KernelBuilderMethods.cpp" />
+    <ClCompile Include="src\Bootstrap\KernelBuilderObjects.cpp" />
+    <ClCompile Include="src\Bootstrap\KernelBuilderProcess.cpp" />
+    <ClCompile Include="src\Bootstrap\PackageReader.cpp" />
+    <ClCompile Include="src\Bootstrap\PoolReader.cpp" />
+    <ClCompile Include="src\Bootstrap\ProductObjects.cpp" />
+    <ClCompile Include="src\Bootstrap\ProductReader.cpp" />
+    <ClCompile Include="src\Bootstrap\ReadErrors.cpp" />
+    <ClCompile Include="src\Bootstrap\SourceLexer.cpp" />
     <ClCompile Include="src\Image\ImageFile.cpp" />
     <ClCompile Include="src\Image\ImageFileWriter.cpp" />
     <ClCompile Include="src\Image\ImageLoader.cpp" />
@@ -418,6 +435,26 @@
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="src\App\DolphinApp.h" />
+    <ClInclude Include="src\Bootstrap\Base64Decoder.h" />
+    <ClInclude Include="src\Bootstrap\BootCheck.h" />
+    <ClInclude Include="src\Bootstrap\Bootstrap.h" />
+    <ClInclude Include="src\Bootstrap\Chunk.h" />
+    <ClInclude Include="src\Bootstrap\ChunkFile.h" />
+    <ClInclude Include="src\Bootstrap\ChunkParser.h" />
+    <ClInclude Include="src\Bootstrap\ClassDefinition.h" />
+    <ClInclude Include="src\Bootstrap\KernelBuilder.h" />
+    <ClInclude Include="src\Bootstrap\MethodSource.h" />
+    <ClInclude Include="src\Bootstrap\PackageDescription.h" />
+    <ClInclude Include="src\Bootstrap\PackageReader.h" />
+    <ClInclude Include="src\Bootstrap\PoolDefinition.h" />
+    <ClInclude Include="src\Bootstrap\PoolReader.h" />
+    <ClInclude Include="src\Bootstrap\ProductDescription.h" />
+    <ClInclude Include="src\Bootstrap\ProductObjects.h" />
+    <ClInclude Include="src\Bootstrap\ProductReader.h" />
+    <ClInclude Include="src\Bootstrap\ReadErrors.h" />
+    <ClInclude Include="src\Bootstrap\SourceContents.h" />
+    <ClInclude Include="src\Bootstrap\SourceLexer.h" />
+    <ClInclude Include="src\Bootstrap\Token.h" />
     <ClInclude Include="src\Image\ImageHeader.h" />
     <ClInclude Include="src\Image\ImageFile.h" />
     <ClInclude Include="src\Image\ImageFileWriter.h" />
@@ -464,6 +501,7 @@
     <ClInclude Include="src\Compiler\Bytecode.h" />
     <ClInclude Include="src\Compiler\Compiler.h" />
     <ClInclude Include="src\Api\CompilerApi.h" />
+    <ClInclude Include="src\Api\CompilerServices.h" />
     <ClInclude Include="src\Compiler\Lexer.h" />
     <ClInclude Include="src\Compiler\LexicalScope.h" />
     <ClInclude Include="src\Compiler\RcCompiler.h" />

@@ -2,6 +2,7 @@
 package := Package name: 'Hello World'.
 package paxVersion: 1;
 	preDeclareClassesOnLoad: false;
+	bootClassName: #HelloWorld;
 	basicComment: 'Dolphin Smalltalk Hello World Sample. 
 Copyright (c) Object Arts Ltd, 1998-2000.
 
@@ -43,15 +44,6 @@ XmlPad openOn: ''HelloGui.xml''
 
 '.
 
-package basicScriptAt: #postinstall put: 'Smalltalk developmentSystem addSamplesFolderIcon: (SmalltalkSystemIcon
-			tool: HelloWorld
-			icon: (TextTileIcon
-					text: $\xED3A
-					fontName: ''Segoe Fluent Icons''
-					color: (ARGB named: #darkOrchid))
-			description: ''Hello World''
-			openBlock: nil
-			helpId: 10739)'.
 package basicScriptAt: #preuninstall put: 'Smalltalk developmentSystem removeSystemFolderIconNamed: ''Hello World'''.
 
 package classNames

@@ -4,9 +4,9 @@
 // VmApi (implemented in VmApi.cpp): creating objects (pointer objects such as
 // compiled methods, byte arrays, strings, symbols, numbers, characters,
 // arrays), inspecting and changing them (class, kind, stored pointers,
-// immutability), reference counting, sending messages into Smalltalk
-// (Perform...), and the well-known objects and special selectors the compiler
-// needs (WellKnown). The compiler sees objects through ObjectLayouts.h, never
+// immutability), reference counting, the questions that the compiler asks
+// Smalltalk (InternSymbol, FullBindingFor, ...), and the well-known objects and
+// special selectors the compiler needs (WellKnown). The compiler sees objects through ObjectLayouts.h, never
 // through the VM's own headers, and reaches the VM only through these
 // functions. It's the other half of the boundary to CompilerApi.h, through
 // which the VM calls the compiler.
@@ -14,6 +14,7 @@
 // The functions use the same default calling convention as the rest of
 // Dolphin.exe (Dolphin.props).
 
+#include "CompilerServices.h"
 #include "ObjectLayouts.h"
 
 #include <windows.h>
@@ -82,12 +83,33 @@ public:
 	static bool IsAMetaclass( const ObjectPtr ote );
 	static bool IsAClass( const ObjectPtr ote );
 
-	// Message sends into Smalltalk. These may raise the VM's callback unwind exception, so they must be called in a
-	// __try block filtered by CallbackExceptionFilter.
-	static Oop Perform( Oop receiver, ObjectPtr selector );
-	static Oop PerformWith( Oop receiver, ObjectPtr selector, Oop arg );
-	static Oop PerformWithWith( Oop receiver, ObjectPtr selector, Oop arg1, Oop arg2 );
-	static Oop PerformWithWithWith( Oop receiver, ObjectPtr selector, Oop arg1, Oop arg2, Oop arg3 );
+	// The questions that the compiler asks Smalltalk. Each sends a message, so
+	// it may raise the VM's callback unwind exception and must be called in a
+	// __try block filtered by CallbackExceptionFilter. An answer that is an
+	// object has a reference added, which the compiler removes. While services
+	// are installed, they answer instead of Smalltalk.
+	static void SetServices( CompilerServices* services );
+	// The unique Symbol with the name (Symbol intern:)
+	static ObjectPtr InternSymbol( const char* name );
+	// The binding of the variable with the name that methods of the class
+	// scope see, or nil (fullBindingFor:)
+	static Oop FullBindingFor( Oop scope, const char* name );
+	// The binding of the key in a dictionary of variables, or nil (lookupKey:)
+	static Oop LookupKey( Oop dictionary, const char* name );
+	// Define a variable in a dictionary of variables (at:put:)
+	static Oop AtPut( Oop dictionary, const char* name, Oop value );
+	// The instance variable names of a class, an Array (allInstVarNames)
+	static Oop AllInstVarNames( Oop behavior );
+	static bool CanUnderstand( Oop behavior, Oop selector );
+	// The number that a literal that the compiler doesn't make itself stands
+	// for: a large integer or a scaled decimal (asNumber)
+	static Oop NewNumber( const char* text );
+	static bool UnderstandsArithmetic( Oop literal );
+	static bool IsNegative( Oop number );
+	// The value of a compile-time expression, ##( text ), compiled as method
+	static Oop EvaluateExpression( Oop method, const char* text, Oop context, Oop pools );
+	// Tell the compiler object of an error or warning; answers its reply
+	static Oop Notify( Oop compiler, Oop arguments );
 	static int CallbackExceptionFilter( EXCEPTION_POINTERS* info );
 
 	// New objects
@@ -100,7 +122,6 @@ public:
 	static ObjectPtr NewCharacter( char32_t codePoint );
 	static ObjectPtr NewArray( size_t size );
 	static ObjectPtr NewFloat( double value );
-	static ObjectPtr InternSymbol( const char* name );
 
 	// Store a reference into an object's slot, keeping the reference counts right
 	static void StorePointerWithValue( Oop* slot, Oop value );
@@ -113,4 +134,13 @@ public:
 
 	// The printString of an object, for debug tracing
 	static std::wstring DebugPrintString( Oop oop );
+
+private:
+	// Message sends into Smalltalk, for the questions above
+	static Oop Perform( Oop receiver, ObjectPtr selector );
+	static Oop PerformWith( Oop receiver, ObjectPtr selector, Oop arg );
+	static Oop PerformWithWith( Oop receiver, ObjectPtr selector, Oop arg1, Oop arg2 );
+	static Oop PerformWithWithWith( Oop receiver, ObjectPtr selector, Oop arg1, Oop arg2, Oop arg3 );
+
+	static CompilerServices* s_services;
 };

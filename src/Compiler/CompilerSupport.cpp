@@ -98,8 +98,7 @@ ObjectPtr Compiler::InstVarNamesOf( ObjectPtr aBehavior ) // throws SE_VMCALLBAC
 	if( !VmApi::IsBehavior( ToOop( aBehavior ) ) )
 		return VmApi::NilPointer();
 
-	_ASSERTE( WellKnownObject( WellKnown::allInstVarNamesSymbol ) != VmApi::NilPointer() );
-	return FromOop<ObjectPtr>( VmApi::Perform( ToOop( aBehavior ), WellKnownObject( WellKnown::allInstVarNamesSymbol ) ) );
+	return FromOop<ObjectPtr>( VmApi::AllInstVarNames( ToOop( aBehavior ) ) );
 }
 
 // Ditto on the ref. count front
@@ -110,24 +109,19 @@ ObjectPtr Compiler::FindDictVariable( ObjectPtr dict, const std::u8string& name 
 	// some Smalltalk (dict lookupKey: aString)
 	//
 	_ASSERTE( !IsIntegerObject( ToOop( dict ) ) );
-	Oop stringPointer = ToOop( NewUtf8String( name ) );
-	return FromOop<ObjectPtr>( VmApi::PerformWith( ToOop( dict ), WellKnownObject( WellKnown::lookupKeySymbol ), stringPointer ) );
+	return FromOop<ObjectPtr>( VmApi::LookupKey( ToOop( dict ), reinterpret_cast<const char*>( name.c_str() ) ) );
 }
 
 // Ditto on the ref. count front **?**
 ObjectPtr Compiler::DictAtPut( ObjectPtr dict, const std::u8string& name, Oop value ) // throws SE_VMCALLBACKUNWIND
 {
-	ObjectPtr atPutSelector = InternSymbol( ( LPUTF8 ) "at:put:" );
-
-	// SystemDictionary will convert String to Symbol in #at:put:
 	_ASSERTE( !IsIntegerObject( ToOop( dict ) ) );
-	ObjectPtr symbolPointer = NewUtf8String( name );
-	return FromOop<ObjectPtr>( VmApi::PerformWithWith( ToOop( dict ), atPutSelector, ToOop( symbolPointer ), value ) );
+	return FromOop<ObjectPtr>( VmApi::AtPut( ToOop( dict ), reinterpret_cast<const char*>( name.c_str() ), value ) );
 }
 
 bool Compiler::CanUnderstand( ObjectPtr oteBehavior, ObjectPtr oteSelector )
 {
-	return ( FromOop<ObjectPtr>( VmApi::PerformWith( ToOop( oteBehavior ), WellKnownObject( WellKnown::canUnderstandSymbol ), ToOop( oteSelector ) ) ) ) == WellKnownObject( WellKnown::True );
+	return VmApi::CanUnderstand( ToOop( oteBehavior ), ToOop( oteSelector ) );
 }
 
 ///////////////////////////////////////////////////////////////////////////////
@@ -155,7 +149,7 @@ Oop Compiler::EvaluateExpression( LPUTF8 text, ObjectPtr oteMethod, Oop contextO
 		result = reinterpret_cast<StVariableBinding*>( GetObj( FromOop<ObjectPtr>( exprMethod.aLiterals[ 0 ] ) ) )->value;
 		break;
 	default:
-		return VmApi::PerformWithWithWith( ToOop( oteMethod ), WellKnownObject( WellKnown::evaluateExpressionSelector ), ToOop( NewUtf8String( text ) ), contextOop, ToOop( pools ) );
+		return VmApi::EvaluateExpression( ToOop( oteMethod ), reinterpret_cast<const char*>( text ), contextOop, ToOop( pools ) );
 	}
 
 	VmApi::AddReference( result );

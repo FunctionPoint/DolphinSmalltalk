@@ -526,8 +526,10 @@ removeNotRequiredMethods
 			mustkeep := 'must not strip' asMethodCategory.
 			Class allClasses do: 
 					[ :each |
-					( each class compiledMethodAt: #initialize ifAbsent: [] )
-						ifNotNil: [ :method | ( mustkeep includesMethod: method ) ifFalse: [ initializers add: method ] ] ].
+					#( #initialize #boot ) do: 
+							[ :selector |
+							( each class compiledMethodAt: selector ifAbsent: [] )
+								ifNotNil: [ :method | ( mustkeep includesMethod: method ) ifFalse: [ initializers add: method ] ] ] ].
 			notRequired add: {'class initializers'. initializers} ].
 	notRequired do: 
 			[ :pair |

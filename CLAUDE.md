@@ -3,7 +3,7 @@
 Dolphin Smalltalk **7.5**: a Windows-only (x64) Smalltalk IDE, kept as a standalone source tree. It holds two things:
 
 1. **The VM**: a C++20 solution, `Dolphin.slnx`, in the root folder, with the sources in `src/`.
-2. **The image sources**: Smalltalk packages in `Smalltalk/`, which are loaded onto a small boot image (`Image\DBOOT.img`) to make the product image `Image\Dolphin.img`.
+2. **The image sources**: Smalltalk packages in `Smalltalk/`, from which the VM builds the product image `Image\Dolphin.img`.
 
 **This file describes only how things are now.** Don't add history to it (old names, dates, what something replaced). The same goes for comments in the sources.
 
@@ -15,13 +15,13 @@ Dolphin Smalltalk **7.5**: a Windows-only (x64) Smalltalk IDE, kept as a standal
 |---|---|
 | `bin/` | Build output only: `Dolphin.exe` (with the VM and the Smalltalk compiler built in), `DolphinDR.dll` (the IDE's icons), their `.pdb` files, and the third-party `Scintilla.dll`, `Lexilla.dll` and `WebView2Loader.dll`. Safe to delete |
 | `src/` | The C++ sources, in subfolders by subject. `src/README.md` describes each folder. Intermediate files go to `src/obj/` |
-| `Smalltalk/` | Only Smalltalk: packages, and the data files that they use. `Dolphin/` (the core packages), `Samples/`, and `Contributions/` (third-party packages). Keep C++ and build tooling out of it |
+| `Smalltalk/` | Only Smalltalk: packages, and the data files that they use. `Product.txt` lists the packages of the product image in the order in which they load. `Dolphin/` (the core packages), `Samples/`, and `Contributions/` (third-party packages). Keep C++ and build tooling out of it |
 | `Resources/` | Files that the image opens by path while it runs (`LintRules.xml`, pictures, the image save sound), and test data |
-| `Image/` | The images, and the scripts that build and test them |
+| `Image/` | The image, and the scripts that build and test it |
 | `doc/` | Documentation for users: `Databases.md` (keep it in step with `DBConnection`), `Prerequisites.md` and `VisualStudio.md` |
 | Root | `Dolphin.slnx`, `Dolphin.vcxproj`, `DevRes.vcxproj`, `Dolphin.props`, `Dolphin.targets`, `Dolphin.natvis`, and the scripts `Build.cmd`, `Clean.cmd`, `BootImage.cmd`, `TestImage.cmd`, `Start.cmd`, `Install.cmd`, `Prerequisites.cmd`, `Probe.cmd` (with `Probe.st`), `Deploy.cmd` and `ZipIt.cmd`. `Welcome.st` is a workspace of examples for users |
 
-Generated files, not to be edited by hand: `bin\`, `deploy\` (a copy of the VM, the image, `Resources\` and `Smalltalk\` that `Deploy.cmd` makes, which starts by double-clicking `Dolphin.exe`), `src\obj\`, `Image\Dolphin.*`, `Image\*.errors`, `Image\RegressionTests.xml`, `Image\*.stdout.log`/`.stderr.log`, `.vscode\compile_commands.*.json`, and in `src\COM\` the MIDL output (`ActiveXHost_h.h`, `ActiveXHost_i.c`, `ActiveXHost.tlb`). `Image\DBOOT.img`, `Image\DBOOT.sml` and the binaries in `src\ThirdParty\` are sources that ship with the tree.
+Generated files, not to be edited by hand: `bin\`, `deploy\` (a copy of the VM, the image, `Resources\` and `Smalltalk\` that `Deploy.cmd` makes, which starts by double-clicking `Dolphin.exe`), `src\obj\`, `Image\Dolphin.*`, `Image\*.errors`, `Image\RegressionTests.xml`, `Image\*.stdout.log`/`.stderr.log`, `.vscode\compile_commands.*.json`, and in `src\COM\` the MIDL output (`ActiveXHost_h.h`, `ActiveXHost_i.c`, `ActiveXHost.tlb`). The binaries in `src\ThirdParty\` are sources that ship with the tree.
 
 `.gitignore` lists the generated files; keep it in step when the build writes something new. `.gitattributes` stores every file byte for byte (`* -text`) and marks the binary types; add a new binary type there.
 
@@ -30,10 +30,10 @@ Generated files, not to be edited by hand: `bin\`, `deploy\` (a copy of the VM, 
 The standard setup is VS Code with the Build Tools for Visual Studio 2026. The scripts and VS Code tasks use only the Build Tools (`vswhere -products Microsoft.VisualStudio.Product.BuildTools`), never the compiler of Visual Studio, which is an optional extra that can be uninstalled (`doc\VisualStudio.md`). `Prerequisites.cmd` checks for what `doc\Prerequisites.md` lists, so keep the two in step. `Install.cmd` installs what is missing, after asking. It finds that out by looking for the names that `Prerequisites.cmd` prints after `[MISSING]`, so change a name in both. The C++ workload of the Build Tools leaves out ATL, which the VM needs.
 
 1. **Build the VM**: `Build.cmd`, which takes no arguments and builds Release incrementally. `Clean.cmd` deletes the build output of all configurations and `deploy\`, so that the next build is a complete one. For other builds call `.vscode\Build.cmd`, which finds MSBuild with `vswhere` and passes its arguments on: `.vscode\Build.cmd Dolphin.slnx /m "/p:Configuration=VM Debug" /p:Platform=x64`. The VS Code tasks use it too.
-2. **Boot the image**: `BootImage.cmd <nul` (without `<nul` it waits for a key after a failure). It calls `Image\BootImage.cmd`. It takes 1 to 2 minutes with a Release VM and writes `Image\Dolphin.img`. Errors go to `Image\DBOOT.errors`.
+2. **Boot the image**: `BootImage.cmd <nul` (without `<nul` it waits for a key after a failure). It calls `Image\BootImage.cmd`. It takes under a minute with a Release VM and writes `Image\Dolphin.img`. Errors go to the standard output and to `Image\Dolphin.errors`.
 3. **Test**: `TestImage.cmd`, which calls `Image\TestImage.cmd`. The exit code is the number of failures plus errors; the output is in `Image\Dolphin.errors`, the JUnit results in `Image\RegressionTests.xml`. **Ask the user before running the full suite.** Prefer running the test classes concerned in a probe.
 
-`Image\BootAndTestImage.cmd` does steps 2 and 3. `Image\UpdateBootImage.cmd` rebuilds `DBOOT.img` itself.
+`Image\BootAndTestImage.cmd` does steps 2 and 3.
 
 **Configurations**
 - `Release` is for normal use.
@@ -49,9 +49,11 @@ After changing project settings or adding source files, rerun the task "Generate
 
 ### How the boot works
 
-- The boot image files in `Image\Boot.st`, which makes the root the current folder, applies the patches in `Image\PreBoot.st` (none at present), reloads the base package from source, loads the packages of `DolphinProduct>>contents` in that order, and saves `Dolphin.img`.
-- `UpdateBootImage.cmd` runs `Boot.st` with the argument `UpdateBoot`: it goes as far as the base package, applies any `BootNNN.st` patches in `Smalltalk\Dolphin\Base\Boot\`, and saves `DBOOT.img`. Afterwards empty `PreBoot.st` of the patches it consolidated.
-- What the boot stores in the image, such as the product's name, changes only with a new boot.
+- `bin\Dolphin.exe -bootstrap [image]` builds the image from the sources alone, by default `Image\Dolphin.img`; `Image\BootImage.cmd` calls it. The VM reads the sources of the product (`src\Bootstrap\`) and makes the kernel in an empty object memory: the classes, pools, Symbols and compiled methods of the base package, and the singletons that the VM needs to start (`KernelBuilder`). It runs the class-side `initialize` methods of the base classes, and then starts a session in it (`BootSessionManager class>>bootstrap:`), whose main process files in `Image\Bootstrap.st`. That script makes the root the current folder, gives the base package its categories and protocols (`ProductBuilder>>completeBase`), loads the package `Dolphin Products`, and builds the other packages that `Smalltalk\Product.txt` lists in one pass. Then it sets `SessionManager initialized: true` and saves the image. Until then there are no source files: the methods keep their source as Strings, and `SourceManager>>compressSources` writes `Dolphin.sml` at the end.
+- The errors of a boot (of the reader, an `initialize` that fails, a method that doesn't compile) go to the standard output and to the image's `.errors` file, and the exit code is their number.
+- The one-pass build: `ProductBuilder` takes the sources from the VM's reader (the export `ReadProduct`), defines all pools and classes, compiles all methods, and then initializes the packages in load order, each after its prerequisites. Methods whose source has `##(` or an external call are compiled at their package's turn, because they depend on what earlier packages initialized. Loading a package in the IDE still goes through `Package`, one package at a time.
+- A change to any package, the base package included, takes effect with the next boot. What the boot stores in the image, such as the product's name, changes only with a new boot.
+- `bin\Dolphin.exe -bootcheck` reads all the sources of the product with the VM's reader (`src\Bootstrap\`) and writes a line for each package and each error to the standard output (redirect it: `Dolphin.exe` is a GUI program). The exit code is the number of errors. The reader accepts only the forms that the image writes, so every method needs its line in the method categories, and the forward definitions in a `.pax` must match the class files. `-kernelcheck` makes and starts the kernel, and writes a line for each of its classes, methods, globals and constants.
 
 ### Probes: trying out Smalltalk without a boot
 
@@ -163,7 +165,7 @@ Use the layout of Dolphin's in-image formatter, with these house rules:
 - **The constant space** is the PE section `VM`, made read-only after loading. It must stay page-aligned and a whole number of pages long (`ConstantSpaceSize`), and hold nothing else. Check the map file after changing it.
 - **Floats and SmallIntegers**: a Float holds only 53 bits, so never convert a SmallInteger to compare it with a Float. `CompareWithInteger` (`FloatPrimitives.cpp`) compares exactly.
 - **LargeInteger digits** are 32 bits, so count them with `LargeInteger::DigitCount`, not `WordSize`, which counts Oops. The arithmetic first tries 64-bit instructions. Test changes on both sides of the limits at 32, 63 and 64 bits (`LargeIntegerTest>>testInt64Boundaries`). A LargeInteger that would fit in a SmallInteger must never reach the image: normalize every result.
-- **The identity hash** is 30 bits, rotated left by 14 (`ObjectPrimitives::IdentityHash`). The boot image's collections are filled with these hashes, so a change to it needs them rehashed. The same goes for the hash of SmallIntegers (`IntegerPrimitives::HashMultiply`), which `Integer>>hashMultiply` repeats in Smalltalk.
+- **The identity hash** is 30 bits, rotated left by 14 (`ObjectPrimitives::IdentityHash`). The image's hashed collections are filled with these hashes, so a change to it needs a new boot; the kernel builder hashes with the same functions. The same goes for the hash of SmallIntegers (`IntegerPrimitives::HashMultiply`), which `Integer>>hashMultiply` repeats in Smalltalk.
 
 ### Interpreter
 
@@ -174,7 +176,7 @@ Use the layout of Dolphin's in-image formatter, with these house rules:
 
 ### Images
 
-- **Only images of the current format load.** A file starts with a type tag (`IstImageHeader::Tag`). When you change the format or `Ote`'s data members, change the tag and write no converter: convert `DBOOT.img` once with a temporary VM that reads the old format and writes the new, run `UpdateBootImage.cmd` in the tree with the final VM, and boot again.
+- **Only images of the current format load.** A file starts with a type tag (`IstImageHeader::Tag`). When you change the format or `Ote`'s data members, change the tag and write no converter: boot again, as the VM builds the image from the sources.
 - Images are never compressed. `ImageLoader` and `ImageSaver` load and save the objects, `ImageFile` and `ImageFileWriter` handle the files.
 
 ### Diagnostics
@@ -190,6 +192,7 @@ Use the layout of Dolphin's in-image formatter, with these house rules:
 - **Installation folder**: the folder of `Dolphin.exe`, or its parent if that is called `bin`. `Resources\` and package paths are relative to it: use `FileLocator installRelative`. `FileLocator imageRelative` is the folder of the image. `Package manager install:` and `SourceManager>>fileIn:` resolve relative paths against the current folder, so run scripts from the root.
 - **`Dolphin.exe` takes its first argument that doesn't start with `-` or `/` as the image**; without one it opens `Dolphin.img` in the current folder, or else `Image\Dolphin.img`. Every argument after the options is opened in a tool of the IDE.
 - **Paths** can be longer than 260 characters, but Windows can't start a program or load a DLL from such a path.
+- **Package initialization**: loading a package sends the class-side `initialize` of each of its classes that implements one, in hierarchy order, then `boot` to the class that its `.pax` names with `bootClassName:` (`Package>>initializeAndBoot`). A package without classes names a class for which it has a loose class method `boot`. Product packages have no install scripts; `boot` must not name classes of packages that aren't prerequisites (look them up with `Smalltalk at:`). Uninstall scripts stay. Lagoon removes `boot` methods along with the class-side `initialize` methods.
 - **There is one edition**, `DolphinProduct`. The package `Development System` is loaded before `Dolphin IDE Tools` but needs it to work, and can't name that package's classes statically.
 - **Lagoon deploys an application as a stripped image**, run with `bin\Dolphin.exe Image\App.img`. There are no standalone executables, in-process COM servers, binary packages or code signing. To strip without dialogs, set `isUnattended: true` and run the script with `-q -f` on a fresh image, as the process ends. The script must queue the strip (`SessionManager inputState queueDeferredAction: [ ... stripAndSave ]`), or the file-in goes on after the compiler is gone. `Dolphin.exe` is a GUI program, so a command prompt doesn't wait for it unless it is started with `start /wait`, from a batch file or in a pipe.
 - **Addresses and handles**: an address is a SmallInteger of more than 32 bits. Use `uintPtrAtOffset:`/`intPtrAtOffset:`, `UINT_PTR` and `ExternalHandle`, never the `dword` versions. Declare pointers to them as `handle*`, `uintptr*` or `lpvoid`. Take a field's offset from its structure (`NMHDR offsetOf: #code`), not a number. The structures have the x64 layout. Windows packs mouse positions and wheel deltas into 16-bit words on x64 too (`lowSWord`, `highSWord`).

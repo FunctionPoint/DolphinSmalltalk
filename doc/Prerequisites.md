@@ -24,7 +24,7 @@ The Build Tools need these components:
 
 They also install the Visual C++ runtime, which `Dolphin.exe` needs to start.
 
-Everything else is in the source tree: the boot image, libffi, Scintilla, Lexilla and the WebView2 loader. The build downloads nothing.
+Everything else is in the source tree: libffi, Scintilla, Lexilla and the WebView2 loader. The build downloads nothing.
 
 ## Install
 

@@ -200,6 +200,7 @@ initialize
 	to be correctly categorized. However during the booting of the system weakness is not operative so we must
 	repair the table by cleaning out the dead wood."
 
+	Table isNil ifTrue: [ ^self uninitialize ].
 	Table removeAllKeys: ( Table keys select: [ :k | k isKindOf: DeadObject ] )!
 
 name: categoryName

@@ -2,6 +2,7 @@
 package := Package name: 'Dolphin Continuations'.
 package paxVersion: 1;
 	preDeclareClassesOnLoad: false;
+	bootClassName: #Continuation;
 	basicComment: 'Dolphin Smalltalk Call Continuations.
 Copyright (c) Object Arts Ltd, 2002.
 
@@ -14,19 +15,6 @@ Dolphin''s Continuations have been inspired by Seaside Continuations for Squeak,
 '.
 
 package basicPackageVersion: '6.0'.
-
-package basicScriptAt: #postinstall put: '"Process copying cannot be debugged into at present because the copying does not work correctly for debug stack frames. However breakpoints can be set in ProcessCopier>>copyStack:, as long as it is after the basic copy has been made."
-
-Debugger
-	skipSelector: #callCC
-		of: BlockClosure
-		type: 3;
-	skipSelector: #copy
-		of: Process
-		type: 3;
-	skipSelector: #continueWith:
-		of: Process
-		type: 3!!'.
 
 package classNames
 	add: #Continuation;
@@ -71,7 +59,7 @@ Object subclass: #Continuation
 	classInstanceVariableNames: ''!
 
 Object subclass: #ProcessCopier
-	instanceVariableNames: 'source delta copied clone'
+	instanceVariableNames: 'source copied clone'
 	classVariableNames: ''
 	poolDictionaries: ''
 	classInstanceVariableNames: ''!

@@ -2,6 +2,7 @@
 package := Package name: 'COM Random Stream'.
 package paxVersion: 1;
 	preDeclareClassesOnLoad: false;
+	bootClassName: #COMRandomStream;
 	basicComment: 'Dolphin Smalltalk Random Stream COM Server Sample
 Copyright (c) Object Arts Ltd, 1997-2000. Portions copyright CGI Group (Europe) Ltd, 1997.
 
@@ -17,12 +18,6 @@ You can also use Dolphin as both client and server.
 
 Note: This sample is not compatible with the sample of the same name in the 2.1 and earlier releases of Dolphin.'.
 
-package basicScriptAt: #postinstall put: 'ShellLibrary default isUserAnAdmin 
-	ifTrue: [COMRandomStream registerClassFactory]
-	ifFalse: 
-		[Notification 
-			signal: ''Unable to register Random Stream sample COM object due to insufficient privileges''].	"Register a class factory for the Random Number Stream"
-COMRandomStream registerClassFactory'.
 package basicScriptAt: #preuninstall put: '	"Revoke the class factory registration."
 	COMRandomStream revokeClassFactories'.
 

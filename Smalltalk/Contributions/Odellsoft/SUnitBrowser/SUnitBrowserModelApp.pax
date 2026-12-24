@@ -1,6 +1,7 @@
 ﻿| package |
 package := Package name: 'SUnitBrowserModelApp'.
 package paxVersion: 1;
+	bootClassName: #SUnitBrowserModel;
 	basicComment: 'SUnit Browser for Dolphin Smalltalk 4.0/5.0 - Version 3.1.5RC1
 ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 
@@ -11,8 +12,6 @@ See SUnitBrowser Package for details'.
 
 package basicPackageVersion: '3.1.5 RC1'.
 
-package basicScriptAt: #postinstall put: 'SUnitBrowserModel initializeDefaultConfiguration.
-SUnitResourceBrowserModel initializeDefaultConfiguration'.
 package basicScriptAt: #preuninstall put: 'SUnitBrowserModel releaseDefaultConfiguration.
 SUnitResourceBrowserModel releaseDefaultConfiguration!!'.
 

@@ -61,6 +61,9 @@
     <ClCompile Include="src\Api\CompilerExports.cpp">
       <Filter>Api</Filter>
     </ClCompile>
+    <ClCompile Include="src\Api\BootstrapExports.cpp">
+      <Filter>Api</Filter>
+    </ClCompile>
     <ClCompile Include="src\Interpreter\InterpreterExternalArgs.cpp">
       <Filter>Interpreter</Filter>
     </ClCompile>
@@ -624,6 +627,9 @@
     <Filter Include="App">
       <UniqueIdentifier>{3f6a2c1e-8b47-4d95-9e2a-5c7b1d0f4a63}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Bootstrap">
+      <UniqueIdentifier>{e90411a3-2340-48e8-bc84-be2c6442ee4c}</UniqueIdentifier>
+    </Filter>
     <Filter Include="Resources">
       <UniqueIdentifier>{a2d4e6f8-1b3c-4e5a-8c7d-9f0e1a2b3c4d}</UniqueIdentifier>
     </Filter>
@@ -671,6 +677,54 @@
     <ClCompile Include="src\App\DolphinApp.cpp">
       <Filter>App</Filter>
     </ClCompile>
+    <ClCompile Include="src\Bootstrap\Base64Decoder.cpp">
+      <Filter>Bootstrap</Filter>
+    </ClCompile>
+    <ClCompile Include="src\Bootstrap\BootCheck.cpp">
+      <Filter>Bootstrap</Filter>
+    </ClCompile>
+    <ClCompile Include="src\Bootstrap\BootCheckKernel.cpp">
+      <Filter>Bootstrap</Filter>
+    </ClCompile>
+    <ClCompile Include="src\Bootstrap\Bootstrap.cpp">
+      <Filter>Bootstrap</Filter>
+    </ClCompile>
+    <ClCompile Include="src\Bootstrap\ChunkFile.cpp">
+      <Filter>Bootstrap</Filter>
+    </ClCompile>
+    <ClCompile Include="src\Bootstrap\ChunkParser.cpp">
+      <Filter>Bootstrap</Filter>
+    </ClCompile>
+    <ClCompile Include="src\Bootstrap\KernelBuilder.cpp">
+      <Filter>Bootstrap</Filter>
+    </ClCompile>
+    <ClCompile Include="src\Bootstrap\KernelBuilderMethods.cpp">
+      <Filter>Bootstrap</Filter>
+    </ClCompile>
+    <ClCompile Include="src\Bootstrap\KernelBuilderObjects.cpp">
+      <Filter>Bootstrap</Filter>
+    </ClCompile>
+    <ClCompile Include="src\Bootstrap\KernelBuilderProcess.cpp">
+      <Filter>Bootstrap</Filter>
+    </ClCompile>
+    <ClCompile Include="src\Bootstrap\PackageReader.cpp">
+      <Filter>Bootstrap</Filter>
+    </ClCompile>
+    <ClCompile Include="src\Bootstrap\PoolReader.cpp">
+      <Filter>Bootstrap</Filter>
+    </ClCompile>
+    <ClCompile Include="src\Bootstrap\ProductObjects.cpp">
+      <Filter>Bootstrap</Filter>
+    </ClCompile>
+    <ClCompile Include="src\Bootstrap\ProductReader.cpp">
+      <Filter>Bootstrap</Filter>
+    </ClCompile>
+    <ClCompile Include="src\Bootstrap\ReadErrors.cpp">
+      <Filter>Bootstrap</Filter>
+    </ClCompile>
+    <ClCompile Include="src\Bootstrap\SourceLexer.cpp">
+      <Filter>Bootstrap</Filter>
+    </ClCompile>
     <ClCompile Include="src\Image\ImageFile.cpp">
       <Filter>Image</Filter>
     </ClCompile>
@@ -687,6 +741,66 @@
   <ItemGroup>
     <ClInclude Include="src\App\DolphinApp.h">
       <Filter>App</Filter>
+    </ClInclude>
+    <ClInclude Include="src\Bootstrap\Base64Decoder.h">
+      <Filter>Bootstrap</Filter>
+    </ClInclude>
+    <ClInclude Include="src\Bootstrap\BootCheck.h">
+      <Filter>Bootstrap</Filter>
+    </ClInclude>
+    <ClInclude Include="src\Bootstrap\Bootstrap.h">
+      <Filter>Bootstrap</Filter>
+    </ClInclude>
+    <ClInclude Include="src\Bootstrap\Chunk.h">
+      <Filter>Bootstrap</Filter>
+    </ClInclude>
+    <ClInclude Include="src\Bootstrap\ChunkFile.h">
+      <Filter>Bootstrap</Filter>
+    </ClInclude>
+    <ClInclude Include="src\Bootstrap\ChunkParser.h">
+      <Filter>Bootstrap</Filter>
+    </ClInclude>
+    <ClInclude Include="src\Bootstrap\ClassDefinition.h">
+      <Filter>Bootstrap</Filter>
+    </ClInclude>
+    <ClInclude Include="src\Bootstrap\KernelBuilder.h">
+      <Filter>Bootstrap</Filter>
+    </ClInclude>
+    <ClInclude Include="src\Bootstrap\MethodSource.h">
+      <Filter>Bootstrap</Filter>
+    </ClInclude>
+    <ClInclude Include="src\Bootstrap\PackageDescription.h">
+      <Filter>Bootstrap</Filter>
+    </ClInclude>
+    <ClInclude Include="src\Bootstrap\PackageReader.h">
+      <Filter>Bootstrap</Filter>
+    </ClInclude>
+    <ClInclude Include="src\Bootstrap\PoolDefinition.h">
+      <Filter>Bootstrap</Filter>
+    </ClInclude>
+    <ClInclude Include="src\Bootstrap\PoolReader.h">
+      <Filter>Bootstrap</Filter>
+    </ClInclude>
+    <ClInclude Include="src\Bootstrap\ProductDescription.h">
+      <Filter>Bootstrap</Filter>
+    </ClInclude>
+    <ClInclude Include="src\Bootstrap\ProductObjects.h">
+      <Filter>Bootstrap</Filter>
+    </ClInclude>
+    <ClInclude Include="src\Bootstrap\ProductReader.h">
+      <Filter>Bootstrap</Filter>
+    </ClInclude>
+    <ClInclude Include="src\Bootstrap\ReadErrors.h">
+      <Filter>Bootstrap</Filter>
+    </ClInclude>
+    <ClInclude Include="src\Bootstrap\SourceContents.h">
+      <Filter>Bootstrap</Filter>
+    </ClInclude>
+    <ClInclude Include="src\Bootstrap\SourceLexer.h">
+      <Filter>Bootstrap</Filter>
+    </ClInclude>
+    <ClInclude Include="src\Bootstrap\Token.h">
+      <Filter>Bootstrap</Filter>
     </ClInclude>
     <ClInclude Include="src\Image\ImageHeader.h">
       <Filter>Image</Filter>
@@ -780,6 +894,9 @@
       <Filter>Compiler</Filter>
     </ClInclude>
     <ClInclude Include="src\Api\CompilerApi.h">
+      <Filter>Api</Filter>
+    </ClInclude>
+    <ClInclude Include="src\Api\CompilerServices.h">
       <Filter>Api</Filter>
     </ClInclude>
     <ClInclude Include="src\Compiler\Lexer.h">

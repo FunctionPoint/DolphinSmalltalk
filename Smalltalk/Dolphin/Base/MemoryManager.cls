@@ -234,10 +234,11 @@ forkFinalizer
 	"Private - Start/restart the finalization process which oversees the administration of
 	last rites. Note that because the finalizer runs at a low priority, finalization receives
 	a low priority. For this reason, and others, it is not a good idea to rely on finalization
-	to release limited resources."
+	to release limited resources. The process is recorded at once, as it may not run
+	before the next save (#administerLastRites)."
 
 	"Notification signal: self class name , ': Restarting Finalizer process...'."
-	[ self finalizerMain ] forkAt: self finalizerPriority!
+	finalizer := [ self finalizerMain ] forkAt: self finalizerPriority!
 
 forkUndertaker
 	"Private - Start/restart the process which directs funerals on behalf of objects 

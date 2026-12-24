@@ -5377,6 +5377,26 @@ activeOrDesktop
 
 	^self activeHandle ifNotNil: [ :hWnd | View fromHandle: hWnd ] ifNil: [ self desktop ]!
 
+boot
+	"Initialize the package Dolphin MVP Base after its classes."
+
+	"The GDILibrary is a permanent library, and so isn't opened lazily."
+	GDILibrary openDefault.
+	"Opening the CommCtrlLibrary registers the common controls."
+	CommCtrlLibrary default.
+	"The package system keeps only the protocols that are complete in the package
+	of the class itself, so MessageSend gets <commandTarget> here, which needs
+	its loose method #queryCommand:. The command routing tests for the protocol
+	to decide whether to include the command itself in the route."
+	MessageSend addProtocol: #commandTarget.
+	"The names of BITMAP and DIBSECTION differ from those of Bitmap and DIBSection
+	only in case, so their class files have names of their own, and are filed in
+	here."
+	SourceManager default fileIn: self owningPackage path , 'BITMAP_Struct.cls'.
+	( Smalltalk at: #BITMAP ) initializeAfterLoad.
+	SourceManager default fileIn: self owningPackage path , 'DIBSECTION_Struct.cls'.
+	( Smalltalk at: #DIBSECTION ) initializeAfterLoad!
+
 buildMessageMap
 	"Private - Initialize the map of Windows message numbers to the selectors of the low-level event handlers in the receiver.
 	N.B. Must not be stripped, as this is the only thing which prevents the handlers themselves from being stripped.
@@ -6014,6 +6034,7 @@ wndClassName
 active!enquiries!public! !
 activeHandle!enquiries!private! !
 activeOrDesktop!enquiries!public! !
+boot!initializing!public! !
 buildMessageMap!constants!must not strip!private! !
 capture!accessing!public! !
 classForUnregisteredHandle:!helpers!private! !

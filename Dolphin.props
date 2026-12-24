@@ -5,7 +5,7 @@
   <PropertyGroup>
     <DolphinRootDir>$(MSBuildThisFileDirectory)</DolphinRootDir>
     <DolphinSrcDir>$(MSBuildThisFileDirectory)src\</DolphinSrcDir>
-    <DolphinIncludeDirs>$(DolphinSrcDir);$(DolphinSrcDir)Common;$(DolphinSrcDir)Interpreter;$(DolphinSrcDir)Diagnostics;$(DolphinSrcDir)Memory;$(DolphinSrcDir)Primitives;$(DolphinSrcDir)ExternalCalls;$(DolphinSrcDir)Image;$(DolphinSrcDir)ObjectModel;$(DolphinSrcDir)Api;$(DolphinSrcDir)COM;$(DolphinSrcDir)Compiler</DolphinIncludeDirs>
+    <DolphinIncludeDirs>$(DolphinSrcDir);$(DolphinSrcDir)Common;$(DolphinSrcDir)Interpreter;$(DolphinSrcDir)Diagnostics;$(DolphinSrcDir)Memory;$(DolphinSrcDir)Primitives;$(DolphinSrcDir)ExternalCalls;$(DolphinSrcDir)Image;$(DolphinSrcDir)ObjectModel;$(DolphinSrcDir)Api;$(DolphinSrcDir)COM;$(DolphinSrcDir)Compiler;$(DolphinSrcDir)Bootstrap</DolphinIncludeDirs>
   </PropertyGroup>
   <ItemDefinitionGroup>
     <ResourceCompile>

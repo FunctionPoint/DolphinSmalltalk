@@ -200,6 +200,11 @@ toggleLocalHierarchy!commands!public! !
 
 !EnvironmentBrowserShell class methodsFor!
 
+boot
+	"Initialize the package Dolphin IDE Tools after its classes."
+
+	self initializeTool!
+
 displayOn: aStream
 	"Append, to aStream, a String whose characters are a representation of the receiver as a user
 	would want to see it."
@@ -269,6 +274,7 @@ toolsFolderIcon
 		helpId: self toolsFolderHelpId! !
 
 !EnvironmentBrowserShell class categoriesForMethods!
+boot!initializing!public! !
 displayOn:!displaying!public! !
 icon!constants!public! !
 initialize!initializing!private! !

@@ -113,8 +113,6 @@ IF DEFINED extension (
 :Files
 REM --- The files in the source tree that aren't built from source here
 FOR %%F IN (
-	"Image\DBOOT.img"
-	"Image\DBOOT.sml"
 	"src\ThirdParty\libffi\lib\ffi.lib"
 	"src\ThirdParty\Scintilla\Scintilla.dll"
 	"src\ThirdParty\Scintilla\Lexilla.dll"

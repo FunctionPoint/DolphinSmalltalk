@@ -102,6 +102,7 @@ package classNames
 	add: #PoolConstantsDictionaryTest;
 	add: #PositionableStreamTest;
 	add: #ProcessTest;
+	add: #ProductBuilderTest;
 	add: #PropertyManagerTest;
 	add: #QuicksortAlgorithmTest;
 	add: #ReadStreamTest;
@@ -491,6 +492,12 @@ DolphinTest subclass: #PackageTest
 	classInstanceVariableNames: ''!
 
 DolphinTest subclass: #ProcessTest
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+DolphinTest subclass: #ProductBuilderTest
 	instanceVariableNames: ''
 	classVariableNames: ''
 	poolDictionaries: ''

@@ -100,7 +100,7 @@ This rewrite was created by interacting carefully and intensively with Claude (m
 ## What's in this folder
 
 * **The Virtual Machine (VM).** This is a C++ solution, `Dolphin.slnx` (in the root folder), built with MSBuild.
-* **The Smalltalk packages.** These are under `Smalltalk\`, which holds only Smalltalk sources and the data files the packages use. They are loaded onto the small boot image `DBOOT.img` to build the product image `Dolphin.img` (Dolphin Smalltalk).
+* **The Smalltalk packages.** These are under `Smalltalk\`, which holds only Smalltalk sources and the data files the packages use. The VM builds the product image `Dolphin.img` (Dolphin Smalltalk) from them alone.
 
 | Folder | Contents |
 |---|---|
@@ -108,7 +108,7 @@ This rewrite was created by interacting carefully and intensively with Claude (m
 | `Smalltalk\` | Smalltalk packages |
 | `Resources\` | IDE resources and test data |
 | `bin\` | Build output: `Dolphin.exe` and the DLLs needed to run Dolphin |
-| `Image\` | Boot image, product image, and the scripts that build and test the image |
+| `Image\` | The product image, and the scripts that build and test it |
 | `doc\` | Documentation: [what to install first](doc/Prerequisites.md) (`Install.cmd` does it for you), [adding Visual Studio](doc/VisualStudio.md), which is optional, [using databases](doc/Databases.md) |
 
 ## Licence

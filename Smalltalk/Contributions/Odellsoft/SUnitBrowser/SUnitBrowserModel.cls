@@ -527,6 +527,12 @@ withSelectedItem:!actions!private! !
 
 !SUnitBrowserModel class methodsFor!
 
+boot
+	"Initialize the package SUnitBrowserModelApp after its classes."
+
+	self initializeDefaultConfiguration.
+	SUnitResourceBrowserModel initializeDefaultConfiguration!
+
 builderClass
 
 	^self caseClass!
@@ -593,6 +599,7 @@ uninitialize
 	defaultConfiguration := nil! !
 
 !SUnitBrowserModel class categoriesForMethods!
+boot!initializing!public! !
 builderClass!constants!public! !
 caseClass!constants!public! !
 configurationClass!constants!public! !
