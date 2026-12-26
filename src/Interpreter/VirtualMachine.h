@@ -8,7 +8,10 @@
 #include "FaultHandler.h"
 #include "VmTimer.h"
 #include "InputSampler.h"
+
 #include <memory>
+#include <string>
+#include <vector>
 
 // The parts with heavier headers are held by pointer, so that this header stays light
 class FinalizationQueues;
@@ -21,7 +24,9 @@ class ImageFile;
 class VirtualMachine
 {
 public:
-	VirtualMachine();
+	// arguments is the command line of the process, the program's name first,
+	// which the image reads through the exports argc and wargv
+	explicit VirtualMachine( std::vector<std::wstring> arguments );
 	~VirtualMachine();
 	VirtualMachine( const VirtualMachine& ) = delete;
 	VirtualMachine& operator=( const VirtualMachine& ) = delete;
@@ -50,6 +55,13 @@ public:
 	// The full path of the loaded image. It has no length limit: Dolphin.exe is long path aware.
 	const std::wstring& ImagePath() const;
 
+	// The command line, the program's name first
+	const std::vector<std::wstring>& Arguments() const;
+
+	// The arguments as an array of pointers to their strings, ended by a
+	// nullptr, for the export wargv
+	const wchar_t* const* ArgumentPointers() const;
+
 	// The VM's parts
 	FaultHandler& Faults();
 	VmTimer& Timer();
@@ -73,6 +85,8 @@ private:
 	void RunInterpreter( bool isStartup, uintptr_t arg );
 
 	std::wstring m_imagePath;
+	std::vector<std::wstring> m_arguments;
+	std::vector<const wchar_t*> m_argumentPointers;
 	FaultHandler m_faults;
 	VmTimer m_timer;
 	InputSampler m_sampler;

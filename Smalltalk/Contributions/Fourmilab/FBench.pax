@@ -1,4 +1,4 @@
-| package |
+﻿| package |
 package := Package name: 'FBench'.
 package paxVersion: 1;
 	basicComment: '        John Walker''s Floating Point Benchmark, derived from...
@@ -32,7 +32,6 @@ package paxVersion: 1;
 
     Fbench new benchmark: 4573170 " 1000 "'.
 
-
 package classNames
 	add: #Fbench;
 	yourself.
@@ -47,9 +46,8 @@ package binaryGlobalNames: (Set new
 package globalAliases: (Set new
 	yourself).
 
-package setPrerequisites: (IdentitySet new
-	add: '..\..\Dolphin\Base\Dolphin';
-	yourself).
+package setPrerequisites: #(
+	'..\..\Dolphin\Base\Dolphin').
 
 package!
 
@@ -60,9 +58,6 @@ Object subclass: #Fbench
 	classVariableNames: 'ALine BLine CLine DLine ELine FLine GprimeLine HLine SpectralLine'
 	poolDictionaries: ''
 	classInstanceVariableNames: ''!
-
-"Global Aliases"!
-
 
 "Loose Methods"!
 
@@ -83,7 +78,10 @@ toDecimal: width places: places
             [(fnum size) < width] whileTrue: [ fnum := ' ' , fnum ].
             ^fnum
         ! !
-!Number categoriesFor: #toDecimal:places:!public! !
+
+!Number categoriesForMethods!
+toDecimal:places:!public! !
+!
 
 "End of package definition"!
 

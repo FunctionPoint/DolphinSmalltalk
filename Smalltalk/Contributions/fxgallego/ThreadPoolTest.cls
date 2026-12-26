@@ -1,13 +1,17 @@
-"Filed out from Dolphin Smalltalk 7"!
+﻿"Filed out from Dolphin Smalltalk"!
 
 TestCase subclass: #ThreadPoolTest
 	instanceVariableNames: 'tp'
 	classVariableNames: ''
 	poolDictionaries: ''
 	classInstanceVariableNames: ''!
+
 ThreadPoolTest guid: ( GUID fromString: '{3164f12a-4c7c-4b08-b7af-0361d0903d79}' )!
+
 ThreadPoolTest comment: ''!
+
 !ThreadPoolTest categoriesForClass!SUnit! !
+
 !ThreadPoolTest methodsFor!
 
 setUp
@@ -44,11 +48,14 @@ testStop
 	self assert: tp isRunning.
 	tp stop.
 	self deny: tp isRunning! !
-!ThreadPoolTest categoriesFor: #setUp!private! !
-!ThreadPoolTest categoriesFor: #tearDown!private! !
-!ThreadPoolTest categoriesFor: #testFree!public! !
-!ThreadPoolTest categoriesFor: #testNewInstanceIsFinalizable!public! !
-!ThreadPoolTest categoriesFor: #testQueueWork!public! !
-!ThreadPoolTest categoriesFor: #testStart!public! !
-!ThreadPoolTest categoriesFor: #testStop!public! !
+
+!ThreadPoolTest categoriesForMethods!
+setUp!private! !
+tearDown!private! !
+testFree!public! !
+testNewInstanceIsFinalizable!public! !
+testQueueWork!public! !
+testStart!public! !
+testStop!public! !
+!
 

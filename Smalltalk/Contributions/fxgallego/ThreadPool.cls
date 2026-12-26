@@ -1,13 +1,17 @@
-"Filed out from Dolphin Smalltalk 7"!
+﻿"Filed out from Dolphin Smalltalk"!
 
 Object subclass: #ThreadPool
 	instanceVariableNames: 'maxPoolSize minPoolSize poolManager queueWorkers workQueue'
 	classVariableNames: ''
 	poolDictionaries: ''
 	classInstanceVariableNames: ''!
+
 ThreadPool guid: ( GUID fromString: '{219a54bd-a9ad-4ffd-9710-87ef11f841fa}' )!
+
 ThreadPool comment: ''!
+
 !ThreadPool categoriesForClass!Kernel-Objects! !
+
 !ThreadPool methodsFor!
 
 adjustThreadPoolSize
@@ -89,20 +93,23 @@ stop
 		ifNotNil: 
 			[ poolManager terminate.
 			poolManager := nil ]! !
-!ThreadPool categoriesFor: #adjustThreadPoolSize!private! !
-!ThreadPool categoriesFor: #cleanDead!private! !
-!ThreadPool categoriesFor: #free!private! !
-!ThreadPool categoriesFor: #initialize!private! !
-!ThreadPool categoriesFor: #isPoolTooBig!private! !
-!ThreadPool categoriesFor: #isPoolTooSmall!private! !
-!ThreadPool categoriesFor: #isRunning!public! !
-!ThreadPool categoriesFor: #killWorker!private! !
-!ThreadPool categoriesFor: #processQueueElement!private! !
-!ThreadPool categoriesFor: #queueWorkItem:!public! !
-!ThreadPool categoriesFor: #queueWorkItem:expiresAt:!public! !
-!ThreadPool categoriesFor: #start!public! !
-!ThreadPool categoriesFor: #startWorker!private! !
-!ThreadPool categoriesFor: #stop!public! !
+
+!ThreadPool categoriesForMethods!
+adjustThreadPoolSize!private! !
+cleanDead!private! !
+free!private! !
+initialize!private! !
+isPoolTooBig!private! !
+isPoolTooSmall!private! !
+isRunning!public! !
+killWorker!private! !
+processQueueElement!private! !
+queueWorkItem:!public! !
+queueWorkItem:expiresAt:!public! !
+start!public! !
+startWorker!private! !
+stop!public! !
+!
 
 !ThreadPool class methodsFor!
 
@@ -119,6 +126,9 @@ stopAll
 	"
 
 	self allInstances do: [ :each | each stop ]! !
-!ThreadPool class categoriesFor: #new!public! !
-!ThreadPool class categoriesFor: #stopAll!public! !
+
+!ThreadPool class categoriesForMethods!
+new!public! !
+stopAll!public! !
+!
 

@@ -1,4 +1,4 @@
-| package |
+﻿| package |
 package := Package name: 'IDB Printer'.
 package paxVersion: 1;
 	basicComment: 'Printing
@@ -14,13 +14,6 @@ Public Domain Freeware
 '.
 
 package basicPackageVersion: '6b JGF.1'.
-
-package basicScriptAt: #preinstall put: 'Win32Constants
-	at: ''PHYSICALWIDTH'' put: 110;
-	at: ''PHYSICALHEIGHT'' put: 111;
-	at: ''PHYSICALOFFSETX'' put: 112;
-	at: ''PHYSICALOFFSETY'' put: 113
-'.
 
 package classNames
 	add: #DEVMODEW;
@@ -39,18 +32,18 @@ package methodNames
 	add: #KernelLibrary -> #getProfileString:keyName:default:returnedString:size:;
 	add: #MultilineTextEdit -> #printDocumentTo:;
 	add: #MultilineTextEdit -> #printPreviewDocumentTo:for:;
-	add: #PRINTDLGW -> #deviceNameFromDevMode;
-	add: #PRINTDLGW -> #deviceNameFromDevNames;
-	add: #PRINTDLGW -> #devModeDo:;
-	add: #PRINTDLGW -> #devNamesDo:;
-	add: #PRINTDLGW -> #driverName;
-	add: #PRINTDLGW -> #outputName;
 	add: #PRINTDLGEXW -> #deviceNameFromDevMode;
 	add: #PRINTDLGEXW -> #deviceNameFromDevNames;
 	add: #PRINTDLGEXW -> #devModeDo:;
 	add: #PRINTDLGEXW -> #devNamesDo:;
 	add: #PRINTDLGEXW -> #driverName;
 	add: #PRINTDLGEXW -> #outputName;
+	add: #PRINTDLGW -> #deviceNameFromDevMode;
+	add: #PRINTDLGW -> #deviceNameFromDevNames;
+	add: #PRINTDLGW -> #devModeDo:;
+	add: #PRINTDLGW -> #devNamesDo:;
+	add: #PRINTDLGW -> #driverName;
+	add: #PRINTDLGW -> #outputName;
 	add: #RichTextEdit -> #formatNextPage:;
 	add: #RichTextEdit -> #printDocumentTo:;
 	add: #RichTextEdit -> #printLength;
@@ -70,21 +63,21 @@ package binaryGlobalNames: (Set new
 package globalAliases: (Set new
 	yourself).
 
-package setPrerequisites: (IdentitySet new
-	add: '..\..\Dolphin\Base\Dolphin';
-	add: '..\..\Dolphin\MVP\Presenters\Prompters\Dolphin Choice Prompter';
-	add: '..\..\Dolphin\MVP\Dialogs\Common\Dolphin Common Dialogs';
-	add: '..\..\Dolphin\MVP\Dialogs\Common\Dolphin Common Print Dialog';
-	add: '..\..\Dolphin\MVP\Presenters\Image\Dolphin Image Presenter';
-	add: '..\..\Dolphin\MVP\Base\Dolphin MVP Base';
-	add: '..\..\Dolphin\MVP\Presenters\Prompters\Dolphin Prompter';
-	add: '..\..\Dolphin\MVP\Presenters\Text\Dolphin Rich Text Presenter';
-	add: '..\..\Dolphin\MVP\Views\Scintilla\Dolphin Scintilla View';
-	add: '..\..\Dolphin\MVP\Views\Scrollbars\Dolphin Scrollbars';
-	add: '..\..\Dolphin\MVP\Presenters\Text\Dolphin Text Presenter';
-	add: '..\..\Dolphin\MVP\Type Converters\Dolphin Type Converters';
-	add: '..\..\Dolphin\MVP\Models\Value\Dolphin Value Models';
-	yourself).
+package setPrerequisites: #(
+	'..\..\Dolphin\Base\Dolphin'
+	'..\..\Dolphin\MVP\Base\Dolphin Basic Geometry'
+	'..\..\Dolphin\MVP\Presenters\Prompters\Dolphin Choice Prompter'
+	'..\..\Dolphin\MVP\Dialogs\Common\Dolphin Common Dialogs'
+	'..\..\Dolphin\MVP\Dialogs\Common\Dolphin Common Print Dialog'
+	'..\..\Dolphin\MVP\Presenters\Image\Dolphin Image Presenter'
+	'..\..\Dolphin\MVP\Base\Dolphin MVP Base'
+	'..\..\Dolphin\MVP\Presenters\Prompters\Dolphin Prompter'
+	'..\..\Dolphin\MVP\Presenters\Text\Dolphin Rich Text Presenter'
+	'..\..\Dolphin\MVP\Views\Scintilla\Dolphin Scintilla View'
+	'..\..\Dolphin\MVP\Views\Scrollbars\Dolphin Scrollbars'
+	'..\..\Dolphin\MVP\Presenters\Text\Dolphin Text Presenter'
+	'..\..\Dolphin\MVP\Type Converters\Dolphin Type Converters'
+	'..\..\Dolphin\MVP\Models\Value\Dolphin Value Models').
 
 package!
 
@@ -95,29 +88,30 @@ Object subclass: #Printer
 	classVariableNames: ''
 	poolDictionaries: 'PrintingConstants Win32Constants'
 	classInstanceVariableNames: ''!
+
 ExternalStructure subclass: #DEVMODEW
 	instanceVariableNames: ''
 	classVariableNames: ''
 	poolDictionaries: ''
 	classInstanceVariableNames: ''!
+
 ExternalStructure subclass: #DEVNAMES
 	instanceVariableNames: ''
 	classVariableNames: ''
 	poolDictionaries: ''
 	classInstanceVariableNames: ''!
+
 Win32Structure subclass: #PAGESETUPDLG
 	instanceVariableNames: ''
 	classVariableNames: ''
 	poolDictionaries: ''
 	classInstanceVariableNames: ''!
+
 Shell subclass: #PrintPreviewShell
 	instanceVariableNames: 'image documentView printer currentPage bitmap lastPage'
 	classVariableNames: ''
 	poolDictionaries: ''
 	classInstanceVariableNames: ''!
-
-"Global Aliases"!
-
 
 "Loose Methods"!
 
@@ -132,7 +126,10 @@ canvasCompatibleWith: aPrinterCanvas
 			[hdc := GDILibrary default createCompatibleDC: aPrinterCanvas handle.
 			GDILibrary default selectObject: hdc hgdiobj: self asParameter].
 	^Canvas withNonOwnedDC: hdc! !
-!Bitmap categoriesFor: #canvasCompatibleWith:!idb goodies!printing!public! !
+
+!Bitmap categoriesForMethods!
+canvasCompatibleWith:!idb goodies!printing!public! !
+!
 
 !ComDlgLibrary methodsFor!
 
@@ -146,7 +143,10 @@ pageSetupDlg: aWinPAGESETUPDLG
 	<stdcall: bool PageSetupDlgW PAGESETUPDLG*>
 	#idbAdded.
 	^self invalidCall: _failureCode! !
-!ComDlgLibrary categoriesFor: #pageSetupDlg:!idb goodies!primitives!public!win32 functions-common dialog box! !
+
+!ComDlgLibrary categoriesForMethods!
+pageSetupDlg:!idb goodies!primitives!public!win32 functions-common dialog box! !
+!
 
 !FORMATRANGE methodsFor!
 
@@ -161,9 +161,12 @@ cpMin
 hdcTarget
 	#idbAdded.
 	^bytes uintPtrAtOffset: ##( FORMATRANGE offsetOf: #hdcTarget )! !
-!FORMATRANGE categoriesFor: #cpMax!accessing!idb goodies!public! !
-!FORMATRANGE categoriesFor: #cpMin!accessing!idb goodies!public! !
-!FORMATRANGE categoriesFor: #hdcTarget!accessing!idb goodies!public! !
+
+!FORMATRANGE categoriesForMethods!
+cpMax!accessing!idb goodies!public! !
+cpMin!accessing!idb goodies!public! !
+hdcTarget!accessing!idb goodies!public! !
+!
 
 !KernelLibrary methodsFor!
 
@@ -172,7 +175,10 @@ getProfileString: appName keyName: keyName default: defaultStr returnedString: r
 	#idbAdded.
 	#JamesFoster.
 	^self invalidCall: _failureCode! !
-!KernelLibrary categoriesFor: #getProfileString:keyName:default:returnedString:size:!idb goodies!public!win32 functions-system information! !
+
+!KernelLibrary categoriesForMethods!
+getProfileString:keyName:default:returnedString:size:!idb goodies!public!win32 functions-system information! !
+!
 
 !MultilineTextEdit methodsFor!
 
@@ -199,54 +205,11 @@ printPreviewDocumentTo: aPrinter for: aPrintPreviewShell
 		replaceSelection: self text;
 		printPreviewDocumentTo: aPrinter for: aPrintPreviewShell;
 		destroy! !
-!MultilineTextEdit categoriesFor: #printDocumentTo:!idb goodies!printing!public! !
-!MultilineTextEdit categoriesFor: #printPreviewDocumentTo:for:!idb goodies!printing!public! !
 
-!PRINTDLGW methodsFor!
-
-deviceNameFromDevMode
-	#idbAdded.
-	#JamesFoster.
-	^self devModeDo: [:devMode | devMode deviceName]!
-
-deviceNameFromDevNames
-	#idbAdded.
-	#JamesFoster.
-	^self devNamesDo: [:devMode | devMode deviceName]!
-
-devModeDo: aBlock
-	| hDevMode pDevMode |
-	#idbAdded.
-	#JamesFoster.
-	hDevMode := self hDevMode.
-	(pDevMode := KernelLibrary default globalLock: hDevMode) ifNil: [^nil].
-	^[aBlock value: (DEVMODEW fromAddress: pDevMode)]
-		ensure: [KernelLibrary default globalUnlock: hDevMode]!
-
-devNamesDo: aBlock
-	| hDevNames pDevNames |
-	#idbAdded.
-	#JamesFoster.
-	hDevNames := self hDevNames.
-	(pDevNames := KernelLibrary default globalLock: hDevNames) ifNil: [^self].
-	^[aBlock value: (DEVNAMES fromAddress: pDevNames)]
-		ensure: [KernelLibrary default globalUnlock: hDevNames]!
-
-driverName
-	#idbAdded.
-	#JamesFoster.
-	^self devNamesDo: [:devMode | devMode driverName]!
-
-outputName
-	#idbAdded.
-	#JamesFoster.
-	^self devNamesDo: [:devNames | devNames outputName]! !
-!PRINTDLGW categoriesFor: #deviceNameFromDevMode!accessing!idb goodies!public! !
-!PRINTDLGW categoriesFor: #deviceNameFromDevNames!accessing!idb goodies!public! !
-!PRINTDLGW categoriesFor: #devModeDo:!accessing!idb goodies!public! !
-!PRINTDLGW categoriesFor: #devNamesDo:!accessing!idb goodies!public! !
-!PRINTDLGW categoriesFor: #driverName!accessing!idb goodies!public! !
-!PRINTDLGW categoriesFor: #outputName!accessing!idb goodies!public! !
+!MultilineTextEdit categoriesForMethods!
+printDocumentTo:!idb goodies!printing!public! !
+printPreviewDocumentTo:for:!idb goodies!printing!public! !
+!
 
 !PRINTDLGEXW methodsFor!
 
@@ -287,12 +250,64 @@ outputName
 	#idbAdded.
 	#JamesFoster.
 	^self devNamesDo: [:devNames | devNames outputName]! !
-!PRINTDLGEXW categoriesFor: #deviceNameFromDevMode!accessing!idb goodies!public! !
-!PRINTDLGEXW categoriesFor: #deviceNameFromDevNames!accessing!idb goodies!public! !
-!PRINTDLGEXW categoriesFor: #devModeDo:!helpers!idb goodies!public! !
-!PRINTDLGEXW categoriesFor: #devNamesDo:!helpers!idb goodies!public! !
-!PRINTDLGEXW categoriesFor: #driverName!accessing!idb goodies!public! !
-!PRINTDLGEXW categoriesFor: #outputName!accessing!idb goodies!public! !
+
+!PRINTDLGEXW categoriesForMethods!
+deviceNameFromDevMode!accessing!idb goodies!public! !
+deviceNameFromDevNames!accessing!idb goodies!public! !
+devModeDo:!helpers!idb goodies!public! !
+devNamesDo:!helpers!idb goodies!public! !
+driverName!accessing!idb goodies!public! !
+outputName!accessing!idb goodies!public! !
+!
+
+!PRINTDLGW methodsFor!
+
+deviceNameFromDevMode
+	#idbAdded.
+	#JamesFoster.
+	^self devModeDo: [:devMode | devMode deviceName]!
+
+deviceNameFromDevNames
+	#idbAdded.
+	#JamesFoster.
+	^self devNamesDo: [:devMode | devMode deviceName]!
+
+devModeDo: aBlock
+	| hDevMode pDevMode |
+	#idbAdded.
+	#JamesFoster.
+	hDevMode := self hDevMode.
+	(pDevMode := KernelLibrary default globalLock: hDevMode) ifNil: [^nil].
+	^[aBlock value: (DEVMODEW fromAddress: pDevMode)]
+		ensure: [KernelLibrary default globalUnlock: hDevMode]!
+
+devNamesDo: aBlock
+	| hDevNames pDevNames |
+	#idbAdded.
+	#JamesFoster.
+	hDevNames := self hDevNames.
+	(pDevNames := KernelLibrary default globalLock: hDevNames) ifNil: [^self].
+	^[aBlock value: (DEVNAMES fromAddress: pDevNames)]
+		ensure: [KernelLibrary default globalUnlock: hDevNames]!
+
+driverName
+	#idbAdded.
+	#JamesFoster.
+	^self devNamesDo: [:devMode | devMode driverName]!
+
+outputName
+	#idbAdded.
+	#JamesFoster.
+	^self devNamesDo: [:devNames | devNames outputName]! !
+
+!PRINTDLGW categoriesForMethods!
+deviceNameFromDevMode!accessing!idb goodies!public! !
+deviceNameFromDevNames!accessing!idb goodies!public! !
+devModeDo:!accessing!idb goodies!public! !
+devNamesDo:!accessing!idb goodies!public! !
+driverName!accessing!idb goodies!public! !
+outputName!accessing!idb goodies!public! !
+!
 
 !PrinterCanvas class methodsFor!
 
@@ -307,7 +322,10 @@ forPrinterNamed: aString
 		lpInitData: nil.
 	hDC ifNil: [^nil].
 	^self withOwnedDC: hDC! !
-!PrinterCanvas class categoriesFor: #forPrinterNamed:!idb goodies!instance creation!public! !
+
+!PrinterCanvas class categoriesForMethods!
+forPrinterNamed:!idb goodies!instance creation!public! !
+!
 
 !RichTextEdit methodsFor!
 
@@ -374,6 +392,18 @@ printDocumentTo: aPrinter
 		lParam: 0.
 	aPrinter printerCanvas endDoc!
 
+printLength
+	"Private - Answer the number of characters in the receiver as the control counts its positions, with a
+	line end as one character (#textLength counts two)."
+
+	| gtlex |
+	#idbAdded.
+	gtlex := ByteArray newFixed: 8.
+	gtlex
+		dwordAtOffset: 0 put: ##(GTL_PRECISE | GTL_NUMCHARS);
+		dwordAtOffset: 4 put: NlsConstants.CP_UNICODE.
+	^self sendMessage: EM_GETTEXTLENGTHEX wParam: gtlex yourAddress!
+
 printPreviewDocumentTo: aPrinter for: aPrintPreviewShell
 	"I know the print and printPreview metods could be amalgamated but 
 	there are enough differences to make it messy"
@@ -428,23 +458,14 @@ printPreviewDocumentTo: aPrinter for: aPrintPreviewShell
 		lParam: 0.
 	aPrintPreviewShell
 		bitmap: bitmap;
-		lastPage: page - 1!
+		lastPage: page - 1! !
 
-printLength
-	"Private - Answer the number of characters in the receiver as the control counts its positions, with a
-	line end as one character (#textLength counts two)."
-
-	| gtlex |
-	#idbAdded.
-	gtlex := ByteArray newFixed: 8.
-	gtlex
-		dwordAtOffset: 0 put: ##(GTL_PRECISE | GTL_NUMCHARS);
-		dwordAtOffset: 4 put: NlsConstants.CP_UNICODE.
-	^self sendMessage: EM_GETTEXTLENGTHEX wParam: gtlex yourAddress! !
-!RichTextEdit categoriesFor: #formatNextPage:!helpers!idb goodies!printing!private! !
-!RichTextEdit categoriesFor: #printDocumentTo:!idb goodies!printing!public! !
-!RichTextEdit categoriesFor: #printLength!helpers!idb goodies!printing!private! !
-!RichTextEdit categoriesFor: #printPreviewDocumentTo:for:!idb goodies!printing!public! !
+!RichTextEdit categoriesForMethods!
+formatNextPage:!helpers!idb goodies!printing!private! !
+printDocumentTo:!idb goodies!printing!public! !
+printLength!helpers!idb goodies!printing!private! !
+printPreviewDocumentTo:for:!idb goodies!printing!public! !
+!
 
 !ScintillaView methodsFor!
 
@@ -544,8 +565,11 @@ printPreviewDocumentTo: aPrinter for: aPrintPreviewShell
 	aPrintPreviewShell
 		bitmap: bitmap;
 		lastPage: page - 1! !
-!ScintillaView categoriesFor: #printDocumentTo:!idb goodies!printing!public! !
-!ScintillaView categoriesFor: #printPreviewDocumentTo:for:!idb goodies!printing!public! !
+
+!ScintillaView categoriesForMethods!
+printDocumentTo:!idb goodies!printing!public! !
+printPreviewDocumentTo:for:!idb goodies!printing!public! !
+!
 
 "End of package definition"!
 

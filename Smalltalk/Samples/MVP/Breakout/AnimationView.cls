@@ -1,22 +1,26 @@
-"Filed out from Dolphin Smalltalk 2002 release 5.00"!
+﻿"Filed out from Dolphin Smalltalk"!
 
 View subclass: #AnimationView
 	instanceVariableNames: 'frontSurface backSurface'
 	classVariableNames: ''
 	poolDictionaries: ''
 	classInstanceVariableNames: ''!
-AnimationView guid: ( GUID fromString: '{EC44CB00-A8FD-11D3-B206-00900002B6ED}' )!
+
+AnimationView guid: ( GUID fromString: '{ec44cb00-a8fd-11d3-b206-00900002b6ed}' )!
+
 AnimationView comment: 'An AnimationView is suitable for double-buffered animation. A drawing can be composed on the back surface and then rapidly flipped to be the visible front surface.
 
 '!
+
 !AnimationView categoriesForClass!Unclassified! !
+
 !AnimationView methodsFor!
 
 backCanvas
 	"Answer a <Canvas> onto the back surface"
 
 	^backSurface canvas
-		setBkColor: self backcolor;
+		backcolor: self backcolor;
 		yourself
 		!
 
@@ -86,12 +90,15 @@ render
 	self model do: [ :each | each drawOn: canvas ].
 	canvas free.
 	! !
-!AnimationView categoriesFor: #backCanvas!accessing!public! !
-!AnimationView categoriesFor: #flip!operations!public! !
-!AnimationView categoriesFor: #initialize!initializing!private! !
-!AnimationView categoriesFor: #initializeSurfacesFor:!initializing!private! !
-!AnimationView categoriesFor: #onCreated:!event handling!public! !
-!AnimationView categoriesFor: #onPaintRequired:!event handling!public! !
-!AnimationView categoriesFor: #onPositionChanged:!event handling!public! !
-!AnimationView categoriesFor: #render!operations!public! !
+
+!AnimationView categoriesForMethods!
+backCanvas!accessing!public! !
+flip!operations!public! !
+initialize!initializing!private! !
+initializeSurfacesFor:!initializing!private! !
+onCreated:!event handling!public! !
+onPaintRequired:!event handling!public! !
+onPositionChanged:!event handling!public! !
+render!operations!public! !
+!
 

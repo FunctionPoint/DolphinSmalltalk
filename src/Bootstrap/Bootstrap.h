@@ -6,6 +6,7 @@
 #include <filesystem>
 #include <string>
 #include <string_view>
+#include <vector>
 
 class Bootstrap
 {
@@ -16,7 +17,8 @@ public:
 	// folder. The errors of the kernel go to the standard output and to the
 	// image's errors file, where the session's errors go too. Answer the exit
 	// code: the number of errors of the kernel, or else that of the session.
-	static int Run( const wchar_t* imageName );
+	// arguments is the command line, for the VM.
+	static int Run( const std::vector<std::wstring>& arguments, const wchar_t* imageName );
 
 	// The expression that the first process of the kernel evaluates to start
 	// the session that boots the product and saves it as image

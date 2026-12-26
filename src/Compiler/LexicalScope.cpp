@@ -661,8 +661,8 @@ ObjectPtr LexicalScope::BuildTempMapEntry() const
 		VmApi::StorePointerWithValue( temp.fields + 0, ToOop( VmApi::NewUtf8String( reinterpret_cast<LPCSTR>( pDecl->Name().c_str() ) ) ) );
 
 		unsigned nDepth = pDecl->IsStack()
-							  ? 0
-							  : GetActualDistance( pDecl->Scope() ) + 1;
+			? 0
+			: GetActualDistance( pDecl->Scope() ) + 1;
 
 		VmApi::StorePointerWithValue( temp.fields + 1, IntegerObjectOf( nDepth ) );
 		VmApi::StorePointerWithValue( temp.fields + 2, IntegerObjectOf( pDecl->Index() + 1 ) );

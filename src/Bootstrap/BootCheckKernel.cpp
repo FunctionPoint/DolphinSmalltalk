@@ -60,7 +60,7 @@ namespace {
 constexpr const char* QuitExpression = "BootSessionManager basicNew primQuit: 0";
 }
 
-int BootCheck::RunKernel( const wchar_t* imageName )
+int BootCheck::RunKernel( const std::vector<std::wstring>& arguments, const wchar_t* imageName )
 {
 	const bool isBoot = imageName != nullptr && imageName[ 0 ] != L'-' && imageName[ 0 ] != L'/';
 	const std::string startupExpression = isBoot ? Bootstrap::StartupExpression( std::filesystem::absolute( imageName ) ) : QuitExpression;
@@ -73,7 +73,7 @@ int BootCheck::RunKernel( const wchar_t* imageName )
 		return static_cast<int>( errors.Count() ) + 1;
 	}
 
-	VirtualMachine vm;
+	VirtualMachine vm( arguments );
 	if( !vm.StartEmpty( isBoot ? std::filesystem::absolute( imageName ).wstring() : std::wstring() ) ) {
 		Bootstrap::Write( "E\tthe VM couldn't start with an empty object memory\r\n" );
 		return static_cast<int>( errors.Count() ) + 1;
@@ -103,9 +103,11 @@ int BootCheck::RunKernel( const wchar_t* imageName )
 		const size_t wrongCounts = KernelBuilder::CheckReferenceCounts( unreferenced );
 		if( wrongCounts > 0 )
 			errors.Add( "References", 0, std::to_string( wrongCounts ) + " objects have wrong reference counts" );
-		out << builder.Classes().size() << " classes, " << builder.SymbolCount() << " symbols, " << builder.PendingConstants().size()
+		out
+			<< builder.Classes().size() << " classes, " << builder.SymbolCount() << " symbols, " << builder.PendingConstants().size()
 			<< " constants made later\r\n";
-		out << builder.CompiledMethodCount() << " methods compiled, " << builder.CompiledMethodCount() - compiledBeforeStart
+		out
+			<< builder.CompiledMethodCount() << " methods compiled, " << builder.CompiledMethodCount() - compiledBeforeStart
 			<< " of them after the start, " << builder.DeferredMethods().size() << " left for Smalltalk, " << unreferenced
 			<< " objects unreferenced\r\n";
 		if( errors.Count() == 0 )
@@ -133,18 +135,18 @@ void BootCheck::WriteClass( std::ostringstream& out, PointersOte* behavior, bool
 	const Oop superclass = fields[ Behavior::SuperclassIndex ];
 	if( superclass == ToOop( Pointers.Nil ) )
 		out << "nil";
-	else if( isMeta && FromOop<Ote*>( superclass )->m_oteClass == Pointers.ClassMetaclass )
-		out << Text( FromOop<PointersOte*>( FromOop<PointersOte*>( superclass )->m_location->m_fields[ MetaClass::InstanceClassIndex ] )
-						 ->m_location->m_fields[ Class::NameIndex ] )
-			<< " class";
-	else
+	else if( isMeta && FromOop<Ote*>( superclass )->m_oteClass == Pointers.ClassMetaclass ) {
+		const Oop instanceClass = FromOop<PointersOte*>( superclass )->m_location->m_fields[ MetaClass::InstanceClassIndex ];
+		out << Text( FromOop<PointersOte*>( instanceClass )->m_location->m_fields[ Class::NameIndex ] ) << " class";
+	} else
 		out << Text( FromOop<PointersOte*>( superclass )->m_location->m_fields[ Class::NameIndex ] );
 	out << '\t' << ( IntegerValueOf( fields[ Behavior::InstanceSpecificationIndex ] ) ) << '\t';
 	out << Names( fields[ ClassDescription::InstanceVariablesIndex ], false ) << '\t';
 	if( isMeta )
 		out << "\t\t\t\t";
 	else
-		out << Names( classFields[ Class::ClassPoolIndex ], true ) << '\t' << Names( classFields[ Class::SharedPoolsIndex ], false ) << "\t-\t"
+		out
+			<< Names( classFields[ Class::ClassPoolIndex ], true ) << '\t' << Names( classFields[ Class::SharedPoolsIndex ], false ) << "\t-\t"
 			<< Guid( classFields[ Class::GuidIndex ] ) << '\t';
 	const Oop comment = classFields[ Class::CommentIndex ];
 	if( comment == ToOop( Pointers.Nil ) )
@@ -163,7 +165,8 @@ void BootCheck::WriteClass( std::ostringstream& out, PointersOte* behavior, bool
 		if( element == ToOop( Pointers.Nil ) || !FromOop<Ote*>( element )->IsImmutable() )
 			continue;
 		const Oop* binding = FromOop<PointersOte*>( element )->m_location->m_fields;
-		out << "V\t" << name << '\t' << Text( binding[ VariableBinding::KeyIndex ] ) << "\tconst\t" << Literal( binding[ VariableBinding::ValueIndex ] )
+		out
+			<< "V\t" << name << '\t' << Text( binding[ VariableBinding::KeyIndex ] ) << "\tconst\t" << Literal( binding[ VariableBinding::ValueIndex ] )
 			<< "\r\n";
 	}
 }
@@ -219,7 +222,8 @@ void BootCheck::WriteEmptyBlock( std::ostringstream& out, const char* name, cons
 	const Oop* fields = reinterpret_cast<const PointersOte*>( block )->m_location->m_fields;
 	const PointersOte* method = FromOop<PointersOte*>( fields[ BlockClosure::MethodIndex ] );
 	const Oop* methodFields = method->m_location->m_fields;
-	out << "B\t" << name << '\t' << IntegerValueOf( fields[ BlockClosure::InitialIpIndex ] ) << '\t' << IntegerValueOf( fields[ BlockClosure::InfoIndex ] )
+	out
+		<< "B\t" << name << '\t' << IntegerValueOf( fields[ BlockClosure::InitialIpIndex ] ) << '\t' << IntegerValueOf( fields[ BlockClosure::InfoIndex ] )
 		<< '\t' << IntegerValueOf( methodFields[ CompiledMethod::HeaderIndex ] ) << "\t#[";
 	const Oop byteCodes = methodFields[ CompiledMethod::ByteCodesIndex ];
 	std::vector<uint8_t> bytes;
@@ -232,7 +236,8 @@ void BootCheck::WriteEmptyBlock( std::ostringstream& out, const char* name, cons
 	}
 	for( size_t i = 0; i < bytes.size(); i++ )
 		out << ( i == 0 ? "" : " " ) << static_cast<int>( bytes[ i ] );
-	out << "]\t" << Literal( methodFields[ CompiledMethod::SourceIndex ] ) << '\t'
+	out
+		<< "]\t" << Literal( methodFields[ CompiledMethod::SourceIndex ] ) << '\t'
 		<< ( method->m_location->m_fields[ CompiledMethod::LiteralStart ] == ToOop( block ) ? "self" : "other" ) << "\r\n";
 }
 
@@ -259,7 +264,8 @@ void BootCheck::WriteGlobals( std::ostringstream& out, const KernelBuilder& buil
 			if( constant == ToOop( Pointers.Nil ) )
 				continue;
 			const Oop* constantFields = FromOop<PointersOte*>( constant )->m_location->m_fields;
-			out << "K\t" << name << '\t' << Text( constantFields[ VariableBinding::KeyIndex ] ) << '\t'
+			out
+				<< "K\t" << name << '\t' << Text( constantFields[ VariableBinding::KeyIndex ] ) << '\t'
 				<< Literal( constantFields[ VariableBinding::ValueIndex ] ) << "\r\n";
 		}
 	}
@@ -383,8 +389,8 @@ std::string BootCheck::Literal( Oop value )
 	if( behavior == Pointers.ClassVariableBinding ) {
 		const Oop key = FromOop<PointersOte*>( value )->m_location->m_fields[ VariableBinding::KeyIndex ];
 		const bool isSymbol = FromOop<Ote*>( key )->m_oteClass == Pointers.ClassSymbol;
-		return "Binding:" + ( isSymbol ? SymbolPrintString( Text( key ) ) : StringPrintString( Text( key ) ) )
-			   + ( ote->IsImmutable() ? ":const" : "" );
+		return "Binding:" + ( isSymbol ? SymbolPrintString( Text( key ) ) : StringPrintString( Text( key ) ) ) +
+			( ote->IsImmutable() ? ":const" : "" );
 	}
 	if( behavior == Pointers.ClassArray ) {
 		std::string answer = "Array(";
@@ -401,12 +407,12 @@ std::string BootCheck::Literal( Oop value )
 			const int length = static_cast<int>( bytes->BytesSize() / sizeof( wchar_t ) );
 			std::string utf8( static_cast<size_t>( ::WideCharToMultiByte( CP_UTF8, 0, text, length, nullptr, 0, nullptr, nullptr ) ), '\0' );
 			::WideCharToMultiByte( CP_UTF8, 0, text, length, utf8.data(), static_cast<int>( utf8.size() ), nullptr, nullptr );
-			return "String:" + std::to_string( length ) + ":"
-				   + std::to_string( BytePrimitives::HashBytes( reinterpret_cast<const uint8_t*>( utf8.data() ), utf8.size() ) );
+			return "String:" + std::to_string( length ) + ":" +
+				std::to_string( BytePrimitives::HashBytes( reinterpret_cast<const uint8_t*>( utf8.data() ), utf8.size() ) );
 		}
 		if( ote->IsNullTerminated() )
-			return "String:" + std::to_string( bytes->BytesSize() ) + ":"
-				   + std::to_string( BytePrimitives::HashBytes( bytes->m_location->m_fields, bytes->BytesSize() ) );
+			return "String:" + std::to_string( bytes->BytesSize() ) + ":" +
+				std::to_string( BytePrimitives::HashBytes( bytes->m_location->m_fields, bytes->BytesSize() ) );
 		return BytesLiteral( bytes->m_location->m_fields, bytes->BytesSize() );
 	}
 	const std::string className = ClassNameOf( value );

@@ -232,9 +232,9 @@ void ImageLoader::CheckReferences( const Ote* ote ) const
 void ImageLoader::CheckOop( Oop oop ) const
 {
 	assert( IsIntegerObject( oop ) ||
-			( oop >= ToOop( ObjectTable::Begin() ) &&
-			  oop % sizeof( Ote ) == 0 &&
-			  oop / sizeof( Ote ) <= m_header.nTableSize ) );
+		( oop >= ToOop( ObjectTable::Begin() ) &&
+			oop % sizeof( Ote ) == 0 &&
+			oop / sizeof( Ote ) <= m_header.nTableSize ) );
 }
 #endif
 

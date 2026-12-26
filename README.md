@@ -109,7 +109,7 @@ This rewrite was created by interacting carefully and intensively with Claude (m
 | `Resources\` | IDE resources and test data |
 | `bin\` | Build output: `Dolphin.exe` and the DLLs needed to run Dolphin |
 | `Image\` | The product image, and the scripts that build and test it |
-| `doc\` | Documentation: [what to install first](doc/Prerequisites.md) (`Install.cmd` does it for you), [adding Visual Studio](doc/VisualStudio.md), which is optional, [using databases](doc/Databases.md) |
+| `doc\` | Documentation: [what to install first](doc/Prerequisites.md) (`Install.cmd` does it for you), [adding Visual Studio](doc/VisualStudio.md), which is optional, [using databases](doc/Databases.md), [how the image is built from the sources](doc/BootStrap.md) |
 
 ## Licence
 

@@ -360,8 +360,9 @@ static size_t ResizeProcInContext( Registers& reg )
 	reg.ResizeProcess();
 	if( size != oteProc->Size() && ExecutionTrace::Level() ) {
 		tracelock lock( Trace() );
-		Trace() << L"Check Refs: Resized proc " << oteProc << L" from "
-					<< std::dec << size << L" to " << oteProc->Size() << std::endl;
+		Trace()
+			<< L"Check Refs: Resized proc " << oteProc << L" from "
+			<< std::dec << size << L" to " << oteProc->Size() << std::endl;
 	}
 	return size;
 }
@@ -408,9 +409,7 @@ void Interpreter::Interpret()
 			}
 			// I'd like to just test for IS_ERROR() here, but due to some macro nastiness
 			// it GPFs in a release build
-			__except( ( exceptionCode = GetExceptionCode() ) > static_cast<DWORD>( VmExceptions::CallbackUnwind )
-						  ? InterpreterExceptionFilter( GetExceptionInformation() )
-						  : EXCEPTION_CONTINUE_SEARCH ) {
+			__except( ( exceptionCode = GetExceptionCode() ) > static_cast<DWORD>( VmExceptions::CallbackUnwind ) ? InterpreterExceptionFilter( GetExceptionInformation() ) : EXCEPTION_CONTINUE_SEARCH ) {
 				TRACE( L"interpret: Looping after exception %#x\n\r", exceptionCode );
 			}
 		}
@@ -540,7 +539,7 @@ int Interpreter::InterpreterExceptionFilter( const LPEXCEPTION_POINTERS pExInfo 
 		if( action == EXCEPTION_CONTINUE_SEARCH ) {
 			void* pExceptionAddr = reinterpret_cast<void*>( pExRec->ExceptionInformation[ 1 ] );
 			bool bConstWrite = pExRec->ExceptionInformation[ 0 ] != 0 &&
-							   ConstantSpace::Includes( pExceptionAddr );
+				ConstantSpace::Includes( pExceptionAddr );
 
 			if( bConstWrite ) {
 				SendExceptionInterrupt( VmInterrupt::ConstWrite, pExInfo );

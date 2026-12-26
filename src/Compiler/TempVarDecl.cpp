@@ -133,8 +133,8 @@ VarRefType TempVarDecl::RefType() const
 size_t TempVarDecl::Index() const
 {
 	return m_varType == TempVarType::Copy || Outer() == nullptr
-			   ? m_nIndex
-			   : Outer()->Index();
+		? m_nIndex
+		: Outer()->Index();
 }
 
 void TempVarDecl::SetIndex( size_t index )

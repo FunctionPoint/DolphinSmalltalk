@@ -34,10 +34,10 @@
 using namespace St;
 
 namespace {
-constexpr size_t ConstantObjectsSize = sizeof( VmPointers )
-									   + ( ObjectTable::FirstCharacterIdx - ObjectTable::FirstBuiltInIdx ) * ObjectByteSize
-									   + 2 * sizeof( Oop ) // The strings, rounded up
-									   + ObjectTable::NumCharacters * sizeof( Character );
+constexpr size_t ConstantObjectsSize = sizeof( VmPointers ) +
+	( ObjectTable::FirstCharacterIdx - ObjectTable::FirstBuiltInIdx ) * ObjectByteSize +
+	2 * sizeof( Oop ) + // The strings, rounded up
+	ObjectTable::NumCharacters * sizeof( Character );
 constexpr size_t ConstantSpaceSize = ( ConstantObjectsSize + ObjectMemory::PageSize - 1 ) / ObjectMemory::PageSize * ObjectMemory::PageSize;
 }
 

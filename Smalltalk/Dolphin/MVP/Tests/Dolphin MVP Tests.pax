@@ -637,7 +637,7 @@ PresenterTest subclass: #HotKeyTest
 	classInstanceVariableNames: ''!
 
 PresenterTest subclass: #InplaceTextEditorTest
-	instanceVariableNames: 'clipboard savedText'
+	instanceVariableNames: 'clipboard savedText host'
 	classVariableNames: ''
 	poolDictionaries: ''
 	classInstanceVariableNames: ''!

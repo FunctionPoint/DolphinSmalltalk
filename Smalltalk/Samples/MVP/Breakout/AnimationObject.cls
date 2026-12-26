@@ -1,13 +1,17 @@
-"Filed out from Dolphin Smalltalk 2002 release 5.00"!
+﻿"Filed out from Dolphin Smalltalk"!
 
 Object subclass: #AnimationObject
 	instanceVariableNames: 'position velocity acceleration'
 	classVariableNames: ''
 	poolDictionaries: ''
 	classInstanceVariableNames: ''!
-AnimationObject guid: ( GUID fromString: '{046EE9BE-47C5-4D84-BBAC-7FBEB88F550D}' )!
+
+AnimationObject guid: ( GUID fromString: '{046ee9be-47c5-4d84-bbac-7fbeb88f550d}' )!
+
 AnimationObject comment: ''!
+
 !AnimationObject categoriesForClass!Unclassified! !
+
 !AnimationObject methodsFor!
 
 acceleration
@@ -142,22 +146,25 @@ velocity: anObject
 	"Set the value of the receiver's ''velocity'' instance variable to the argument, anObject."
 
 	velocity := anObject! !
-!AnimationObject categoriesFor: #acceleration!accessing!public! !
-!AnimationObject categoriesFor: #acceleration:!accessing!public! !
-!AnimationObject categoriesFor: #adjustCollisionWith:in:from:!operations!public! !
-!AnimationObject categoriesFor: #animateOver:in:!operations!public! !
-!AnimationObject categoriesFor: #collisionDetectIn:from:!operations!public! !
-!AnimationObject categoriesFor: #collisionWith:in:from:!operations!public! !
-!AnimationObject categoriesFor: #drawOn:!drawing!operations!public! !
-!AnimationObject categoriesFor: #initialize!private! !
-!AnimationObject categoriesFor: #isCollidingWith:!public!testing! !
-!AnimationObject categoriesFor: #isJustCollidingWith:!public!testing! !
-!AnimationObject categoriesFor: #justCollisionVolume!constants!public! !
-!AnimationObject categoriesFor: #position!accessing!public! !
-!AnimationObject categoriesFor: #position:!accessing!public! !
-!AnimationObject categoriesFor: #rectangle!accessing!public! !
-!AnimationObject categoriesFor: #velocity!accessing!public! !
-!AnimationObject categoriesFor: #velocity:!accessing!public! !
+
+!AnimationObject categoriesForMethods!
+acceleration!accessing!public! !
+acceleration:!accessing!public! !
+adjustCollisionWith:in:from:!operations!public! !
+animateOver:in:!operations!public! !
+collisionDetectIn:from:!operations!public! !
+collisionWith:in:from:!operations!public! !
+drawOn:!drawing!operations!public! !
+initialize!private! !
+isCollidingWith:!public!testing! !
+isJustCollidingWith:!public!testing! !
+justCollisionVolume!constants!public! !
+position!accessing!public! !
+position:!accessing!public! !
+rectangle!accessing!public! !
+velocity!accessing!public! !
+velocity:!accessing!public! !
+!
 
 !AnimationObject class methodsFor!
 
@@ -165,5 +172,8 @@ new
 	"Answer a new, initialized, instance of the receiver."
 
 	^super new initialize! !
-!AnimationObject class categoriesFor: #new!instance creation!public! !
+
+!AnimationObject class categoriesForMethods!
+new!instance creation!public! !
+!
 

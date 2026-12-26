@@ -244,23 +244,23 @@ public:
 	bool IsShortPush() const
 	{
 		return m_byte >= FirstShortPush &&
-			   m_byte <= LastPush; // Note that this includes pseudo pushes and push 0, 1, etc
+			m_byte <= LastPush; // Note that this includes pseudo pushes and push 0, 1, etc
 	}
 
 	bool IsExtendedPush() const
 	{
 		return ( Opcode() >= OpCode::PushInstVar && m_byte < FirstExtendedStore ) ||
-			   Opcode() == OpCode::PushOuterTemp ||
-			   Opcode() == OpCode::PushImmediate ||
-			   Opcode() == OpCode::PushChar;
+			Opcode() == OpCode::PushOuterTemp ||
+			Opcode() == OpCode::PushImmediate ||
+			Opcode() == OpCode::PushChar;
 	}
 
 	bool IsDoubleExtendedPush() const
 	{
 		return Opcode() == OpCode::LongPushOuterTemp ||
-			   Opcode() == OpCode::LongPushConst ||
-			   Opcode() == OpCode::LongPushStatic ||
-			   Opcode() == OpCode::LongPushImmediate;
+			Opcode() == OpCode::LongPushConst ||
+			Opcode() == OpCode::LongPushStatic ||
+			Opcode() == OpCode::LongPushImmediate;
 	}
 
 	bool IsPush() const
@@ -318,8 +318,8 @@ public:
 	bool IsJumpIfFalse() const
 	{
 		return IsShortJumpIfFalse() ||
-			   Opcode() == OpCode::NearJumpIfFalse ||
-			   Opcode() == OpCode::LongJumpIfFalse;
+			Opcode() == OpCode::NearJumpIfFalse ||
+			Opcode() == OpCode::LongJumpIfFalse;
 	}
 
 	bool IsJumpIfTrue() const
@@ -340,27 +340,27 @@ public:
 	bool IsConditionalJump() const
 	{
 		return IsJumpIfFalse() ||
-			   IsJumpIfTrue() ||
-			   IsJumpIfNil() ||
-			   IsJumpIfNotNil();
+			IsJumpIfTrue() ||
+			IsJumpIfNil() ||
+			IsJumpIfNotNil();
 	}
 
 	bool IsJumpInstruction() const
 	{
 		return IsUnconditionalJump() ||
-			   IsJumpIfFalse() ||
-			   IsJumpIfTrue() ||
-			   IsJumpIfNil() ||
-			   IsJumpIfNotNil() ||
-			   Opcode() == OpCode::BlockCopy;
+			IsJumpIfFalse() ||
+			IsJumpIfTrue() ||
+			IsJumpIfNil() ||
+			IsJumpIfNotNil() ||
+			Opcode() == OpCode::BlockCopy;
 	}
 
 	bool IsLongConditionalJump() const
 	{
 		return Opcode() == OpCode::LongJumpIfTrue ||
-			   Opcode() == OpCode::LongJumpIfFalse ||
-			   Opcode() == OpCode::LongJumpIfNil ||
-			   Opcode() == OpCode::LongJumpIfNotNil;
+			Opcode() == OpCode::LongJumpIfFalse ||
+			Opcode() == OpCode::LongJumpIfNil ||
+			Opcode() == OpCode::LongJumpIfNotNil;
 	}
 
 	bool IsReturn() const

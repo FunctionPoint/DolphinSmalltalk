@@ -308,8 +308,8 @@ Oop* IntegerPrimitives::Multiply( Oop* const sp, primargcount_t )
 		SmallInteger a = IntegerValueOf( arg );
 		int64_t result;
 		Oop oopResult = LargeIntegerPrimitives::MulInt64( r, a, result )
-							? Integer::NewSigned64( result )
-							: LargeInteger::NormalizeIntermediateResult( LargeInteger::Mul( static_cast<int64_t>( r ), static_cast<int64_t>( a ) ) );
+			? Integer::NewSigned64( result )
+			: LargeInteger::NormalizeIntermediateResult( LargeInteger::Mul( static_cast<int64_t>( r ), static_cast<int64_t>( a ) ) );
 		*( sp - 1 ) = oopResult;
 		ZeroCountTable::AddOop( oopResult );
 		return sp - 1;
@@ -431,8 +431,8 @@ Oop* IntegerPrimitives::Div( Oop* const sp, primargcount_t )
 			SmallInteger r = IntegerValueOf( receiver );
 			// Result must be either zero or -1, depending on signs of the operands
 			*( sp - 1 ) = r == 0 || ( r ^ oteArg->m_location->Sign( oteArg ) ) >= 0
-							  ? ZeroPointer
-							  : MinusOnePointer;
+				? ZeroPointer
+				: MinusOnePointer;
 			return sp - 1;
 		} else {
 			// Handling floats here is complicated because we can easily generate a very large integer by dividing by a very small float,
@@ -459,8 +459,8 @@ Oop* IntegerPrimitives::Quo( Oop* const sp, primargcount_t )
 			// every other LargeInteger is larger in magnitude than every other SmallInteger.
 			SmallInteger r = IntegerValueOf( receiver );
 			*( sp - 1 ) = !( r == MinSmallInteger && IsNegatedMinSmallInteger( oteArg ) )
-							  ? ZeroPointer
-							  : MinusOnePointer;
+				? ZeroPointer
+				: MinusOnePointer;
 			return sp - 1;
 		} else {
 			// Handling floats here is complicated because we can easily generate a very large integer by dividing by a very small float,

@@ -594,3 +594,16 @@ testWarnUndefinedSelector!public!unit tests! !
 testWarnUnimplementedAbstractMethod!public!unit tests! !
 !
 
+!DolphinCompilerTestMethods class methodsFor!
+
+isCompilerTestData
+	"Answer whether the receiver's methods are data for tests: some of them
+	compile with warnings on purpose, which the boot doesn't report
+	(ProductBuilder>>compile:)."
+
+	^true! !
+
+!DolphinCompilerTestMethods class categoriesForMethods!
+isCompilerTestData!public!testing! !
+!
+

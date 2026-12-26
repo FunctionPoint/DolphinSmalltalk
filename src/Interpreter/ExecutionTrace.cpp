@@ -54,15 +54,17 @@ void ExecutionTrace::CheckStack( Registers& registers )
 void ExecutionTrace::ReturnedToMethod( const Registers& registers )
 {
 	tracelock lock( Trace() );
-	Trace() << std::endl
-			<< L"** Returned to Method: " << *registers.m_pMethod << std::endl;
+	Trace()
+		<< std::endl
+		<< L"** Returned to Method: " << *registers.m_pMethod << std::endl;
 }
 
 void ExecutionTrace::MethodActivated( const Registers& registers )
 {
 	tracelock lock( Trace() );
-	Trace() << std::endl
-			<< L"** Method activated: " << registers.m_pActiveFrame->m_method << std::endl;
+	Trace()
+		<< std::endl
+		<< L"** Method activated: " << registers.m_pActiveFrame->m_method << std::endl;
 	if( m_level > 1 ) {
 		Diagnostics::DecodeMethod( registers.m_pMethod, NULL );
 		Trace() << std::endl;
@@ -113,20 +115,23 @@ void ExecutionTrace::CountPrimitive( size_t index )
 
 void ExecutionTrace::DumpBytecodeCounts( bool clear )
 {
-	Trace() << std::endl
-			<< L"Bytecode invocation counts" << std::endl
-			<< L"-----------------------------" << std::endl;
+	Trace()
+		<< std::endl
+		<< L"Bytecode invocation counts" << std::endl
+		<< L"-----------------------------" << std::endl;
 	for( auto i = 0; i < 256; i++ ) {
 		Trace() << std::dec << i << L": " << m_bytecodeCounts[ i ] << std::endl;
 		if( clear )
 			m_bytecodeCounts[ i ] = 0;
 	}
-	Trace() << L"-----------------------------" << std::endl
-			<< std::endl;
+	Trace()
+		<< L"-----------------------------" << std::endl
+		<< std::endl;
 
-	Trace() << std::endl
-			<< L"Bytecode pair counts" << std::endl
-			<< L"-----------------------------" << std::endl;
+	Trace()
+		<< std::endl
+		<< L"Bytecode pair counts" << std::endl
+		<< L"-----------------------------" << std::endl;
 	for( auto i = 0; i < 256; i++ ) {
 		for( auto j = 0; j < 256; j++ ) {
 			Trace() << m_bytecodePairCounts[ i * 256 + j ] << L' ';
@@ -135,23 +140,26 @@ void ExecutionTrace::DumpBytecodeCounts( bool clear )
 		}
 		Trace() << std::endl;
 	}
-	Trace() << L"-----------------------------" << std::endl
-			<< std::endl;
+	Trace()
+		<< L"-----------------------------" << std::endl
+		<< std::endl;
 }
 
 void ExecutionTrace::DumpPrimitiveCounts( bool clear )
 {
-	Trace() << std::endl
-			<< L"Primitive invocation counts" << std::endl
-			<< L"-----------------------------" << std::endl;
+	Trace()
+		<< std::endl
+		<< L"Primitive invocation counts" << std::endl
+		<< L"-----------------------------" << std::endl;
 	for( auto i = 0; i <= PRIMITIVE_MAX; i++ ) {
 		Trace() << std::dec << i << L": " << m_primitiveCounts[ i ] << std::endl;
 		if( clear )
 			m_primitiveCounts[ i ] = 0;
 	}
 
-	Trace() << L"-----------------------------" << std::endl
-			<< std::endl;
+	Trace()
+		<< L"-----------------------------" << std::endl
+		<< std::endl;
 }
 
 // The export: set the level, answering the previous one. The function has its

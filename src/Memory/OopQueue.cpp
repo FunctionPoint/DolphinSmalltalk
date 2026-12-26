@@ -48,8 +48,8 @@ void OopQueue<T>::UseBuffer( ArrayOte* bufferArray, size_t nGrowthGranularity, b
 		if( bShrink ) {
 			m_nSize = m_nGrowthGranularity;
 			m_pBuffer = reinterpret_cast<Slot*>( ObjectMemory::Resize(
-												  reinterpret_cast<PointersOte*>( m_bufferArray ), m_nSize, false )
-												  ->m_fields );
+				reinterpret_cast<PointersOte*>( m_bufferArray ), m_nSize, false )
+					->m_fields );
 		}
 	} else {
 		size_t next = m_nHead--;

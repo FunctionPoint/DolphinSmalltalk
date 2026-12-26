@@ -75,12 +75,12 @@ POBJECT ObjectHeap::AllocateSmall( size_t size )
 #endif
 
 	ASSERT( size <= MaxSmallSize );
-	return size <= MaxPooledSize
-			   ? ( size == 0
-					   ? &emptyObj
-					   : // Use chunk pools, which are fast but can cause memory fragmentation
-					   PoolForSize( size ).Allocate() )
-			   : static_cast<POBJECT>( ::HeapAlloc( m_hHeap, 0, size ) );
+	if( size > MaxPooledSize )
+		return static_cast<POBJECT>( ::HeapAlloc( m_hHeap, 0, size ) );
+	if( size == 0 )
+		return &emptyObj;
+	// Use chunk pools, which are fast but can cause memory fragmentation
+	return PoolForSize( size ).Allocate();
 }
 
 void ObjectHeap::FreeSmall( POBJECT pBlock, size_t size )

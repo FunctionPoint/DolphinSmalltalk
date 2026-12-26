@@ -65,22 +65,23 @@ LibCallType Compiler::callTypes[ 4 ] =
 
 ///////////////////////
 
-Compiler::Compiler() : m_class( nullptr ),
-					   m_codePointer( ip_t::zero ),
-					   m_compiledMethodClass( nullptr ),
-					   m_compilerObject( 0 ),
-					   m_context( 0 ),
-					   m_flags( CompilerFlags::Default ),
-					   m_instVarsInitialized( false ),
-					   m_isMutable( false ),
-					   m_literalLimit( LITERAL_LIMIT ),
-					   m_notifier( 0 ),
-					   m_ok( true ),
-					   m_oopWorkspacePools( nullptr ),
-					   m_pCurrentScope( nullptr ),
-					   m_primitiveIndex( 0 ),
-					   m_selector(),
-					   m_sendType( SendType::Other )
+Compiler::Compiler() :
+	m_class( nullptr ),
+	m_codePointer( ip_t::zero ),
+	m_compiledMethodClass( nullptr ),
+	m_compilerObject( 0 ),
+	m_context( 0 ),
+	m_flags( CompilerFlags::Default ),
+	m_instVarsInitialized( false ),
+	m_isMutable( false ),
+	m_literalLimit( LITERAL_LIMIT ),
+	m_notifier( 0 ),
+	m_ok( true ),
+	m_oopWorkspacePools( nullptr ),
+	m_pCurrentScope( nullptr ),
+	m_primitiveIndex( 0 ),
+	m_selector(),
+	m_sendType( SendType::Other )
 {
 }
 
@@ -641,8 +642,8 @@ inline ip_t Compiler::GenPushInstVar( uint8_t index )
 
 	// Push an instance variable
 	return ( index < NumShortPushInstVars )
-			   ? GenInstruction( OpCode::ShortPushInstVar, index )
-			   : GenInstructionExtended( OpCode::PushInstVar, index );
+		? GenInstruction( OpCode::ShortPushInstVar, index )
+		: GenInstructionExtended( OpCode::PushInstVar, index );
 }
 
 inline void Compiler::GenPushStaticVariable( const std::u8string& strName, const TextRange& range )
@@ -702,7 +703,7 @@ void Compiler::GenPushVariable( const std::u8string& strName, const TextRange& r
 		GenPushSelf();
 		m_sendType = SendType::Self;
 	} else if( strName == VarSuper && // Cannot supersend from class with no superclass
-			   ( (StBehavior*) GetObj( m_class ) )->superclass != Nil() ) {
+		( (StBehavior*) GetObj( m_class ) )->superclass != Nil() ) {
 		// If name is "super" then we must set a flag to tell our expressions
 		// that messages must be sent to superclass of self.
 		//
@@ -1235,8 +1236,8 @@ ip_t Compiler::GenStaticStore( const std::u8string& name, const TextRange& range
 		size_t index = AddToFrame( ToOop( oteStatic ), range, LiteralType::Normal );
 		_ASSERTE( index <= UINT16_MAX );
 		storeIp = index <= UINT8_MAX
-					  ? GenInstructionExtended( OpCode::StoreStatic, static_cast<uint8_t>( index ) )
-					  : GenLongInstruction( OpCode::LongStoreStatic, static_cast<uint16_t>( index ) );
+			? GenInstructionExtended( OpCode::StoreStatic, static_cast<uint8_t>( index ) )
+			: GenLongInstruction( OpCode::LongStoreStatic, static_cast<uint16_t>( index ) );
 		VmApi::RemoveReference( ToOop( oteStatic ) );
 	} break;
 
@@ -1691,8 +1692,8 @@ void Compiler::ParseTerm( textpos_t textPosition )
 	case LexToken::AnsiStringConst: {
 		LPUTF8 szLiteral = ThisTokenText();
 		ObjectPtr oteString = *szLiteral
-							 ? NewAnsiString( szLiteral )
-							 : WellKnownObject( WellKnown::EmptyString );
+			? NewAnsiString( szLiteral )
+			: WellKnownObject( WellKnown::EmptyString );
 		GenConstant( AddStringToFrame( oteString, ThisTokenRange() ) );
 		NextToken();
 	} break;
@@ -1700,8 +1701,8 @@ void Compiler::ParseTerm( textpos_t textPosition )
 	case LexToken::Utf8StringConst: {
 		LPUTF8 szLiteral = ThisTokenText();
 		ObjectPtr oteString = *szLiteral
-							 ? NewUtf8String( szLiteral )
-							 : WellKnownObject( WellKnown::EmptyString );
+			? NewUtf8String( szLiteral )
+			: WellKnownObject( WellKnown::EmptyString );
 		GenConstant( AddStringToFrame( oteString, ThisTokenRange() ) );
 		NextToken();
 	} break;
@@ -2360,8 +2361,8 @@ ArgType Compiler::TypeForStructPointer( ObjectPtr oteStructClass )
 {
 	ObjectPtr oteUnkClass = WellKnownObject( WellKnown::ClassIUnknown );
 	return ( oteUnkClass != Nil() && VmApi::InheritsFrom( oteStructClass, oteUnkClass ) )
-			   ? ArgType::ComPtr
-			   : ArgType::lpStruct;
+		? ArgType::ComPtr
+		: ArgType::lpStruct;
 }
 
 // Answers true if an argument type was parsed, else false. Advances over argument if parsed.
@@ -2455,8 +2456,11 @@ void Compiler::ParseExtCallArgument( TypeDescriptor& answer )
 						Step();
 
 					std::u8string strModifier = ThisTokenText();
-					unsigned indirections = strModifier == ( LPUTF8 ) "**" ? 2 : strModifier == ( LPUTF8 ) "*" ? 1
-																											   : 0;
+					unsigned indirections = 0;
+					if( strModifier == ( LPUTF8 ) "**" )
+						indirections = 2;
+					else if( strModifier == ( LPUTF8 ) "*" )
+						indirections = 1;
 					if( indirections == 0 )
 						CompileError( TextRange( ThisTokenRange().m_start, CharPosition() ), ParseError::BadExtTypeQualifier );
 					answer.range.m_stop = ThisTokenRange().m_stop;
@@ -2731,8 +2735,8 @@ ObjectPtr Compiler::ParseArray()
 		case LexToken::AnsiStringConst: {
 			LPUTF8 szLiteral = ThisTokenText();
 			ObjectPtr oteString = *szLiteral
-								 ? NewAnsiString( szLiteral )
-								 : WellKnownObject( WellKnown::EmptyString );
+				? NewAnsiString( szLiteral )
+				: WellKnownObject( WellKnown::EmptyString );
 			Oop oopString = ToOop( oteString );
 			elems.push_back( oopString );
 			VmApi::AddReference( oopString );
@@ -2743,8 +2747,8 @@ ObjectPtr Compiler::ParseArray()
 		case LexToken::Utf8StringConst: {
 			LPUTF8 szLiteral = ThisTokenText();
 			ObjectPtr oteString = *szLiteral
-								 ? NewUtf8String( szLiteral )
-								 : WellKnownObject( WellKnown::EmptyString );
+				? NewUtf8String( szLiteral )
+				: WellKnownObject( WellKnown::EmptyString );
 			Oop oopString = ToOop( oteString );
 			elems.push_back( oopString );
 			VmApi::AddReference( oopString );
@@ -2904,9 +2908,9 @@ Oop Compiler::ParseConstExpression()
 				_ASSERTE( oopLiteral );
 				if( !IsIntegerObject( oopLiteral ) &&
 					( VmApi::IsKindOf( oopLiteral, WellKnownObject( WellKnown::ClassSymbol ) ) ||
-					  VmApi::IsAClass( FromOop<ObjectPtr>( oopLiteral ) ) ||
-					  VmApi::IsKindOf( oopLiteral, WellKnownObject( WellKnown::ClassVariableBinding ) ) ||
-					  VmApi::IsKindOf( oopLiteral, WellKnownObject( WellKnown::ClassArray ) ) ) )
+						VmApi::IsAClass( FromOop<ObjectPtr>( oopLiteral ) ) ||
+						VmApi::IsKindOf( oopLiteral, WellKnownObject( WellKnown::ClassVariableBinding ) ) ||
+						VmApi::IsKindOf( oopLiteral, WellKnownObject( WellKnown::ClassArray ) ) ) )
 					AddToFrame( oopLiteral, LastTokenRange(), LiteralType::ReferenceOnly );
 			}
 
@@ -3033,9 +3037,15 @@ void Compiler::AssertValidIpForTextMapEntry( ip_t ip, bool bFinal )
 		while( prevIp >= ip_t::zero && ( m_bytecodes[ prevIp ].IsData() || m_bytecodes[ prevIp ].Opcode() == OpCode::Nop ) )
 			--prevIp;
 		const Bytecode* prev = prevIp < ip_t::zero ? nullptr : &m_bytecodes[ prevIp ];
-		bool isFirstInBlock = prev != nullptr && ( prev->Opcode() == OpCode::BlockCopy || ( bc.m_pScope == nullptr
-																							  ? bc.Opcode() == OpCode::Nop && prev != nullptr && prev->IsUnconditionalJump()
-																							  : bc.m_pScope->RealScope()->IsBlock() && ( bc.m_pScope->RealScope()->InitialIp() == ip || bc.m_pScope != prev->m_pScope || bc.m_pScope->RealScope() != prev->m_pScope->RealScope() ) ) );
+		bool isFirstInBlock;
+		if( prev == nullptr )
+			isFirstInBlock = false;
+		else if( prev->Opcode() == OpCode::BlockCopy )
+			isFirstInBlock = true;
+		else if( bc.m_pScope == nullptr )
+			isFirstInBlock = bc.Opcode() == OpCode::Nop && prev->IsUnconditionalJump();
+		else
+			isFirstInBlock = bc.m_pScope->RealScope()->IsBlock() && ( bc.m_pScope->RealScope()->InitialIp() == ip || bc.m_pScope != prev->m_pScope || bc.m_pScope->RealScope() != prev->m_pScope->RealScope() );
 		if( bFinal && WantDebugMethod() ) {
 			// If not at the start of a method or block, then a text map entry should only occur after a Break
 			// or (when stripping unreachable code) if the byte immediately follows an unconditional return/jump

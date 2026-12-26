@@ -393,9 +393,10 @@ void KernelBuilder::MakeClasses()
 	}
 	for( auto& each : m_classes ) {
 		const ClassDefinition& definition = *each.definition;
-		each.metaFixedFields = definition.classInstanceVariables.size()
-							   + ( definition.superclassName.empty() ? m_classes[ classClass->second ].fixedFields
-																	 : m_classes[ m_classIndex.find( definition.superclassName )->second ].metaFixedFields );
+		const size_t inheritedFields = definition.superclassName.empty()
+			? m_classes[ classClass->second ].fixedFields
+			: m_classes[ m_classIndex.find( definition.superclassName )->second ].metaFixedFields;
+		each.metaFixedFields = definition.classInstanceVariables.size() + inheritedFields;
 	}
 	const size_t metaclassSize = m_classes[ metaclassClass->second ].fixedFields;
 	if( metaclassSize < MetaClass::FixedSize || m_classes[ classClass->second ].fixedFields < Class::FixedSize ) {

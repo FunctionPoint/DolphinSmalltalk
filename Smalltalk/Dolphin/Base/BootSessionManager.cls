@@ -291,13 +291,11 @@ imageExtension
 productPackagePaths
 	"Answer an <OrderedCollection> of the paths of the packages of the product,
 	relative to the installation folder, in the order in which they are loaded
-	and initialized. Smalltalk\Product.txt lists them, one on each line, and
-	leaves out empty lines and lines that start with #."
+	and initialized. The product holds every package in the folder Smalltalk
+	and its subfolders: the base package first, then the package files sorted
+	by path, but each after its prerequisites."
 
-	| lines |
-	lines := ( File readAllText: ( FileLocator installRelative: 'Smalltalk\Product.txt' ) ) lines
-				collect: [ :each | each trimBlanks ].
-	^( lines reject: [ :each | each isEmpty or: [ each first == $# ] ] ) asOrderedCollection!
+	^ProductBuilder new packagePaths!
 
 productPackages
 	"Answer an <OrderedCollection> of the installed packages of the product, in

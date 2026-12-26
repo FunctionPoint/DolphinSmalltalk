@@ -21,7 +21,8 @@ int BootCheck::Run()
 
 	std::ostringstream out;
 	for( const auto& package : product.packages ) {
-		out << "P\t" << package.name << '\t' << package.classes.size() << '\t' << package.methods.size() << '\t' << package.body.methods.size()
+		out
+			<< "P\t" << package.name << '\t' << package.classes.size() << '\t' << package.methods.size() << '\t' << package.body.methods.size()
 			<< '\t' << package.globalNames.size() << '\t' << package.binaryGlobalNames.size() << '\t' << package.globalAliasNames.size() << '\t'
 			<< package.scripts.size() << '\t' << ( package.bootClassName.empty() ? "nil" : "#" + package.bootClassName ) << "\r\n";
 	}

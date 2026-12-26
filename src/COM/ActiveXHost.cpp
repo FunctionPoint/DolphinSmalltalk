@@ -617,21 +617,18 @@ STDMETHODIMP CDolphinAxHost::CreateControlLicEx( LPCOLESTR lpszTricsData, HWND h
 					wchar_t szErrorFormat[ 128 ];
 					::LoadStringW( ModuleInfo::Resources(), IDS_AX_SITE_ERROR_FMT, szErrorFormat, ( sizeof( szErrorFormat ) / sizeof( wchar_t ) ) - 1 );
 					wchar_t szOsErrMsg[ 256 ] = L"";
-					::FormatMessageW( FORMAT_MESSAGE_FROM_SYSTEM |
-										  FORMAT_MESSAGE_IGNORE_INSERTS,
-									  NULL, hrCreate, 0,
-									  szOsErrMsg, ( sizeof( szOsErrMsg ) / sizeof( wchar_t ) ) - 1,
-									  NULL );
+					::FormatMessageW( FORMAT_MESSAGE_FROM_SYSTEM | FORMAT_MESSAGE_IGNORE_INSERTS,
+						NULL, hrCreate, 0,
+						szOsErrMsg, ( sizeof( szOsErrMsg ) / sizeof( wchar_t ) ) - 1,
+						NULL );
 					ULONG_PTR args[ 4 ];
 					args[ 0 ] = ULONG_PTR( lpszTricsData );
 					args[ 1 ] = hrCreate;
 					args[ 2 ] = ULONG_PTR( szErrorMsg );
 					args[ 3 ] = ULONG_PTR( szOsErrMsg );
-					::FormatMessageW( FORMAT_MESSAGE_ALLOCATE_BUFFER |
-										  FORMAT_MESSAGE_FROM_STRING |
-										  FORMAT_MESSAGE_ARGUMENT_ARRAY,
-									  szErrorFormat, 0, 0, LPWSTR( &buf ), 0,
-									  (va_list*) args );
+					::FormatMessageW( FORMAT_MESSAGE_ALLOCATE_BUFFER | FORMAT_MESSAGE_FROM_STRING | FORMAT_MESSAGE_ARGUMENT_ARRAY,
+						szErrorFormat, 0, 0, LPWSTR( &buf ), 0,
+						(va_list*) args );
 					lpszHTMLText = buf;
 				}
 

@@ -1,17 +1,21 @@
-"Filed out from Dolphin Smalltalk X6.1"!
+﻿"Filed out from Dolphin Smalltalk"!
 
 Object subclass: #Printer
 	instanceVariableNames: 'hDevNames hDevMode rtMargin margins selectionRange pageRange pageRangeLimits titleBlock printerCanvas'
 	classVariableNames: ''
 	poolDictionaries: 'PrintingConstants Win32Constants'
 	classInstanceVariableNames: ''!
-Printer guid: ( GUID fromString: '{38D2291D-3137-45FF-9573-B92AE401F1A8}' )!
+
+Printer guid: ( GUID fromString: '{38d2291d-3137-45ff-9573-b92ae401f1a8}' )!
+
 Printer comment: 'See [DolphinImageFolder]/Idb/Documentation for details
 
 (C) 2006 Ian Bartholomew
 ian@idb.me.uk
 Public Domain Freeware'!
+
 !Printer categoriesForClass!IDB Goodies! !
+
 !Printer methodsFor!
 
 defaultTitleBlock
@@ -167,23 +171,26 @@ titleBlock: anObject
 		]"
 
 	titleBlock := anObject! !
-!Printer categoriesFor: #defaultTitleBlock!accessing!defaults!public! !
-!Printer categoriesFor: #initialize!initializing!public! !
-!Printer categoriesFor: #margins!accessing!public! !
-!Printer categoriesFor: #pageRange!accessing!public! !
-!Printer categoriesFor: #pageRangeLimits:!accessing!public! !
-!Printer categoriesFor: #pageSize!accessing!public! !
-!Printer categoriesFor: #print:!operations!printing!public! !
-!Printer categoriesFor: #print:selectionRange:!operations!printing!public! !
-!Printer categoriesFor: #printerCanvas!accessing!public! !
-!Printer categoriesFor: #printPreview:!operations!public! !
-!Printer categoriesFor: #printPreview:for:!operations!public! !
-!Printer categoriesFor: #selectionRange!accessing!public! !
-!Printer categoriesFor: #setPrinterCanvas!operations!printing!public! !
-!Printer categoriesFor: #showPageSetupDialog:!operations!public! !
-!Printer categoriesFor: #showPrintDialog:selectionRange:!operations!public! !
-!Printer categoriesFor: #titleBlock!accessing!public! !
-!Printer categoriesFor: #titleBlock:!accessing!public! !
+
+!Printer categoriesForMethods!
+defaultTitleBlock!accessing!defaults!public! !
+initialize!initializing!public! !
+margins!accessing!public! !
+pageRange!accessing!public! !
+pageRangeLimits:!accessing!public! !
+pageSize!accessing!public! !
+print:!operations!printing!public! !
+print:selectionRange:!operations!printing!public! !
+printerCanvas!accessing!public! !
+printPreview:!operations!public! !
+printPreview:for:!operations!public! !
+selectionRange!accessing!public! !
+setPrinterCanvas!operations!printing!public! !
+showPageSetupDialog:!operations!public! !
+showPrintDialog:selectionRange:!operations!public! !
+titleBlock!accessing!public! !
+titleBlock:!accessing!public! !
+!
 
 !Printer class methodsFor!
 
@@ -218,7 +225,10 @@ selectPrinterNameWithPrompt: promptString default: defaultString
 				remove: defaultString;
 				addFirst: defaultString ].
 	^ChoicePrompter choices: list caption: promptString! !
-!Printer class categoriesFor: #new!object creation!public! !
-!Printer class categoriesFor: #printerNames!accessing!public! !
-!Printer class categoriesFor: #selectPrinterNameWithPrompt:default:!helpers!public! !
+
+!Printer class categoriesForMethods!
+new!object creation!public! !
+printerNames!accessing!public! !
+selectPrinterNameWithPrompt:default:!helpers!public! !
+!
 

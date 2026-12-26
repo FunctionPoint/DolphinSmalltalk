@@ -1,13 +1,17 @@
-"Filed out from Dolphin Smalltalk 7"!
+﻿"Filed out from Dolphin Smalltalk"!
 
 Error subclass: #HttpServerError
 	instanceVariableNames: 'statusCode reason'
 	classVariableNames: ''
 	poolDictionaries: ''
 	classInstanceVariableNames: ''!
+
 HttpServerError guid: ( GUID fromString: '{455bf88b-cbba-451e-b8c1-8363d270b6c8}' )!
+
 HttpServerError comment: ''!
+
 !HttpServerError categoriesForClass!Kernel-Exception Handling! !
+
 !HttpServerError methodsFor!
 
 html
@@ -31,12 +35,15 @@ statusCode
 
 statusCode: anObject
 	statusCode := anObject! !
-!HttpServerError categoriesFor: #html!public! !
-!HttpServerError categoriesFor: #htmlTemplate!private! !
-!HttpServerError categoriesFor: #reason!accessing!private! !
-!HttpServerError categoriesFor: #reason:!accessing!private! !
-!HttpServerError categoriesFor: #statusCode!accessing!private! !
-!HttpServerError categoriesFor: #statusCode:!accessing!private! !
+
+!HttpServerError categoriesForMethods!
+html!public! !
+htmlTemplate!private! !
+reason!accessing!private! !
+reason:!accessing!private! !
+statusCode!accessing!private! !
+statusCode:!accessing!private! !
+!
 
 !HttpServerError class methodsFor!
 
@@ -45,5 +52,8 @@ payloadTooLarge
 		statusCode: 413;
 		reason: 'Payload too large';
 		yourself! !
-!HttpServerError class categoriesFor: #payloadTooLarge!public! !
+
+!HttpServerError class categoriesForMethods!
+payloadTooLarge!public! !
+!
 

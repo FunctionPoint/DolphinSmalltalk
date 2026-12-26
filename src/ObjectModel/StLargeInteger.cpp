@@ -133,8 +133,8 @@ int64_t LargeInteger::Int64Value( const LargeIntegerOte* oteLi )
 	assert( IsInt64( oteLi ) );
 	const uint32_t* digits = oteLi->m_location->m_digits;
 	return LargeInteger::DigitCount( oteLi ) == 2
-			   ? *reinterpret_cast<const int64_t*>( digits )
-			   : static_cast<int32_t>( digits[ 0 ] );
+		? *reinterpret_cast<const int64_t*>( digits )
+		: static_cast<int32_t>( digits[ 0 ] );
 }
 
 void LargeInteger::DeallocateIntermediateResult( LargeIntegerOte* liOte )
@@ -226,8 +226,8 @@ Oop LargeInteger::Normalize( LargeIntegerOte* oteLi )
 
 	if( needed <= 2 ) {
 		const int64_t value = needed == 2
-								  ? *reinterpret_cast<const int64_t*>( digits )
-								  : static_cast<int32_t>( digits[ 0 ] );
+			? *reinterpret_cast<const int64_t*>( digits )
+			: static_cast<int32_t>( digits[ 0 ] );
 		if( IsIntegerValue( value ) )
 			return IntegerObjectOf( value );
 	}
@@ -552,8 +552,8 @@ static Oop MultiplyByDigit( const LargeIntegerOte* oteInner, int32_t outerDigit 
 Oop LargeInteger::Mul( const LargeIntegerOte* oteInner, SmallInteger outer )
 {
 	return outer == static_cast<int32_t>( outer )
-			   ? MultiplyByDigit( oteInner, static_cast<int32_t>( outer ) )
-			   : MultiplyDigits( IntegerDigits( outer ), IntegerDigits( oteInner ) );
+		? MultiplyByDigit( oteInner, static_cast<int32_t>( outer ) )
+		: MultiplyDigits( IntegerDigits( outer ), IntegerDigits( oteInner ) );
 }
 
 Oop LargeInteger::Mul( const LargeIntegerOte* oteA, const LargeIntegerOte* oteB )

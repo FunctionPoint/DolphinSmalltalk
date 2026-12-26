@@ -365,9 +365,10 @@ BOOL ProcessScheduler::FastYield()
 		// Interpreter::CheckReferences();
 		//  Process switch will occur below
 #ifdef _DEBUG
-		Trace() << L"Interpreter: Yield from " << oteActive << std::endl
-				<< L"  to "
-				<< m_oteNewProcess << std::endl;
+		Trace()
+			<< L"Interpreter: Yield from " << oteActive << std::endl
+			<< L"  to "
+			<< m_oteNewProcess << std::endl;
 		Trace().flush();
 #endif
 		return TRUE; // Yielded

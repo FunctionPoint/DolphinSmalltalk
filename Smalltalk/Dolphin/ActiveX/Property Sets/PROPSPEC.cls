@@ -1,14 +1,18 @@
-"Filed out from Dolphin Smalltalk 7"!
+﻿"Filed out from Dolphin Smalltalk"!
 
 ExternalStructure subclass: #PROPSPEC
 	instanceVariableNames: ''
 	classVariableNames: ''
 	poolDictionaries: ''
 	classInstanceVariableNames: ''!
+
 PROPSPEC guid: ( GUID fromString: '{25eb5be3-ca5d-49bc-8359-1d1efa196bc5}' )!
+
 PROPSPEC comment: '<PROPSPEC> is an <ExternalStructure> class to wrap the OLE Property Set structure  of the same name.
 '!
+
 !PROPSPEC categoriesForClass!OBJIDL-Structs! !
+
 !PROPSPEC methodsFor!
 
 lpwstr
@@ -40,12 +44,15 @@ ulKind: anObject
 	"Set the receiver's ulKind field to the value of anObject."
 
 	bytes dwordAtOffset: 0 put: anObject! !
-!PROPSPEC categoriesFor: #lpwstr!**compiled accessors**!public! !
-!PROPSPEC categoriesFor: #lpwstr:!**compiled accessors**!public! !
-!PROPSPEC categoriesFor: #propid!**compiled accessors**!public! !
-!PROPSPEC categoriesFor: #propid:!**compiled accessors**!public! !
-!PROPSPEC categoriesFor: #ulKind!**compiled accessors**!public! !
-!PROPSPEC categoriesFor: #ulKind:!**compiled accessors**!public! !
+
+!PROPSPEC categoriesForMethods!
+lpwstr!**compiled accessors**!public! !
+lpwstr:!**compiled accessors**!public! !
+propid!**compiled accessors**!public! !
+propid:!**compiled accessors**!public! !
+ulKind!**compiled accessors**!public! !
+ulKind:!**compiled accessors**!public! !
+!
 
 !PROPSPEC class methodsFor!
 
@@ -71,5 +78,8 @@ defineFields
 		defineField: #propid
 		type: DWORDField new
 		offset: ( self offsetOf: #lpwstr )! !
-!PROPSPEC class categoriesFor: #defineFields!initializing!public! !
+
+!PROPSPEC class categoriesForMethods!
+defineFields!initializing!public! !
+!
 

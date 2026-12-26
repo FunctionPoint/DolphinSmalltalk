@@ -1,13 +1,17 @@
-"Filed out from Dolphin Smalltalk 7"!
+﻿"Filed out from Dolphin Smalltalk"!
 
 Object subclass: #HttpServerDemo
 	instanceVariableNames: 'server'
 	classVariableNames: ''
 	poolDictionaries: ''
 	classInstanceVariableNames: 'Current'!
+
 HttpServerDemo guid: ( GUID fromString: '{7297fd1e-c8e5-4c4d-bbd2-79c500f823b9}' )!
+
 HttpServerDemo comment: ''!
+
 !HttpServerDemo categoriesForClass!Kernel-Objects! !
+
 !HttpServerDemo methodsFor!
 
 handle: aHttpServerRequest with: aHttpServerResponse
@@ -25,10 +29,13 @@ start
 
 stop
 	server stop! !
-!HttpServerDemo categoriesFor: #handle:with:!private! !
-!HttpServerDemo categoriesFor: #initialize!private! !
-!HttpServerDemo categoriesFor: #start!public! !
-!HttpServerDemo categoriesFor: #stop!public! !
+
+!HttpServerDemo categoriesForMethods!
+handle:with:!private! !
+initialize!private! !
+start!public! !
+stop!public! !
+!
 
 !HttpServerDemo class methodsFor!
 
@@ -42,7 +49,10 @@ start
 stop
 	self current stop.
 	Current := nil! !
-!HttpServerDemo class categoriesFor: #current!public! !
-!HttpServerDemo class categoriesFor: #start!public! !
-!HttpServerDemo class categoriesFor: #stop!public! !
+
+!HttpServerDemo class categoriesForMethods!
+current!public! !
+start!public! !
+stop!public! !
+!
 

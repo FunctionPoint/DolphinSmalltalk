@@ -1,11 +1,13 @@
-"Filed out from Dolphin Smalltalk 7"!
+﻿"Filed out from Dolphin Smalltalk"!
 
 ExternalStructure subclass: #STATPROPSTG
 	instanceVariableNames: ''
 	classVariableNames: ''
 	poolDictionaries: ''
 	classInstanceVariableNames: ''!
+
 STATPROPSTG guid: ( GUID fromString: '{485d4e8d-124f-443d-8eea-b20ddc264f6e}' )!
+
 STATPROPSTG comment: '<STATPROPSTG> is an <ExternalStructure> class to wrap the struct ''OBJIDL.STATPROPSTG'' from type information in the ''ObjIDL Library'' library.
 
 The type library contains no documentation for this struct
@@ -20,7 +22,9 @@ typedef struct tagSTATPROPSTG {
 	unsigned short vt;
 } STATPROPSTG;
 '!
+
 !STATPROPSTG categoriesForClass!OBJIDL-Structs! !
+
 !STATPROPSTG methodsFor!
 
 lpwstrName
@@ -52,12 +56,15 @@ vt: anObject
 	"Set the receiver's vt field to the value of anObject."
 
 	bytes wordAtOffset: ##( self offsetOf: #vt ) put: anObject! !
-!STATPROPSTG categoriesFor: #lpwstrName!**compiled accessors**!public! !
-!STATPROPSTG categoriesFor: #lpwstrName:!**compiled accessors**!public! !
-!STATPROPSTG categoriesFor: #propid!**compiled accessors**!public! !
-!STATPROPSTG categoriesFor: #propid:!**compiled accessors**!public! !
-!STATPROPSTG categoriesFor: #vt!**compiled accessors**!public! !
-!STATPROPSTG categoriesFor: #vt:!**compiled accessors**!public! !
+
+!STATPROPSTG categoriesForMethods!
+lpwstrName!**compiled accessors**!public! !
+lpwstrName:!**compiled accessors**!public! !
+propid!**compiled accessors**!public! !
+propid:!**compiled accessors**!public! !
+vt!**compiled accessors**!public! !
+vt:!**compiled accessors**!public! !
+!
 
 !STATPROPSTG class methodsFor!
 
@@ -77,5 +84,8 @@ defineFields
 		defineField: #lpwstrName type: ( PointerField type: Utf16String );
 		defineField: #propid type: DWORDField new;
 		defineField: #vt type: WORDField new! !
-!STATPROPSTG class categoriesFor: #defineFields!**auto generated**!initializing!public! !
+
+!STATPROPSTG class categoriesForMethods!
+defineFields!**auto generated**!initializing!public! !
+!
 

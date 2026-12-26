@@ -594,6 +594,10 @@ Win32Constants at: 'PAGE_NOCACHE' put: 16r200!
 Win32Constants at: 'PAGE_READONLY' put: 16r2!
 Win32Constants at: 'PAGE_READWRITE' put: 16r4!
 Win32Constants at: 'PAGE_WRITECOPY' put: 16r8!
+Win32Constants at: 'PHYSICALHEIGHT' put: 16r6F!
+Win32Constants at: 'PHYSICALOFFSETX' put: 16r70!
+Win32Constants at: 'PHYSICALOFFSETY' put: 16r71!
+Win32Constants at: 'PHYSICALWIDTH' put: 16r6E!
 Win32Constants at: 'PLANES' put: 16rE!
 Win32Constants at: 'PM_NOREMOVE' put: 16r0!
 Win32Constants at: 'PM_REMOVE' put: 16r1!

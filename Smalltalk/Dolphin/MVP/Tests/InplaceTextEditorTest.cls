@@ -1,7 +1,7 @@
 ﻿"Filed out from Dolphin Smalltalk"!
 
 PresenterTest subclass: #InplaceTextEditorTest
-	instanceVariableNames: 'clipboard savedText'
+	instanceVariableNames: 'clipboard savedText host'
 	classVariableNames: ''
 	poolDictionaries: ''
 	classInstanceVariableNames: ''!
@@ -18,6 +18,10 @@ classToTest
 	^InplaceTextEditor!
 
 initializePresenter
+	"The editor opens over the view that has the focus, so give it one"
+
+	host := Shell show.
+	host setFocus.
 	presenter := self classToTest createOn: 'a 🐬' asValue!
 
 setUp
@@ -27,6 +31,7 @@ setUp
 
 tearDown
 	super tearDown.
+	host ifNotNil: [ host isOpen ifTrue: [ host destroy ] ].
 	"savedText is nil if setUp couldn't read the clipboard; don't hide that error behind another one"
 	savedText ifNotNil: [ :text | clipboard setText: text ]!
 

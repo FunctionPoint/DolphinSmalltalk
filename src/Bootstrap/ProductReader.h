@@ -15,14 +15,18 @@ class ProductReader
 public:
 	ProductReader( const std::filesystem::path& root, ReadErrors& errors );
 
-	// Read the list of packages and each package. Answers false if there were
-	// errors.
+	// Read the base package and every package file under the folder
+	// Smalltalk. Answers false if there were errors.
 	bool Read( ProductDescription& product );
 
 private:
 	// Put the packages in the order in which they load
 	void Order( std::vector<PackageDescription>& listed, ProductDescription& product );
 	void CheckManualPrerequisites( const ProductDescription& product );
+	void CheckMethodOwners( const ProductDescription& product );
+	void CheckScripts( const ProductDescription& product );
+	// The package files under folder, relative to the root, sorted by path
+	std::vector<std::filesystem::path> PackageFiles( const std::filesystem::path& folder );
 
 	static std::wstring Key( const std::filesystem::path& file );
 

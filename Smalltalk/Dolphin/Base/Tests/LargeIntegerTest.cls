@@ -1698,7 +1698,7 @@ testSubtractSmall
 	res := 16r7FFFFFFFFFFFFFFF - SmallInteger minimum.
 	self assert: res equals: 16rBFFFFFFFFFFFFFFF.
 	self assert: res class identicalTo: LargeInteger.
-	self assert: res isImmutable!
+	self assert: res isImmutable! !
 
 !LargeIntegerTest categoriesForMethods!
 canonicalInstance!constants!private! !

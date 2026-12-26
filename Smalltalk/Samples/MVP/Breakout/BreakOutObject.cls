@@ -1,13 +1,17 @@
-"Filed out from Dolphin Smalltalk 2002 release 5.00"!
+﻿"Filed out from Dolphin Smalltalk"!
 
 AnimationObject subclass: #BreakOutObject
 	instanceVariableNames: 'extent color'
 	classVariableNames: ''
 	poolDictionaries: ''
 	classInstanceVariableNames: ''!
-BreakOutObject guid: ( GUID fromString: '{81BEDC98-CEDF-45D0-8C53-C2AC6970ED55}' )!
+
+BreakOutObject guid: ( GUID fromString: '{81bedc98-cedf-45d0-8c53-c2ac6970ed55}' )!
+
 BreakOutObject comment: ''!
+
 !BreakOutObject categoriesForClass!Unclassified! !
+
 !BreakOutObject methodsFor!
 
 color
@@ -56,13 +60,16 @@ rectangle
 
 	^Rectangle center: self position truncated extent: self extent
 ! !
-!BreakOutObject categoriesFor: #color!accessing!public! !
-!BreakOutObject categoriesFor: #color:!accessing!public! !
-!BreakOutObject categoriesFor: #defaultColor!constants!private! !
-!BreakOutObject categoriesFor: #defaultExtent!constants!private! !
-!BreakOutObject categoriesFor: #drawOn:!drawing!operations!public! !
-!BreakOutObject categoriesFor: #extent!accessing!public! !
-!BreakOutObject categoriesFor: #extent:!accessing!public! !
-!BreakOutObject categoriesFor: #initialize!initializing!private! !
-!BreakOutObject categoriesFor: #rectangle!accessing!public! !
+
+!BreakOutObject categoriesForMethods!
+color!accessing!public! !
+color:!accessing!public! !
+defaultColor!constants!private! !
+defaultExtent!constants!private! !
+drawOn:!drawing!operations!public! !
+extent!accessing!public! !
+extent:!accessing!public! !
+initialize!initializing!private! !
+rectangle!accessing!public! !
+!
 

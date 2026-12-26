@@ -590,8 +590,7 @@ Oop* ExternalCalls::Call( FARPROC proc, argcount_t argCount, ExternalMethodDescr
 				const uint32_t* digits = reinterpret_cast<uint32_t*>( ote->m_location );
 				if( size == sizeof( uint32_t ) )
 					value = isSigned ? static_cast<uint64_t>( static_cast<int64_t>( static_cast<int32_t>( digits[ 0 ] ) ) ) : digits[ 0 ];
-				else if( isSigned ? ( size > sizeof( uint32_t ) && size <= sizeof( uint64_t ) )
-								  : ( size == sizeof( uint64_t ) || ( size == sizeof( uint64_t ) + sizeof( uint32_t ) && digits[ 2 ] == 0 ) ) )
+				else if( isSigned ? ( size > sizeof( uint32_t ) && size <= sizeof( uint64_t ) ) : ( size == sizeof( uint64_t ) || ( size == sizeof( uint64_t ) + sizeof( uint32_t ) && digits[ 2 ] == 0 ) ) )
 					// N.B. Like ExternalCall.asm, a signed value is read as 8 bytes from objects of 5 to 7 bytes too
 					value = static_cast<uint64_t>( digits[ 0 ] ) | ( static_cast<uint64_t>( digits[ 1 ] ) << 32 );
 				else
@@ -740,8 +739,8 @@ Oop* ExternalCalls::Call( FARPROC proc, argcount_t argCount, ExternalMethodDescr
 	case static_cast<uint8_t>( ArgType::Char32 ):
 	case static_cast<uint8_t>( ArgType::Char16 ): {
 		CharOte* oteChar = callDescriptor.returnType == static_cast<uint8_t>( ArgType::Char32 )
-							   ? Character::NewUtf32( static_cast<char32_t>( value ) )
-							   : Character::NewUtf16( static_cast<char16_t>( value ) );
+			? Character::NewUtf32( static_cast<char32_t>( value ) )
+			: Character::NewUtf16( static_cast<char16_t>( value ) );
 		answer = ToOop( oteChar );
 		isNewObject = oteChar->m_count == 0;
 		break;

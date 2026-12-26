@@ -293,8 +293,8 @@ static bool PointerSizedValue( Oop oopValue, bool isSigned, uintptr_t& bits )
 	switch( size ) {
 	case sizeof( uint32_t ):
 		bits = isLargeInteger
-				   ? static_cast<uintptr_t>( static_cast<intptr_t>( static_cast<int32_t>( limbs[ 0 ] ) ) )
-				   : limbs[ 0 ];
+			? static_cast<uintptr_t>( static_cast<intptr_t>( static_cast<int32_t>( limbs[ 0 ] ) ) )
+			: limbs[ 0 ];
 		return true;
 
 	case sizeof( uint64_t ):

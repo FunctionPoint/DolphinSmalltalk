@@ -1,13 +1,17 @@
-"Filed out from Dolphin Smalltalk 7"!
+﻿"Filed out from Dolphin Smalltalk"!
 
 Shell subclass: #LightsOutGame
 	instanceVariableNames: 'cellPresenters'
 	classVariableNames: ''
 	poolDictionaries: ''
 	classInstanceVariableNames: ''!
-LightsOutGame guid: ( GUID fromString: '{BEB54F56-314C-4E39-A83B-9DD791F017E1}' )!
+
+LightsOutGame guid: ( GUID fromString: '{beb54f56-314c-4e39-a83b-9dd791f017e1}' )!
+
 LightsOutGame comment: ''!
+
 !LightsOutGame categoriesForClass!Unclassified! !
+
 !LightsOutGame methodsFor!
 
 clearExistingCellPresenters
@@ -47,13 +51,16 @@ onViewOpened
 
 toggleNeighborsOf: aLightsOutCellPresenter 
 	( self neighborsOf: aLightsOutCellPresenter ) do: [ :eachCell | eachCell toggle ]! !
-!LightsOutGame categoriesFor: #clearExistingCellPresenters!private! !
-!LightsOutGame categoriesFor: #createCellPresenters!private! !
-!LightsOutGame categoriesFor: #initialize!private! !
-!LightsOutGame categoriesFor: #model:!public! !
-!LightsOutGame categoriesFor: #neighborsOf:!private! !
-!LightsOutGame categoriesFor: #onViewOpened!private! !
-!LightsOutGame categoriesFor: #toggleNeighborsOf:!private! !
+
+!LightsOutGame categoriesForMethods!
+clearExistingCellPresenters!private! !
+createCellPresenters!private! !
+initialize!private! !
+model:!public! !
+neighborsOf:!private! !
+onViewOpened!private! !
+toggleNeighborsOf:!private! !
+!
 
 !LightsOutGame class methodsFor!
 
@@ -85,9 +92,12 @@ resource_Default_view
 
 uninitialize
 	Smalltalk developmentSystem removeSystemFolderIconNamed: 'Lights Out'! !
-!LightsOutGame class categoriesFor: #defaultModel!public! !
-!LightsOutGame class categoriesFor: #icon!constants!public! !
-!LightsOutGame class categoriesFor: #initialize!private! !
-!LightsOutGame class categoriesFor: #resource_Default_view!public!resources-views! !
-!LightsOutGame class categoriesFor: #uninitialize!private! !
+
+!LightsOutGame class categoriesForMethods!
+defaultModel!public! !
+icon!constants!public! !
+initialize!private! !
+resource_Default_view!public!resources-views! !
+uninitialize!private! !
+!
 

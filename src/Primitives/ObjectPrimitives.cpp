@@ -25,9 +25,7 @@ using namespace St;
 Oop* ObjectPrimitives::Class( Oop* const sp, primargcount_t )
 {
 	Oop receiver = *sp;
-	*sp = ToOop( !IsIntegerObject( receiver )
-									 ? FromOop<Ote*>( receiver )->m_oteClass
-									 : Pointers.ClassSmallInteger );
+	*sp = ToOop( !IsIntegerObject( receiver ) ? FromOop<Ote*>( receiver )->m_oteClass : Pointers.ClassSmallInteger );
 	return sp;
 }
 
@@ -49,8 +47,8 @@ Oop* ObjectPrimitives::IsKindOf( Oop* const sp, primargcount_t )
 		BehaviorOte* oteArg = FromOop<BehaviorOte*>( arg );
 		Oop receiver = *( sp - 1 );
 		BehaviorOte* oteClass = !IsIntegerObject( receiver )
-									? FromOop<Ote*>( receiver )->m_oteClass
-									: Pointers.ClassSmallInteger;
+			? FromOop<Ote*>( receiver )->m_oteClass
+			: Pointers.ClassSmallInteger;
 		while( oteClass != oteArg ) {
 			if( reinterpret_cast<Ote*>( oteClass ) == Pointers.Nil ) {
 				*( sp - 1 ) = ToOop( Pointers.False );
@@ -178,11 +176,11 @@ Oop* ObjectPrimitives::BasicAtPut( Oop* const sp, primargcount_t )
 					return newSp;
 				} else {
 					// Out of bounds, not indexable, or immutable
-					return Primitive::Failure( size < 0
-												 ? _PrimitiveFailureCode::AccessViolation
-											 : oteReceiver->m_oteClass->m_location->IsIndexable()
-												 ? _PrimitiveFailureCode::OutOfBounds
-												 : _PrimitiveFailureCode::ObjectTypeMismatch );
+					if( size < 0 )
+						return Primitive::Failure( _PrimitiveFailureCode::AccessViolation );
+					if( oteReceiver->m_oteClass->m_location->IsIndexable() )
+						return Primitive::Failure( _PrimitiveFailureCode::OutOfBounds );
+					return Primitive::Failure( _PrimitiveFailureCode::ObjectTypeMismatch );
 				}
 			} else {
 				// Store into byte object
@@ -591,8 +589,8 @@ static bool HasCompatibleShape( Ote* oteReceiver, Behavior* argClass )
 		// Whether the source is indexable or fixed not does not actually matter
 		size_t pointerSize = oteReceiver->PointersSize();
 		return targetClassShape.indexable
-				   ? pointerSize >= targetClassShape.fixedFields
-				   : pointerSize == targetClassShape.fixedFields;
+			? pointerSize >= targetClassShape.fixedFields
+			: pointerSize == targetClassShape.fixedFields;
 	}
 
 	return false;

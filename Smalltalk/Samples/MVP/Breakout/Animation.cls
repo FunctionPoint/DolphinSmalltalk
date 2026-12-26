@@ -1,13 +1,17 @@
-"Filed out from Dolphin Smalltalk 2002 release 5.00"!
+﻿"Filed out from Dolphin Smalltalk"!
 
 Presenter subclass: #Animation
 	instanceVariableNames: 'animationProcess ball leftWall rightWall topWall bottomWall'
 	classVariableNames: ''
 	poolDictionaries: ''
 	classInstanceVariableNames: ''!
-Animation guid: ( GUID fromString: '{A70ED65D-EF06-4FB1-8BD4-9FCB29BE113D}' )!
+
+Animation guid: ( GUID fromString: '{a70ed65d-ef06-4fb1-8bd4-9fcb29be113d}' )!
+
 Animation comment: ''!
+
 !Animation categoriesForClass!Unclassified! !
+
 !Animation methodsFor!
 
 alignWalls
@@ -102,17 +106,20 @@ stopAnimation
 	animationProcess notNil ifTrue: [
 		animationProcess terminate.
 		animationProcess := nil ]! !
-!Animation categoriesFor: #alignWalls!private! !
-!Animation categoriesFor: #animate!operations!public! !
-!Animation categoriesFor: #ball!accessing!private! !
-!Animation categoriesFor: #frameTime!constants!public! !
-!Animation categoriesFor: #initialize!initializing!private! !
-!Animation categoriesFor: #objects!public! !
-!Animation categoriesFor: #onPositionChanged:!event handling!public! !
-!Animation categoriesFor: #onViewClosed!event handling!public! !
-!Animation categoriesFor: #onViewOpened!event handling!public! !
-!Animation categoriesFor: #startAnimation!operations!public! !
-!Animation categoriesFor: #stopAnimation!operations!public! !
+
+!Animation categoriesForMethods!
+alignWalls!private! !
+animate!operations!public! !
+ball!accessing!private! !
+frameTime!constants!public! !
+initialize!initializing!private! !
+objects!public! !
+onPositionChanged:!event handling!public! !
+onViewClosed!event handling!public! !
+onViewOpened!event handling!public! !
+startAnimation!operations!public! !
+stopAnimation!operations!public! !
+!
 
 !Animation class methodsFor!
 
@@ -121,5 +128,8 @@ defaultModel
 	is initialized."
 
 	^ListModel with: OrderedCollection new! !
-!Animation class categoriesFor: #defaultModel!models!public! !
+
+!Animation class categoriesForMethods!
+defaultModel!models!public! !
+!
 

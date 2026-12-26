@@ -17,7 +17,6 @@ package methodNames
 	add: #HeapsortAlgorithmTest -> #testBigStringSort;
 	add: #IntrosortAlgorithmTest -> #testBigStringSort;
 	add: #MergesortAlgorithmTest -> #testBigStringSort;
-	add: #VMTest -> #getCPUTime;
 	add: #VMTest -> #testQuiesceWhenUIBlocked;
 	yourself.
 
@@ -234,23 +233,6 @@ testBigStringSort!public!unit tests! !
 
 !VMTest methodsFor!
 
-getCPUTime
-	"Answer the total CPU time consumed since Dolphin was started, in milliseconds."
-
-	| lib user kernel creation exit |
-	creation := FILETIME new.
-	exit := FILETIME new.
-	user := FILETIME new.
-	kernel := FILETIME new.
-	lib := KernelLibrary default.
-	lib
-		getThreadTimes: lib getCurrentThread
-		lpCreationTime: creation
-		lpExitTime: exit
-		lpKernelTime: kernel
-		lpUserTime: user.
-	^Duration microseconds: (kernel asInteger + user asInteger) / 10!
-
 testQuiesceWhenUIBlocked
 	"#969: Dolphin burns 100% CPU when main UI process blocked on Semaphore"
 
@@ -266,7 +248,6 @@ testQuiesceWhenUIBlocked
 	"The VM should quiesce properly, even if events are waiting to be processed, so very little CPU time should have been consumed"
 	self assert: cpuWhileSleeping < (wait * 0.03)! !
 !VMTest categoriesForMethods!
-getCPUTime!public!unit tests! !
 testQuiesceWhenUIBlocked!public!unit tests! !
 !
 

@@ -1,8 +1,7 @@
-| package |
+﻿| package |
 package := Package name: 'OLE Drag & Drop'.
 package paxVersion: 1;
 	basicComment: ''.
-
 
 package classNames
 	add: #IDropSource;
@@ -11,6 +10,7 @@ package classNames
 
 package methodNames
 	add: #OLELibrary -> #registerDragDrop:pDropTarget:;
+	add: #OLELibrary -> #revokeDragDrop:;
 	add: #View -> #DragEnter:grfKeyState:pt:pdwEffect:;
 	add: #View -> #DragLeave;
 	add: #View -> #DragOver:pt:pdwEffect:;
@@ -25,12 +25,12 @@ package binaryGlobalNames: (Set new
 package globalAliases: (Set new
 	yourself).
 
-package setPrerequisites: (IdentitySet new
-	add: '..\..\Base\Dolphin';
-	add: '..\..\MVP\Base\Dolphin MVP Base';
-	add: '..\COM\OLE COM';
-	add: '..\Persist\OLE Persistence and Data Transfer';
-	yourself).
+package setPrerequisites: #(
+	'..\..\Base\Dolphin'
+	'..\..\MVP\Base\Dolphin Basic Geometry'
+	'..\..\MVP\Base\Dolphin MVP Base'
+	'..\COM\OLE COM'
+	'..\Persist\OLE Persistence and Data Transfer').
 
 package!
 
@@ -41,14 +41,12 @@ IUnknown subclass: #IDropSource
 	classVariableNames: ''
 	poolDictionaries: ''
 	classInstanceVariableNames: ''!
+
 IUnknown subclass: #IDropTarget
 	instanceVariableNames: ''
 	classVariableNames: ''
 	poolDictionaries: ''
 	classInstanceVariableNames: ''!
-
-"Global Aliases"!
-
 
 "Loose Methods"!
 
@@ -62,8 +60,21 @@ registerDragDrop: aHandle pDropTarget: anIDropTarget
 		);"
 
 	<stdcall: hresult RegisterDragDrop handle IDropTarget* >
+	^self invalidCall: _failureCode!
+
+revokeDragDrop: aHandle
+	"Revoke the specified window's registration as a target for OLE drag-and-drop operations.
+		WINOLEAPI RevokeDragDrop(
+			HWND hwnd				// Window that can no longer accept drops
+		);"
+
+	<stdcall: hresult RevokeDragDrop handle >
 	^self invalidCall: _failureCode! !
-!OLELibrary categoriesFor: #registerDragDrop:pDropTarget:!public! !
+
+!OLELibrary categoriesForMethods!
+registerDragDrop:pDropTarget:!public! !
+revokeDragDrop:!public! !
+!
 
 !View methodsFor!
 
@@ -110,12 +121,15 @@ revokeDragDrop
 
 	^OLELibrary default
 		revokeDragDrop: self asParameter! !
-!View categoriesFor: #DragEnter:grfKeyState:pt:pdwEffect:!private! !
-!View categoriesFor: #DragLeave!private! !
-!View categoriesFor: #DragOver:pt:pdwEffect:!private! !
-!View categoriesFor: #Drop:grfKeyState:pt:pdwEffect:!private! !
-!View categoriesFor: #registerDragDrop!public! !
-!View categoriesFor: #revokeDragDrop!public! !
+
+!View categoriesForMethods!
+DragEnter:grfKeyState:pt:pdwEffect:!private! !
+DragLeave!private! !
+DragOver:pt:pdwEffect:!private! !
+Drop:grfKeyState:pt:pdwEffect:!private! !
+registerDragDrop!public! !
+revokeDragDrop!public! !
+!
 
 "End of package definition"!
 

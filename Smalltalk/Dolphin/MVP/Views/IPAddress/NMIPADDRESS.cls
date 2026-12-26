@@ -1,17 +1,21 @@
-"Filed out from Dolphin Smalltalk 7"!
+﻿"Filed out from Dolphin Smalltalk"!
 
 NMHDR subclass: #NMIPADDRESS
 	instanceVariableNames: ''
 	classVariableNames: ''
 	poolDictionaries: 'IPAddressControlConstants'
 	classInstanceVariableNames: ''!
+
 NMIPADDRESS guid: ( GUID fromString: '{425d0ea6-542e-11d3-998b-d5ca2c3c1d61}' )!
+
 NMIPADDRESS comment: 'NMIPADDRESS  is an <ExternalStructure> class to represent the Win32 IP Address control notification structure of the same name.
 
 All the fields in this structure are read-only. Specialized sub-structures provide fields which can be written to in order to pass custom draw settings back to the control (for example the foreground and background text colours). The DC associated with this structure can also be updated by changing the font, and so forth.
 
 '!
+
 !NMIPADDRESS categoriesForClass!Unclassified! !
+
 !NMIPADDRESS methodsFor!
 
 iField
@@ -42,13 +46,16 @@ value
 
 value: aNumber 
 	self iValue: aNumber asInteger! !
-!NMIPADDRESS categoriesFor: #iField!**compiled accessors**!public! !
-!NMIPADDRESS categoriesFor: #iField:!**compiled accessors**!public! !
-!NMIPADDRESS categoriesFor: #iValue!**compiled accessors**!public! !
-!NMIPADDRESS categoriesFor: #iValue:!**compiled accessors**!public! !
-!NMIPADDRESS categoriesFor: #key!accessing!public! !
-!NMIPADDRESS categoriesFor: #value!accessing!public! !
-!NMIPADDRESS categoriesFor: #value:!accessing!public! !
+
+!NMIPADDRESS categoriesForMethods!
+iField!**compiled accessors**!public! !
+iField:!**compiled accessors**!public! !
+iValue!**compiled accessors**!public! !
+iValue:!**compiled accessors**!public! !
+key!accessing!public! !
+value!accessing!public! !
+value:!accessing!public! !
+!
 
 !NMIPADDRESS class methodsFor!
 
@@ -63,5 +70,8 @@ defineFields
 		defineFields;
 		defineField: #iField type: SDWORDField new;
 		defineField: #iValue type: SDWORDField new! !
-!NMIPADDRESS class categoriesFor: #defineFields!initializing!public! !
+
+!NMIPADDRESS class categoriesForMethods!
+defineFields!initializing!public! !
+!
 

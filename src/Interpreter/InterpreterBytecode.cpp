@@ -261,8 +261,9 @@ __declspec( noinline ) MethodCache::Entry* Interpreter::MessageNotUnderstood( Be
 #ifdef _DEBUG
 	{
 		tracelock lock( Trace() );
-		Trace() << classPointer << L" does not understand " << m_oopMessageSelector << std::endl
-				<< std::ends;
+		Trace()
+			<< classPointer << L" does not understand " << m_oopMessageSelector << std::endl
+			<< std::ends;
 	}
 #endif
 
@@ -432,7 +433,7 @@ BlockOte* Interpreter::BlockCopy( BlockCopyExtension extension )
 
 	if( nValuesToCopy <= BlockClosure::MaxCopiedValues ) {
 		oteBlock = reinterpret_cast<BlockOte*>( OtePools::Blocks().NewPointerObject( Pointers.ClassBlockClosure,
-																					 BlockClosure::FixedSize + BlockClosure::MaxCopiedValues, Spaces::Blocks ) );
+			BlockClosure::FixedSize + BlockClosure::MaxCopiedValues, Spaces::Blocks ) );
 		oteBlock->SetSize( SizeOfPointers( BlockClosure::FixedSize + nValuesToCopy ) );
 	} else {
 		// Too large for context pool, so allocate as if a normal object

@@ -1,13 +1,17 @@
-"Filed out from Dolphin Smalltalk 7"!
+﻿"Filed out from Dolphin Smalltalk"!
 
 HttpServerObject subclass: #HttpServerResponse
 	instanceVariableNames: 'request statusCode reason contentType content headers'
 	classVariableNames: ''
 	poolDictionaries: 'WinHttpServerConsts'
 	classInstanceVariableNames: ''!
+
 HttpServerResponse guid: ( GUID fromString: '{03858539-95a9-4195-93d3-5ee4c3dabed2}' )!
+
 HttpServerResponse comment: ''!
+
 !HttpServerResponse categoriesForClass!Unclassified! !
+
 !HttpServerResponse methodsFor!
 
 addCookie: cookie
@@ -82,27 +86,33 @@ statusCode
 
 statusCode: anObject
 	statusCode := anObject! !
-!HttpServerResponse categoriesFor: #addCookie:!accessing!public! !
-!HttpServerResponse categoriesFor: #attachFile:!public! !
-!HttpServerResponse categoriesFor: #content!accessing!public! !
-!HttpServerResponse categoriesFor: #content:!accessing!public! !
-!HttpServerResponse categoriesFor: #contentType:!accessing!public! !
-!HttpServerResponse categoriesFor: #headerAt:!public! !
-!HttpServerResponse categoriesFor: #headerAt:put:!public! !
-!HttpServerResponse categoriesFor: #headers!public! !
-!HttpServerResponse categoriesFor: #headers:!accessing!public! !
-!HttpServerResponse categoriesFor: #initialize!private! !
-!HttpServerResponse categoriesFor: #initializeOn:!private! !
-!HttpServerResponse categoriesFor: #reason!accessing!public! !
-!HttpServerResponse categoriesFor: #reason:!accessing!public! !
-!HttpServerResponse categoriesFor: #request!accessing!public! !
-!HttpServerResponse categoriesFor: #send!public! !
-!HttpServerResponse categoriesFor: #statusCode!accessing!public! !
-!HttpServerResponse categoriesFor: #statusCode:!accessing!public! !
+
+!HttpServerResponse categoriesForMethods!
+addCookie:!accessing!public! !
+attachFile:!public! !
+content!accessing!public! !
+content:!accessing!public! !
+contentType:!accessing!public! !
+headerAt:!public! !
+headerAt:put:!public! !
+headers!public! !
+headers:!accessing!public! !
+initialize!private! !
+initializeOn:!private! !
+reason!accessing!public! !
+reason:!accessing!public! !
+request!accessing!public! !
+send!public! !
+statusCode!accessing!public! !
+statusCode:!accessing!public! !
+!
 
 !HttpServerResponse class methodsFor!
 
 for: httpApiRequest
 	^self new initializeOn: httpApiRequest! !
-!HttpServerResponse class categoriesFor: #for:!public! !
+
+!HttpServerResponse class categoriesForMethods!
+for:!public! !
+!
 

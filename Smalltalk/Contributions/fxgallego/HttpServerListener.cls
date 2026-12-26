@@ -1,13 +1,17 @@
-"Filed out from Dolphin Smalltalk 7"!
+﻿"Filed out from Dolphin Smalltalk"!
 
 HttpServerObject subclass: #HttpServerListener
 	instanceVariableNames: 'name urlPrefix queue urlGroup handler loop multithreaded state threadPool'
 	classVariableNames: ''
 	poolDictionaries: ''
 	classInstanceVariableNames: ''!
+
 HttpServerListener guid: ( GUID fromString: '{4f77f481-7018-4676-b62c-a0aca1e1c3e2}' )!
+
 HttpServerListener comment: ''!
+
 !HttpServerListener categoriesForClass!Unclassified! !
+
 !HttpServerListener methodsFor!
 
 handleRequest: request
@@ -73,15 +77,18 @@ stop
 	queue := urlGroup := loop := threadPool := nil.
 	state := #stopped
 ! !
-!HttpServerListener categoriesFor: #handleRequest:!private! !
-!HttpServerListener categoriesFor: #initializeName:url:handler:multithreaded:!private! !
-!HttpServerListener categoriesFor: #isRunning!public! !
-!HttpServerListener categoriesFor: #loop!private! !
-!HttpServerListener categoriesFor: #name!public! !
-!HttpServerListener categoriesFor: #receiveRequest!private! !
-!HttpServerListener categoriesFor: #restartServerLoop!private! !
-!HttpServerListener categoriesFor: #startInSession:!public! !
-!HttpServerListener categoriesFor: #stop!public! !
+
+!HttpServerListener categoriesForMethods!
+handleRequest:!private! !
+initializeName:url:handler:multithreaded:!private! !
+isRunning!public! !
+loop!private! !
+name!public! !
+receiveRequest!private! !
+restartServerLoop!private! !
+startInSession:!public! !
+stop!public! !
+!
 
 !HttpServerListener class methodsFor!
 
@@ -98,6 +105,9 @@ name: listenerName url: urlPrefix handler: handler multithreaded: aBoolean
 		url: urlPrefix
 		handler: handler
 		multithreaded: aBoolean! !
-!HttpServerListener class categoriesFor: #name:url:handler:!public! !
-!HttpServerListener class categoriesFor: #name:url:handler:multithreaded:!public! !
+
+!HttpServerListener class categoriesForMethods!
+name:url:handler:!public! !
+name:url:handler:multithreaded:!public! !
+!
 

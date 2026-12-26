@@ -922,14 +922,10 @@ Oop* StreamPrimitives::AtEnd( Oop* const sp, primargcount_t )
 		BehaviorOte* bufClass = readStream->m_array->m_oteClass;
 
 		if( oteBuf->IsNullTerminated() || bufClass == Pointers.ClassByteArray ) {
-			*sp = ToOop( index >= readLimit || ( static_cast<size_t>( IntegerValueOf( index ) ) >= readStream->m_array->BytesSize() )
-											 ? Pointers.True
-											 : Pointers.False );
+			*sp = ToOop( index >= readLimit || ( static_cast<size_t>( IntegerValueOf( index ) ) >= readStream->m_array->BytesSize() ) ? Pointers.True : Pointers.False );
 			return sp;
 		} else if( bufClass == Pointers.ClassArray ) {
-			*sp = ToOop( index >= readLimit || ( static_cast<size_t>( IntegerValueOf( index ) ) >= readStream->m_array->PointersSize() )
-											 ? Pointers.True
-											 : Pointers.False );
+			*sp = ToOop( index >= readLimit || ( static_cast<size_t>( IntegerValueOf( index ) ) >= readStream->m_array->PointersSize() ) ? Pointers.True : Pointers.False );
 			return sp;
 		}
 

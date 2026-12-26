@@ -1,14 +1,18 @@
-"Filed out from Dolphin Smalltalk 7"!
+﻿"Filed out from Dolphin Smalltalk"!
 
 HttpServerObject subclass: #HttpServerCookie
 	instanceVariableNames: 'name value domain path expires maxAge secure httpOnly'
 	classVariableNames: ''
 	poolDictionaries: ''
 	classInstanceVariableNames: ''!
+
 HttpServerCookie guid: ( GUID fromString: '{eeb1f591-82ef-4f5f-920b-8f3fca6a1d76}' )!
+
 HttpServerCookie comment: 'This cookie object conforms to the RFC 6265, section 4.1: Set-Cookie "HTTP State Management Mechanism".
 The specification has PROPOSED STANDARD status (JAN-2018)'!
+
 !HttpServerCookie categoriesForClass!Unclassified! !
+
 !HttpServerCookie methodsFor!
 
 asString
@@ -116,27 +120,30 @@ value
 
 value: anObject
 	value := anObject! !
-!HttpServerCookie categoriesFor: #asString!public! !
-!HttpServerCookie categoriesFor: #domain!accessing!public! !
-!HttpServerCookie categoriesFor: #domain:!accessing!public! !
-!HttpServerCookie categoriesFor: #expires!accessing!public! !
-!HttpServerCookie categoriesFor: #expires:!accessing!public! !
-!HttpServerCookie categoriesFor: #expiresLocalTime:!public! !
-!HttpServerCookie categoriesFor: #httpOnly!accessing!public! !
-!HttpServerCookie categoriesFor: #httpOnly:!accessing!public! !
-!HttpServerCookie categoriesFor: #initialize!private! !
-!HttpServerCookie categoriesFor: #maxAge!accessing!public! !
-!HttpServerCookie categoriesFor: #maxAge:!accessing!public! !
-!HttpServerCookie categoriesFor: #name!accessing!public! !
-!HttpServerCookie categoriesFor: #name:!accessing!public! !
-!HttpServerCookie categoriesFor: #path!accessing!public! !
-!HttpServerCookie categoriesFor: #path:!accessing!public! !
-!HttpServerCookie categoriesFor: #printOn:!accessing!public! !
-!HttpServerCookie categoriesFor: #printRFC1123:on:!accessing!private! !
-!HttpServerCookie categoriesFor: #secure!accessing!public! !
-!HttpServerCookie categoriesFor: #secure:!accessing!public! !
-!HttpServerCookie categoriesFor: #value!accessing!public! !
-!HttpServerCookie categoriesFor: #value:!accessing!public! !
+
+!HttpServerCookie categoriesForMethods!
+asString!public! !
+domain!accessing!public! !
+domain:!accessing!public! !
+expires!accessing!public! !
+expires:!accessing!public! !
+expiresLocalTime:!public! !
+httpOnly!accessing!public! !
+httpOnly:!accessing!public! !
+initialize!private! !
+maxAge!accessing!public! !
+maxAge:!accessing!public! !
+name!accessing!public! !
+name:!accessing!public! !
+path!accessing!public! !
+path:!accessing!public! !
+printOn:!accessing!public! !
+printRFC1123:on:!accessing!private! !
+secure!accessing!public! !
+secure:!accessing!public! !
+value!accessing!public! !
+value:!accessing!public! !
+!
 
 !HttpServerCookie class methodsFor!
 
@@ -148,6 +155,9 @@ name: nameString value: valueString
 
 new
 	self shouldNotImplement! !
-!HttpServerCookie class categoriesFor: #name:value:!public! !
-!HttpServerCookie class categoriesFor: #new!private! !
+
+!HttpServerCookie class categoriesForMethods!
+name:value:!public! !
+new!private! !
+!
 

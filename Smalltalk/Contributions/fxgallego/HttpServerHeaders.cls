@@ -1,13 +1,17 @@
-"Filed out from Dolphin Smalltalk 7"!
+﻿"Filed out from Dolphin Smalltalk"!
 
 HttpServerObject subclass: #HttpServerHeaders
 	instanceVariableNames: 'knownHeaders unknownHeaders pHeaders pKnownHeaders pUnknownHeaders'
 	classVariableNames: ''
 	poolDictionaries: 'WinHttpServerConsts'
 	classInstanceVariableNames: ''!
+
 HttpServerHeaders guid: ( GUID fromString: '{3c247e66-990d-4f32-b404-83fa77221599}' )!
+
 HttpServerHeaders comment: ''!
+
 !HttpServerHeaders categoriesForClass!Unclassified! !
+
 !HttpServerHeaders methodsFor!
 
 allHeaders
@@ -69,13 +73,16 @@ write: response
 						pRawValue: header value ].
 			pHeaders pUnknownHeaders: pUnknownHeaders ].
 	response Headers: pHeaders! !
-!HttpServerHeaders categoriesFor: #allHeaders!public! !
-!HttpServerHeaders categoriesFor: #headerAt:!public! !
-!HttpServerHeaders categoriesFor: #headerAt:ifAbsent:!public! !
-!HttpServerHeaders categoriesFor: #headerAt:ifPresent:!public! !
-!HttpServerHeaders categoriesFor: #headerAt:put:!public! !
-!HttpServerHeaders categoriesFor: #headersMap!accessing!private! !
-!HttpServerHeaders categoriesFor: #initialize!private! !
-!HttpServerHeaders categoriesFor: #read:!public! !
-!HttpServerHeaders categoriesFor: #write:!public! !
+
+!HttpServerHeaders categoriesForMethods!
+allHeaders!public! !
+headerAt:!public! !
+headerAt:ifAbsent:!public! !
+headerAt:ifPresent:!public! !
+headerAt:put:!public! !
+headersMap!accessing!private! !
+initialize!private! !
+read:!public! !
+write:!public! !
+!
 

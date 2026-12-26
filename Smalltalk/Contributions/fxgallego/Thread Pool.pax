@@ -1,4 +1,4 @@
-| package |
+﻿| package |
 package := Package name: 'Thread Pool'.
 package paxVersion: 1;
 	basicComment: 'Based on Ramon Leon implementation.
@@ -11,7 +11,6 @@ Additions and modifications:
 - Changed exception handling to allow debug sessions
 - Clean dead processes'.
 
-
 package classNames
 	add: #ThreadPool;
 	add: #ThreadWorker;
@@ -23,9 +22,9 @@ package binaryGlobalNames: (Set new
 package globalAliases: (Set new
 	yourself).
 
-package setPrerequisites: (IdentitySet new
-	add: '..\..\Dolphin\Base\Dolphin';
-	yourself).
+package setPrerequisites: #(
+	'..\..\Dolphin\Base\Dolphin'
+	'..\..\Dolphin\Base\Dolphin Legacy Date & Time').
 
 package!
 
@@ -36,16 +35,12 @@ Object subclass: #ThreadPool
 	classVariableNames: ''
 	poolDictionaries: ''
 	classInstanceVariableNames: ''!
+
 Object subclass: #ThreadWorker
 	instanceVariableNames: 'block expires value lock error'
 	classVariableNames: ''
 	poolDictionaries: ''
 	classInstanceVariableNames: ''!
-
-"Global Aliases"!
-
-
-"Loose Methods"!
 
 "End of package definition"!
 

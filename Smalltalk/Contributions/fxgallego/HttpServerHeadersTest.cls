@@ -1,13 +1,17 @@
-"Filed out from Dolphin Smalltalk 7"!
+﻿"Filed out from Dolphin Smalltalk"!
 
 TestCase subclass: #HttpServerHeadersTest
 	instanceVariableNames: 'headers'
 	classVariableNames: ''
 	poolDictionaries: ''
 	classInstanceVariableNames: ''!
+
 HttpServerHeadersTest guid: ( GUID fromString: '{d7c7b190-9400-461a-918f-8e1c8466658a}' )!
+
 HttpServerHeadersTest comment: ''!
+
 !HttpServerHeadersTest categoriesForClass!Unclassified! !
+
 !HttpServerHeadersTest methodsFor!
 
 setUp
@@ -78,7 +82,10 @@ testHeadersMap
 	self assert: ( map at: 'Content-Encoding' ) = 13.
 	self assert: ( map at: 'Connection' ) = 1.
 	self assert: ( map at: 'Location' ) = 23! !
-!HttpServerHeadersTest categoriesFor: #setUp!private! !
-!HttpServerHeadersTest categoriesFor: #testAllHeadersIncludeKnownAndUnknown!public! !
-!HttpServerHeadersTest categoriesFor: #testHeadersMap!public! !
+
+!HttpServerHeadersTest categoriesForMethods!
+setUp!private! !
+testAllHeadersIncludeKnownAndUnknown!public! !
+testHeadersMap!public! !
+!
 

@@ -1,9 +1,8 @@
-| package |
+﻿| package |
 package := Package name: 'Per Instance Behavior'.
 package paxVersion: 1;
 	basicComment: 'Dolphin Smalltalk Per-instance Behaviour Sample. 
 Copyright (c) Object Arts Ltd, 2002'.
-
 
 package methodNames
 	add: #Object -> #allowPerInstanceBehavior;
@@ -15,17 +14,10 @@ package binaryGlobalNames: (Set new
 package globalAliases: (Set new
 	yourself).
 
-package setPrerequisites: (IdentitySet new
-	add: '..\..\Dolphin\Base\Dolphin';
-	yourself).
+package setPrerequisites: #(
+	'..\..\Dolphin\Base\Dolphin').
 
 package!
-
-"Class Definitions"!
-
-
-"Global Aliases"!
-
 
 "Loose Methods"!
 
@@ -52,7 +44,10 @@ allowPerInstanceBehavior
            superclass: self class.
 	
 	self becomeA: newClass.! !
-!Object categoriesFor: #allowPerInstanceBehavior!helpers!private! !
+
+!Object categoriesForMethods!
+allowPerInstanceBehavior!helpers!private! !
+!
 
 "End of package definition"!
 

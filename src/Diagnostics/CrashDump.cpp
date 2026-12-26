@@ -48,23 +48,25 @@ void CrashDump::WriteContext( std::wostream& stream, const CONTEXT& context )
 	using std::setw;
 	std::wostream::char_type fill = stream.fill( '0' );
 	stream.setf( std::ios::uppercase );
-	stream << std::hex
-		   << L"RAX = " << setw( 16 ) << context.Rax << L" RBX = " << setw( 16 ) << context.Rbx << L" RCX = " << setw( 16 ) << context.Rcx << std::endl
-		   << L"RDX = " << setw( 16 ) << context.Rdx << L" RSI = " << setw( 16 ) << context.Rsi << L" RDI = " << setw( 16 ) << context.Rdi << std::endl
-		   << L"R8  = " << setw( 16 ) << context.R8 << L" R9  = " << setw( 16 ) << context.R9 << L" R10 = " << setw( 16 ) << context.R10 << std::endl
-		   << L"R11 = " << setw( 16 ) << context.R11 << L" R12 = " << setw( 16 ) << context.R12 << L" R13 = " << setw( 16 ) << context.R13 << std::endl
-		   << L"R14 = " << setw( 16 ) << context.R14 << L" R15 = " << setw( 16 ) << context.R15 << L" RIP = " << setw( 16 ) << context.Rip << std::endl
-		   << L"RSP = " << setw( 16 ) << context.Rsp << L" RBP = " << setw( 16 ) << context.Rbp << L" EFL = " << setw( 8 ) << context.EFlags << std::endl
-		   << L"CS = " << setw( 4 ) << context.SegCs << L" SS = " << setw( 4 ) << context.SegSs << L" DS = " << setw( 4 ) << context.SegDs << std::endl
-		   << L"ES = " << setw( 4 ) << context.SegEs << L" FS = " << setw( 4 ) << context.SegFs << L" GS = " << setw( 4 ) << context.SegGs << std::endl;
+	stream
+		<< std::hex
+		<< L"RAX = " << setw( 16 ) << context.Rax << L" RBX = " << setw( 16 ) << context.Rbx << L" RCX = " << setw( 16 ) << context.Rcx << std::endl
+		<< L"RDX = " << setw( 16 ) << context.Rdx << L" RSI = " << setw( 16 ) << context.Rsi << L" RDI = " << setw( 16 ) << context.Rdi << std::endl
+		<< L"R8  = " << setw( 16 ) << context.R8 << L" R9  = " << setw( 16 ) << context.R9 << L" R10 = " << setw( 16 ) << context.R10 << std::endl
+		<< L"R11 = " << setw( 16 ) << context.R11 << L" R12 = " << setw( 16 ) << context.R12 << L" R13 = " << setw( 16 ) << context.R13 << std::endl
+		<< L"R14 = " << setw( 16 ) << context.R14 << L" R15 = " << setw( 16 ) << context.R15 << L" RIP = " << setw( 16 ) << context.Rip << std::endl
+		<< L"RSP = " << setw( 16 ) << context.Rsp << L" RBP = " << setw( 16 ) << context.Rbp << L" EFL = " << setw( 8 ) << context.EFlags << std::endl
+		<< L"CS = " << setw( 4 ) << context.SegCs << L" SS = " << setw( 4 ) << context.SegSs << L" DS = " << setw( 4 ) << context.SegDs << std::endl
+		<< L"ES = " << setw( 4 ) << context.SegEs << L" FS = " << setw( 4 ) << context.SegFs << L" GS = " << setw( 4 ) << context.SegGs << std::endl;
 	stream.fill( fill );
 	stream.unsetf( std::ios::uppercase );
 }
 
 void CrashDump::WriteMemoryStats( std::wostream& stream, const VirtualMemoryStats& stats )
 {
-	stream << std::dec << "System memory committed: " << stats.UsedMb() << "Mb" << std::endl
-		   << "System memory available: " << stats.FreeMb() << "Mb" << std::endl;
+	stream
+		<< std::dec << "System memory committed: " << stats.UsedMb() << "Mb" << std::endl
+		<< "System memory available: " << stats.FreeMb() << "Mb" << std::endl;
 }
 
 void CrashDump::WriteHeaderLine( std::wostream& stream, const wchar_t* text )
@@ -105,12 +107,13 @@ void CrashDump::WriteReport( EXCEPTION_POINTERS* pExceptionInfo, std::wostream& 
 	const wchar_t* szFileName = exePath.c_str() + ( exePath.find_last_of( L"\\/" ) + 1 );
 	std::wstring moduleName;
 
-	stream << std::endl
-		   << stNow
-		   << L": " << szFileName
-		   << L" caused an unhandled Win32 Exception "
-		   << reinterpret_cast<PVOID>( static_cast<uintptr_t>( exceptionCode ) ) << std::endl
-		   << L"at " << pExRec->ExceptionAddress;
+	stream
+		<< std::endl
+		<< stNow
+		<< L": " << szFileName
+		<< L" caused an unhandled Win32 Exception "
+		<< reinterpret_cast<PVOID>( static_cast<uintptr_t>( exceptionCode ) ) << std::endl
+		<< L"at " << pExRec->ExceptionAddress;
 
 	// Determine the module in which it occurred
 	MEMORY_BASIC_INFORMATION mbi;
@@ -118,8 +121,9 @@ void CrashDump::WriteReport( EXCEPTION_POINTERS* pExceptionInfo, std::wostream& 
 	HMODULE hMod = HMODULE( mbi.AllocationBase );
 
 	moduleName = ModuleInfo::FilePath( hMod );
-	stream << L" in module " << hMod << L" (" << ( moduleName.empty() ? L"<UNKNOWN>" : moduleName.c_str() ) << L")" << std::endl
-		   << std::endl;
+	stream
+		<< L" in module " << hMod << L" (" << ( moduleName.empty() ? L"<UNKNOWN>" : moduleName.c_str() ) << L")" << std::endl
+		<< std::endl;
 
 	const DWORD NumParms = pExRec->NumberParameters;
 	if( NumParms > 0 ) {
@@ -145,8 +149,9 @@ void CrashDump::WriteReport( EXCEPTION_POINTERS* pExceptionInfo, std::wostream& 
 	}
 
 	DWORD dwThreadId = GetCurrentThreadId();
-	stream << L"*----> CPU Context for thread 0x" << std::hex << dwThreadId
-		   << L" <----*" << std::endl;
+	stream
+		<< L"*----> CPU Context for thread 0x" << std::hex << dwThreadId
+		<< L" <----*" << std::endl;
 	WriteContext( stream, *pExceptionInfo->ContextRecord );
 	stream << std::endl;
 
@@ -164,24 +169,28 @@ void CrashDump::WriteReport( EXCEPTION_POINTERS* pExceptionInfo, std::wostream& 
 		{
 			Diagnostics::DumpContext( pExceptionInfo, stream );
 
-			stream << std::endl
-				   << L"*----> Stack Back Trace <----*" << std::endl;
+			stream
+				<< std::endl
+				<< L"*----> Stack Back Trace <----*" << std::endl;
 			Diagnostics::StackTraceOn( stream, walkbackDepth );
 
 			Diagnostics::DumpStack( stream, stackDepth );
 		}
 		_except( ( dwCode = GetExceptionCode() ), EXCEPTION_EXECUTE_HANDLER )
 		{
-			stream << std::endl
-				   << L"***Unable to generate complete exception report ("
-				   << std::hex << dwCode << L')' << std::endl;
+			stream
+				<< std::endl
+				<< L"***Unable to generate complete exception report ("
+				<< std::hex << dwCode << L')' << std::endl;
 		}
 	} else {
-		stream << L"****N.B. This exception did NOT occur in the main Dolphin execution thread ****" << std::endl
-			   << std::endl;
+		stream
+			<< L"****N.B. This exception did NOT occur in the main Dolphin execution thread ****" << std::endl
+			<< std::endl;
 
-		stream << L"*----> CPU Context for main thread 0x" << std::hex << dwMainThreadId
-			   << L" <----*" << std::endl;
+		stream
+			<< L"*----> CPU Context for main thread 0x" << std::hex << dwMainThreadId
+			<< L" <----*" << std::endl;
 
 		// An overlapped thread
 		HANDLE hMain = Interpreter::MainThreadHandle();
@@ -198,24 +207,28 @@ void CrashDump::WriteReport( EXCEPTION_POINTERS* pExceptionInfo, std::wostream& 
 				hMod = HMODULE( mbi.AllocationBase );
 
 				moduleName = ModuleInfo::FilePath( hMod );
-				stream << L"In module " << hMod << L" (" << ( moduleName.empty() ? L"<UNKNOWN>" : moduleName.c_str() ) << L")" << std::endl
-					   << std::endl;
+				stream
+					<< L"In module " << hMod << L" (" << ( moduleName.empty() ? L"<UNKNOWN>" : moduleName.c_str() ) << L")" << std::endl
+					<< std::endl;
 			} else
-				stream << std::endl
-					   << L"*** Unable to access main interpter thread context ("
-					   << std::dec << GetLastError() << L")" << std::endl;
+				stream
+					<< std::endl
+					<< L"*** Unable to access main interpter thread context ("
+					<< std::dec << GetLastError() << L")" << std::endl;
 
 			::ResumeThread( hMain );
 		} else {
-			stream << std::endl
-				   << L"*** Unable to suspend main interpreter thread (" << std::dec << GetLastError() << L")"
-				   << std::endl;
+			stream
+				<< std::endl
+				<< L"*** Unable to suspend main interpreter thread (" << std::dec << GetLastError() << L")"
+				<< std::endl;
 		}
 	}
 
-	stream << std::endl
-		   << L"***** End of crash report *****" << std::endl
-		   << std::endl;
+	stream
+		<< std::endl
+		<< L"***** End of crash report *****" << std::endl
+		<< std::endl;
 	stream.flush();
 }
 
@@ -281,16 +294,18 @@ void CrashDump::WriteStatusOn( const wchar_t* msg, std::wostream& stream, size_t
 	{
 		SYSTEMTIME stNow;
 		GetLocalTime( &stNow );
-		stream << std::endl
-			   << std::endl
-			   << stNow
-			   << L": " << msg << std::endl
-			   << std::endl;
+		stream
+			<< std::endl
+			<< std::endl
+			<< stNow
+			<< L": " << msg << std::endl
+			<< std::endl;
 	}
 
 	Diagnostics::DumpContext( stream );
-	stream << std::endl
-		   << L"*----> Stack Back Trace <----*" << std::endl;
+	stream
+		<< std::endl
+		<< L"*----> Stack Back Trace <----*" << std::endl;
 	Diagnostics::StackTraceOn( stream, walkbackDepth );
 	Diagnostics::DumpStack( stream, stackDepth );
 

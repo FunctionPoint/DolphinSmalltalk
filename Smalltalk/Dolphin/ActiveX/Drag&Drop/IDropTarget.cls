@@ -1,13 +1,17 @@
-"Filed out from Dolphin Smalltalk 7"!
+﻿"Filed out from Dolphin Smalltalk"!
 
 IUnknown subclass: #IDropTarget
 	instanceVariableNames: ''
 	classVariableNames: ''
 	poolDictionaries: ''
 	classInstanceVariableNames: ''!
-IDropTarget guid: ( IID fromString: '{00000122-0000-0000-C000-000000000046}' )!
+
+IDropTarget guid: ( IID fromString: '{00000122-0000-0000-c000-000000000046}' )!
+
 IDropTarget comment: '<IDropTarget> is a wrapper class for the standard OLE Drag & Drop interface IDropTarget. It was originally generated from type information in the ''OCIDL Library'' type library. It defines the function table for that interface (we only implement this interface, we never call out through it since that is always handled by the system function DoDragDrop()).'!
+
 !IDropTarget categoriesForClass!COM-Interfaces! !
+
 !IDropTarget methodsFor!
 
 DragEnter: pDataObj grfKeyState: grfKeyState pt: pt pdwEffect: pdwEffect
@@ -52,12 +56,15 @@ Drop: pDataObj grfKeyState: grfKeyState pt: pt pdwEffect: pdwEffect
 
 	<virtual stdcall: hresult 7 IDataObject* dword POINTL dword*>
 	^self invalidCall: _failureCode! !
-!IDropTarget categoriesFor: #DragEnter:grfKeyState:pt:pdwEffect:!**auto generated**!COM Interfaces-IDropTarget!public! !
-!IDropTarget categoriesFor: #DragLeave!**auto generated**!COM Interfaces-IDropTarget!public! !
-!IDropTarget categoriesFor: #DragOver:pt:pdwEffect:!**auto generated**!COM Interfaces-IDropTarget!public! !
-!IDropTarget categoriesFor: #Drop:grfKeyState:pt:pdwEffect:!**auto generated**!COM Interfaces-IDropTarget!public! !
 
-IDropTarget methodProtocol: #IDropTarget attributes: #() selectors: #( #DragEnter:grfKeyState:pt:pdwEffect: #DragLeave #DragOver:pt:pdwEffect: #Drop:grfKeyState:pt:pdwEffect: )!
+!IDropTarget categoriesForMethods!
+DragEnter:grfKeyState:pt:pdwEffect:!**auto generated**!COM Interfaces-IDropTarget!public! !
+DragLeave!**auto generated**!COM Interfaces-IDropTarget!public! !
+DragOver:pt:pdwEffect:!**auto generated**!COM Interfaces-IDropTarget!public! !
+Drop:grfKeyState:pt:pdwEffect:!**auto generated**!COM Interfaces-IDropTarget!public! !
+!
+
+IDropTarget methodProtocol: #IDropTarget attributes: #() selectors: #(#DragEnter:grfKeyState:pt:pdwEffect: #DragLeave #DragOver:pt:pdwEffect: #Drop:grfKeyState:pt:pdwEffect:)!
 
 !IDropTarget class methodsFor!
 
@@ -74,5 +81,8 @@ defineFunctions
 		defineFunction: #Drop:grfKeyState:pt:pdwEffect:
 			argumentTypes: 'IDataObject* dword POINTL dword*'
 ! !
-!IDropTarget class categoriesFor: #defineFunctions!**auto generated**!initializing!public! !
+
+!IDropTarget class categoriesForMethods!
+defineFunctions!**auto generated**!initializing!public! !
+!
 

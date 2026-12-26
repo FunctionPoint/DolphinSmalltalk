@@ -179,7 +179,7 @@ choose
 				showModal.
 	^filename notNil
 		ifTrue: 
-			[ ( ( File splitExtensionFrom: filename ) compareOrdinals: 'png' ignoringCase: true ) == 0
+			[ ( ( File splitExtensionFrom: filename ) sameAs: 'png' )
 				ifTrue: [ self fromFile: filename ]
 				ifFalse: [ Icon fromFile: filename ] ]!
 

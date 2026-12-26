@@ -86,12 +86,13 @@ __declspec( noinline ) void FixedSizePool::MoreChunks()
 #ifdef _DEBUG
 	if( abs( ExecutionTrace::Level() ) > 0 ) {
 		tracelock lock( Trace() );
-		Trace() << L"FixedSizePool(" << this
-				<< L" new page @ " << pStart
-				<< L" (" << m_pageCount << L" pages of "
-				<< nChunks << " chunks of "
-				<< m_chunkSize << " bytes, total waste "
-				<< m_pageCount * ( nBlockSize - ( nChunks * m_chunkSize ) ) << L')' << std::endl;
+		Trace()
+			<< L"FixedSizePool(" << this
+			<< L" new page @ " << pStart
+			<< L" (" << m_pageCount << L" pages of "
+			<< nChunks << " chunks of "
+			<< m_chunkSize << " bytes, total waste "
+			<< m_pageCount * ( nBlockSize - ( nChunks * m_chunkSize ) ) << L')' << std::endl;
 	}
 	memset( pStart, 0xCD, nBlockSize );
 #else

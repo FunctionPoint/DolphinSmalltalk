@@ -97,8 +97,8 @@ bool ObjectMemory::IsBytes( Oop objectPointer )
 BehaviorOte* ObjectMemory::FetchClassOf( Oop objectPointer )
 {
 	return !IsIntegerObject( objectPointer )
-			   ? FromOop<Ote*>( objectPointer )->m_oteClass
-			   : Pointers.ClassSmallInteger;
+		? FromOop<Ote*>( objectPointer )->m_oteClass
+		: Pointers.ClassSmallInteger;
 }
 
 bool ObjectMemory::IsContext( const Ote* ote )

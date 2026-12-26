@@ -1,13 +1,17 @@
-"Filed out from Dolphin Smalltalk 7"!
+﻿"Filed out from Dolphin Smalltalk"!
 
 Object subclass: #Fbench
 	instanceVariableNames: 'testcase paraxial radiusOfCurvature objectDistance rayHeight axisSlopeAngle fromIndex toIndex currentSurfaces clearAperture niter odSa odCline odFline aberrLspher aberrOsc aberrLchrom maxLspher maxOsc maxLchrom'
 	classVariableNames: 'ALine BLine CLine DLine ELine FLine GprimeLine HLine SpectralLine'
 	poolDictionaries: ''
 	classInstanceVariableNames: ''!
+
 Fbench guid: ( GUID fromString: '{47d6aa87-0382-4770-930e-eb112b33d638}' )!
+
 Fbench comment: 'John Walker''s Floating Point Benchmark'!
+
 !Fbench categoriesForClass!Kernel-Objects! !
+
 !Fbench methodsFor!
 
 benchmark: iterations
@@ -257,11 +261,14 @@ transitSurface
 					[ rang := ( fromIndex / toIndex * axisSlopeAngle sin ) arcSin negated.
 					objectDistance := objectDistance * ( toIndex * rang negated cos / ( fromIndex * axisSlopeAngle cos ) ).
 					axisSlopeAngle := rang negated ] ]! !
-!Fbench categoriesFor: #benchmark:!public! !
-!Fbench categoriesFor: #init!public! !
-!Fbench categoriesFor: #traceDesign!public!ray tracing! !
-!Fbench categoriesFor: #traceLine:rayHeight:!public!ray tracing! !
-!Fbench categoriesFor: #transitSurface!public!ray tracing! !
+
+!Fbench categoriesForMethods!
+benchmark:!public! !
+init!public! !
+traceDesign!public!ray tracing! !
+traceLine:rayHeight:!public!ray tracing! !
+transitSurface!public!ray tracing! !
+!
 
 !Fbench class methodsFor!
 
@@ -271,5 +278,8 @@ new
             r init.
             ^r
         ! !
-!Fbench class categoriesFor: #new!public! !
+
+!Fbench class categoriesForMethods!
+new!public! !
+!
 

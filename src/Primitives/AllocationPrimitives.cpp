@@ -162,8 +162,8 @@ Oop* AllocationPrimitives::ShallowCopy( Oop* const sp, primargcount_t )
 	ASSERT( !IsIntegerObject( receiver ) );
 
 	Ote* copy = receiver->m_flags.pointer
-					? (Ote*) ObjectMemory::ShallowCopy( reinterpret_cast<PointersOte*>( receiver ) )
-					: (Ote*) ObjectMemory::ShallowCopy( reinterpret_cast<BytesOte*>( receiver ) );
+		? (Ote*) ObjectMemory::ShallowCopy( reinterpret_cast<PointersOte*>( receiver ) )
+		: (Ote*) ObjectMemory::ShallowCopy( reinterpret_cast<BytesOte*>( receiver ) );
 	*sp = ToOop( copy );
 	ZeroCountTable::Add( copy );
 	return sp;

@@ -25,6 +25,7 @@ int APIENTRY
 wWinMain( _In_ HINSTANCE hInstance, _In_opt_ HINSTANCE hPrevInstance, _In_ LPWSTR lpCmdLine, _In_ int nShowCmd )
 {
 	UNREFERENCED_PARAMETER( hPrevInstance );
+	// The CRT has already split the command line into __wargv
 	UNREFERENCED_PARAMETER( lpCmdLine );
 	UNREFERENCED_PARAMETER( nShowCmd );
 
@@ -40,7 +41,7 @@ wWinMain( _In_ HINSTANCE hInstance, _In_opt_ HINSTANCE hPrevInstance, _In_ LPWST
 	{
 		// In its own scope, so that app is destroyed before COM is uninitialised
 		DolphinApp app( hInstance );
-		nReturn = app.Start();
+		nReturn = app.Start( std::vector<std::wstring>( __wargv, __wargv + __argc ) );
 	}
 	::CoUninitialize();
 	return nReturn;

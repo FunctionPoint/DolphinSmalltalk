@@ -1,17 +1,21 @@
-"Filed out from Dolphin Smalltalk X6.1"!
+﻿"Filed out from Dolphin Smalltalk"!
 
 Win32Structure subclass: #PAGESETUPDLG
 	instanceVariableNames: ''
 	classVariableNames: ''
 	poolDictionaries: ''
 	classInstanceVariableNames: ''!
-PAGESETUPDLG guid: ( GUID fromString: '{C96162D4-5DD4-43D1-A305-E90D67357D91}' )!
+
+PAGESETUPDLG guid: ( GUID fromString: '{c96162d4-5dd4-43d1-a305-e90d67357d91}' )!
+
 PAGESETUPDLG comment: 'See [DolphinImageFolder]/Idb/Documentation for details
 
 (C) 2006 Ian Bartholomew
 ian@idb.me.uk
 Public Domain Freeware'!
+
 !PAGESETUPDLG categoriesForClass!IDB Goodies! !
+
 !PAGESETUPDLG methodsFor!
 
 defaultFlag
@@ -69,17 +73,20 @@ ownerView: aView
 paperSize
 	#JamesFoster.
 	^self devModeDo: [ :devMode | devMode dmPaperSize ]! !
-!PAGESETUPDLG categoriesFor: #defaultFlag!accessing!public! !
-!PAGESETUPDLG categoriesFor: #deviceNameFromDevMode!accessing!public! !
-!PAGESETUPDLG categoriesFor: #deviceNameFromDevNames!accessing!public! !
-!PAGESETUPDLG categoriesFor: #devModeDo:!helpers!public! !
-!PAGESETUPDLG categoriesFor: #devNamesDo:!helpers!public! !
-!PAGESETUPDLG categoriesFor: #driverName!accessing!public! !
-!PAGESETUPDLG categoriesFor: #dwSize:!**compiled accessors**!public! !
-!PAGESETUPDLG categoriesFor: #orientation!accessing!public! !
-!PAGESETUPDLG categoriesFor: #outputName!accessing!public! !
-!PAGESETUPDLG categoriesFor: #ownerView:!accessing!public! !
-!PAGESETUPDLG categoriesFor: #paperSize!accessing!public! !
+
+!PAGESETUPDLG categoriesForMethods!
+defaultFlag!accessing!public! !
+deviceNameFromDevMode!accessing!public! !
+deviceNameFromDevNames!accessing!public! !
+devModeDo:!helpers!public! !
+devNamesDo:!helpers!public! !
+driverName!accessing!public! !
+dwSize:!**compiled accessors**!public! !
+orientation!accessing!public! !
+outputName!accessing!public! !
+ownerView:!accessing!public! !
+paperSize!accessing!public! !
+!
 
 !PAGESETUPDLG class methodsFor!
 
@@ -120,5 +127,8 @@ defineFields
 		defineField: #lpfnPagePaintHook type: ( PointerField type: ExternalAddress ) beFiller;
 		defineField: #lpPageSetupTemplateName type: ( PointerField type: Utf16String ) beFiller;
 		defineField: #hPageSetupTemplate type: HANDLEField filler! !
-!PAGESETUPDLG class categoriesFor: #defineFields!initializing!public! !
+
+!PAGESETUPDLG class categoriesForMethods!
+defineFields!initializing!public! !
+!
 

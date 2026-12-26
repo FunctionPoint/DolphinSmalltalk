@@ -1,13 +1,17 @@
-"Filed out from Dolphin Smalltalk 7"!
+﻿"Filed out from Dolphin Smalltalk"!
 
 TestCase subclass: #HttpServerTest
 	instanceVariableNames: 'server'
 	classVariableNames: ''
 	poolDictionaries: ''
 	classInstanceVariableNames: ''!
+
 HttpServerTest guid: ( GUID fromString: '{4e9330e5-2596-4f2f-a003-a0b5b12f8eb4}' )!
+
 HttpServerTest comment: ''!
+
 !HttpServerTest categoriesForClass!SUnit! !
+
 !HttpServerTest methodsFor!
 
 addListener1
@@ -97,15 +101,18 @@ testStop
 	self deny: server isRunning.
 	self deny: ( server listeners anySatisfy: [ :each | each isRunning ] ).
 	self assert: ( server instVarNamed: 'session' ) isNil! !
-!HttpServerTest categoriesFor: #addListener1!private! !
-!HttpServerTest categoriesFor: #addListener2!private! !
-!HttpServerTest categoriesFor: #setUp!private! !
-!HttpServerTest categoriesFor: #tearDown!private! !
-!HttpServerTest categoriesFor: #testAddListener!public! !
-!HttpServerTest categoriesFor: #testFree!public! !
-!HttpServerTest categoriesFor: #testListenerStop!public! !
-!HttpServerTest categoriesFor: #testNewServerIsNotRunning!public! !
-!HttpServerTest categoriesFor: #testSessionManagerEventsRegistration!public! !
-!HttpServerTest categoriesFor: #testStart!public! !
-!HttpServerTest categoriesFor: #testStop!public! !
+
+!HttpServerTest categoriesForMethods!
+addListener1!private! !
+addListener2!private! !
+setUp!private! !
+tearDown!private! !
+testAddListener!public! !
+testFree!public! !
+testListenerStop!public! !
+testNewServerIsNotRunning!public! !
+testSessionManagerEventsRegistration!public! !
+testStart!public! !
+testStop!public! !
+!
 

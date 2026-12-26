@@ -415,10 +415,10 @@ void Lexer::ScanFloat()
 int Lexer::DigitValue( char8_t ch ) const
 {
 	return ch >= '0' && ch <= '9'
-			   ? ch - '0'
-		   : ( ch >= 'A' && ch <= 'Z' )
-			   ? ch - 'A' + 10
-			   : -1;
+		? ch - '0'
+		: ( ch >= 'A' && ch <= 'Z' )
+		? ch - 'A' + 10
+		: -1;
 }
 
 // Note that the first digit has already been placed in the token buffer

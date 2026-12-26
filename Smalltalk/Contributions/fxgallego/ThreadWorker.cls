@@ -1,13 +1,17 @@
-"Filed out from Dolphin Smalltalk 7"!
+﻿"Filed out from Dolphin Smalltalk"!
 
 Object subclass: #ThreadWorker
 	instanceVariableNames: 'block expires value lock error'
 	classVariableNames: ''
 	poolDictionaries: ''
 	classInstanceVariableNames: ''!
+
 ThreadWorker guid: ( GUID fromString: '{5a199ca7-beb5-4182-87ba-abdc6e3de57a}' )!
+
 ThreadWorker comment: ''!
+
 !ThreadWorker categoriesForClass!Kernel-Objects! !
+
 !ThreadWorker methodsFor!
 
 block: anObject
@@ -34,13 +38,16 @@ initialize
 value
 	lock excessSignals > 0 ifFalse: [ lock wait ].
 	^value! !
-!ThreadWorker categoriesFor: #block:!accessing!private! !
-!ThreadWorker categoriesFor: #error!accessing!private! !
-!ThreadWorker categoriesFor: #evaluate!public! !
-!ThreadWorker categoriesFor: #expires:!accessing!private! !
-!ThreadWorker categoriesFor: #hasValue!public! !
-!ThreadWorker categoriesFor: #initialize!private! !
-!ThreadWorker categoriesFor: #value!public! !
+
+!ThreadWorker categoriesForMethods!
+block:!accessing!private! !
+error!accessing!private! !
+evaluate!public! !
+expires:!accessing!private! !
+hasValue!public! !
+initialize!private! !
+value!public! !
+!
 
 !ThreadWorker class methodsFor!
 
@@ -57,7 +64,10 @@ on: aBlock expires: aTime
 		block: aBlock;
 		expires: aTime;
 		yourself! !
-!ThreadWorker class categoriesFor: #new!public! !
-!ThreadWorker class categoriesFor: #on:!public! !
-!ThreadWorker class categoriesFor: #on:expires:!public! !
+
+!ThreadWorker class categoriesForMethods!
+new!public! !
+on:!public! !
+on:expires:!public! !
+!
 

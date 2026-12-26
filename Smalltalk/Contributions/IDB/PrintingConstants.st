@@ -1,4 +1,4 @@
-"Filed out from Dolphin Smalltalk X6"!
+﻿"Filed out from Dolphin Smalltalk"!
 
 Smalltalk at: #PrintingConstants put: (PoolConstantsDictionary named: #PrintingConstants)!
 PrintingConstants at: 'DMORIENT_LANDSCAPE' put: 16r2!

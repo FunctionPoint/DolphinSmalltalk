@@ -60,7 +60,13 @@ compile: anArray
 	categories."
 
 	| method |
-	method := ( self classOf: anArray ) compile: ( anArray at: 3 ).
+	method := [ ( self classOf: anArray ) compile: ( anArray at: 3 ) ]
+				on: CompilerWarningNotification
+				do: 
+					[ :warning |
+					( self isCompilerTestData: ( anArray at: 1 ) )
+						ifTrue: [ warning resume ]
+						ifFalse: [ warning pass ] ].
 	method isNil ifTrue: [ ^self ].
 	self categorize: method as: anArray!
 
@@ -259,6 +265,18 @@ initializePackages
 				trigger: #packageInstalled: with: each;
 				observePackage: each ]!
 
+isCompilerTestData: aString
+	"Private - Answer whether the class named aString holds data for tests,
+	whose methods compile with warnings on purpose: its class side defines
+	#isCompilerTestData. Look in the sources, as that method may not be
+	compiled yet."
+
+	^descriptions anySatisfy: 
+			[ :each |
+			( each at: 18 ) anySatisfy: 
+					[ :method |
+					( method at: 2 ) and: [ ( method at: 1 ) = aString and: [ ( method at: 5 ) = 'isCompilerTestData' ] ] ] ]!
+
 literal: aString
 	"Private - Answer aString as the compiler would make it a literal: it can't
 	be changed."
@@ -300,6 +318,13 @@ newPackage: anArray
 	stream := FileStream read: path.
 	[ package timestamp: stream file lastWriteTime asInteger ] ensure: [ stream close ].
 	^package!
+
+packagePaths
+	"Answer an <OrderedCollection> of the paths of all packages of the product,
+	relative to the installation folder, in the order in which they load. The
+	VM reads them from the sources."
+
+	^( self readProduct collect: [ :each | each at: 2 ] ) asOrderedCollection!
 
 poolValue: anArray
 	"Private - Answer the value of the pool constant that anArray describes: a
@@ -354,8 +379,10 @@ definePools!operations!private! !
 defineProtocols:!helpers!private! !
 hierarchyOrderOf:!helpers!private! !
 initializePackages!operations!private! !
+isCompilerTestData:!helpers!private! !
 literal:!helpers!private! !
 newPackage:!helpers!private! !
+packagePaths!accessing!public! !
 poolValue:!helpers!private! !
 read!operations!private! !
 readProduct!helpers!private! !

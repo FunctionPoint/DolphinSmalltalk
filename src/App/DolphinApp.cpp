@@ -18,20 +18,19 @@ DolphinApp::DolphinApp( HINSTANCE hInstance ) :
 {
 }
 
-const wchar_t* DolphinApp::FindImageNameArg()
+const wchar_t* DolphinApp::FindImageNameArg( const std::vector<std::wstring>& arguments )
 {
 	// With no image argument, open Dolphin.img in the current folder or, failing that, in its Image subfolder (where the
 	// images are kept in the source tree, run from its root folder).
-	LPCWSTR szImage = ::GetFileAttributesW( L"Dolphin.img" ) == INVALID_FILE_ATTRIBUTES &&
-							  ::GetFileAttributesW( L"Image\\Dolphin.img" ) != INVALID_FILE_ATTRIBUTES
-						  ? L"Image\\Dolphin.img"
-						  : L"Dolphin.img";
+	const bool useImageFolder = ::GetFileAttributesW( L"Dolphin.img" ) == INVALID_FILE_ATTRIBUTES &&
+		::GetFileAttributesW( L"Image\\Dolphin.img" ) != INVALID_FILE_ATTRIBUTES;
+	LPCWSTR szImage = useImageFolder ? L"Image\\Dolphin.img" : L"Dolphin.img";
 
-	for( auto i = 1; i < __argc; i++ ) {
-		const wchar_t* arg = __wargv[ i ];
-		wchar_t ch = *arg;
-		if( ch != L'/' && ch != L'-' ) {
-			szImage = __wargv[ i ];
+	// The first argument that isn't an option, after the program's name
+	for( size_t i = 1; i < arguments.size(); i++ ) {
+		const std::wstring& arg = arguments[ i ];
+		if( arg.empty() || ( arg[ 0 ] != L'/' && arg[ 0 ] != L'-' ) ) {
+			szImage = arg.c_str();
 			break;
 		}
 	}
@@ -49,21 +48,23 @@ const wchar_t* DolphinApp::FindImageNameArg()
 	return m_imageName.c_str();
 }
 
-int DolphinApp::Start()
+int DolphinApp::Start( const std::vector<std::wstring>& arguments )
 {
 	// -bootcheck reads the sources of the product instead of running an image,
 	// -kernelcheck makes the kernel from them, and -bootstrap builds the image
-	// from them
-	for( auto i = 1; i < __argc; i++ ) {
-		if( ::_wcsicmp( __wargv[ i ], L"-bootstrap" ) == 0 )
-			return Bootstrap::Run( i + 1 < __argc ? __wargv[ i + 1 ] : nullptr );
-		if( ::_wcsicmp( __wargv[ i ], L"-bootcheck" ) == 0 )
+	// from them. The first argument is the program's name.
+	for( size_t i = 1; i < arguments.size(); i++ ) {
+		const wchar_t* arg = arguments[ i ].c_str();
+		const wchar_t* next = i + 1 < arguments.size() ? arguments[ i + 1 ].c_str() : nullptr;
+		if( ::_wcsicmp( arg, L"-bootstrap" ) == 0 )
+			return Bootstrap::Run( arguments, next );
+		if( ::_wcsicmp( arg, L"-bootcheck" ) == 0 )
 			return BootCheck::Run();
-		if( ::_wcsicmp( __wargv[ i ], L"-kernelcheck" ) == 0 )
-			return BootCheck::RunKernel( i + 1 < __argc ? __wargv[ i + 1 ] : nullptr );
+		if( ::_wcsicmp( arg, L"-kernelcheck" ) == 0 )
+			return BootCheck::RunKernel( arguments, next );
 	}
 
-	const wchar_t* szImageName = FindImageNameArg();
+	const wchar_t* szImageName = FindImageNameArg( arguments );
 	if( szImageName == nullptr ) {
 		ErrorReport::Report( IDP_OPEN_IMAGE_FAILURE, L"" );
 		return StartFailed;
@@ -75,7 +76,7 @@ int DolphinApp::Start()
 		return StartFailed;
 
 	// The VM of this process. It lives until the image exits (or the process ends while the image runs).
-	VirtualMachine vm;
+	VirtualMachine vm( arguments );
 	if( !vm.Load( imageFile ) )
 		return StartFailed;
 

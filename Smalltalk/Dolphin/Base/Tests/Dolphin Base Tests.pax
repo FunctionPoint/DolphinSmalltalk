@@ -1075,9 +1075,19 @@ regressionTestsLogFilename
 	"^File default: SessionManager current imagePath extension: 'testlog'"!
 
 regressionTestSuite
-	| suite |
+	"Private - Answer a <TestSuite> of all tests in the image, except those of
+	the packages Known Failing Tests and Long Running Tests, which run only on
+	request."
+
+	| suite excluded |
+	excluded := #('Known Failing Tests' 'Long Running Tests').
 	suite := TestSuite named: 'RegressionTests'.
-	suite addTests: TestCase buildSuite allTests asSortedCollection.
+	suite addTests: (TestCase buildSuite allTests reject: 
+					[:each |
+					| package |
+					package := (each class lookupMethod: each selector) ifNotNil: [:method | method owningPackage].
+					package notNil and: [excluded includes: package name]])
+				asSortedCollection.
 	^suite!
 
 runRegressionTests

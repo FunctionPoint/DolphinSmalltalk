@@ -463,9 +463,10 @@ void ObjectMemory::DumpStats()
 {
 	tracelock lock( Trace() );
 
-	Trace() << std::endl
-				<< L"Object Memory Statistics:" << std::endl
-				<< L"------------------------------" << std::endl;
+	Trace()
+		<< std::endl
+		<< L"Object Memory Statistics:" << std::endl
+		<< L"------------------------------" << std::endl;
 
 	CheckPoint();
 	_CrtMemDumpStatistics( &CrtMemState );
@@ -489,33 +490,33 @@ void ObjectMemory::DumpStats()
 	}
 
 	size_t wastePercentage = ( pools.chunks - pools.freeChunks ) == 0
-								 ? 0
-								 : size_t( double( objectWaste ) /
-										   double( pools.chunks - pools.freeChunks ) * 100.0 );
+		? 0
+		: size_t( double( objectWaste ) / double( pools.chunks - pools.freeChunks ) * 100.0 );
 
 	Trace() << L"===============================================" << std::endl;
-	TRACE( L"Total objects	= %d\n"
-		   "Total pool objs	= %d\n"
-		   "Total chunks		= %d\n"
-		   "Total Pages		= %d\n"
-		   "Total Allocs		= %d\n"
-		   "Total allocated	= %d\n"
-		   "Page Waste		= %d bytes\n"
-		   "Object Waste		= %d bytes (avg 0.%d)\n"
-		   "Total Waste		= %d\n"
-		   "Total free chks	= %d\n"
-		   "Total Free		= %d bytes\n",
-		   totalObjects,
-		   pools.chunks - pools.freeChunks,
-		   pools.chunks,
-		   pools.pages,
-		   pools.allocations,
-		   pools.pages * PageSize,
-		   pools.pageWaste,
-		   objectWaste, wastePercentage,
-		   pools.pageWaste + objectWaste,
-		   pools.freeChunks,
-		   pools.freeBytes );
+	TRACE(
+		L"Total objects	= %d\n"
+		"Total pool objs	= %d\n"
+		"Total chunks		= %d\n"
+		"Total Pages		= %d\n"
+		"Total Allocs		= %d\n"
+		"Total allocated	= %d\n"
+		"Page Waste		= %d bytes\n"
+		"Object Waste		= %d bytes (avg 0.%d)\n"
+		"Total Waste		= %d\n"
+		"Total free chks	= %d\n"
+		"Total Free		= %d bytes\n",
+		totalObjects,
+		pools.chunks - pools.freeChunks,
+		pools.chunks,
+		pools.pages,
+		pools.allocations,
+		pools.pages * PageSize,
+		pools.pageWaste,
+		objectWaste, wastePercentage,
+		pools.pageWaste + objectWaste,
+		pools.freeChunks,
+		pools.freeBytes );
 }
 
 void ObjectMemory::CheckPoint()

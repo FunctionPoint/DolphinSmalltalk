@@ -287,6 +287,14 @@ allProtocolNamesSorted
 
 	^ ( Protocols collect: [ :protocol | protocol protocolName ] ) asSortedCollection sortBlock: [ :x :y | x asLowercase <= y asLowercase ]!
 
+boot
+	"Load the database of the ANSI protocols, and give the classes of the image
+	the protocols that they conform to, from the scripts in the package's folder."
+
+	| locator |
+	locator := FolderRelativeFileLocator basePath: self owningPackage path.
+	#( 'AnsiDB.st' 'AnsiInit.st' ) do: [ :each | SourceManager default fileIn: ( locator localFileSpecFor: each ) ]!
+
 classProtocols
 	^ClassProtocols!
 
@@ -1101,6 +1109,7 @@ addUndefinedProtocolName:!public! !
 allAnsiProtocols!public! !
 allProtocolNames!public! !
 allProtocolNamesSorted!public! !
+boot!initializing!public! !
 classProtocols!public! !
 defaultConformsToCollection!public! !
 defaultEmptyDescription!public! !

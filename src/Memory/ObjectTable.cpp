@@ -266,7 +266,7 @@ bool ObjectTable::IsPermanent( const Ote* ote )
 bool ObjectTable::Includes( const Ote* ote )
 {
 	return ote >= Begin() && ote < End() &&
-		   ( reinterpret_cast<uintptr_t>( ote ) - reinterpret_cast<uintptr_t>( Begin() ) ) % sizeof( Ote ) == 0;
+		( reinterpret_cast<uintptr_t>( ote ) - reinterpret_cast<uintptr_t>( Begin() ) ) % sizeof( Ote ) == 0;
 }
 
 bool ObjectTable::IsFreeListValid()

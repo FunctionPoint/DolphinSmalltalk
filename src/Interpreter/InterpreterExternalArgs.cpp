@@ -339,7 +339,7 @@ Oop* Interpreter::PrimitiveValueWithArgsAt( Oop* const sp, primargcount_t )
 
 	// The block's home may be an evaluated expression (e.g. in a workspace)
 	assert( ObjectMemory::IsKindOf( ToOop( block->m_method ), Pointers.ClassCompiledMethod ) ||
-			ObjectMemory::IsKindOf( ToOop( block->m_method ), Pointers.ClassCompiledExpression ) );
+		ObjectMemory::IsKindOf( ToOop( block->m_method ), Pointers.ClassCompiledExpression ) );
 	pFrame->m_method = block->m_method;
 
 	// Note that ref. count remains the same due to overwritten receiver slot
@@ -360,7 +360,7 @@ Oop* Interpreter::PrimitiveValueWithArgsAt( Oop* const sp, primargcount_t )
 	m_registers.m_pMethod = pMethod;
 
 	m_registers.m_instructionPointer = ObjectMemory::ByteAddressOfObjectContents( pMethod->m_byteCodes ) +
-									   block->InitialIp() - 1;
+		block->InitialIp() - 1;
 	m_registers.m_pActiveFrame = pFrame;
 
 	return m_registers.m_stackPointer;

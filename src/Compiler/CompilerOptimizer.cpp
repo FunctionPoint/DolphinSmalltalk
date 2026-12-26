@@ -783,10 +783,11 @@ size_t Compiler::CombinePairs1()
 						} else if( bytecode3.Opcode() == OpCode::PopStoreTemp || bytecode3.Opcode() == OpCode::StoreTemp ) {
 							auto m = m_bytecodes[ next + 2 ].m_byte;
 							if( m == n ) {
-								bytecode1.SetOpcode( bytecode3.Opcode() == OpCode::PopStoreTemp
-													   ? bytecode2.Opcode() == OpCode::IncrementStackTop ? OpCode::IncrementTemp : OpCode::DecrementTemp
-												   : bytecode2.Opcode() == OpCode::IncrementStackTop ? OpCode::IncrementPushTemp
-																								   : OpCode::DecrementPushTemp );
+								const bool increment = bytecode2.Opcode() == OpCode::IncrementStackTop;
+								const OpCode opcode = bytecode3.Opcode() == OpCode::PopStoreTemp
+									? ( increment ? OpCode::IncrementTemp : OpCode::DecrementTemp )
+									: ( increment ? OpCode::IncrementPushTemp : OpCode::DecrementPushTemp );
+								bytecode1.SetOpcode( opcode );
 								// The [Pop]StoreTemp instruction is now data, but is otherwise correct
 								bytecode3.MakeData();
 								// We can remove the IncrementStackTop
@@ -838,10 +839,11 @@ size_t Compiler::CombinePairs1()
 								// inc or dec. On overflow a 'Send +' is executed, but the instructionPointer is left
 								// pointing at the first data byte before the send, which is then executed as the
 								// correct temp store operation when the + method returns.
-								bytecode1.SetOpcode( bytecode3.Opcode() == OpCode::PopStoreTemp
-													   ? bytecode2.Opcode() == OpCode::IncrementStackTop ? OpCode::IncrementTemp : OpCode::DecrementTemp
-												   : bytecode2.Opcode() == OpCode::IncrementStackTop ? OpCode::IncrementPushTemp
-																								   : OpCode::DecrementPushTemp );
+								const bool increment = bytecode2.Opcode() == OpCode::IncrementStackTop;
+								const OpCode opcode = bytecode3.Opcode() == OpCode::PopStoreTemp
+									? ( increment ? OpCode::IncrementTemp : OpCode::DecrementTemp )
+									: ( increment ? OpCode::IncrementPushTemp : OpCode::DecrementPushTemp );
+								bytecode1.SetOpcode( opcode );
 								// The [Pop]StoreTemp instruction is now data, but is otherwise correct
 								bytecode3.MakeData();
 								// We can remove the first bytecodes argument byte and the [Inc|Dec]rementStackTop
@@ -1352,15 +1354,14 @@ inline static bool IsInNearJumpRange( intptr_t distance, unsigned extensionBytes
 	// so the offsets will be distance - 2
 	intptr_t offset = distance - 2;
 
-	return offset < 0 ?
-					  // We must take account of the size of the Near Jump instruction (2) when deciding whether a
-					  // Near jump is possible since the offset always starts from the next instruction (i.e.
-					  // offset 0 is the next instruction). The offset accounts for the opcode, but not the extension
-			   offset >= MaxBackwardsNearJump // Allow for jump over extension too
-					  :
-					  // If the jump is currently long, then we may be able to reduce it by removing the extra
-					  // extension byte, so account for that too
-			   ( offset - ( extensionBytes - 1 ) ) <= MaxForwardsNearJump;
+	// We must take account of the size of the Near Jump instruction (2) when deciding whether a
+	// Near jump is possible since the offset always starts from the next instruction (i.e.
+	// offset 0 is the next instruction). The offset accounts for the opcode, but not the extension
+	if( offset < 0 )
+		return offset >= MaxBackwardsNearJump; // Allow for jump over extension too
+	// If the jump is currently long, then we may be able to reduce it by removing the extra
+	// extension byte, so account for that too
+	return ( offset - ( extensionBytes - 1 ) ) <= MaxForwardsNearJump;
 }
 
 // Is distance within the range of jumps possible from the current long jump instruction (accounting for
@@ -2253,18 +2254,17 @@ void Compiler::MakeCleanBlockAt( ip_t i )
 	ObjectPtr blockPointer = WantDebugMethod() ? WellKnownObject( WellKnown::EmptyDebugBlock ) : WellKnownObject( WellKnown::EmptyBlock );
 	bool isEmptyBlock = pScope->IsEmptyBlock();
 	bool useEmptyBlock = isEmptyBlock && blockPointer != Nil()
-						 // We don't want to generate empty block form for the empty block itself
-						 && this->TextLength() != 2;
+		// We don't want to generate empty block form for the empty block itself
+		&& this->TextLength() != 2;
 
 	if( useEmptyBlock ) {
 		_ASSERTE( !firstInBlock.IsJumpTarget() );
 		_ASSERTE( !secondInBlock.IsJumpTarget() );
 	} else {
-		blockPointer = VmApi::NewObjectWithPointers( WellKnownObject( WellKnown::ClassBlockClosure ),
-													  ( ( sizeof( StBlockClosure ) - sizeof( Oop ) // Deduct dummy literal frame entry (arrays cannot be zero sized in IDL)
-																								   //			-sizeof(ObjectHeader)	// Deduct size of head which NewObjectWithPointers includes implicitly
-														  ) /
-														sizeof( Oop ) ) );
+		// Deduct dummy literal frame entry (arrays cannot be zero sized in IDL)
+		//			-sizeof(ObjectHeader)	// Deduct size of head which NewObjectWithPointers includes implicitly
+		const size_t blockSize = ( sizeof( StBlockClosure ) - sizeof( Oop ) ) / sizeof( Oop );
+		blockPointer = VmApi::NewObjectWithPointers( WellKnownObject( WellKnown::ClassBlockClosure ), blockSize );
 
 		pScope->SetCleanBlockLiteral( blockPointer );
 	}

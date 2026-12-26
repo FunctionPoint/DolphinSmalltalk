@@ -1,13 +1,17 @@
-"Filed out from Dolphin Smalltalk 7"!
+﻿"Filed out from Dolphin Smalltalk"!
 
 HttpServerObject subclass: #HttpServer
 	instanceVariableNames: 'session listeners state'
 	classVariableNames: ''
 	poolDictionaries: ''
 	classInstanceVariableNames: ''!
+
 HttpServer guid: ( GUID fromString: '{3ab54ad2-8e20-408b-8120-3b9418540c51}' )!
+
 HttpServer comment: ''!
+
 !HttpServer categoriesForClass!Unclassified! !
+
 !HttpServer methodsFor!
 
 addListener: listenerName at: urlPrefix handler: handler
@@ -88,20 +92,23 @@ stopListenersAndCloseSession
 	self listeners do: [ :each | each stop ].
 	session ifNotNil: [ session close ].
 	session := nil! !
-!HttpServer categoriesFor: #addListener:at:handler:!public! !
-!HttpServer categoriesFor: #createServerSession!private! !
-!HttpServer categoriesFor: #free!public! !
-!HttpServer categoriesFor: #initialize!private! !
-!HttpServer categoriesFor: #isRunning!public! !
-!HttpServer categoriesFor: #listeners!public! !
-!HttpServer categoriesFor: #onImageSaveCompleted!private! !
-!HttpServer categoriesFor: #onImageSaveStarting!private! !
-!HttpServer categoriesFor: #onSessionStarted!private! !
-!HttpServer categoriesFor: #onSessionStopped!private! !
-!HttpServer categoriesFor: #registerSessionManagerEvents!private! !
-!HttpServer categoriesFor: #session!public! !
-!HttpServer categoriesFor: #start!public! !
-!HttpServer categoriesFor: #startIfPaused!private! !
-!HttpServer categoriesFor: #stop!public! !
-!HttpServer categoriesFor: #stopListenersAndCloseSession!private! !
+
+!HttpServer categoriesForMethods!
+addListener:at:handler:!public! !
+createServerSession!private! !
+free!public! !
+initialize!private! !
+isRunning!public! !
+listeners!public! !
+onImageSaveCompleted!private! !
+onImageSaveStarting!private! !
+onSessionStarted!private! !
+onSessionStopped!private! !
+registerSessionManagerEvents!private! !
+session!public! !
+start!public! !
+startIfPaused!private! !
+stop!public! !
+stopListenersAndCloseSession!private! !
+!
 

@@ -1,13 +1,17 @@
-"Filed out from Dolphin Smalltalk 7"!
+﻿"Filed out from Dolphin Smalltalk"!
 
 HttpServerObject subclass: #HttpServerRequest
 	instanceVariableNames: 'queue httpRequest headers body postFields queryFields params'
 	classVariableNames: 'MAX_PAYLOAD'
 	poolDictionaries: ''
 	classInstanceVariableNames: ''!
+
 HttpServerRequest guid: ( GUID fromString: '{14fd8fd4-f15d-4b17-a47d-a6942bc0d04b}' )!
+
 HttpServerRequest comment: ''!
+
 !HttpServerRequest categoriesForClass!Unclassified! !
+
 !HttpServerRequest methodsFor!
 
 body
@@ -141,41 +145,44 @@ receiveBody
 
 verb
 	^httpRequest verb! !
-!HttpServerRequest categoriesFor: #body!public! !
-!HttpServerRequest categoriesFor: #cancel!public! !
-!HttpServerRequest categoriesFor: #contentLength!public! !
-!HttpServerRequest categoriesFor: #contentType!public! !
-!HttpServerRequest categoriesFor: #cookie!public! !
-!HttpServerRequest categoriesFor: #fullUrl!public! !
-!HttpServerRequest categoriesFor: #headerAt:!public! !
-!HttpServerRequest categoriesFor: #headerAt:put:!public! !
-!HttpServerRequest categoriesFor: #headers!public! !
-!HttpServerRequest categoriesFor: #httpVersion!public! !
-!HttpServerRequest categoriesFor: #id!accessing!public! !
-!HttpServerRequest categoriesFor: #initializeHeaders!private! !
-!HttpServerRequest categoriesFor: #initializeOn:!private! !
-!HttpServerRequest categoriesFor: #isDelete!public! !
-!HttpServerRequest categoriesFor: #isEncrypted!public! !
-!HttpServerRequest categoriesFor: #isFormUrlEncoded!public! !
-!HttpServerRequest categoriesFor: #isGet!public! !
-!HttpServerRequest categoriesFor: #isMultipart!public! !
-!HttpServerRequest categoriesFor: #isPost!public! !
-!HttpServerRequest categoriesFor: #isPut!public! !
-!HttpServerRequest categoriesFor: #multipartBoundary!private! !
-!HttpServerRequest categoriesFor: #paramAt:!public! !
-!HttpServerRequest categoriesFor: #params!public! !
-!HttpServerRequest categoriesFor: #parsePostFields!private! !
-!HttpServerRequest categoriesFor: #parseQueryFields!private! !
-!HttpServerRequest categoriesFor: #path!public! !
-!HttpServerRequest categoriesFor: #peer!public! !
-!HttpServerRequest categoriesFor: #postFieldAt:!public! !
-!HttpServerRequest categoriesFor: #postFields!public! !
-!HttpServerRequest categoriesFor: #queryFieldAt:!public! !
-!HttpServerRequest categoriesFor: #queryFields!public! !
-!HttpServerRequest categoriesFor: #queryString!public! !
-!HttpServerRequest categoriesFor: #queueHandle!accessing!public! !
-!HttpServerRequest categoriesFor: #receiveBody!private! !
-!HttpServerRequest categoriesFor: #verb!public! !
+
+!HttpServerRequest categoriesForMethods!
+body!public! !
+cancel!public! !
+contentLength!public! !
+contentType!public! !
+cookie!public! !
+fullUrl!public! !
+headerAt:!public! !
+headerAt:put:!public! !
+headers!public! !
+httpVersion!public! !
+id!accessing!public! !
+initializeHeaders!private! !
+initializeOn:!private! !
+isDelete!public! !
+isEncrypted!public! !
+isFormUrlEncoded!public! !
+isGet!public! !
+isMultipart!public! !
+isPost!public! !
+isPut!public! !
+multipartBoundary!private! !
+paramAt:!public! !
+params!public! !
+parsePostFields!private! !
+parseQueryFields!private! !
+path!public! !
+peer!public! !
+postFieldAt:!public! !
+postFields!public! !
+queryFieldAt:!public! !
+queryFields!public! !
+queryString!public! !
+queueHandle!accessing!public! !
+receiveBody!private! !
+verb!public! !
+!
 
 !HttpServerRequest class methodsFor!
 
@@ -279,12 +286,15 @@ readPartHeadersFrom: aStream
 						[ "Regular header"
 						headers add: ( nextLine upTo: $: ) asLowercase -> nextLine upToEnd trimBlanks ] ].
 	^headers! !
-!HttpServerRequest class categoriesFor: #decodeMultipart:boundary:!public! !
-!HttpServerRequest class categoriesFor: #decodeMultipart:boundary:do:!public! !
-!HttpServerRequest class categoriesFor: #decodeUrlEncoded:!public! !
-!HttpServerRequest class categoriesFor: #decodeUrlEncoded:do:!public! !
-!HttpServerRequest class categoriesFor: #maxPayload!public! !
-!HttpServerRequest class categoriesFor: #maxPayload:!public! !
-!HttpServerRequest class categoriesFor: #on:!public! !
-!HttpServerRequest class categoriesFor: #readPartHeadersFrom:!private! !
+
+!HttpServerRequest class categoriesForMethods!
+decodeMultipart:boundary:!public! !
+decodeMultipart:boundary:do:!public! !
+decodeUrlEncoded:!public! !
+decodeUrlEncoded:do:!public! !
+maxPayload!public! !
+maxPayload:!public! !
+on:!public! !
+readPartHeadersFrom:!private! !
+!
 

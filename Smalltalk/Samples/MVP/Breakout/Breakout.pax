@@ -1,12 +1,7 @@
-| package |
+﻿| package |
 package := Package name: 'Breakout'.
 package paxVersion: 1;
 	basicComment: ''.
-
-package basicScriptAt: #postinstall put: ''.
-package basicScriptAt: #postuninstall put: ''.
-package basicScriptAt: #preinstall put: ''.
-package basicScriptAt: #preuninstall put: ''.
 
 package classNames
 	add: #Animation;
@@ -23,14 +18,12 @@ package binaryGlobalNames: (Set new
 package globalAliases: (Set new
 	yourself).
 
-package allResourceNames: (Set new
-	add: #Animation -> 'Default view';
-	yourself).
-
-package setPrerequisites: (IdentitySet new
-	add: '..\..\..\Dolphin\Base\Dolphin';
-	add: '..\..\..\Dolphin\MVP\Base\Dolphin MVP Base';
-	yourself).
+package setPrerequisites: #(
+	'..\..\..\Dolphin\Base\Dolphin'
+	'..\..\..\Dolphin\MVP\Base\Dolphin Basic Geometry'
+	'..\..\..\Dolphin\Base\Dolphin Legacy Date & Time'
+	'..\..\..\Dolphin\MVP\Models\List\Dolphin List Models'
+	'..\..\..\Dolphin\MVP\Base\Dolphin MVP Base').
 
 package!
 
@@ -41,36 +34,36 @@ Object subclass: #AnimationObject
 	classVariableNames: ''
 	poolDictionaries: ''
 	classInstanceVariableNames: ''!
+
 AnimationObject subclass: #BreakOutObject
 	instanceVariableNames: 'extent color'
 	classVariableNames: ''
 	poolDictionaries: ''
 	classInstanceVariableNames: ''!
+
 BreakOutObject subclass: #BreakOutBall
 	instanceVariableNames: ''
 	classVariableNames: ''
 	poolDictionaries: ''
 	classInstanceVariableNames: ''!
+
 BreakOutObject subclass: #BreakOutWall
 	instanceVariableNames: ''
 	classVariableNames: ''
 	poolDictionaries: ''
 	classInstanceVariableNames: ''!
+
 Presenter subclass: #Animation
 	instanceVariableNames: 'animationProcess ball leftWall rightWall topWall bottomWall'
 	classVariableNames: ''
 	poolDictionaries: ''
 	classInstanceVariableNames: ''!
+
 View subclass: #AnimationView
 	instanceVariableNames: 'frontSurface backSurface'
 	classVariableNames: ''
 	poolDictionaries: ''
 	classInstanceVariableNames: ''!
-
-"Global Aliases"!
-
-
-"Loose Methods"!
 
 "End of package definition"!
 

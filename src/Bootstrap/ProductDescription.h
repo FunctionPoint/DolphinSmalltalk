@@ -9,7 +9,7 @@
 
 struct ProductDescription
 {
-	// In the order in which they load: that of Smalltalk\Product.txt, which
-	// starts with the base package, but each after its prerequisites
+	// In the order in which they load: the base package first, then the
+	// package files sorted by path, but each after its prerequisites
 	std::vector<PackageDescription> packages;
 };

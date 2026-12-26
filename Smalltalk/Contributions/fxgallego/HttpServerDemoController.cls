@@ -1,13 +1,17 @@
-"Filed out from Dolphin Smalltalk 7"!
+﻿"Filed out from Dolphin Smalltalk"!
 
 Object subclass: #HttpServerDemoController
 	instanceVariableNames: 'request response'
 	classVariableNames: ''
 	poolDictionaries: ''
 	classInstanceVariableNames: ''!
+
 HttpServerDemoController guid: ( GUID fromString: '{95bba584-e6aa-4364-994b-d35e9fa2652a}' )!
+
 HttpServerDemoController comment: ''!
+
 !HttpServerDemoController categoriesForClass!Kernel-Objects! !
+
 !HttpServerDemoController methodsFor!
 
 actionSelectors
@@ -267,33 +271,36 @@ urlParamsTestView
 						nextPutAll: eachValue displayString;
 						nextPutAll: '</li>' ].
 			stream nextPutAll: '</ul>' ] )! !
-!HttpServerDemoController categoriesFor: #actionSelectors!private! !
-!HttpServerDemoController categoriesFor: #bootstrapSiteExample!actions!private! !
-!HttpServerDemoController categoriesFor: #bootstrapSiteExampleView!private!templates! !
-!HttpServerDemoController categoriesFor: #cookieTest!actions!private! !
-!HttpServerDemoController categoriesFor: #cookieTestView!private!templates! !
-!HttpServerDemoController categoriesFor: #file!actions!private! !
-!HttpServerDemoController categoriesFor: #formEdit!actions!private! !
-!HttpServerDemoController categoriesFor: #formEditView!private!templates! !
-!HttpServerDemoController categoriesFor: #formPost!actions!private! !
-!HttpServerDemoController categoriesFor: #formPostView!private!templates! !
-!HttpServerDemoController categoriesFor: #handle!private! !
-!HttpServerDemoController categoriesFor: #hello!actions!private! !
-!HttpServerDemoController categoriesFor: #index!actions!private! !
-!HttpServerDemoController categoriesFor: #indexView!private!templates! !
-!HttpServerDemoController categoriesFor: #notFound!actions!private! !
-!HttpServerDemoController categoriesFor: #redirectTest!actions!private! !
-!HttpServerDemoController categoriesFor: #request!accessing!private! !
-!HttpServerDemoController categoriesFor: #request:!accessing!private! !
-!HttpServerDemoController categoriesFor: #respondOk:!private! !
-!HttpServerDemoController categoriesFor: #respondOk:contentType:!private! !
-!HttpServerDemoController categoriesFor: #response!accessing!private! !
-!HttpServerDemoController categoriesFor: #response:!accessing!private! !
-!HttpServerDemoController categoriesFor: #uploadAndDownloadFileEdit!actions!private! !
-!HttpServerDemoController categoriesFor: #uploadAndDownloadFileEditView!private!templates! !
-!HttpServerDemoController categoriesFor: #uploadAndDownloadFilePost!actions!private! !
-!HttpServerDemoController categoriesFor: #urlParamsTest!actions!private! !
-!HttpServerDemoController categoriesFor: #urlParamsTestView!private!templates! !
+
+!HttpServerDemoController categoriesForMethods!
+actionSelectors!private! !
+bootstrapSiteExample!actions!private! !
+bootstrapSiteExampleView!private!templates! !
+cookieTest!actions!private! !
+cookieTestView!private!templates! !
+file!actions!private! !
+formEdit!actions!private! !
+formEditView!private!templates! !
+formPost!actions!private! !
+formPostView!private!templates! !
+handle!private! !
+hello!actions!private! !
+index!actions!private! !
+indexView!private!templates! !
+notFound!actions!private! !
+redirectTest!actions!private! !
+request!accessing!private! !
+request:!accessing!private! !
+respondOk:!private! !
+respondOk:contentType:!private! !
+response!accessing!private! !
+response:!accessing!private! !
+uploadAndDownloadFileEdit!actions!private! !
+uploadAndDownloadFileEditView!private!templates! !
+uploadAndDownloadFilePost!actions!private! !
+urlParamsTest!actions!private! !
+urlParamsTestView!private!templates! !
+!
 
 !HttpServerDemoController class methodsFor!
 
@@ -302,5 +309,8 @@ handle: aHttpServerRequest with: aHttpServerResponse
 		request: aHttpServerRequest;
 		response: aHttpServerResponse;
 		handle! !
-!HttpServerDemoController class categoriesFor: #handle:with:!public! !
+
+!HttpServerDemoController class categoriesForMethods!
+handle:with:!public! !
+!
 

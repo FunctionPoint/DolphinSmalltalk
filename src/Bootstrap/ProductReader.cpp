@@ -1,16 +1,15 @@
 // ProductReader.cpp: reading the packages of the product from the sources
 // (ProductReader.h)
 //
-// Smalltalk\Product.txt lists the package files, relative to the installation
-// folder, one to a line; empty lines and lines that start with # don't count.
-// The first is the base package, which has no package file of its own. The
-// packages load in the order of the list, but each after its prerequisites,
-// as Package manager install: loads them.
+// The product holds every package in the folder Smalltalk and its subfolders.
+// The base package comes first; it has no package file of its own, but is
+// the folder Smalltalk\Dolphin\Base. The other packages are their package
+// files (.pax), sorted by path. The packages load in that order, but each
+// after its prerequisites, as Package manager install: loads them.
 
 #include "pch.h"
 #include "Ist.h"
 #include "ProductReader.h"
-#include "ChunkFile.h"
 #include "PackageReader.h"
 
 #include <map>
@@ -34,41 +33,41 @@ std::wstring ProductReader::Key( const std::filesystem::path& file )
 bool ProductReader::Read( ProductDescription& product )
 {
 	size_t errorCount = m_errors.Count();
-	const std::filesystem::path list = std::filesystem::path( "Smalltalk" ) / "Product.txt";
-	std::string text;
-	if( !ChunkFile::ReadText( m_root, list, m_errors, text ) )
-		return false;
-
+	const std::filesystem::path folder( "Smalltalk" );
 	PackageReader reader( m_root, m_errors );
 	std::vector<PackageDescription> listed;
-	std::istringstream lines( text );
-	std::string line;
-	int lineNumber = 0;
-	while( std::getline( lines, line ) ) {
-		lineNumber++;
-		if( line.ends_with( '\r' ) )
-			line.pop_back();
-		if( line.empty() || line.starts_with( '#' ) )
-			continue;
-		std::filesystem::path file( line );
-		if( file.extension() != ".pax" ) {
-			m_errors.Add( list, lineNumber, "not a package file: " + line );
-			continue;
-		}
+	PackageDescription base {};
+	reader.ReadBase( folder / "Dolphin" / "Base", base );
+	listed.push_back( std::move( base ) );
+	for( const auto& file : PackageFiles( folder ) ) {
 		PackageDescription package {};
-		if( listed.empty() )
-			reader.ReadBase( file.parent_path(), package );
-		else
-			reader.Read( file, package );
+		reader.Read( file, package );
+		// The image names a package after its package file
+		if( !package.name.empty() && package.name != file.stem().string() )
+			m_errors.Add( file, 0, "the package's name " + package.name + " isn't that of its package file" );
 		listed.push_back( std::move( package ) );
-	}
-	if( listed.empty() ) {
-		m_errors.Add( list, 0, "lists no packages" );
-		return false;
 	}
 	Order( listed, product );
 	CheckManualPrerequisites( product );
+	CheckMethodOwners( product );
+	CheckScripts( product );
 	return m_errors.Count() == errorCount;
+}
+
+std::vector<std::filesystem::path> ProductReader::PackageFiles( const std::filesystem::path& folder )
+{
+	std::vector<std::filesystem::path> files;
+	std::error_code error;
+	std::filesystem::recursive_directory_iterator entries( m_root / folder, error );
+	for( ; !error && entries != std::filesystem::recursive_directory_iterator(); entries.increment( error ) ) {
+		const std::filesystem::path& path = entries->path();
+		if( entries->is_regular_file() && Key( path.extension() ) == L".pax" )
+			files.push_back( path.lexically_relative( m_root ) );
+	}
+	if( error )
+		m_errors.Add( folder, 0, "can't list the package files: " + error.message() );
+	std::sort( files.begin(), files.end(), [ & ]( const auto& a, const auto& b ) { return Key( a ) < Key( b ); } );
+	return files;
 }
 
 void ProductReader::Order( std::vector<PackageDescription>& listed, ProductDescription& product )
@@ -77,12 +76,12 @@ void ProductReader::Order( std::vector<PackageDescription>& listed, ProductDescr
 	std::set<std::string> names;
 	for( size_t i = 0; i < listed.size(); i++ ) {
 		if( !indices.emplace( Key( listed[ i ].file ), i ).second )
-			m_errors.Add( listed[ i ].file, 0, "is listed twice" );
+			m_errors.Add( listed[ i ].file, 0, "is read twice" );
 		if( !names.insert( listed[ i ].name ).second )
-			m_errors.Add( listed[ i ].file, 0, "a package with the name " + listed[ i ].name + " is listed twice" );
+			m_errors.Add( listed[ i ].file, 0, "a package with the name " + listed[ i ].name + " is in the product twice" );
 	}
 
-	// Depth first, from each package in the order of the list to its
+	// Depth first, from each package in the order of the product to its
 	// prerequisites in the order of its package file
 	enum class State
 	{
@@ -126,6 +125,37 @@ void ProductReader::CheckManualPrerequisites( const ProductDescription& product 
 		for( const auto& name : package.manualPrerequisites ) {
 			if( !names.contains( name ) )
 				m_errors.Add( package.file, 0, "the manual prerequisite " + name + " isn't a package of the product" );
+		}
+	}
+}
+
+void ProductReader::CheckMethodOwners( const ProductDescription& product )
+{
+	// A method belongs to one package. Another package that defines it too
+	// would replace it, depending on which of them loads last.
+	std::map<std::string, const PackageDescription*> owners;
+	auto check = [ & ]( const PackageDescription& package, const MethodSource& method ) {
+		std::string name = method.className + ( method.isMeta ? " class>>" : ">>" ) + method.selector;
+		auto [ found, added ] = owners.emplace( name, &package );
+		if( !added && found->second != &package )
+			m_errors.Add( method.file, method.line, name + " is a method of the package " + found->second->name + " too" );
+	};
+	for( const auto& package : product.packages ) {
+		for( const auto& method : package.methods )
+			check( package, method );
+		for( const auto& method : package.body.methods )
+			check( package, method );
+	}
+}
+
+void ProductReader::CheckScripts( const ProductDescription& product )
+{
+	// The one-pass build runs no install scripts: a package does that work in
+	// the class-side initialize methods of its classes, or in boot
+	for( const auto& package : product.packages ) {
+		for( const auto& [ name, script ] : package.scripts ) {
+			if( name == "preinstall" || name == "postinstall" )
+				m_errors.Add( package.file, 0, "has an install script (" + name + ")" );
 		}
 	}
 }

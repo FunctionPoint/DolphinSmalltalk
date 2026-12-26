@@ -496,9 +496,17 @@ yourselfNotUsed!lint!public! !
 
 comment
 	#rbFix.	"Added to test #overridesSpecialMessage"
-	^'Test class for Smalllint. Contains lots of smelly code'! !
+	^'Test class for Smalllint. Contains lots of smelly code'!
+
+isCompilerTestData
+	"Answer whether the receiver's methods are data for tests: some of them
+	compile with warnings on purpose, which the boot doesn't report
+	(ProductBuilder>>compile:)."
+
+	^true! !
 
 !RefactoryTestDataApp class categoriesForMethods!
 comment!accessing!public! !
+isCompilerTestData!public!testing! !
 !
 

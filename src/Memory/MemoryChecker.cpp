@@ -102,8 +102,9 @@ void MemoryChecker::CheckReferences()
 				} else
 					Trace() << L"WARNING: ";
 
-				Trace() << ote << L" (Oop " << LPVOID( ote ) << L"/" << i << L") had refs " << std::dec << (int) currentRefs[ i ]
-						<< L" should be " << int( ote->m_count ) << std::endl;
+				Trace()
+					<< ote << L" (Oop " << LPVOID( ote ) << L"/" << i << L") had refs " << std::dec << (int) currentRefs[ i ]
+					<< L" should be " << int( ote->m_count ) << std::endl;
 				errors++;
 
 				if( tooSmall ) {
@@ -233,9 +234,10 @@ void MemoryChecker::CheckPools()
 					assert( ObjectHeap::IncludesSmall( ote.m_location, size ) );
 				else {
 					tracelock lock( Trace() );
-					Trace() << L"Found large object (size = " << size
-							<< L") in space " << (int) space
-							<< L": " << &ote << std::endl;
+					Trace()
+						<< L"Found large object (size = " << size
+						<< L") in space " << (int) space
+						<< L": " << &ote << std::endl;
 				}
 			}
 		}

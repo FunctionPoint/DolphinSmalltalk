@@ -43,8 +43,9 @@ LONG WINAPI FaultHandler::TopLevelExceptionFilter( EXCEPTION_POINTERS* pExceptio
 {
 	{
 		tracelock lock( Trace() );
-		Trace() << L"ERROR: An unhandled exception occurred in thread " << GetCurrentThreadId()
-					<< L", see Dolphin Crash Dump (if configured)" << std::endl;
+		Trace()
+			<< L"ERROR: An unhandled exception occurred in thread " << GetCurrentThreadId()
+			<< L", see Dolphin Crash Dump (if configured)" << std::endl;
 	}
 	VirtualMachine* vm = VirtualMachine::Instance();
 	CrashDump::Write( pExceptionInfo, vm != nullptr ? vm->ImagePath().c_str() : nullptr );

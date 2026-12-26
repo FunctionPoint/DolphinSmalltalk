@@ -9,16 +9,16 @@
 unsigned LengthOfByteCode( OpCode opCode )
 {
 	return static_cast<unsigned>( opCode ) < FirstDoubleByteInstruction
-			   ? 1
-		   : static_cast<unsigned>( opCode ) < FirstTripleByteInstruction
-			   ? 2
-		   : static_cast<unsigned>( opCode ) < FirstMultiByteInstruction
-			   ? 3
-		   : opCode == OpCode::BlockCopy
-			   ? BlockCopyInstructionSize
-		   : opCode == OpCode::ExLongPushImmediate
-			   ? ExLongPushImmediateInstructionSize
-			   : 4;
+		? 1
+		: static_cast<unsigned>( opCode ) < FirstTripleByteInstruction
+		? 2
+		: static_cast<unsigned>( opCode ) < FirstMultiByteInstruction
+		? 3
+		: opCode == OpCode::BlockCopy
+		? BlockCopyInstructionSize
+		: opCode == OpCode::ExLongPushImmediate
+		? ExLongPushImmediateInstructionSize
+		: 4;
 }
 
 bool IsShortPushInstVar( OpCode code )

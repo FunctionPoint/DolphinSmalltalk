@@ -11,6 +11,7 @@
 #include <sstream>
 #include <string>
 #include <string_view>
+#include <vector>
 
 class KernelBuilder;
 
@@ -28,8 +29,8 @@ public:
 	// the number of errors as the exit code. Without errors, the VM then runs
 	// the first process. Without an image, that quits with the exit code 0;
 	// with one, it starts the session, which boots the product and saves it as
-	// that image.
-	static int RunKernel( const wchar_t* imageName );
+	// that image. arguments is the command line, for the VM.
+	static int RunKernel( const std::vector<std::wstring>& arguments, const wchar_t* imageName );
 
 private:
 	static void WriteClass( std::ostringstream& out, PointersOte* behavior, bool isMeta );

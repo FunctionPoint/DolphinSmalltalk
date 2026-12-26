@@ -245,9 +245,10 @@ void GarbageCollector::ReclaimInaccessibleObjects( uintptr_t flags )
 #ifdef _DEBUG
 						{
 							tracelock lock( Trace() );
-							Trace() << L"GC WARNING: " << LPVOID( ote ) << L'/' << ote->Index()
-									<< L" (size " << ote->Size() << L") has freed class "
-									<< LPVOID( classPointer ) << L'/' << classPointer->Index() << std::endl;
+							Trace()
+								<< L"GC WARNING: " << LPVOID( ote ) << L'/' << ote->Index()
+								<< L" (size " << ote->Size() << L") has freed class "
+								<< LPVOID( classPointer ) << L'/' << classPointer->Index() << std::endl;
 						}
 #endif
 					} else {
@@ -297,9 +298,10 @@ void GarbageCollector::ReclaimInaccessibleObjects( uintptr_t flags )
 #ifdef _DEBUG
 	if( deletions > 0 ) {
 		tracelock lock( Trace() );
-		Trace() << L"GC: Completed, " << deletions << L" objects reclaimed, "
-				<< queuedForFinalize << L" queued for finalization, "
-				<< queuedForBereavement << L" weak lose elements" << std::endl;
+		Trace()
+			<< L"GC: Completed, " << deletions << L" objects reclaimed, "
+			<< queuedForFinalize << L" queued for finalization, "
+			<< queuedForBereavement << L" weak lose elements" << std::endl;
 	}
 #endif
 }

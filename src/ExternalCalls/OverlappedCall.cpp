@@ -135,9 +135,9 @@ inline Semaphore* OverlappedCall::PendingTerms()
 static HANDLE NewAutoResetEvent()
 {
 	HANDLE hEvt = ::CreateEvent( NULL,
-								 FALSE,	 // auto reset
-								 FALSE,	 // initially unsignalled
-								 NULL ); // unnamed
+		FALSE,	// auto reset
+		FALSE,	// initially unsignalled
+		NULL ); // unnamed
 	if( !hEvt ) {
 		// Unable to initialize the VM, so raise an exception
 		DWORD dwErr = ::GetLastError();
@@ -234,30 +234,32 @@ uint32_t OverlappedCall::Release()
 
 std::wostream& operator<<( std::wostream& stream, const OverlappedCall& oc )
 {
-	stream << L"OverlappedCall(" << &oc
-		   << L", id:" << oc.m_dwThreadId
-		   << L", state: " << static_cast<std::underlying_type<OverlappedCall::States>::type>( oc.m_state );
+	stream
+		<< L"OverlappedCall(" << &oc
+		<< L", id:" << oc.m_dwThreadId
+		<< L", state: " << static_cast<std::underlying_type<OverlappedCall::States>::type>( oc.m_state );
 	if( oc.IsInCall() )
 		stream << L", process: " << oc.m_oteProcess;
 	return stream
 #ifdef _DEBUG
-		   << L", refs: " << oc.m_nRefs.load()
+		<< L", refs: " << oc.m_nRefs.load()
 #endif
-		   << L")";
+		<< L")";
 }
 
 ///////////////////////////////////////////////////////////////////////////////
 // Construction
 
-OverlappedCall::OverlappedCall( ProcessOte* oteProcess ) : // Initial ref of 1 for the associated thread, released by smart pointer in ThreadMain
-														   m_nRefs( 1 ),
-														   m_hThread( 0 ), m_dwThreadId( 0 ),
-														   m_hEvtGo( 0 ), m_hEvtCompleted( 0 ),
-														   m_oteProcess( oteProcess ),
-														   m_state( States::Starting ),
-														   m_primitiveFailureCode( _PrimitiveFailureCode::NoError ),
-														   m_pExInfo( nullptr ),
-														   m_pIeeeFpRecord( nullptr )
+// Initial ref of 1 for the associated thread, released by smart pointer in ThreadMain
+OverlappedCall::OverlappedCall( ProcessOte* oteProcess ) :
+	m_nRefs( 1 ),
+	m_hThread( 0 ), m_dwThreadId( 0 ),
+	m_hEvtGo( 0 ), m_hEvtCompleted( 0 ),
+	m_oteProcess( oteProcess ),
+	m_state( States::Starting ),
+	m_primitiveFailureCode( _PrimitiveFailureCode::NoError ),
+	m_pExInfo( nullptr ),
+	m_pIeeeFpRecord( nullptr )
 {
 	assert( ::GetCurrentThreadId() == Interpreter::MainThreadId() );
 
@@ -360,8 +362,8 @@ OverlappedCall::States OverlappedCall::ExchangeState( States exchange )
 OverlappedCall::States OverlappedCall::ExchangeState( States exchange, States comperand )
 {
 	return static_cast<States>( InterlockedCompareExchange( reinterpret_cast<volatile LONG*>( &m_state ),
-															static_cast<std::underlying_type<States>::type>( exchange ),
-															static_cast<std::underlying_type<States>::type>( comperand ) ) );
+		static_cast<std::underlying_type<States>::type>( exchange ),
+		static_cast<std::underlying_type<States>::type>( comperand ) ) );
 }
 
 OverlappedCall::States OverlappedCall::BeUnwinding()

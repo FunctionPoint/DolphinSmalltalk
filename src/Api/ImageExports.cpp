@@ -23,6 +23,7 @@ The names and calling conventions must match the image's declarations (VMLibrary
 #include "BytePrimitives.h"
 #include "ImageExports.h"
 #include "CrashDump.h"
+#include "VirtualMachine.h"
 
 extern "C" {
 
@@ -73,15 +74,15 @@ DQWORD AnswerDQWORD( uint32_t dw1, uint32_t dw2, uint32_t dw3, uint32_t dw4 )
 // CRT access. Since VS2015 some CRT functions and variables that the C runtime DLL used to export are inlined, or
 // exported under undocumented names. So that the image doesn't depend on those, the VM exports them.
 
-// __argc and __argv are now macros that invoke an internal function
+// The command line that the VM was started with (VirtualMachine::Arguments), the program's name first
 int argc()
 {
-	return __argc;
+	return static_cast<int>( VirtualMachine::Current().Arguments().size() );
 }
 
-wchar_t** wargv()
+const wchar_t* const* wargv()
 {
-	return __wargv;
+	return VirtualMachine::Current().ArgumentPointers();
 }
 
 // The old stdio _iob stuff is no longer supported in a compatible way. Rather than introduce an image side dependency

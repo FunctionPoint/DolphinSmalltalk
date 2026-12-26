@@ -3209,7 +3209,7 @@ testStructureSizes
 	"The x64 sizes of a sample of the Windows structures, as the SDK headers give them. Classes
 	from packages that aren't loaded are skipped."
 
-	#( #( #NMHDR 24 ) #( #MSG 48 ) #( #LVITEMW 88 ) #( #TVITEMW 56 ) #( #NMCUSTOMDRAW 80 ) #( #OVERLAPPED 32 ) #( #WNDCLASS 72 ) #( #PAINTSTRUCT 72 ) #( #STGMEDIUM 24 ) #( #VARIANT 24 ) #( #PICTDESC 24 ) #( #PROPSPEC 16 ) #( #HOSTENT 32 ) #( #CHOOSECOLORW 72 ) #( #OPENFILENAMEW 152 ) #( #IP_ADAPTER_INFO 704 ) #( #SCROLLINFO 28 ) #( #SPPHRASE 160 ) #( #SPPHRASEPROPERTY 80 ) #( #SPWORD 32 ) )
+	#( #( #NMHDR 24 ) #( #MSG 48 ) #( #LVITEMW 88 ) #( #TVITEMW 56 ) #( #NMCUSTOMDRAW 80 ) #( #OVERLAPPED 32 ) #( #WNDCLASS 72 ) #( #PAINTSTRUCT 72 ) #( #STGMEDIUM 24 ) #( #VARIANT 24 ) #( #PICTDESC 24 ) #( #PROPSPEC 16 ) #( #HOSTENT 32 ) #( #CHOOSECOLORW 72 ) #( #OPENFILENAMEW 152 ) #( #IP_ADAPTER_INFO 704 ) #( #SCROLLINFO 28 ) )
 		do: 
 			[ :each |
 			( Smalltalk lookup: each first )

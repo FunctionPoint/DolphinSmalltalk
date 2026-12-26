@@ -151,8 +151,8 @@ static inline int FindSubstring( const uint8_t* a, const int N, const uint8_t* p
 {
 	// In order for it to be worth initiating the skip array, we have to have enough characters to search
 	return N >= 512
-			   ? BmSearch( a, N, p, M, /*NULL, */ startAt )
-			   : BruteSearch( a, N, p, M, startAt );
+		? BmSearch( a, N, p, M, /*NULL, */ startAt )
+		: BruteSearch( a, N, p, M, startAt );
 }
 
 // Locates the first occurrence of the argument (a byte string of the receiver's class) in the
@@ -178,8 +178,8 @@ Oop* SearchPrimitives::StringSearch( Oop* const sp, primargcount_t )
 			// Check 'startingAt' is in range
 			if( startingAt > 0 ) {
 				SmallInteger nOffset = M == 0 || ( ( startingAt + M ) - 1 > N )
-										   ? -1
-										   : FindSubstring( bytesReceiver->m_fields, N, bytesPattern->m_fields, M, static_cast<int>( startingAt - 1 ) );
+					? -1
+					: FindSubstring( bytesReceiver->m_fields, N, bytesPattern->m_fields, M, static_cast<int>( startingAt - 1 ) );
 
 				*( sp - 2 ) = IntegerObjectOf( nOffset + 1 );
 				return sp - 2;

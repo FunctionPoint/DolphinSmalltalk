@@ -1,13 +1,17 @@
-"Filed out from Dolphin Smalltalk 7"!
+﻿"Filed out from Dolphin Smalltalk"!
 
 Model subclass: #LightsOutBoard
 	instanceVariableNames: 'cells'
 	classVariableNames: ''
 	poolDictionaries: ''
 	classInstanceVariableNames: ''!
-LightsOutBoard guid: ( GUID fromString: '{C0D9D90B-0267-4C2F-8AB8-4D1D2EF59D56}' )!
+
+LightsOutBoard guid: ( GUID fromString: '{c0d9d90b-0267-4c2f-8ab8-4d1d2ef59d56}' )!
+
 LightsOutBoard comment: ''!
+
 !LightsOutBoard categoriesForClass!Unclassified! !
+
 !LightsOutBoard methodsFor!
 
 cells
@@ -18,9 +22,12 @@ setSize: anInteger
 
 size
 	^cells size sqrt truncated! !
-!LightsOutBoard categoriesFor: #cells!public! !
-!LightsOutBoard categoriesFor: #setSize:!private! !
-!LightsOutBoard categoriesFor: #size!public! !
+
+!LightsOutBoard categoriesForMethods!
+cells!public! !
+setSize:!private! !
+size!public! !
+!
 
 !LightsOutBoard class methodsFor!
 
@@ -32,7 +39,10 @@ new
 
 withSize: anInteger
 	^super new setSize: anInteger! !
-!LightsOutBoard class categoriesFor: #defaultSize!private! !
-!LightsOutBoard class categoriesFor: #new!public! !
-!LightsOutBoard class categoriesFor: #withSize:!public! !
+
+!LightsOutBoard class categoriesForMethods!
+defaultSize!private! !
+new!public! !
+withSize:!public! !
+!
 

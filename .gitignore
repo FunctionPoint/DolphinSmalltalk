@@ -31,7 +31,7 @@
 /Image/RegressionTests.xml
 /Image/*.stdout.log
 /Image/*.stderr.log
-/Image/Backup
+/Image/Package backups/
 
 # User names and passwords for the database tests (see TestSettings.example.cmd)
 /Image/TestSettings.cmd

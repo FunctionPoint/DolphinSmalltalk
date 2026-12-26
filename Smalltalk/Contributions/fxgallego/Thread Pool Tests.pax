@@ -1,8 +1,7 @@
-| package |
+﻿| package |
 package := Package name: 'Thread Pool Tests'.
 package paxVersion: 1;
 	basicComment: ''.
-
 
 package classNames
 	add: #ThreadPoolTest;
@@ -14,10 +13,9 @@ package binaryGlobalNames: (Set new
 package globalAliases: (Set new
 	yourself).
 
-package setPrerequisites: (IdentitySet new
-	add: '..\Camp Smalltalk\SUnit\SUnit';
-	add: 'Thread Pool';
-	yourself).
+package setPrerequisites: #(
+	'..\Camp Smalltalk\SUnit\SUnit'
+	'Thread Pool').
 
 package!
 
@@ -28,11 +26,6 @@ TestCase subclass: #ThreadPoolTest
 	classVariableNames: ''
 	poolDictionaries: ''
 	classInstanceVariableNames: ''!
-
-"Global Aliases"!
-
-
-"Loose Methods"!
 
 "End of package definition"!
 

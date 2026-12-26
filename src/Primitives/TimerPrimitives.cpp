@@ -75,10 +75,11 @@ Oop* TimerPrimitives::SignalAtTick( Oop* const sp, primargcount_t )
 		ASSERT( ProcessScheduler::NewProcess()->m_oteClass == Pointers.ClassProcess );
 		ProcessOte* activeProcess = ProcessScheduler::Scheduler()->m_activeProcess;
 
-		Trace() << L"signalAtTick: Caused process switch to " << ProcessScheduler::NewProcess()
-				<< std::endl
-				<< L"\t\tfrom " << activeProcess << std::endl
-				<< L"\tasync signals " << !VirtualMachine::Current().Events().HasSignals() << L')' << std::endl;
+		Trace()
+			<< L"signalAtTick: Caused process switch to " << ProcessScheduler::NewProcess()
+			<< std::endl
+			<< L"\t\tfrom " << activeProcess << std::endl
+			<< L"\tasync signals " << !VirtualMachine::Current().Events().HasSignals() << L')' << std::endl;
 	}
 #endif
 

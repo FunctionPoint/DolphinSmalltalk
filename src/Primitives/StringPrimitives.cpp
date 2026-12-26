@@ -59,8 +59,8 @@ int StringPrimitives::CmpOrdinalA( const char* psz1, size_t cch1, const char* ps
 {
 	int cmp = memcmp( psz1, psz2, min( cch1, cch2 ) );
 	return cmp == 0 && cch1 != cch2
-			   ? cch1 < cch2 ? -1 : 1
-			   : cmp;
+		? cch1 < cch2 ? -1 : 1
+		: cmp;
 }
 
 int StringPrimitives::CmpOrdinalW( const char16_t* psz1, size_t cch1, const char16_t* psz2, size_t cch2 )

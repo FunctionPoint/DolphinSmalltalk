@@ -85,8 +85,8 @@ char32_t Character::CodePoint() const
 	// For UTF surrogates, this won't actually be a valid code point
 
 	return Encoding() == StringEncoding::Ansi
-			   ? VirtualMachine::Current().Characters().AnsiToUnicode( CodeUnit() & 0xff )
-			   : CodeUnit();
+		? VirtualMachine::Current().Characters().AnsiToUnicode( CodeUnit() & 0xff )
+		: CodeUnit();
 }
 
 boolean Character::IsUtf8Surrogate() const

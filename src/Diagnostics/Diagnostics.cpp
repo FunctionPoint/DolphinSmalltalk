@@ -43,8 +43,9 @@ void Diagnostics::DumpStackEntry( Oop* sp, Process* pProc, std::wostream& stream
 #endif
 		stream << std::endl;
 	} __except( EXCEPTION_EXECUTE_HANDLER ) {
-		stream << std::endl
-			   << L'\t' << L"***CORRUPT STACK ENTRY" << std::endl;
+		stream
+			<< std::endl
+			<< L'\t' << L"***CORRUPT STACK ENTRY" << std::endl;
 	}
 }
 
@@ -59,13 +60,14 @@ static void DumpProcess( ProcessOte* oteProc, std::wostream& logStream )
 	if( IsBadReadPtr( pProc, sizeof( Process ) ) )
 		logStream << L"(***Bad pointer: " << PVOID( pProc ) << L")";
 	else
-		logStream << L'{' << pProc << L':'
-				  << L"size " << std::dec << oteProc->WordSize()
-				  << L" words, suspended frame " << FromOop<const Ote*>( pProc->SuspendedFrame() )
-				  << std::dec << L", priority " << pProc->Priority()
-				  << L", callbacks " << pProc->CallbackDepth()
-				  << L", FP control " << std::hex << pProc->FpControl()
-				  << L", thread " << pProc->GetOverlappedCall();
+		logStream
+			<< L'{' << pProc << L':'
+			<< L"size " << std::dec << oteProc->WordSize()
+			<< L" words, suspended frame " << FromOop<const Ote*>( pProc->SuspendedFrame() )
+			<< std::dec << L", priority " << pProc->Priority()
+			<< L", callbacks " << pProc->CallbackDepth()
+			<< L", FP control " << std::hex << pProc->FpControl()
+			<< L", thread " << pProc->GetOverlappedCall();
 	logStream << L'}' << std::endl;
 }
 
@@ -107,9 +109,10 @@ static void DumpStack( Oop* sp, Process* pProcess, std::wostream& logStream, siz
 					sp--;
 					i++;
 				}
-				logStream << L"..." << std::endl
-						  << L"<" << std::dec << nSlots - nDepth << L" slots omitted>" << std::endl
-						  << L"..." << std::endl;
+				logStream
+					<< L"..." << std::endl
+					<< L"<" << std::dec << nSlots - nDepth << L" slots omitted>" << std::endl
+					<< L"..." << std::endl;
 
 				sp = pProcess->m_stack + nHalfDepth;
 				while( sp >= pProcess->m_stack ) {
@@ -161,24 +164,28 @@ void Diagnostics::DumpContext( std::wostream& logStream )
 		logStream << L"Process: ";
 		DumpProcess( Interpreter::m_registers.m_oteActiveProcess, logStream );
 	} __except( EXCEPTION_EXECUTE_HANDLER ) {
-		logStream << std::endl
-				  << L'\t' << L"***CORRUPT ACTIVE PROCESS OR CONTEXT";
+		logStream
+			<< std::endl
+			<< L'\t' << L"***CORRUPT ACTIVE PROCESS OR CONTEXT";
 	}
 
 	__try {
 		logStream << L"Active Method: " << *Interpreter::m_registers.m_pMethod;
 	} __except( EXCEPTION_EXECUTE_HANDLER ) {
-		logStream << std::endl
-				  << L'\t' << L"***CORRUPT CURRENT METHOD OR CONTEXT";
+		logStream
+			<< std::endl
+			<< L'\t' << L"***CORRUPT CURRENT METHOD OR CONTEXT";
 	}
 
 	__try {
-		logStream << std::endl
-				  << L"IP: ";
+		logStream
+			<< std::endl
+			<< L"IP: ";
 		DumpIp( Interpreter::m_registers.m_instructionPointer, Interpreter::m_registers.m_pMethod, logStream );
 	} __except( EXCEPTION_EXECUTE_HANDLER ) {
-		logStream << std::endl
-				  << L'\t' << L"***CORRUPT IP, METHOD, OR CONTEXT";
+		logStream
+			<< std::endl
+			<< L'\t' << L"***CORRUPT IP, METHOD, OR CONTEXT";
 	}
 
 	logStream << L"SP: " << Interpreter::m_registers.m_stackPointer << std::endl;
@@ -187,30 +194,34 @@ void Diagnostics::DumpContext( std::wostream& logStream )
 		logStream << L"BP: ";
 		DumpBp( Interpreter::m_registers.m_basePointer, Interpreter::ActualActiveProcess(), logStream );
 	} __except( EXCEPTION_EXECUTE_HANDLER ) {
-		logStream << std::endl
-				  << L'\t' << L"***CORRUPT SP, PROCESS, OR CONTEXT" << std::endl;
+		logStream
+			<< std::endl
+			<< L'\t' << L"***CORRUPT SP, PROCESS, OR CONTEXT" << std::endl;
 	}
 
 	__try {
 		logStream << L"ActiveFrame: ";
 		PrintFrame( logStream, Interpreter::m_registers.m_pActiveProcess, Interpreter::m_registers.m_pActiveFrame );
 	} __except( EXCEPTION_EXECUTE_HANDLER ) {
-		logStream << std::endl
-				  << L'\t' << L"***CORRUPT ACTIVE FRAME OR CONTEXT" << std::endl;
+		logStream
+			<< std::endl
+			<< L'\t' << L"***CORRUPT ACTIVE FRAME OR CONTEXT" << std::endl;
 	}
 
 	__try {
 		logStream << L"New Method: " << Interpreter::m_registers.m_oopNewMethod << std::endl;
 	} __except( EXCEPTION_EXECUTE_HANDLER ) {
-		logStream << std::endl
-				  << L'\t' << L"***CORRUPT NEW METHOD OR CONTEXT" << std::endl;
+		logStream
+			<< std::endl
+			<< L'\t' << L"***CORRUPT NEW METHOD OR CONTEXT" << std::endl;
 	}
 
 	__try {
 		logStream << L"Message Selector: " << Interpreter::m_oopMessageSelector << std::endl;
 	} __except( EXCEPTION_EXECUTE_HANDLER ) {
-		logStream << std::endl
-				  << L'\t' << L"***CORRUPT SELECTOR OR CONTEXT" << std::endl;
+		logStream
+			<< std::endl
+			<< L'\t' << L"***CORRUPT SELECTOR OR CONTEXT" << std::endl;
 	}
 }
 
@@ -221,13 +232,15 @@ void Diagnostics::DumpStack( std::wostream& logStream, size_t nStackDepth )
 	if( nStackDepth == 0 )
 		return;
 
-	logStream << std::endl
-			  << L"*----> Stack <----*" << std::endl;
+	logStream
+		<< std::endl
+		<< L"*----> Stack <----*" << std::endl;
 	__try {
 		::DumpStack( Interpreter::m_registers.m_stackPointer, Interpreter::ActualActiveProcess(), logStream, nStackDepth );
 	} __except( EXCEPTION_EXECUTE_HANDLER ) {
-		logStream << std::endl
-				  << L'\t' << L"***CORRUPT STACK" << std::endl;
+		logStream
+			<< std::endl
+			<< L'\t' << L"***CORRUPT STACK" << std::endl;
 	}
 }
 
@@ -369,8 +382,8 @@ void Diagnostics::DecodeMethod( CompiledMethod* method, std::wostream* pstream )
 	BytecodeDisassembler disassembler( info );
 
 	const size_t size = IsIntegerObject( method->m_byteCodes )
-							? MaxPackedBytecodes
-							: FromOop<ByteArrayOte*>( method->m_byteCodes )->BytesSize();
+		? MaxPackedBytecodes
+		: FromOop<ByteArrayOte*>( method->m_byteCodes )->BytesSize();
 
 	size_t i = 0;
 	while( i < size )

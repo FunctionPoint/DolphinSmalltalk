@@ -1,17 +1,21 @@
-"Filed out from Dolphin Smalltalk X6.1"!
+﻿"Filed out from Dolphin Smalltalk"!
 
 ExternalStructure subclass: #DEVNAMES
 	instanceVariableNames: ''
 	classVariableNames: ''
 	poolDictionaries: ''
 	classInstanceVariableNames: ''!
-DEVNAMES guid: ( GUID fromString: '{776A9E91-190A-4EA6-969C-92BC7B280AD9}' )!
+
+DEVNAMES guid: ( GUID fromString: '{776a9e91-190a-4ea6-969c-92bc7b280ad9}' )!
+
 DEVNAMES comment: 'See [DolphinImageFolder]/Idb/Documentation for details
 
 (C) 2006 Ian Bartholomew
 ian@idb.me.uk
 Public Domain Freeware'!
+
 !DEVNAMES categoriesForClass!IDB Goodies! !
+
 !DEVNAMES methodsFor!
 
 deviceName
@@ -30,10 +34,13 @@ stringAtOffset: anInteger
 	"Private - Answer the string that starts anInteger characters (not bytes) from the start of the structure."
 
 	^Utf16String fromAddress: bytes yourAddress + ( anInteger * Utf16String elementSize )! !
-!DEVNAMES categoriesFor: #deviceName!accessing!public! !
-!DEVNAMES categoriesFor: #driverName!accessing!public! !
-!DEVNAMES categoriesFor: #outputName!accessing!public! !
-!DEVNAMES categoriesFor: #stringAtOffset:!helpers!private! !
+
+!DEVNAMES categoriesForMethods!
+deviceName!accessing!public! !
+driverName!accessing!public! !
+outputName!accessing!public! !
+stringAtOffset:!helpers!private! !
+!
 
 !DEVNAMES class methodsFor!
 
@@ -55,5 +62,8 @@ defineFields
 		defineField: #wDeviceOffset type: WORDField new;
 		defineField: #wOutputOffset type: WORDField new;
 		defineField: #wDefault type: WORDField new! !
-!DEVNAMES class categoriesFor: #defineFields!initializing!public! !
+
+!DEVNAMES class categoriesForMethods!
+defineFields!initializing!public! !
+!
 

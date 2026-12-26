@@ -105,8 +105,8 @@ static size_t ReferenceCount( const Ote* ote, bool includeWeakRefs )
 	if( !ote->IsPointers() )
 		return 0;
 	return ote->IsWeak() && !includeWeakRefs
-			   ? ote->m_oteClass->m_location->m_instanceSpec.fixedFields
-			   : ote->PointersSize();
+		? ote->m_oteClass->m_location->m_instanceSpec.fixedFields
+		: ote->PointersSize();
 }
 
 ArrayOte* ObjectQueries::ReferencesTo( Oop object, bool includeWeakRefs )

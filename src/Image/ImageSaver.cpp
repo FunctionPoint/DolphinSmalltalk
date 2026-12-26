@@ -77,8 +77,8 @@ bool ImageSaver::Write()
 {
 	ZeroCountTable::Empty( Interpreter::m_registers.m_stackPointer );
 	const bool bResult = m_file.WriteHeader( m_header ) &&
-						 WriteObjectTable() &&
-						 WriteObjects();
+		WriteObjectTable() &&
+		WriteObjects();
 	ZeroCountTable::Populate( Interpreter::m_registers.m_stackPointer );
 	return bResult;
 }
@@ -127,9 +127,10 @@ bool ImageSaver::WriteObjects()
 	}
 
 #ifdef _DEBUG
-	Trace() << numObjects << L" objects saved totalling " << std::dec << dataSize
-			<< L" bytes, " << nFree << L" free OTEs"
-			<< std::endl;
+	Trace()
+		<< numObjects << L" objects saved totalling " << std::dec << dataSize
+		<< L" bytes, " << nFree << L" free OTEs"
+		<< std::endl;
 #endif
 
 	// Append the amount of data written as a checksum, of which 4 bytes are

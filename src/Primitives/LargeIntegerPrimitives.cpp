@@ -215,13 +215,13 @@ static Oop* FloorDivide( Oop* const sp, _PrimitiveFailureCode& failureCode )
 			if( IsIntegerObject( rem ) ) {
 				SmallInteger r = IntegerValueOf( rem );
 				sum = IsIntegerObject( oopV )
-						  ? Integer::NewSigned64( static_cast<int64_t>( r ) + IntegerValueOf( oopV ) )
-						  : ToOop( LargeInteger::Add( FromOop<LargeIntegerOte*>( oopV ), r ) );
+					? Integer::NewSigned64( static_cast<int64_t>( r ) + IntegerValueOf( oopV ) )
+					: ToOop( LargeInteger::Add( FromOop<LargeIntegerOte*>( oopV ), r ) );
 			} else {
 				LargeIntegerOte* oteRem = FromOop<LargeIntegerOte*>( rem );
 				sum = IsIntegerObject( oopV )
-						  ? ToOop( LargeInteger::Add( oteRem, IntegerValueOf( oopV ) ) )
-						  : ToOop( LargeInteger::Add( oteRem, FromOop<LargeIntegerOte*>( oopV ) ) );
+					? ToOop( LargeInteger::Add( oteRem, IntegerValueOf( oopV ) ) )
+					: ToOop( LargeInteger::Add( oteRem, FromOop<LargeIntegerOte*>( oopV ) ) );
 				if( !remIsReceiver )
 					LargeInteger::DeallocateIntermediateResult( oteRem );
 			}
@@ -429,8 +429,8 @@ Oop* LargeIntegerPrimitives::AsFloat( Oop* const sp, primargcount_t )
 	if( size <= 2 ) {
 		FloatOte* oteResult = Float::New();
 		oteResult->m_location->m_fValue = size <= 1
-											  ? static_cast<double>( *reinterpret_cast<int32_t*>( liReceiver->m_digits ) )
-											  : static_cast<double>( *reinterpret_cast<int64_t*>( liReceiver->m_digits ) );
+			? static_cast<double>( *reinterpret_cast<int32_t*>( liReceiver->m_digits ) )
+			: static_cast<double>( *reinterpret_cast<int64_t*>( liReceiver->m_digits ) );
 		*sp = ToOop( oteResult );
 		ZeroCountTable::Add( reinterpret_cast<Ote*>( oteResult ) );
 		return sp;

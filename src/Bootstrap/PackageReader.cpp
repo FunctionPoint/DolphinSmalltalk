@@ -429,8 +429,8 @@ void PackageReader::CheckBody( PackageDescription& package )
 		}
 	}
 	if( package.body.classes.size() != package.classNames.size() )
-		Error( 0, "the package file defines " + std::to_string( package.body.classes.size() ) + " classes, but lists " +
-					  std::to_string( package.classNames.size() ) );
+		Error( 0,
+			"the package file defines " + std::to_string( package.body.classes.size() ) + " classes, but lists " + std::to_string( package.classNames.size() ) );
 
 	// The loose methods must be those that the header lists
 	using Key = std::tuple<std::string, bool, std::string>;

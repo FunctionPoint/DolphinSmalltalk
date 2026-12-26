@@ -1,11 +1,13 @@
-"Filed out from Dolphin Smalltalk 7"!
+﻿"Filed out from Dolphin Smalltalk"!
 
 ExternalStructure subclass: #STATPROPSETSTG
 	instanceVariableNames: ''
 	classVariableNames: ''
 	poolDictionaries: ''
 	classInstanceVariableNames: ''!
+
 STATPROPSETSTG guid: ( GUID fromString: '{d84b17c5-f75e-4f3d-b9a0-dd0b1fce58b7}' )!
+
 STATPROPSETSTG comment: '<STATPROPSETSTG> is an <ExternalStructure> class to wrap the struct ''OBJIDL.STATPROPSETSTG'' from type information in the ''ObjIDL Library'' library.
 
 The type library contains no documentation for this struct
@@ -24,7 +26,9 @@ typedef struct tagSTATPROPSETSTG {
 	unsigned long dwOSVersion;
 } STATPROPSETSTG;
 '!
+
 !STATPROPSETSTG categoriesForClass!OBJIDL-Structs! !
+
 !STATPROPSETSTG methodsFor!
 
 atime
@@ -116,20 +120,23 @@ mtime: anObject
 		from: ##( self offsetOf: #mtime ) + 1
 		to: ##( self offsetOf: #mtime ) + ##( FILETIME basicByteSize )
 		startingAt: 1! !
-!STATPROPSETSTG categoriesFor: #atime!**compiled accessors**!public! !
-!STATPROPSETSTG categoriesFor: #atime:!**compiled accessors**!public! !
-!STATPROPSETSTG categoriesFor: #clsid!**compiled accessors**!public! !
-!STATPROPSETSTG categoriesFor: #clsid:!**compiled accessors**!public! !
-!STATPROPSETSTG categoriesFor: #ctime!**compiled accessors**!public! !
-!STATPROPSETSTG categoriesFor: #ctime:!**compiled accessors**!public! !
-!STATPROPSETSTG categoriesFor: #dwOSVersion!**compiled accessors**!public! !
-!STATPROPSETSTG categoriesFor: #dwOSVersion:!**compiled accessors**!public! !
-!STATPROPSETSTG categoriesFor: #fmtid!**compiled accessors**!public! !
-!STATPROPSETSTG categoriesFor: #fmtid:!**compiled accessors**!public! !
-!STATPROPSETSTG categoriesFor: #grfFlags!**compiled accessors**!public! !
-!STATPROPSETSTG categoriesFor: #grfFlags:!**compiled accessors**!public! !
-!STATPROPSETSTG categoriesFor: #mtime!**compiled accessors**!public! !
-!STATPROPSETSTG categoriesFor: #mtime:!**compiled accessors**!public! !
+
+!STATPROPSETSTG categoriesForMethods!
+atime!**compiled accessors**!public! !
+atime:!**compiled accessors**!public! !
+clsid!**compiled accessors**!public! !
+clsid:!**compiled accessors**!public! !
+ctime!**compiled accessors**!public! !
+ctime:!**compiled accessors**!public! !
+dwOSVersion!**compiled accessors**!public! !
+dwOSVersion:!**compiled accessors**!public! !
+fmtid!**compiled accessors**!public! !
+fmtid:!**compiled accessors**!public! !
+grfFlags!**compiled accessors**!public! !
+grfFlags:!**compiled accessors**!public! !
+mtime!**compiled accessors**!public! !
+mtime:!**compiled accessors**!public! !
+!
 
 !STATPROPSETSTG class methodsFor!
 
@@ -157,5 +164,8 @@ defineFields
 		defineField: #ctime type: ( StructureField type: FILETIME );
 		defineField: #atime type: ( StructureField type: FILETIME );
 		defineField: #dwOSVersion type: DWORDField new! !
-!STATPROPSETSTG class categoriesFor: #defineFields!**auto generated**!initializing!public! !
+
+!STATPROPSETSTG class categoriesForMethods!
+defineFields!**auto generated**!initializing!public! !
+!
 

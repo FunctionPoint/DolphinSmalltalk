@@ -1,4 +1,4 @@
-"Filed out from Dolphin Smalltalk 7"!
+﻿"Filed out from Dolphin Smalltalk"!
 
 Smalltalk at: #IPAddressControlConstants put: (PoolConstantsDictionary named: #IPAddressControlConstants)!
 IPAddressControlConstants at: 'ICC_INTERNET_CLASSES' put: 16r800!

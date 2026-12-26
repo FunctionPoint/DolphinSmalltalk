@@ -48,7 +48,7 @@ testIsInitialized
 	self assert: SessionManager isInitialized!
 
 testProductPackagePaths
-	"Smalltalk\Product.txt lists the packages of the product, starting with the
+	"The product holds every package in the folder Smalltalk, starting with the
 	base package, and the image holds each of them."
 
 	| paths |

@@ -263,11 +263,13 @@ void Interpreter::SwitchTo( ProcessOte* oteProcess )
 				static int processSwitches = 0;
 
 				Process* active = ActualActiveProcess();
-				Trace() << std::endl
-							<< ++processSwitches << L": Switching from " << oteOldActive << " to " << oteProcess;
-				Trace() << L"\t(from " << LPVOID( oteOldActive ) << L'/' << &active
-							<< L" to " << LPVOID( oteProcess ) << L'/' << &newActive << L')' << std::endl
-							<< std::endl;
+				Trace()
+					<< std::endl
+					<< ++processSwitches << L": Switching from " << oteOldActive << " to " << oteProcess;
+				Trace()
+					<< L"\t(from " << LPVOID( oteOldActive ) << L'/' << &active
+					<< L" to " << LPVOID( oteProcess ) << L'/' << &newActive << L')' << std::endl
+					<< std::endl;
 			}
 		}
 #endif
@@ -336,10 +338,11 @@ BOOL Interpreter::FireAsyncEvents()
 			assert( !oteProcess->IsNil() );
 			// Note that the arg has a ref. count from the queue after popped, removed by SendVmInterrupt
 #ifdef _DEBUG
-			Trace() << L"Interrupting " << oteProcess << std::endl
-						<< L"	with "
-						<< VmInterrupts::Name( static_cast<VmInterrupt>( oopInterrupt ) ) << L"(" << FromOop<Ote*>( oopArg ) << L")"
-						<< std::endl;
+			Trace()
+				<< L"Interrupting " << oteProcess << std::endl
+				<< L"	with "
+				<< VmInterrupts::Name( static_cast<VmInterrupt>( oopInterrupt ) ) << L"(" << FromOop<Ote*>( oopArg ) << L")"
+				<< std::endl;
 #endif
 			// We know the process won't actually get deleted because of the ZCT
 			// In any case it is very unlikely its count will actually drop to zero, because

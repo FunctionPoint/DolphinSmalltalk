@@ -134,8 +134,8 @@ size_t ObjectMarker::StrongPointerCount( const Ote* ote ) const
 	if( !( flags & OteFlags::PointerMask ) )
 		return 0;
 	return flags & m_weaknessMask
-			   ? ote->m_oteClass->m_location->m_instanceSpec.fixedFields
-			   : ote->WordSize();
+		? ote->m_oteClass->m_location->m_instanceSpec.fixedFields
+		: ote->WordSize();
 }
 
 void ObjectMarker::Finish()

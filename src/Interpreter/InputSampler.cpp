@@ -28,13 +28,13 @@ void InputSampler::Initialize()
 	ResetPollCounter();
 
 	// The kinds of message that count as input: the same as the image's
-	m_queueStatusMask =
-		( IsWindows8OrGreater()
-			  ? QS_MOUSE | QS_KEY | QS_RAWINPUT | QS_TOUCH | QS_POINTER
-		  : IsWindowsXPOrGreater()
-			  ? QS_MOUSE | QS_KEY | QS_RAWINPUT
-			  : QS_MOUSE | QS_KEY ) |
-		( QS_POSTMESSAGE | QS_TIMER | QS_PAINT | QS_HOTKEY | QS_SENDMESSAGE );
+	m_queueStatusMask = QS_POSTMESSAGE | QS_TIMER | QS_PAINT | QS_HOTKEY | QS_SENDMESSAGE;
+	if( IsWindows8OrGreater() )
+		m_queueStatusMask |= QS_MOUSE | QS_KEY | QS_RAWINPUT | QS_TOUCH | QS_POINTER;
+	else if( IsWindowsXPOrGreater() )
+		m_queueStatusMask |= QS_MOUSE | QS_KEY | QS_RAWINPUT;
+	else
+		m_queueStatusMask |= QS_MOUSE | QS_KEY;
 #ifdef _DEBUG
 	m_ticksReset = 0;
 #endif

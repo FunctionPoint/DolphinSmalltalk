@@ -16,7 +16,8 @@
 
 VirtualMachine* VirtualMachine::s_current;
 
-VirtualMachine::VirtualMachine() :
+VirtualMachine::VirtualMachine( std::vector<std::wstring> arguments ) :
+	m_arguments( std::move( arguments ) ),
 	m_faults( *this ),
 	m_finalization( std::make_unique<FinalizationQueues>() ),
 	m_windows( std::make_unique<WindowBridge>() ),
@@ -27,6 +28,12 @@ VirtualMachine::VirtualMachine() :
 	// One VM per process: the interpreter and object memory are still static
 	assert( s_current == nullptr );
 	s_current = this;
+
+	// The strings don't move after this, as m_arguments isn't changed again
+	m_argumentPointers.reserve( m_arguments.size() + 1 );
+	for( const std::wstring& each : m_arguments )
+		m_argumentPointers.push_back( each.c_str() );
+	m_argumentPointers.push_back( nullptr );
 }
 
 VirtualMachine::~VirtualMachine()
@@ -122,6 +129,16 @@ int VirtualMachine::Run( bool isStartup, uintptr_t arg )
 const std::wstring& VirtualMachine::ImagePath() const
 {
 	return m_imagePath;
+}
+
+const std::vector<std::wstring>& VirtualMachine::Arguments() const
+{
+	return m_arguments;
+}
+
+const wchar_t* const* VirtualMachine::ArgumentPointers() const
+{
+	return m_argumentPointers.data();
 }
 
 FaultHandler& VirtualMachine::Faults()

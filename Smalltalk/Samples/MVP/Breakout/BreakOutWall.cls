@@ -1,13 +1,17 @@
-"Filed out from Dolphin Smalltalk 2002 release 5.00"!
+﻿"Filed out from Dolphin Smalltalk"!
 
 BreakOutObject subclass: #BreakOutWall
 	instanceVariableNames: ''
 	classVariableNames: ''
 	poolDictionaries: ''
 	classInstanceVariableNames: ''!
-BreakOutWall guid: ( GUID fromString: '{8A3FDD35-0551-48C9-958D-2700B6C72397}' )!
+
+BreakOutWall guid: ( GUID fromString: '{8a3fdd35-0551-48c9-958d-2700b6c72397}' )!
+
 BreakOutWall comment: ''!
+
 !BreakOutWall categoriesForClass!Unclassified! !
+
 !BreakOutWall methodsFor!
 
 collisionWith: anAnimationObject in: anAnimation from: aLastPositionPoint
@@ -29,7 +33,10 @@ defaultExtent
 	"Private - Answer the default size of the receiver. "
 
 	^30@30! !
-!BreakOutWall categoriesFor: #collisionWith:in:from:!operations!public! !
-!BreakOutWall categoriesFor: #defaultColor!constants!private! !
-!BreakOutWall categoriesFor: #defaultExtent!constants!private! !
+
+!BreakOutWall categoriesForMethods!
+collisionWith:in:from:!operations!public! !
+defaultColor!constants!private! !
+defaultExtent!constants!private! !
+!
 

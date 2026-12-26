@@ -1,4 +1,4 @@
-| package |
+﻿| package |
 package := Package name: 'ActiveX Property Sets'.
 package paxVersion: 1;
 	basicComment: 'Dolphin Smalltalk OLE Property Sets Support. 
@@ -12,7 +12,6 @@ stg := set open: (set directory at: 1) fmtid.
 '.
 
 package basicPackageVersion: '6.1'.
-
 
 package classNames
 	add: #IPropertySetStorage;
@@ -28,12 +27,11 @@ package binaryGlobalNames: (Set new
 package globalAliases: (Set new
 	yourself).
 
-package setPrerequisites: (IdentitySet new
-	add: '..\Automation\ActiveX Automation';
-	add: '..\..\Base\Dolphin';
-	add: '..\COM\OLE COM';
-	add: '..\Structured Storage\OLE Structured Storage';
-	yourself).
+package setPrerequisites: #(
+	'..\Automation\ActiveX Automation'
+	'..\..\Base\Dolphin'
+	'..\COM\OLE COM'
+	'..\Structured Storage\OLE Structured Storage').
 
 package!
 
@@ -44,31 +42,30 @@ ExternalStructure subclass: #PROPSPEC
 	classVariableNames: ''
 	poolDictionaries: ''
 	classInstanceVariableNames: ''!
+
 ExternalStructure subclass: #STATPROPSETSTG
 	instanceVariableNames: ''
 	classVariableNames: ''
 	poolDictionaries: ''
 	classInstanceVariableNames: ''!
+
 ExternalStructure subclass: #STATPROPSTG
 	instanceVariableNames: ''
 	classVariableNames: ''
 	poolDictionaries: ''
 	classInstanceVariableNames: ''!
+
 IUnknown subclass: #IPropertySetStorage
 	instanceVariableNames: ''
 	classVariableNames: ''
 	poolDictionaries: 'OLEStructuredStorageConstants'
 	classInstanceVariableNames: ''!
+
 IUnknown subclass: #IPropertyStorage
 	instanceVariableNames: ''
 	classVariableNames: ''
 	poolDictionaries: ''
 	classInstanceVariableNames: ''!
-
-"Global Aliases"!
-
-
-"Loose Methods"!
 
 "End of package definition"!
 

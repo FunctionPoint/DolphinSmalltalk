@@ -251,8 +251,9 @@ std::wostream& operator<<( std::wostream& st, const ContextOte* ote )
 	if( ote->IsNil() )
 		return st << L"nil";
 	Context* ctx = ote->m_location;
-	return st << L"a Context for: " << ctx->m_block
-			  << L" frame: " << FromOop<const Ote*>( ctx->m_frame );
+	return st
+		<< L"a Context for: " << ctx->m_block
+		<< L" frame: " << FromOop<const Ote*>( ctx->m_frame );
 }
 
 std::wostream& operator<<( std::wostream& st, const VariableBindingOte* ote )
@@ -285,9 +286,10 @@ std::wostream& operator<<( std::wostream& st, const ProcessOte* ote )
 		sp = proc->SlotAt( topFrame->m_sp );
 	}
 
-	return st << L" in " << topFrame->m_method << L" sp=" << sp
-			  << L" ip=" << FromOop<Ote*>( topFrame->m_ip )
-			  << L" list=" << reinterpret_cast<const Ote*>( proc->SuspendingList() ) << L")";
+	return st
+		<< L" in " << topFrame->m_method << L" sp=" << sp
+		<< L" ip=" << FromOop<Ote*>( topFrame->m_ip )
+		<< L" list=" << reinterpret_cast<const Ote*>( proc->SuspendingList() ) << L")";
 }
 
 // Whether a code point in the Basic Multilingual Plane has a visible glyph: it
@@ -298,9 +300,9 @@ static bool IsGraphic( char32_t codePoint )
 		return false;
 	const wchar_t ch = static_cast<wchar_t>( codePoint );
 	WORD type = 0;
-	return GetStringTypeW( CT_CTYPE1, &ch, 1, &type )
-		   && ( type & C1_DEFINED ) != 0
-		   && ( type & ( C1_CNTRL | C1_SPACE | C1_BLANK ) ) == 0;
+	return GetStringTypeW( CT_CTYPE1, &ch, 1, &type ) &&
+		( type & C1_DEFINED ) != 0 &&
+		( type & ( C1_CNTRL | C1_SPACE | C1_BLANK ) ) == 0;
 }
 
 std::wostream& operator<<( std::wostream& st, const CharOte* ote )
@@ -315,8 +317,8 @@ std::wostream& operator<<( std::wostream& st, const CharOte* ote )
 	SmallInteger code = IntegerValueOf( ch->m_code );
 	char32_t codePoint = ch->Encoding() == StringEncoding::Ansi ? VirtualMachine::Current().Characters().AnsiToUnicode( code & 0xff ) : code & 0xffffff;
 	return IsGraphic( codePoint )
-			   ? st << static_cast<wchar_t>( codePoint )
-			   : st << L"\\x" << std::hex << static_cast<uint32_t>( codePoint );
+		? st << static_cast<wchar_t>( codePoint )
+		: st << L"\\x" << std::hex << static_cast<uint32_t>( codePoint );
 }
 
 std::wostream& operator<<( std::wostream& st, const FloatOte* ote )
@@ -475,12 +477,13 @@ std::wostream& PrintFrame( std::wostream& stream, const Process* process, const 
 			ip += IsIntegerObject( method->m_byteCodes ) ? 1 : -( static_cast<int>( ObjectByteSize ) - 1 );
 
 		// The frame and the places it refers to, as stack indexes
-		stream << L'{' << std::dec << process->IndexOfSp( reinterpret_cast<const Oop*>( pFrame ) )
-			   << L": cf " << IntegerValueOf( pFrame->m_caller )
-			   << L", sp " << IntegerValueOf( pFrame->m_sp )
-			   << L", bp " << IntegerValueOf( pFrame->m_bp )
-			   << L", ip " << ip
-			   << L", ";
+		stream
+			<< L'{' << std::dec << process->IndexOfSp( reinterpret_cast<const Oop*>( pFrame ) )
+			<< L": cf " << IntegerValueOf( pFrame->m_caller )
+			<< L", sp " << IntegerValueOf( pFrame->m_sp )
+			<< L", bp " << IntegerValueOf( pFrame->m_bp )
+			<< L", ip " << ip
+			<< L", ";
 
 		ContextOte* oteContext;
 		Context* ctx;
@@ -521,8 +524,9 @@ std::wostream& PrintFrame( std::wostream& stream, const Process* process, const 
 			if( method->m_methodClass != receiverClass )
 				stream << L'(' << method->m_methodClass << L')';
 		}
-		stream << L">>" << method->m_selector
-			   << '}' << std::endl;
+		stream
+			<< L">>" << method->m_selector
+			<< '}' << std::endl;
 
 		stream << L"	receiver: " << FromOop<Ote*>( receiver ) << std::endl;
 		for( auto i = 0u; i < argc; i++ )

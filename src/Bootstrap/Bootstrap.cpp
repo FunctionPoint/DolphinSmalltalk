@@ -14,7 +14,7 @@
 #include <fstream>
 #include <sstream>
 
-int Bootstrap::Run( const wchar_t* imageName )
+int Bootstrap::Run( const std::vector<std::wstring>& arguments, const wchar_t* imageName )
 {
 	const bool hasName = imageName != nullptr && imageName[ 0 ] != L'-' && imageName[ 0 ] != L'/';
 	const std::filesystem::path image = hasName ? std::filesystem::absolute( imageName ) : InstallationFolder() / L"Image" / L"Dolphin.img";
@@ -27,7 +27,7 @@ int Bootstrap::Run( const wchar_t* imageName )
 		return static_cast<int>( std::min<size_t>( errors.Count(), INT_MAX - 1 ) ) + 1;
 	}
 
-	VirtualMachine vm;
+	VirtualMachine vm( arguments );
 	if( !vm.StartEmpty( image.wstring() ) )
 		return 1;
 	KernelBuilder builder( product.packages.front(), errors, StartupExpression( image ) );

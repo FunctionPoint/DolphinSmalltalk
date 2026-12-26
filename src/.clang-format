@@ -20,6 +20,11 @@ BraceWrapping:
 SpaceAfterCStyleCast: true
 AllowShortFunctionsOnASingleLine: false
 ColumnLimit: 0
+# a continuation line is one indent deeper than the line it continues, never aligned
+AlignOperands: DontAlign
+AlignAfterOpenBracket: DontAlign
+ContinuationIndentWidth: 4
+BreakBeforeTernaryOperators: true
 # no braces around a single-statement body of if/else/for/while
 RemoveBracesLLVM: true
 # keep #include order: the precompiled header (Ist.h, StdAfx.h) must come first, and some headers

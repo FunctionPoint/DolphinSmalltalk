@@ -1,13 +1,17 @@
-"Filed out from Dolphin Smalltalk 7"!
+﻿"Filed out from Dolphin Smalltalk"!
 
 TestCase subclass: #HttpServerCookieTest
 	instanceVariableNames: ''
 	classVariableNames: ''
 	poolDictionaries: ''
 	classInstanceVariableNames: ''!
+
 HttpServerCookieTest guid: ( GUID fromString: '{7684239b-67a2-4aad-9654-a03faff8d3eb}' )!
+
 HttpServerCookieTest comment: ''!
+
 !HttpServerCookieTest categoriesForClass!Unclassified! !
+
 !HttpServerCookieTest methodsFor!
 
 testNameValueAsString
@@ -55,10 +59,13 @@ testNameValueSecureHttpOnlyAsString
 	cookie secure: true; httpOnly: true.
 	self assert: cookie asString = 'Dolphin=Smalltalk; Secure; HttpOnly'
 	! !
-!HttpServerCookieTest categoriesFor: #testNameValueAsString!public! !
-!HttpServerCookieTest categoriesFor: #testNameValueDomainAsString!public! !
-!HttpServerCookieTest categoriesFor: #testNameValueDomainPathAsString!public! !
-!HttpServerCookieTest categoriesFor: #testNameValueExpiresAsString!public! !
-!HttpServerCookieTest categoriesFor: #testNameValueMaxAgeAsString!public! !
-!HttpServerCookieTest categoriesFor: #testNameValueSecureHttpOnlyAsString!public! !
+
+!HttpServerCookieTest categoriesForMethods!
+testNameValueAsString!public! !
+testNameValueDomainAsString!public! !
+testNameValueDomainPathAsString!public! !
+testNameValueExpiresAsString!public! !
+testNameValueMaxAgeAsString!public! !
+testNameValueSecureHttpOnlyAsString!public! !
+!
 

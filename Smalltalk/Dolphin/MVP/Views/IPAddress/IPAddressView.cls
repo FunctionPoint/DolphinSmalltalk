@@ -1,18 +1,22 @@
-"Filed out from Dolphin Smalltalk 7"!
+﻿"Filed out from Dolphin Smalltalk"!
 
 ValueConvertingControlView subclass: #IPAddressView
 	instanceVariableNames: ''
 	classVariableNames: 'IpnMap'
 	poolDictionaries: 'IPAddressControlConstants'
 	classInstanceVariableNames: ''!
+
 IPAddressView guid: ( GUID fromString: '{425d0eaa-542e-11d3-998b-d5ca2c3c1d61}' )!
+
 IPAddressView comment: 'IPAddressView is a <valueView> wrapping the Windows IPAddress common control. The <valueModel> associated with a IPAddress  must always yield an <integer> value when mapped through the installed type converter.
 
 IPAddressView is a convenient way of displaying and editing IPv4 addresses. The interface is limited to using 32-bits to transmit the IP address, so the control is not currently suitable for IPv6 addresses.
 
 Note that comctl32.dll version 4.71 or later is required, but this is a minimum prerequisite for Dolphin in any case.
 '!
+
 !IPAddressView categoriesForClass!Unclassified! !
+
 !IPAddressView methodsFor!
 
 constrainField: anInteger toRange: anInterval 
@@ -103,17 +107,20 @@ for example when repainting, so this is not sufficient by itself."
 
 text
 	^self isBlank ifTrue: [ '' ] ifFalse: [ super text ]! !
-!IPAddressView categoriesFor: #constrainField:toRange:!accessing!public! !
-!IPAddressView categoriesFor: #defaultExtent!constants!private! !
-!IPAddressView categoriesFor: #displayValue!private!updating! !
-!IPAddressView categoriesFor: #displayValue:!private!updating! !
-!IPAddressView categoriesFor: #initialize!initializing!private! !
-!IPAddressView categoriesFor: #ipnFieldChanged:!event handling!private! !
-!IPAddressView categoriesFor: #isBlank!accessing!public! !
-!IPAddressView categoriesFor: #nmNotify:!event handling-win32!private! !
-!IPAddressView categoriesFor: #setFocusIndex:!accessing!public! !
-!IPAddressView categoriesFor: #setFont:!accessing!private! !
-!IPAddressView categoriesFor: #text!accessing!public! !
+
+!IPAddressView categoriesForMethods!
+constrainField:toRange:!accessing!public! !
+defaultExtent!constants!private! !
+displayValue!private!updating! !
+displayValue:!private!updating! !
+initialize!initializing!private! !
+ipnFieldChanged:!event handling!private! !
+isBlank!accessing!public! !
+nmNotify:!event handling-win32!private! !
+setFocusIndex:!accessing!public! !
+setFont:!accessing!private! !
+text!accessing!public! !
+!
 
 !IPAddressView class methodsFor!
 
@@ -133,8 +140,11 @@ winClassName
 	"Answer the name of the Windows window class to use when realizing the receiver."
 
 	^'SysIPAddress32'! !
-!IPAddressView class categoriesFor: #initialize!initializing!private! !
-!IPAddressView class categoriesFor: #initializeNotificationMap!initializing!private! !
-!IPAddressView class categoriesFor: #uninitialize!class hierarchy-removing!private! !
-!IPAddressView class categoriesFor: #winClassName!constants!private! !
+
+!IPAddressView class categoriesForMethods!
+initialize!initializing!private! !
+initializeNotificationMap!initializing!private! !
+uninitialize!class hierarchy-removing!private! !
+winClassName!constants!private! !
+!
 

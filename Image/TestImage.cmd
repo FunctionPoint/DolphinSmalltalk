@@ -1,5 +1,5 @@
 @ECHO OFF
-REM Run the regression tests on Dolphin.img. The tests' package paths are relative to the root folder, so run from there.
+REM Run the regression tests on Dolphin.img, from the root folder.
 SETLOCAL
 CD /D "%~dp0.."
 REM Set the user names and passwords for the database tests, if there are any.

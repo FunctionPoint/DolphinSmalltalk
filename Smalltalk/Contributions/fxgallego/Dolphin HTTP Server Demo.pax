@@ -1,4 +1,4 @@
-| package |
+﻿| package |
 package := Package name: 'Dolphin HTTP Server Demo'.
 package paxVersion: 1;
 	basicComment: '"Evaluate"
@@ -12,7 +12,6 @@ To end demo evaluate: "
 
 HttpServerDemo stop.'.
 
-
 package classNames
 	add: #HttpServerDemo;
 	add: #HttpServerDemoController;
@@ -24,10 +23,10 @@ package binaryGlobalNames: (Set new
 package globalAliases: (Set new
 	yourself).
 
-package setPrerequisites: (IdentitySet new
-	add: '..\..\Dolphin\Base\Dolphin';
-	add: 'Dolphin HTTP Server';
-	yourself).
+package setPrerequisites: #(
+	'..\..\Dolphin\Base\Dolphin'
+	'Dolphin HTTP Server'
+	'..\..\Dolphin\Base\Dolphin Legacy Date & Time').
 
 package!
 
@@ -38,16 +37,12 @@ Object subclass: #HttpServerDemo
 	classVariableNames: ''
 	poolDictionaries: ''
 	classInstanceVariableNames: 'Current'!
+
 Object subclass: #HttpServerDemoController
 	instanceVariableNames: 'request response'
 	classVariableNames: ''
 	poolDictionaries: ''
 	classInstanceVariableNames: ''!
-
-"Global Aliases"!
-
-
-"Loose Methods"!
 
 "End of package definition"!
 

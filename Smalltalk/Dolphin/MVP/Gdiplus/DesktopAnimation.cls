@@ -1,13 +1,17 @@
-"Filed out from Dolphin Smalltalk 7"!
+﻿"Filed out from Dolphin Smalltalk"!
 
 DesktopDoubleBufferedView subclass: #DesktopAnimation
 	instanceVariableNames: 'animationView desktopBitmap stepProcess stepStartTime animations'
 	classVariableNames: ''
 	poolDictionaries: ''
 	classInstanceVariableNames: ''!
+
 DesktopAnimation guid: ( GUID fromString: '{bd9e41ef-0b73-476b-895f-a018d06e0fb0}' )!
+
 DesktopAnimation comment: ''!
+
 !DesktopAnimation categoriesForClass!MVP-Views! !
+
 !DesktopAnimation methodsFor!
 
 addAnimation: aSymbol duringMs: anIntervalOfInteger 
@@ -86,22 +90,25 @@ stopStepProcess
 	self isRunning ifTrue: [
 		stepProcess terminate.
 		stepProcess := nil ]! !
-!DesktopAnimation categoriesFor: #addAnimation:duringMs:!public! !
-!DesktopAnimation categoriesFor: #animationView!private! !
-!DesktopAnimation categoriesFor: #endAnimations!public! !
-!DesktopAnimation categoriesFor: #frameRate!constants!public! !
-!DesktopAnimation categoriesFor: #initialize!private! !
-!DesktopAnimation categoriesFor: #isRunning!private!testing! !
-!DesktopAnimation categoriesFor: #onDestroyed!event handling!private! !
-!DesktopAnimation categoriesFor: #onViewCreated!private! !
-!DesktopAnimation categoriesFor: #onViewStarted!initializing!private! !
-!DesktopAnimation categoriesFor: #processAnimations!private! !
-!DesktopAnimation categoriesFor: #render!public! !
-!DesktopAnimation categoriesFor: #saveDesktopBackground!private! !
-!DesktopAnimation categoriesFor: #startStepProcess!initializing!private! !
-!DesktopAnimation categoriesFor: #step!operations!private! !
-!DesktopAnimation categoriesFor: #stepTimeMs!public! !
-!DesktopAnimation categoriesFor: #stopStepProcess!initializing!private! !
+
+!DesktopAnimation categoriesForMethods!
+addAnimation:duringMs:!public! !
+animationView!private! !
+endAnimations!public! !
+frameRate!constants!public! !
+initialize!private! !
+isRunning!private!testing! !
+onDestroyed!event handling!private! !
+onViewCreated!private! !
+onViewStarted!initializing!private! !
+processAnimations!private! !
+render!public! !
+saveDesktopBackground!private! !
+startStepProcess!initializing!private! !
+step!operations!private! !
+stepTimeMs!public! !
+stopStepProcess!initializing!private! !
+!
 
 !DesktopAnimation class methodsFor!
 
@@ -109,5 +116,8 @@ forRectangle: aRectangle
 	^( self new create )
 		rectangle: aRectangle;
 		yourself! !
-!DesktopAnimation class categoriesFor: #forRectangle:!instance creation!public! !
+
+!DesktopAnimation class categoriesForMethods!
+forRectangle:!instance creation!public! !
+!
 

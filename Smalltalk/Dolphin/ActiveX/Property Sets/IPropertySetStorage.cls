@@ -1,11 +1,13 @@
-"Filed out from Dolphin Smalltalk 7"!
+﻿"Filed out from Dolphin Smalltalk"!
 
 IUnknown subclass: #IPropertySetStorage
 	instanceVariableNames: ''
 	classVariableNames: ''
 	poolDictionaries: 'OLEStructuredStorageConstants'
 	classInstanceVariableNames: ''!
-IPropertySetStorage guid: ( IID fromString: '{0000013A-0000-0000-C000-000000000046}' )!
+
+IPropertySetStorage guid: ( IID fromString: '{0000013a-0000-0000-c000-000000000046}' )!
+
 IPropertySetStorage comment: '<IPropertySetStorage> is a wrapper class for the COM interface ''OBJIDL.IPropertySetStorage'' generated from type information in the ''ObjIDL Library'' library. It contains methods to invoke the member functions exposed by that interface.
 
 The type library contains no documentation for this interface
@@ -39,7 +41,9 @@ interface IPropertySetStorage : IUnknown {
 		[out] IEnumSTATPROPSETSTG** ppenum);
 };
 '!
+
 !IPropertySetStorage categoriesForClass!COM-Interfaces!OBJIDL-Interfaces! !
+
 !IPropertySetStorage methodsFor!
 
 create: rfmtid pClsid: pClsid grfFlags: grfFlags grfMode: grfMode 
@@ -143,16 +147,19 @@ Open: rfmtid grfMode: grfMode ppprstg: ppprstg
 	<virtual stdcall: hresult 5 GUID* dword IPropertyStorage**>
 	^self invalidCall: _failureCode
 ! !
-!IPropertySetStorage categoriesFor: #create:pClsid:grfFlags:grfMode:!**auto generated**!methods!public! !
-!IPropertySetStorage categoriesFor: #Create:pClsid:grfFlags:grfMode:ppprstg:!**auto generated**!COM Interfaces-IPropertySetStorage!private! !
-!IPropertySetStorage categoriesFor: #delete:!**auto generated**!methods!public! !
-!IPropertySetStorage categoriesFor: #Delete:!**auto generated**!COM Interfaces-IPropertySetStorage!private! !
-!IPropertySetStorage categoriesFor: #directory!accessing!public! !
-!IPropertySetStorage categoriesFor: #enum!methods!public! !
-!IPropertySetStorage categoriesFor: #Enum:!**auto generated**!COM Interfaces-IPropertySetStorage!private! !
-!IPropertySetStorage categoriesFor: #open:!**auto generated**!methods!public! !
-!IPropertySetStorage categoriesFor: #open:grfMode:!**auto generated**!methods!public! !
-!IPropertySetStorage categoriesFor: #Open:grfMode:ppprstg:!**auto generated**!COM Interfaces-IPropertySetStorage!private! !
+
+!IPropertySetStorage categoriesForMethods!
+create:pClsid:grfFlags:grfMode:!**auto generated**!methods!public! !
+Create:pClsid:grfFlags:grfMode:ppprstg:!**auto generated**!COM Interfaces-IPropertySetStorage!private! !
+delete:!**auto generated**!methods!public! !
+Delete:!**auto generated**!COM Interfaces-IPropertySetStorage!private! !
+directory!accessing!public! !
+enum!methods!public! !
+Enum:!**auto generated**!COM Interfaces-IPropertySetStorage!private! !
+open:!**auto generated**!methods!public! !
+open:grfMode:!**auto generated**!methods!public! !
+Open:grfMode:ppprstg:!**auto generated**!COM Interfaces-IPropertySetStorage!private! !
+!
 
 !IPropertySetStorage class methodsFor!
 
@@ -171,5 +178,8 @@ defineFunctions
 		defineFunction: #Enum:
 			argumentTypes: 'void**'
 ! !
-!IPropertySetStorage class categoriesFor: #defineFunctions!initializing!public! !
+
+!IPropertySetStorage class categoriesForMethods!
+defineFunctions!initializing!public! !
+!
 

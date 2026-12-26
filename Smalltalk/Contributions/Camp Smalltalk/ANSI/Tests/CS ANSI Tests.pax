@@ -2,11 +2,8 @@
 package := Package name: 'CS ANSI Tests'.
 package paxVersion: 1;
 	preDeclareClassesOnLoad: false;
+	bootClassName: #ProtocolSpec;
 	basicComment: ''.
-
-package basicScriptAt: #postinstall put: '| locator |
-locator := FolderRelativeFileLocator basePath: self path.
-#(''AnsiDB.st'' ''AnsiInit.st'') do: [:each | SourceManager default fileIn: (locator localFileSpecFor: each)]'.
 
 package classNames
 	add: #AbstractDictionaryHelper;

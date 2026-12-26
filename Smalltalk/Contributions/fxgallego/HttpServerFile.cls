@@ -1,13 +1,17 @@
-"Filed out from Dolphin Smalltalk 7"!
+﻿"Filed out from Dolphin Smalltalk"!
 
 HttpServerObject subclass: #HttpServerFile
 	instanceVariableNames: 'contents contentType fileName'
 	classVariableNames: ''
 	poolDictionaries: ''
 	classInstanceVariableNames: ''!
+
 HttpServerFile guid: ( GUID fromString: '{596f50c0-71b4-4589-b32b-6cc3364c5f0f}' )!
+
 HttpServerFile comment: ''!
+
 !HttpServerFile categoriesForClass!Unclassified! !
+
 !HttpServerFile methodsFor!
 
 contents
@@ -34,11 +38,14 @@ tempFile
 	file := File open: temp.
 	[ file write: self contents ] ensure: [ file close ].
 	^File splitFilenameFrom: temp! !
-!HttpServerFile categoriesFor: #contents!accessing!public! !
-!HttpServerFile categoriesFor: #contents:!accessing!public! !
-!HttpServerFile categoriesFor: #contentType!accessing!public! !
-!HttpServerFile categoriesFor: #contentType:!accessing!public! !
-!HttpServerFile categoriesFor: #fileName!accessing!public! !
-!HttpServerFile categoriesFor: #fileName:!accessing!public! !
-!HttpServerFile categoriesFor: #tempFile!public! !
+
+!HttpServerFile categoriesForMethods!
+contents!accessing!public! !
+contents:!accessing!public! !
+contentType!accessing!public! !
+contentType:!accessing!public! !
+fileName!accessing!public! !
+fileName:!accessing!public! !
+tempFile!public! !
+!
 
