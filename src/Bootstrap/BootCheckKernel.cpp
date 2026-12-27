@@ -60,13 +60,15 @@ namespace {
 constexpr const char* QuitExpression = "BootSessionManager basicNew primQuit: 0";
 }
 
-int BootCheck::RunKernel( const std::vector<std::wstring>& arguments, const wchar_t* imageName )
+int BootCheck::RunKernel( const std::vector<std::wstring>& arguments, size_t first )
 {
-	const bool isBoot = imageName != nullptr && imageName[ 0 ] != L'-' && imageName[ 0 ] != L'/';
-	const std::string startupExpression = isBoot ? Bootstrap::StartupExpression( std::filesystem::absolute( imageName ) ) : QuitExpression;
+	bool isBoot;
+	const std::filesystem::path image = Bootstrap::Image( arguments, first, isBoot );
+	const ProductSources sources = Bootstrap::Sources( arguments, isBoot ? first + 1 : first );
+	const std::string startupExpression = isBoot ? Bootstrap::StartupExpression( image, sources ) : QuitExpression;
 	ReadErrors errors;
 	ProductDescription product;
-	ProductReader reader( Bootstrap::InstallationFolder(), errors );
+	ProductReader reader( Bootstrap::InstallationFolder(), sources, errors );
 	reader.Read( product );
 	if( product.packages.empty() || product.packages.front().name != "Dolphin" ) {
 		Bootstrap::Write( "E\tthe product doesn't start with the base package\r\n" );
@@ -74,7 +76,7 @@ int BootCheck::RunKernel( const std::vector<std::wstring>& arguments, const wcha
 	}
 
 	VirtualMachine vm( arguments );
-	if( !vm.StartEmpty( isBoot ? std::filesystem::absolute( imageName ).wstring() : std::wstring() ) ) {
+	if( !vm.StartEmpty( isBoot ? image.wstring() : std::wstring() ) ) {
 		Bootstrap::Write( "E\tthe VM couldn't start with an empty object memory\r\n" );
 		return static_cast<int>( errors.Count() ) + 1;
 	}

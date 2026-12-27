@@ -90,7 +90,7 @@ package globalAliases: (Set new
 	yourself).
 
 package setPrerequisites: #(
-	'..\..\..\Dolphin\IDE\Base\Development System'
+	'..\..\..\IDE\Base\Development System'
 	'..\..\..\Dolphin\Base\Dolphin'
 	'..\..\..\Dolphin\MVP\Base\Dolphin Basic Geometry'
 	'..\..\..\Dolphin\MVP\Views\Common Controls\Dolphin Common Controls'
@@ -102,10 +102,10 @@ package setPrerequisites: #(
 	'..\..\..\Dolphin\MVP\Presenters\Text\Dolphin Text Presenter'
 	'..\..\..\Dolphin\MVP\Icons\Dolphin Text Tile Icons'
 	'..\..\..\Dolphin\MVP\Type Converters\Dolphin Type Converters'
-	'..\..\Refactory\Refactoring Browser\Environments\RBEnvironments'
-	'..\..\Camp Smalltalk\SUnit\SUnit'
+	'..\..\..\IDE\Refactoring Browser\Environments\RBEnvironments'
+	'..\..\..\IDE\SUnit\SUnit'
 	'SUnitBrowserModelApp'
-	'..\..\Camp Smalltalk\SUnit\SUnitUI').
+	'..\..\..\IDE\SUnit\SUnitUI').
 
 package!
 

@@ -1,11 +1,12 @@
 // ProductReader.cpp: reading the packages of the product from the sources
 // (ProductReader.h)
 //
-// The product holds every package in the folder Smalltalk and its subfolders.
-// The base package comes first; it has no package file of its own, but is
-// the folder Smalltalk\Dolphin\Base. The other packages are their package
-// files (.pax), sorted by path. The packages load in that order, but each
-// after its prerequisites, as Package manager install: loads them.
+// The product holds every package in its folders and their subfolders, but
+// none in a folder called Tests if the sources skip the tests. The base package
+// comes first; it has no package file of its own, but is the folder
+// Smalltalk\Dolphin\Base. The other packages are their package files (.pax),
+// sorted by path. The packages load in that order, but each after its
+// prerequisites, as Package manager install: loads them.
 
 #include "pch.h"
 #include "Ist.h"
@@ -15,10 +16,24 @@
 #include <map>
 #include <set>
 
-ProductReader::ProductReader( const std::filesystem::path& root, ReadErrors& errors ) :
+ProductReader::ProductReader( const std::filesystem::path& root, const ProductSources& sources, ReadErrors& errors ) :
 	m_root( root ),
+	m_sources( sources ),
 	m_errors( errors )
 {
+}
+
+std::vector<std::filesystem::path> ProductReader::Folders( const ProductSources& sources )
+{
+	const std::filesystem::path runtime = std::filesystem::path( "Smalltalk" ) / "Dolphin";
+	if( sources.folders.empty() )
+		return { "Smalltalk" };
+	std::vector<std::filesystem::path> folders { runtime };
+	for( const auto& each : sources.folders ) {
+		if( Key( each ) != Key( runtime ) )
+			folders.push_back( each );
+	}
+	return folders;
 }
 
 std::wstring ProductReader::Key( const std::filesystem::path& file )
@@ -33,13 +48,12 @@ std::wstring ProductReader::Key( const std::filesystem::path& file )
 bool ProductReader::Read( ProductDescription& product )
 {
 	size_t errorCount = m_errors.Count();
-	const std::filesystem::path folder( "Smalltalk" );
 	PackageReader reader( m_root, m_errors );
 	std::vector<PackageDescription> listed;
 	PackageDescription base {};
-	reader.ReadBase( folder / "Dolphin" / "Base", base );
+	reader.ReadBase( std::filesystem::path( "Smalltalk" ) / "Dolphin" / "Base", base );
 	listed.push_back( std::move( base ) );
-	for( const auto& file : PackageFiles( folder ) ) {
+	for( const auto& file : PackageFiles() ) {
 		PackageDescription package {};
 		reader.Read( file, package );
 		// The image names a package after its package file
@@ -54,20 +68,40 @@ bool ProductReader::Read( ProductDescription& product )
 	return m_errors.Count() == errorCount;
 }
 
-std::vector<std::filesystem::path> ProductReader::PackageFiles( const std::filesystem::path& folder )
+std::vector<std::filesystem::path> ProductReader::PackageFiles()
 {
 	std::vector<std::filesystem::path> files;
+	for( const auto& folder : Folders( m_sources ) )
+		AddPackageFiles( folder, files );
+	std::sort( files.begin(), files.end(), [ & ]( const auto& a, const auto& b ) { return Key( a ) < Key( b ); } );
+	// Folders may overlap
+	files.erase( std::unique( files.begin(), files.end(), [ & ]( const auto& a, const auto& b ) { return Key( a ) == Key( b ); } ), files.end() );
+	return files;
+}
+
+void ProductReader::AddPackageFiles( const std::filesystem::path& folder, std::vector<std::filesystem::path>& files )
+{
+	const std::filesystem::path start = ( m_root / folder ).lexically_normal();
+	if( !std::filesystem::is_directory( start ) ) {
+		m_errors.Add( folder, 0, "isn't a folder" );
+		return;
+	}
 	std::error_code error;
-	std::filesystem::recursive_directory_iterator entries( m_root / folder, error );
+	std::filesystem::recursive_directory_iterator entries( start, error );
 	for( ; !error && entries != std::filesystem::recursive_directory_iterator(); entries.increment( error ) ) {
 		const std::filesystem::path& path = entries->path();
-		if( entries->is_regular_file() && Key( path.extension() ) == L".pax" )
-			files.push_back( path.lexically_relative( m_root ) );
+		if( entries->is_directory() ) {
+			if( m_sources.skipsTests && Key( path.filename() ) == L"tests" )
+				entries.disable_recursion_pending();
+		}
+		else if( entries->is_regular_file() && Key( path.extension() ) == L".pax" ) {
+			// A folder outside the root, on another drive, keeps its full path
+			std::filesystem::path relative = path.lexically_relative( m_root );
+			files.push_back( relative.empty() ? path : relative );
+		}
 	}
 	if( error )
 		m_errors.Add( folder, 0, "can't list the package files: " + error.message() );
-	std::sort( files.begin(), files.end(), [ & ]( const auto& a, const auto& b ) { return Key( a ) < Key( b ); } );
-	return files;
 }
 
 void ProductReader::Order( std::vector<PackageDescription>& listed, ProductDescription& product )

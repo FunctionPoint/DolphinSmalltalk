@@ -20,8 +20,10 @@ Other databases with a 64-bit ODBC driver should work too, but there are no test
 2. **The package `Database Connection`**. It is already in the standard image. In an image without it, evaluate:
 
    ```smalltalk
-   Package manager install: 'Smalltalk\Dolphin\Database\Database Connection.pax'
+   Package manager install: 'Smalltalk\IDE\Database\Database Connection.pax'
    ```
+
+   That package adds the IDE's views of connections and results to `Database Connection Base` (in `Smalltalk\Dolphin\Database\`), which is all that an application needs.
 
 To see which drivers Dolphin can find, evaluate this in a workspace with *Display It*:
 
@@ -242,7 +244,7 @@ conn primaryKeysOf: 'people'   "Its primary key (the Access driver doesn't suppo
 
 ## Running Dolphin's own database tests
 
-The tests are in the package `Smalltalk\Dolphin\Database\Database Tests.pax`. They need passwords for MySQL, PostgreSQL, Oracle and Mimer SQL: copy `Image\TestSettings.example.cmd` to `Image\TestSettings.cmd` and fill them in. Then start Dolphin with `Start.cmd`, or run all the tests with `TestImage.cmd`. Databases that aren't available are skipped.
+The tests are in the package `Smalltalk\Dolphin\Database\Tests\Database Tests.pax`. They need passwords for MySQL, PostgreSQL, Oracle and Mimer SQL: copy `Image\TestSettings.example.cmd` to `Image\TestSettings.cmd` and fill them in. Then start Dolphin with `Start.cmd`, or run all the tests with `TestImage.cmd`. Databases that aren't available are skipped.
 
 **Warning:** the tests create and delete a database called `Northwind`. Don't run them on a server where you have a database of your own with that name.
 

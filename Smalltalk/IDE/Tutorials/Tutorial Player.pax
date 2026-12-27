@@ -1,0 +1,55 @@
+﻿| package |
+package := Package name: 'Tutorial Player'.
+package paxVersion: 1;
+	preDeclareClassesOnLoad: false;
+	basicComment: ''.
+
+package classNames
+	add: #AbstractTutorial;
+	add: #Lesson;
+	add: #TutorialPlayer;
+	yourself.
+
+package binaryGlobalNames: (Set new
+	yourself).
+
+package globalAliases: (Set new
+	yourself).
+
+package setPrerequisites: #(
+	'..\Base\Development System'
+	'..\..\Dolphin\Base\Dolphin'
+	'..\..\Dolphin\MVP\Base\Dolphin Basic Geometry'
+	'..\..\Dolphin\MVP\Base\Dolphin MVP Base'
+	'..\..\Dolphin\MVP\Views\Scintilla\Dolphin Scintilla View'
+	'..\..\Dolphin\MVP\Views\SysLink\Dolphin SysLink Control'
+	'..\..\Dolphin\MVP\Presenters\Text\Dolphin Text Presenter'
+	'..\..\Dolphin\MVP\Icons\Dolphin Text Tile Icons'
+	'..\..\Dolphin\MVP\Type Converters\Dolphin Type Converters'
+	'..\..\Dolphin\MVP\Models\Value\Dolphin Value Models'
+	'..\..\Dolphin\MVP\Gdiplus\Gdiplus ImageView').
+
+package!
+
+"Class Definitions"!
+
+Object subclass: #AbstractTutorial
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+Object subclass: #Lesson
+	instanceVariableNames: 'title contents'
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+Shell subclass: #TutorialPlayer
+	instanceVariableNames: 'tutorialPosition tutorial title workspace'
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+"End of package definition"!
+

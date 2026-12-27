@@ -457,12 +457,14 @@ productName
 	^self versionInfo productName
 !
 
-readProduct: aString
+readProduct: rootString folders: foldersString skipTests: aBoolean
 	"Private - Answer the description of the packages of the product, which the
 	VM reads from the sources in the installation folder, the <Utf16String>
-	aString. ProductBuilder builds them from it."
+	rootString: the packages in the folders that the <Utf16String> foldersString
+	lists, separated by |, and in their subfolders, but none in a folder called
+	Tests if aBoolean is true. ProductBuilder builds them from it."
 
-	<cdecl: oop ReadProduct lpwstr>
+	<cdecl: oop ReadProduct lpwstr lpwstr bool>
 	^self invalidCall: _failureCode!
 
 registerEventSource: aString
@@ -855,7 +857,7 @@ makeLargeUnsigned:!helpers!private! !
 makeLargeUnsigned:highPart:!helpers!private! !
 onStartup!event handling!public! !
 productName!accessing!public! !
-readProduct:!development!private! !
+readProduct:folders:skipTests:!development!private! !
 registerEventSource:!arithmetic!public! !
 registry!accessing!private! !
 registryAt:!accessing-registry!private! !

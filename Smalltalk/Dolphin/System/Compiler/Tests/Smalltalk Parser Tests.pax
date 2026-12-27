@@ -23,8 +23,8 @@ package globalAliases: (Set new
 	yourself).
 
 package setPrerequisites: #(
-	'..\..\..\IDE\Base\Development System'
-	'..\..\..\IDE\Base\Development System Tests'
+	'..\..\..\..\IDE\Base\Development System'
+	'..\..\..\..\IDE\Base\Tests\Development System Tests'
 	'..\..\..\Base\Dolphin'
 	'..\..\..\Base\Tests\Dolphin Base Tests'
 	'..\Smalltalk Parser').

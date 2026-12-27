@@ -51,8 +51,8 @@ package globalAliases: (Set new
 package setPrerequisites: #(
 	'..\..\Dolphin\Base\Dolphin'
 	'..\..\Dolphin\MVP\Presenters\Prompters\Dolphin Prompter'
-	'..\Burning River\ExternalProcess\ExternalProcess'
-	'..\Burning River\InheritableFile\InheritableFile').
+	'..\..\Dolphin\System\ExternalProcess\ExternalProcess'
+	'..\..\Dolphin\System\InheritableFile\InheritableFile').
 
 package!
 

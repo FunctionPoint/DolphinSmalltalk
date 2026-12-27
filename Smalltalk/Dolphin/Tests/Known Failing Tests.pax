@@ -37,11 +37,11 @@ package globalAliases: (Set new
 	yourself).
 
 package setPrerequisites: #(
-	'..\IDE\Base\Development System Tests'
+	'..\..\IDE\Base\Tests\Development System Tests'
 	'..\Base\Dolphin'
 	'..\Base\Tests\Dolphin Base Tests'
 	'..\MVP\Views\Common Controls\Dolphin Common Controls'
-	'..\IDE\Dolphin IDE Tests'
+	'..\..\IDE\Tests\Dolphin IDE Tests'
 	'..\MVP\Tests\Dolphin MVP Tests').
 
 package!

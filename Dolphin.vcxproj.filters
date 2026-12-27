@@ -790,6 +790,9 @@
     <ClInclude Include="src\Bootstrap\ProductReader.h">
       <Filter>Bootstrap</Filter>
     </ClInclude>
+    <ClInclude Include="src\Bootstrap\ProductSources.h">
+      <Filter>Bootstrap</Filter>
+    </ClInclude>
     <ClInclude Include="src\Bootstrap\ReadErrors.h">
       <Filter>Bootstrap</Filter>
     </ClInclude>

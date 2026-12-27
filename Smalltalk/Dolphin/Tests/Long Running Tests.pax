@@ -27,11 +27,11 @@ package globalAliases: (Set new
 	yourself).
 
 package setPrerequisites: #(
-	'..\IDE\Base\Development System Tests'
+	'..\..\IDE\Base\Tests\Development System Tests'
 	'..\Base\Dolphin'
 	'..\Base\Tests\Dolphin Base Tests'
-	'..\..\Contributions\Refactory\Refactoring Browser\Change Objects\RBChangeObjects'
-	'..\..\Contributions\Refactory\Refactoring Browser\Environments\RBEnvironments'
+	'..\..\IDE\Refactoring Browser\Change Objects\RBChangeObjects'
+	'..\..\IDE\Refactoring Browser\Environments\RBEnvironments'
 	'..\..\Contributions\Refactory\Refactoring Browser\Tests\RBTests').
 
 package!

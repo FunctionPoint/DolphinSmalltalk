@@ -62,8 +62,8 @@ package globalAliases: (Set new
 
 package setPrerequisites: #(
 	'..\..\..\Dolphin\Base\Dolphin'
-	'..\..\Camp Smalltalk\SUnit\OA SUnit Extensions'
-	'..\..\Camp Smalltalk\SUnit\SUnit').
+	'..\..\..\IDE\SUnit\OA SUnit Extensions'
+	'..\..\..\IDE\SUnit\SUnit').
 
 package setManualPrerequisites: #(
 	'OA SUnit Extensions').

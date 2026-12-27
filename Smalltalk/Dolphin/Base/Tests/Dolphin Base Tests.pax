@@ -168,7 +168,7 @@ package globalAliases: (Set new
 
 package setPrerequisites: #(
 	'..\..\System\Trace\Debug Trace Stream'
-	'..\..\IDE\Base\Development System'
+	'..\..\..\IDE\Base\Development System'
 	'..\Dolphin'
 	'..\Dolphin Additional Sort Algorithms'
 	'..\Dolphin Anonymous Classes'
@@ -181,7 +181,7 @@ package setPrerequisites: #(
 	'..\..\System\Random\Dolphin Random Stream'
 	'..\..\Registry\Dolphin Registry Access'
 	'..\..\System\Compiler\Smalltalk Parser'
-	'..\..\..\Contributions\Camp Smalltalk\SUnit\SUnit'
+	'..\..\..\IDE\SUnit\SUnit'
 	'..\..\ActiveX\Components\XML DOM\XML DOM').
 
 package setManualPrerequisites: #(

@@ -12,7 +12,7 @@ ProductBuilder new completeBase!
 "Load the description of the Dolphin product"
 Package manager install: 'Smalltalk\Dolphin\Installation Manager\Dolphin Products.pax'!
 
-"Load the product's packages"
+"Load the product's packages: those in the folders that the command line names (ProductBuilder class>>folders)"
 Notification signal: 'Booting ', DolphinProduct name.
 DolphinProduct build!
 
@@ -21,10 +21,11 @@ ExternalStructure allSubclasses do: [ :e | e ensureDefined ]!
 
 SessionManager current bootFinished!
 
-DevelopmentSessionManager installNew!
+"The image starts the application whose session manager the user's folders define, or else the IDE. Without either,
+the boot fails here, and saves no image"
+SessionManager current installSessionManager!
 
-SessionManager current defaultResourceLibrary loadFlags: 0.
-SessionManager current stashBootInfo!
+SessionManager current defaultResourceLibrary loadFlags: 0!
 
 "The packages have run their initialization as they loaded, so the image mustn't run it again when it starts"
 SessionManager initialized: true!

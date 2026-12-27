@@ -155,14 +155,6 @@ interpolationStyleTable
 		at: #highQualityBicubic put: InterpolationModeHighQualityBicubic.
 	^dict!
 
-publishedAspectsOfInstances
-	"Answer a <LookupTable> of the <Aspect>s published by instances of the receiver."
-
-	^( super publishedAspectsOfInstances )
-		add: ( Aspect choice: #interpolationMode from: self interpolationStyles );
-		add: ( Aspect name: #imageAttributes );
-		yourself!
-
 stbConvert: instVarArray fromVersion: verInteger 
 	"Convert from earlier version view by updating and answering the array of instance variables
 	(for the View), instVarArray."
@@ -215,7 +207,6 @@ stbVersion
 !GdiplusImageView class categoriesForMethods!
 interpolationStyles!constants!public! !
 interpolationStyleTable!constants!public! !
-publishedAspectsOfInstances!must strip!public! !
 stbConvert:fromVersion:!binary filing!public! !
 stbConvertFromVersion13:!public! !
 stbVersion!public! !

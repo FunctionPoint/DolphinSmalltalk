@@ -1,0 +1,42 @@
+﻿| package |
+package := Package name: 'Gdiplus ImageView Development'.
+package paxVersion: 1;
+	preDeclareClassesOnLoad: false;
+	basicComment: 'Extends the ''Gdiplus ImageView'' package for the development system: the aspects of a GdiplusImageView that the View Composer shows.'.
+
+
+package methodNames
+	add: 'GdiplusImageView class' -> #publishedAspectsOfInstances;
+	yourself.
+
+package binaryGlobalNames: (Set new
+	yourself).
+
+package globalAliases: (Set new
+	yourself).
+
+package setPrerequisites: #(
+	'..\Base\Development System'
+	'..\..\Dolphin\Base\Dolphin'
+	'..\..\Dolphin\MVP\Gdiplus\Gdiplus ImageView').
+
+package!
+
+"Loose Methods"!
+
+!GdiplusImageView class methodsFor!
+
+publishedAspectsOfInstances
+	"Answer a <LookupTable> of the <Aspect>s published by instances of the receiver."
+
+	^( super publishedAspectsOfInstances )
+		add: ( Aspect choice: #interpolationMode from: self interpolationStyles );
+		add: ( Aspect name: #imageAttributes );
+		yourself! !
+
+!GdiplusImageView class categoriesForMethods!
+publishedAspectsOfInstances!must strip!public! !
+!
+
+"End of package definition"!
+

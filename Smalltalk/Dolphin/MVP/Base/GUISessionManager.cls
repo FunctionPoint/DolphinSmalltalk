@@ -94,6 +94,39 @@ isUnattended
 
 	^flags allMask: UnattendedMask!
 
+logError: anException
+	"Append details about the unhandled exception, anException, to the session error log.
+	N.B. MUST NOT RAISE ANY EXCEPTIONS OTHERWISE RECURSIVE WALKBACK MAY RESULT."
+
+	self isUnattended
+		ifTrue: 
+			[ VMLibrary default
+				dump: anException description
+				path: nil
+				stackDepth: -1
+				walkbackDepth: -1.
+			^self ].
+	
+	[ | f |
+	f := FileStream write: self errorLogName mode: #append type: #utf8.
+	f
+		print: DateAndTime now;
+		nextPutAll: ': Unhandled exception - '.
+	anException printTraceOn: f.
+	f
+		next: 100 put: $-;
+		cr;
+		cr;
+		close ]
+			on: Error
+			do: 
+				[ :e |
+				[ e toTrace	"Suppress errors writing to log" ] on: Error
+					do: 
+						[ :e2 |
+						"Couldn't even write a trace message"
+						] ]!
+
 onSettingChanged: aSettingsChangeEvent
 	"Private - A system setting has been changed. This could be any of a wide range of things from a theme change,
 	regional settings, even policy. The notifications come in thick and fast because they are sent to every top-level
@@ -198,6 +231,7 @@ commandLineParser!helpers!private! !
 disableWindowGhosting!helpers!public! !
 inputStateClass!constants!private! !
 isUnattended!public!testing! !
+logError:!operations-logging!public! !
 onSettingChanged:!event handling!private! !
 parseCmdLineFlags!operations-startup!private! !
 resourceManager!accessing!public! !

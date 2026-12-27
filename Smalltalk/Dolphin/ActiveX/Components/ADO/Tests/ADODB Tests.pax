@@ -15,7 +15,7 @@ package globalAliases: (Set new
 
 package setPrerequisites: #(
 	'..\ADODB'
-	'..\..\..\..\Database\Database Tests'
+	'..\..\..\..\Database\Tests\Database Tests'
 	'..\..\..\..\Base\Dolphin').
 
 package!

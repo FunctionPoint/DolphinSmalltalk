@@ -24,7 +24,7 @@ package setPrerequisites: #(
 	'..\..\..\Dolphin\MVP\Presenters\List\Dolphin List Presenter'
 	'..\..\..\Dolphin\MVP\Base\Dolphin MVP Base'
 	'..\..\..\Dolphin\MVP\Tests\Dolphin MVP Tests'
-	'..\..\..\Dolphin\Lagoon\Lagoon Tests'
+	'..\..\..\IDE\Lagoon\Tests\Lagoon Tests'
 	'..\SSW EditableListView'
 	'..\SSW EditableListView Demo').
 

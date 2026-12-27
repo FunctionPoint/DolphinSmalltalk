@@ -15,7 +15,7 @@ package globalAliases: (Set new
 
 package setPrerequisites: #(
 	'..\IDB Method History'
-	'..\..\Camp Smalltalk\SUnit\SUnit').
+	'..\..\..\IDE\SUnit\SUnit').
 
 package!
 

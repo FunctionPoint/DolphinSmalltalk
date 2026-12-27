@@ -14,13 +14,14 @@
 #include <fstream>
 #include <sstream>
 
-int Bootstrap::Run( const std::vector<std::wstring>& arguments, const wchar_t* imageName )
+int Bootstrap::Run( const std::vector<std::wstring>& arguments, size_t first )
 {
-	const bool hasName = imageName != nullptr && imageName[ 0 ] != L'-' && imageName[ 0 ] != L'/';
-	const std::filesystem::path image = hasName ? std::filesystem::absolute( imageName ) : InstallationFolder() / L"Image" / L"Dolphin.img";
+	bool hasName;
+	const std::filesystem::path image = Image( arguments, first, hasName );
+	const ProductSources sources = Sources( arguments, hasName ? first + 1 : first );
 	ReadErrors errors;
 	ProductDescription product;
-	ProductReader reader( InstallationFolder(), errors );
+	ProductReader reader( InstallationFolder(), sources, errors );
 	reader.Read( product );
 	if( product.packages.empty() || product.packages.front().name != "Dolphin" ) {
 		Report( "The product doesn't start with the base package\r\n", image );
@@ -30,7 +31,7 @@ int Bootstrap::Run( const std::vector<std::wstring>& arguments, const wchar_t* i
 	VirtualMachine vm( arguments );
 	if( !vm.StartEmpty( image.wstring() ) )
 		return 1;
-	KernelBuilder builder( product.packages.front(), errors, StartupExpression( image ) );
+	KernelBuilder builder( product.packages.front(), errors, StartupExpression( image, sources ) );
 	if( builder.Build() )
 		builder.Start();
 
@@ -53,17 +54,51 @@ int Bootstrap::Run( const std::vector<std::wstring>& arguments, const wchar_t* i
 	return static_cast<int>( std::min<size_t>( errorCount, INT_MAX ) );
 }
 
-std::string Bootstrap::StartupExpression( const std::filesystem::path& image )
+std::filesystem::path Bootstrap::Image( const std::vector<std::wstring>& arguments, size_t first, bool& hasName )
 {
-	// The path is a String literal, with each quote doubled
-	const std::u8string path = image.u8string();
-	std::string expression = "BootSessionManager bootstrap: '";
-	for( const char8_t each : path ) {
-		if( each == u8'\'' )
-			expression += '\'';
-		expression += static_cast<char>( each );
+	hasName = first < arguments.size() && IsName( arguments[ first ] );
+	return hasName ? std::filesystem::absolute( arguments[ first ] ) : InstallationFolder() / L"Image" / L"Dolphin.img";
+}
+
+ProductSources Bootstrap::Sources( const std::vector<std::wstring>& arguments, size_t first )
+{
+	ProductSources sources;
+	for( size_t i = first; i < arguments.size(); i++ ) {
+		if( IsName( arguments[ i ] ) )
+			sources.folders.push_back( arguments[ i ] );
+		else if( ::_wcsicmp( arguments[ i ].c_str() + 1, L"notests" ) == 0 )
+			sources.skipsTests = true;
 	}
-	return expression + "'";
+	return sources;
+}
+
+bool Bootstrap::IsName( const std::wstring& argument )
+{
+	return !argument.empty() && argument[ 0 ] != L'-' && argument[ 0 ] != L'/';
+}
+
+namespace {
+// A Smalltalk String literal of path, with each quote doubled
+std::string StringLiteral( const std::filesystem::path& path )
+{
+	std::string literal = "'";
+	for( const char8_t each : path.u8string() ) {
+		if( each == u8'\'' )
+			literal += '\'';
+		literal += static_cast<char>( each );
+	}
+	return literal + "'";
+}
+}
+
+std::string Bootstrap::StartupExpression( const std::filesystem::path& image, const ProductSources& sources )
+{
+	// The session reads the product again, from the same folders
+	std::string folders;
+	for( const auto& each : ProductReader::Folders( sources ) )
+		folders += ' ' + StringLiteral( each );
+	return "BootSessionManager bootstrap: " + StringLiteral( image ) + " folders: #(" + folders + " ) skipTests: " +
+		( sources.skipsTests ? "true" : "false" );
 }
 
 std::filesystem::path Bootstrap::InstallationFolder()

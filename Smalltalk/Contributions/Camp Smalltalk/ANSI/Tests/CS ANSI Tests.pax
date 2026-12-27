@@ -118,8 +118,8 @@ package globalAliases: (Set new
 
 package setPrerequisites: #(
 	'..\..\..\..\Dolphin\Base\Dolphin'
-	'..\..\SUnit\SUnit'
-	'..\..\SUnit\SUnitPreload').
+	'..\..\..\..\IDE\SUnit\SUnit'
+	'..\..\..\..\IDE\SUnit\SUnitPreload').
 
 package!
 

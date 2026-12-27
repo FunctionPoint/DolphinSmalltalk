@@ -1,0 +1,237 @@
+﻿| package |
+package := Package name: 'Dolphin IDE Tests'.
+package paxVersion: 1;
+	preDeclareClassesOnLoad: false;
+	basicComment: ''.
+
+package classNames
+	add: #AddMethodChangeTest;
+	add: #ClassBrowserAbstractTest;
+	add: #ClassBrowserTest;
+	add: #ClassHierarchySelectorTest;
+	add: #ClassListSelectorTest;
+	add: #ClassSelectorTest;
+	add: #ClosedCommandDescriptionIssueDialog;
+	add: #ClosedCommandDescriptionTest;
+	add: #CodeMentorTest;
+	add: #DebuggerTest;
+	add: #IdeaSpaceShellTest;
+	add: #MethodWorkspaceTest;
+	add: #PackageBrowserShellTest;
+	add: #PackagedClassSelectorTest;
+	add: #PackageFolderTest;
+	add: #PackageManagerTest;
+	add: #PackageSelectorTest;
+	add: #PublishedAspectInspectorTest;
+	add: #ResourceBrowserTest;
+	add: #SmalltalkStylerTest;
+	add: #SmalltalkSystemShellTest;
+	add: #SmalltalkWorkspaceDocumentTest;
+	add: #SystemBrowserTest;
+	add: #ViewComposerTest;
+	yourself.
+
+package methodNames
+	add: 'ClassBrowserShell class' -> #correspondingTestCase;
+	yourself.
+
+package binaryGlobalNames: (Set new
+	yourself).
+
+package globalAliases: (Set new
+	yourself).
+
+package setPrerequisites: #(
+	'..\Base\Development System'
+	'..\..\Dolphin\Base\Dolphin'
+	'..\..\Dolphin\Base\Tests\Dolphin Base Tests'
+	'..\..\Dolphin\MVP\Base\Dolphin Basic Geometry'
+	'..\..\Dolphin\MVP\Presenters\Boolean\Dolphin Boolean Presenter'
+	'..\..\Dolphin\MVP\Views\Cards\Dolphin Card Containers'
+	'..\..\Dolphin\MVP\Views\Common Controls\Dolphin Common Controls'
+	'..\..\Dolphin\MVP\Views\Control Bars\Dolphin Control Bars'
+	'..\Tools\Dolphin IDE Tools'
+	'..\..\Dolphin\MVP\Presenters\Image\Dolphin Image Presenter'
+	'..\..\Dolphin\MVP\Models\List\Dolphin List Models'
+	'..\..\Dolphin\MVP\Presenters\List\Dolphin List Presenter'
+	'..\..\Dolphin\MVP\Base\Dolphin MVP Base'
+	'..\..\Dolphin\MVP\Tests\Dolphin MVP Tests'
+	'..\..\Dolphin\MVP\Presenters\Radio\Dolphin Radio Buttons'
+	'..\Tools\Dolphin Refactoring Browser'
+	'..\..\Dolphin\MVP\Views\Scintilla\Dolphin Scintilla View'
+	'..\..\Dolphin\MVP\Views\Scrollbars\Dolphin Scrollbars'
+	'..\..\Dolphin\MVP\Views\Sliding Tray\Dolphin Slidey-Inney-Outey Thing'
+	'..\..\Dolphin\MVP\Presenters\Text\Dolphin Text Presenter'
+	'..\..\Dolphin\MVP\Models\Tree\Dolphin Tree Models'
+	'..\..\Dolphin\MVP\Presenters\Tree\Dolphin Tree Presenter'
+	'..\..\Dolphin\MVP\Type Converters\Dolphin Type Converters'
+	'..\..\Dolphin\MVP\Models\Value\Dolphin Value Models'
+	'..\..\Contributions\IDB\IDB Method History'
+	'..\Refactoring Browser\Change Objects\RBChangeObjects'
+	'..\Refactoring Browser\Environments\RBEnvironments'
+	'..\SUnit\SUnit'
+	'..\..\Dolphin\ActiveX\Shell\Windows Shell'
+	'..\..\Dolphin\ActiveX\Components\XML DOM\XML DOM').
+
+package!
+
+"Class Definitions"!
+
+Dialog subclass: #ClosedCommandDescriptionIssueDialog
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+TestCase subclass: #ClosedCommandDescriptionTest
+	instanceVariableNames: 'dialog'
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+DolphinTest subclass: #AddMethodChangeTest
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+DolphinTest subclass: #CodeMentorTest
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+DolphinTest subclass: #DebuggerTest
+	instanceVariableNames: 'process savedShowWalkbacks savedView'
+	classVariableNames: ''
+	poolDictionaries: 'OpcodePool'
+	classInstanceVariableNames: ''!
+
+DolphinTest subclass: #PackageManagerTest
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+DolphinTest subclass: #SmalltalkStylerTest
+	instanceVariableNames: 'mock scintilla'
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+FolderTest subclass: #PackageFolderTest
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+PresenterTest subclass: #ClassBrowserAbstractTest
+	instanceVariableNames: 'methodsPresenter packageA plugins'
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+PresenterTest subclass: #IdeaSpaceShellTest
+	instanceVariableNames: 'browserPlugins'
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+PresenterTest subclass: #MethodWorkspaceTest
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+PresenterTest subclass: #PackageBrowserShellTest
+	instanceVariableNames: 'packageA packageB packageC dolphinTestA dolphinTestB dolphinTestC cardsPresenter classesPresenter methodsPresenter variablesPresenter resourcesPresenter dependencyPresenters methodAA methodAB methodAC methodBA methodBB methodCA'
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+PresenterTest subclass: #PublishedAspectInspectorTest
+	instanceVariableNames: 'treePresenter displayPresenter'
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+PresenterTest subclass: #ResourceBrowserTest
+	instanceVariableNames: 'testClass'
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+PresenterTest subclass: #SmalltalkSystemShellTest
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+PresenterTest subclass: #SmalltalkWorkspaceDocumentTest
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+PresenterTest subclass: #ViewComposerTest
+	instanceVariableNames: 'sampleClass'
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ClassBrowserAbstractTest subclass: #ClassBrowserTest
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ClassBrowserAbstractTest subclass: #SystemBrowserTest
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+SelectableItemsTest subclass: #ClassSelectorTest
+	instanceVariableNames: 'packageA packageB packageC dolphinTestA dolphinTestB dolphinTestC dolphinTestD dolphinTestE dolphinTestF dolphinTestG dolphinTestH dolphinTestI'
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+SelectableItemsTest subclass: #PackageSelectorTest
+	instanceVariableNames: 'packageA'
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ClassSelectorTest subclass: #ClassHierarchySelectorTest
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ClassSelectorTest subclass: #ClassListSelectorTest
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+ClassSelectorTest subclass: #PackagedClassSelectorTest
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: ''!
+
+"Loose Methods"!
+
+!ClassBrowserShell class methodsFor!
+
+correspondingTestCase
+	^ClassBrowserTest
+! !
+
+!ClassBrowserShell class categoriesForMethods!
+correspondingTestCase!public! !
+!
+
+"End of package definition"!
+

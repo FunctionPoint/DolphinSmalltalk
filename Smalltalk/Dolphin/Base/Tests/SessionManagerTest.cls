@@ -41,6 +41,15 @@ testInitializeFromSessionManager
 	self assert: successor flags equals: current flags.
 	( current respondsTo: #isUnattended ) ifTrue: [ self assert: successor isUnattended equals: current isUnattended ]!
 
+testInstallationDirectory
+	"The installation directory is the folder of the VM or, if that is named bin, the parent of that folder."
+
+	| installation vmFolder |
+	installation := SessionManager current installationDirectory.
+	vmFolder := File splitPathFrom: VMLibrary default fileName.
+	self assert: ( installation sameAs: vmFolder ) | ( installation , 'bin\' sameAs: vmFolder ).
+	self assert: ( File exists: ( File composePath: installation subPath: 'Resources' ) )!
+
 testIsInitialized
 	"The boot initializes each package as it loads it, so the image it builds
 	doesn't run the initialization again when it starts."
@@ -48,8 +57,8 @@ testIsInitialized
 	self assert: SessionManager isInitialized!
 
 testProductPackagePaths
-	"The product holds every package in the folder Smalltalk, starting with the
-	base package, and the image holds each of them."
+	"The product holds every package in its folders, starting with the base
+	package, and the image holds each of them."
 
 	| paths |
 	paths := BootSessionManager productPackagePaths.
@@ -93,6 +102,7 @@ testComputerName!public!unit tests! !
 testDocumentsDirectory!public!unit tests! !
 testGetEnv!public!unit tests! !
 testInitializeFromSessionManager!public!unit tests! !
+testInstallationDirectory!public!unit tests! !
 testIsInitialized!public!unit tests! !
 testProductPackagePaths!public!unit tests! !
 testRuntimeArgumentsFrom!public!unit tests! !

@@ -451,6 +451,7 @@
     <ClInclude Include="src\Bootstrap\ProductDescription.h" />
     <ClInclude Include="src\Bootstrap\ProductObjects.h" />
     <ClInclude Include="src\Bootstrap\ProductReader.h" />
+    <ClInclude Include="src\Bootstrap\ProductSources.h" />
     <ClInclude Include="src\Bootstrap\ReadErrors.h" />
     <ClInclude Include="src\Bootstrap\SourceContents.h" />
     <ClInclude Include="src\Bootstrap\SourceLexer.h" />

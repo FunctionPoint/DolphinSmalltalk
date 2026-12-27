@@ -12,11 +12,11 @@
 #include "Bootstrap.h"
 #include "ProductReader.h"
 
-int BootCheck::Run()
+int BootCheck::Run( const ProductSources& sources )
 {
 	ReadErrors errors;
 	ProductDescription product;
-	ProductReader reader( Bootstrap::InstallationFolder(), errors );
+	ProductReader reader( Bootstrap::InstallationFolder(), sources, errors );
 	reader.Read( product );
 
 	std::ostringstream out;

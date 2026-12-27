@@ -1,0 +1,38 @@
+﻿| package |
+package := Package name: 'Dolphin Transcript'.
+package paxVersion: 1;
+	preDeclareClassesOnLoad: false;
+	basicComment: ''.
+
+package basicPackageVersion: '6.2'.
+
+package classNames
+	add: #TranscriptShell;
+	yourself.
+
+package binaryGlobalNames: (Set new
+	yourself).
+
+package globalAliases: (Set new
+	yourself).
+
+package setPrerequisites: #(
+	'..\..\Dolphin\Base\Dolphin'
+	'..\..\Dolphin\MVP\Base\Dolphin Basic Geometry'
+	'..\..\Dolphin\MVP\Dialogs\Common\Dolphin Common Dialogs'
+	'..\..\Dolphin\MVP\Base\Dolphin MVP Base'
+	'..\..\Dolphin\MVP\Presenters\Text\Dolphin Text Presenter'
+	'..\..\Dolphin\MVP\Type Converters\Dolphin Type Converters').
+
+package!
+
+"Class Definitions"!
+
+Shell subclass: #TranscriptShell
+	instanceVariableNames: 'outputWindow buffer bufferProtect'
+	classVariableNames: ''
+	poolDictionaries: ''
+	classInstanceVariableNames: 'DefaultExtent FlashOnOutput'!
+
+"End of package definition"!
+

@@ -15,8 +15,8 @@ package globalAliases: (Set new
 
 package setPrerequisites: #(
 	'..\IDB Printer'
-	'..\..\Camp Smalltalk\SUnit\OA SUnit Extensions'
-	'..\..\Camp Smalltalk\SUnit\SUnit'
+	'..\..\..\IDE\SUnit\OA SUnit Extensions'
+	'..\..\..\IDE\SUnit\SUnit'
 	'..\..\..\Dolphin\Base\Dolphin'
 	'..\..\..\Dolphin\MVP\Dialogs\Common\Dolphin Common Dialogs'
 	'..\..\..\Dolphin\MVP\Dialogs\Common\Dolphin Common Print Dialog'

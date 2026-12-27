@@ -52,16 +52,16 @@ int DolphinApp::Start( const std::vector<std::wstring>& arguments )
 {
 	// -bootcheck reads the sources of the product instead of running an image,
 	// -kernelcheck makes the kernel from them, and -bootstrap builds the image
-	// from them. The first argument is the program's name.
+	// from them. The arguments after the mode say which sources. The first
+	// argument is the program's name.
 	for( size_t i = 1; i < arguments.size(); i++ ) {
 		const wchar_t* arg = arguments[ i ].c_str();
-		const wchar_t* next = i + 1 < arguments.size() ? arguments[ i + 1 ].c_str() : nullptr;
 		if( ::_wcsicmp( arg, L"-bootstrap" ) == 0 )
-			return Bootstrap::Run( arguments, next );
+			return Bootstrap::Run( arguments, i + 1 );
 		if( ::_wcsicmp( arg, L"-bootcheck" ) == 0 )
-			return BootCheck::Run();
+			return BootCheck::Run( Bootstrap::Sources( arguments, i + 1 ) );
 		if( ::_wcsicmp( arg, L"-kernelcheck" ) == 0 )
-			return BootCheck::RunKernel( arguments, next );
+			return BootCheck::RunKernel( arguments, i + 1 );
 	}
 
 	const wchar_t* szImageName = FindImageNameArg( arguments );

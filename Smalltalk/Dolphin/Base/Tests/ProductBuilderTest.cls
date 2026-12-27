@@ -46,10 +46,56 @@ testClasses
 							[ :protocol |
 							| behavior |
 							behavior := ( protocol at: 2 ) ifTrue: [ class class ] ifFalse: [ class ].
-							self assert: ( behavior conformsToProtocol: ( protocol at: 1 ) asSymbol ) ] ] ]! !
+							self assert: ( behavior conformsToProtocol: ( protocol at: 1 ) asSymbol ) ] ] ]!
+
+testIsUserPackage
+	"A package is the user's if it is in one of the user's folders of the
+	product."
+
+	self withFolders: #( 'Smalltalk\Samples\MVP\Notepad' )
+		do: 
+			[ self assert: ( ProductBuilder isUserPackage: ( Package manager packageNamed: 'Notepad' ) ).
+			self deny: ( ProductBuilder isUserPackage: Object owningPackage ).
+			self deny: ( ProductBuilder isUserPackage: ( Package manager packageNamed: 'Calculator' ) ) ]!
+
+testSessionManagerClass
+	"The booted image starts the application whose session manager the user's
+	folders define, and the IDE without one. More than one is an error."
+
+	| boot |
+	boot := BootSessionManager basicNew.
+	self withFolders: #( 'Smalltalk' ) do: [ self assert: boot sessionManagerClass identicalTo: DevelopmentSessionManager ].
+	self withFolders: #( 'Smalltalk\Dolphin' 'Smalltalk\IDE' 'Smalltalk\Samples\MVP\Notepad' )
+		do: [ self assert: boot sessionManagerClass identicalTo: ( Smalltalk at: #NotepadSessionManager ) ].
+	self withFolders: #( 'Smalltalk\Samples\MVP' ) do: [ self should: [ boot sessionManagerClass ] raise: Error ]!
+
+testUserFolders
+	"The user's folders of the product are those that neither hold nor lie in
+	the runtime or the IDE."
+
+	self withFolders: #( 'Smalltalk' ) do: [ self assert: ProductBuilder userFolders isEmpty ].
+	self withFolders: #( 'Smalltalk\Dolphin' 'Smalltalk\IDE\Tools' 'Smalltalk\Samples\MVP\Notepad' 'Z:\App' )
+		do: 
+			[ self assert: ProductBuilder userFolders asArray
+				equals: { ( FileLocator installRelative localFileSpecFor: 'Smalltalk\Samples\MVP\Notepad\' ) asLowercase.
+						'z:\app\' } ]!
+
+withFolders: anArray do: aNiladicBlock
+	"Private - Evaluate aNiladicBlock as if the image had been booted from the
+	folders anArray."
+
+	| folders skipsTests |
+	folders := ProductBuilder folders.
+	skipsTests := ProductBuilder skipsTests.
+	ProductBuilder folders: anArray skipTests: skipsTests.
+	aNiladicBlock ensure: [ ProductBuilder folders: folders skipTests: skipsTests ]! !
 
 !ProductBuilderTest categoriesForMethods!
 testBaseCategories!public!unit tests! !
 testClasses!public!unit tests! !
+testIsUserPackage!public!unit tests! !
+testSessionManagerClass!public!unit tests! !
+testUserFolders!public!unit tests! !
+withFolders:do:!helpers!private! !
 !
 

@@ -83,15 +83,15 @@ package setPrerequisites: #(
 	'..\..\..\..\Dolphin\Base\Dolphin'
 	'..\..\..\..\Dolphin\MVP\Presenters\List\Dolphin List Presenter'
 	'..\..\..\..\Dolphin\MVP\Dialogs\Progress\Dolphin Progress Dialog'
-	'..\Environments\RBEnvironments'
-	'..\Formatters\RBFormatters'
-	'..\Parser\RBParser'
-	'..\Refactorings\RBRefactorings'
-	'..\Refactorings\RBReferenceFinder'
-	'..\SmallLint\RBSmallLint'
+	'..\..\..\..\IDE\Refactoring Browser\Environments\RBEnvironments'
+	'..\..\..\..\IDE\Refactoring Browser\Formatters\RBFormatters'
+	'..\..\..\..\IDE\Refactoring Browser\Parser\RBParser'
+	'..\..\..\..\IDE\Refactoring Browser\Refactorings\RBRefactorings'
+	'..\..\..\..\IDE\Refactoring Browser\Refactorings\RBReferenceFinder'
+	'..\..\..\..\IDE\Refactoring Browser\SmallLint\RBSmallLint'
 	'RBTestMethods'
 	'..\..\..\..\Dolphin\System\Compiler\Smalltalk Parser'
-	'..\..\..\Camp Smalltalk\SUnit\SUnit').
+	'..\..\..\..\IDE\SUnit\SUnit').
 
 package!
 

@@ -200,7 +200,7 @@ package setPrerequisites: #(
 	'..\..\Tests\Dolphin MVP Tests'
 	'..\Gdiplus'
 	'..\..\..\ActiveX\Structured Storage\OLE Structured Storage'
-	'..\..\..\..\Contributions\Camp Smalltalk\SUnit\SUnit'
+	'..\..\..\..\IDE\SUnit\SUnit'
 	'..\..\..\ActiveX\Shell\Windows Shell').
 
 package!

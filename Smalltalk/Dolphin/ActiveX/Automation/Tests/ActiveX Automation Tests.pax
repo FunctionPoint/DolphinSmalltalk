@@ -29,7 +29,7 @@ package setPrerequisites: #(
 	'..\..\..\Base\Tests\Dolphin Base Tests'
 	'..\..\..\MVP\Base\Dolphin Basic Geometry'
 	'..\..\COM\OLE COM'
-	'..\..\..\..\Contributions\Camp Smalltalk\SUnit\SUnit').
+	'..\..\..\..\IDE\SUnit\SUnit').
 
 package!
 

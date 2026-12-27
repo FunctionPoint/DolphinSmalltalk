@@ -158,7 +158,7 @@ package globalAliases: (Set new
 	yourself).
 
 package setPrerequisites: #(
-	'..\..\IDE\Base\Development System'
+	'..\..\..\IDE\Base\Development System'
 	'..\..\Base\Dolphin'
 	'..\Presenters\Accelerator\Dolphin Accelerator Presenter'
 	'..\..\Base\Dolphin Anonymous Classes'
@@ -181,7 +181,7 @@ package setPrerequisites: #(
 	'..\Models\List\Dolphin List Models'
 	'..\Presenters\List\Dolphin List Presenter'
 	'..\..\System\Filer\Dolphin Literal Filer'
-	'..\..\System\Filer\Dolphin Literal Filer Tests'
+	'..\..\System\Filer\Tests\Dolphin Literal Filer Tests'
 	'..\Metafiles\Dolphin Metafile Records'
 	'..\Metafiles\Dolphin Metafiles'
 	'..\Views\MoenTree\Dolphin MoenTree View'

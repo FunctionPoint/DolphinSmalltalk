@@ -8,7 +8,7 @@ Object subclass: #DolphinProduct
 
 DolphinProduct guid: ( GUID fromString: '{0bcc007b-10ed-40ce-940e-83882e2f70d8}' )!
 
-DolphinProduct comment: 'DolphinProduct describes the Dolphin Smalltalk product: its name and version, and the packages that it contains: every package in the folder Smalltalk and its subfolders. The boot script (Image\Bootstrap.st) uses it to load those packages into the product image.'!
+DolphinProduct comment: 'DolphinProduct describes the Dolphin Smalltalk product: its name and version, and the packages that it contains: every package in the folders from which the image is booted and their subfolders (ProductBuilder class>>folders). The boot script (Image\Bootstrap.st) uses it to load those packages into the product image.'!
 
 !DolphinProduct categoriesForClass!System-Support! !
 
@@ -61,7 +61,7 @@ calcSystemFolderExtentFor: aPoint
 
 contents
 	"Answer an <OrderedCollection> of the paths of the packages in the product image, relative to the
-	installation folder, in the order in which they are loaded: every package in the folder Smalltalk."
+	installation folder, in the order in which they are loaded: every package in the folders of the product."
 
 	^BootSessionManager productPackagePaths!
 

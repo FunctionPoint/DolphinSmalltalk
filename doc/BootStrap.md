@@ -1,6 +1,16 @@
 # How the image is built from the sources
 
-`Image\Dolphin.img` is built from the sources in `Smalltalk\` alone, with no boot image. `BootImage.cmd` runs `bin\Dolphin.exe -bootstrap Image\Dolphin.img`, which takes about 25 seconds with a Release VM.
+`Image\Dolphin.img` is built from the sources in `Smalltalk\` alone, with no boot image. `BootImage.cmd` runs `bin\Dolphin.exe -bootstrap Image\Dolphin.img`, which takes about 35 seconds with a Release VM.
+
+The same boot builds smaller images from some of the folders, for example an application without the IDE: [Deploy.md](Deploy.md) describes that. The command line is:
+
+```
+bin\Dolphin.exe -bootstrap [image] [folder ...] [-notests]
+```
+
+- `image` is the image to save, by default `Image\Dolphin.img`. Name it to give folders.
+- Each `folder`, relative to the installation folder or absolute, adds every package in it and its subfolders. `Smalltalk\Dolphin`, the runtime, is always one of them. Without folders, the product is the whole folder `Smalltalk`: the runtime, the IDE (`Smalltalk\IDE`), the samples and the contributions.
+- `-notests` leaves out every folder called `Tests`.
 
 A boot has two halves. First the VM, in C++, builds the kernel: the objects and compiled methods of the base package. It runs the base package's class initializers. Then a Smalltalk session takes over in that kernel: it loads the rest of the product and saves the image. The two halves call each other in both directions.
 
@@ -9,7 +19,8 @@ A boot has two halves. First the VM, in C++, builds the kernel: the objects and 
 `DolphinApp` hands the `-bootstrap` option to `Bootstrap::Run` ([Bootstrap.cpp](../src/Bootstrap/Bootstrap.cpp)), which does the following.
 
 **a. Read the sources.**
-- `ProductReader` reads every package of the product: the base package from the folder `Smalltalk\Dolphin\Base`, and every `.pax` in the folder `Smalltalk` and its subfolders, with their `.cls` files and global files.
+- `ProductReader` reads every package of the product: the base package from the folder `Smalltalk\Dolphin\Base`, and every `.pax` in the product's folders and their subfolders, with their `.cls` files and global files. `ProductReader::Folders` says which folders the command line means.
+- A prerequisite outside those folders is an error. The test packages need the IDE and the samples, so a boot from fewer folders than `Smalltalk` needs `-notests`.
 - It orders them: the base package first, then the `.pax` files sorted by path, but each package after its prerequisites. It reports a method that two packages define.
 - The parsers are `ChunkFile`, `ChunkParser` and `SourceLexer`. They accept only the forms that the image writes.
 - The result is plain C++ structs (`ProductDescription`, `PackageDescription`, ...). Nothing exists in Smalltalk yet.
@@ -25,7 +36,7 @@ A boot has two halves. First the VM, in C++, builds the kernel: the objects and 
 6. Count the references, then compile all methods of the base package with the built-in compiler.
    - The compiler would normally ask Smalltalk for Symbols, bindings, instance variable names and large literals. While the kernel is being built, `KernelBuilder` answers these questions itself through the `CompilerServices` interface.
    - Methods with `##( … )` can't be compiled yet, because their expressions need Smalltalk to run. They are put aside.
-7. Make the first Process. Its single frame evaluates the start-up expression `BootSessionManager bootstrap: '<image path>'`.
+7. Make the first Process. Its single frame evaluates the start-up expression `BootSessionManager bootstrap: '<image path>' folders: #( … ) skipTests: …`, which passes the folders and the option on to Smalltalk.
 
 **d. Start the interpreter on the kernel** (`KernelBuilder::Start`):
 1. `Interpreter::InitializeAfterLoad` starts the VM as it would after loading a saved image.
@@ -37,7 +48,7 @@ A boot has two halves. First the VM, in C++, builds the kernel: the objects and 
 6. It compiles anything still put aside.
 
 C++ drives this step, though the code that runs in it is Smalltalk, for these reasons:
-- The first Process can't start without it. `BootSessionManager class>>bootstrap:` goes into `SessionManager>>onStartup:`, which needs the class variables that the `initialize` methods set.
+- The first Process can't start without it. `BootSessionManager class>>bootstrap:folders:skipTests:` goes into `SessionManager>>onStartup:`, which needs the class variables that the `initialize` methods set.
 - The errors must be reported. Until the base classes are initialized, Smalltalk has no standard streams and no way to report an unhandled error, and a `Warning` would open a dialog. Only `on:do:` works, so the guard catches each failure, and C++ reports it as an error of the boot.
 - C++ sets the order: the libraries first, the initializers by depth with retries, `Character onStartup` in between, and the methods put aside when they can compile.
 - The compiler can't ask Smalltalk for Symbols and bindings yet, so `KernelBuilder` answers it until `Start` ends.
@@ -50,7 +61,8 @@ So the session starts on a kernel in the same state as a saved image, and `BootS
 
 ## 2. The Smalltalk part: from the kernel to the product image
 
-**a. The session starts.** The first Process sends `BootSessionManager class>>bootstrap:`.
+**a. The session starts.** The first Process sends `BootSessionManager class>>bootstrap:folders:skipTests:`.
+- It keeps the folders and the option in `ProductBuilder`, which reads the product from them, during the boot and in the booted image.
 - It sets `SessionManager initialized: false` and sends `onStartup:`, so the session starts like that of a saved image: libraries, input state, `Delay`, the memory manager's processes and the standard streams.
 - `openSources` deletes any old `Dolphin.sml` or `Dolphin.chg`. Until the end of the boot, each method keeps its source as a String.
 - `main` files in `Image\Bootstrap.st`.
@@ -63,8 +75,11 @@ So the session starts on a kernel in the same state as a saved image, and `BootS
    - `ProductBuilder` registers the packages, declares their globals and defines their pools and classes.
    - It then compiles all their methods. Methods with `##(` or an external call wait for their package's turn.
    - It initializes the packages in load order, each after its prerequisites: the class-side `initialize` methods, then the package's `boot` method.
-   - `SourceManager>>compressSources` writes the source Strings to `Dolphin.sml`.
-5. It runs `ensureDefined` on all external structures, then installs a `DevelopmentSessionManager`.
+   - `SourceManager>>compressSources` writes the source Strings to `Dolphin.sml`, and saves the image.
+5. It runs `ensureDefined` on all external structures, then installs the session manager of the booted image (`BootSessionManager>>installSessionManager`):
+   - the application's, if the folders that the command line names, other than those of the runtime and the IDE, define one (a runtime session manager without subclasses, such as a subclass of `RuntimeSessionManager` or `ConsoleSessionManager`);
+   - else a `DevelopmentSessionManager`, if the IDE is in the image.
+   - Without either, or with more than one application, the boot fails, and the image that `compressSources` saved is deleted.
 6. It sets `SessionManager initialized: true` and marks all packages as base.
 7. It saves the image with `primSnapshot:` and quits with exit code 0.
 
@@ -75,8 +90,8 @@ So the session starts on a kernel in the same state as a saved image, and `BootS
 - The compiler's questions keep going to `KernelBuilder` (`CompilerServices`) until `Start` ends. Only the evaluation of compile-time expressions goes to Smalltalk.
 
 **Smalltalk calls the VM while the product loads:**
-- **Reading the sources.** `ProductBuilder>>readProduct` calls `VMLibrary>>readProduct:`, an external call to the export `ReadProduct` in [BootstrapExports.cpp](../src/Api/BootstrapExports.cpp).
-  - That runs the same C++ `ProductReader` again, over the whole product this time.
+- **Reading the sources.** `ProductBuilder>>readProduct` calls `VMLibrary>>readProduct:folders:skipTests:`, an external call to the export `ReadProduct` in [BootstrapExports.cpp](../src/Api/BootstrapExports.cpp).
+  - That runs the same C++ `ProductReader` again, over the whole product this time, from the folders that the boot kept.
   - `ProductObjects` turns the descriptions into nested Arrays for Smalltalk.
   - So the C++ reader is the only parser of the source files; Smalltalk only turns its output into packages.
 - **Compiling.** `ProductBuilder` compiles each method through the compiler built into the VM (`CompilerLibrary`, the export `CompileForClass`).
@@ -86,7 +101,7 @@ In short, C++ builds the base package's objects and compiles its methods. Smallt
 
 ## Checking the sources
 
-- `bin\Dolphin.exe -bootcheck` reads all the sources of the product with the VM's reader and writes a line for each package and each error to the standard output. The exit code is the number of errors.
-- `bin\Dolphin.exe -kernelcheck` makes and starts the kernel, and writes a line for each of its classes, methods, globals and constants.
+- `bin\Dolphin.exe -bootcheck [folder ...] [-notests]` reads the sources of the product with the VM's reader and writes a line for each package and each error to the standard output. The exit code is the number of errors. It takes the folders and the option of `-bootstrap`.
+- `bin\Dolphin.exe -kernelcheck [image [folder ...] [-notests]]` makes and starts the kernel, and writes a line for each of its classes, methods, globals and constants. With an image, it then boots the product as `-bootstrap` does.
 
 `Dolphin.exe` is a GUI program, so redirect their output to a file.

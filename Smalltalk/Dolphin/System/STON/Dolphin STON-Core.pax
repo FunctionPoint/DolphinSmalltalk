@@ -60,7 +60,7 @@ package globalAliases: (Set new
 
 package setPrerequisites: #(
 	'..\..\Base\Dolphin'
-	'..\..\..\Contributions\svenc\STON\STON-Core').
+	'STON-Core').
 
 package!
 

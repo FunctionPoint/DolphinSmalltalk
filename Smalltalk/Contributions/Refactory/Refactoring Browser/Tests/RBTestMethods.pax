@@ -30,11 +30,11 @@ package globalAliases: (Set new
 
 package setPrerequisites: #(
 	'..\..\..\..\Dolphin\Base\Dolphin'
-	'..\Change Objects\RBChangeObjects'
-	'..\Environments\RBEnvironments'
-	'..\Parser\RBParser'
-	'..\Refactorings\RBRefactorings'
-	'..\SmallLint\RBSmallLint').
+	'..\..\..\..\IDE\Refactoring Browser\Change Objects\RBChangeObjects'
+	'..\..\..\..\IDE\Refactoring Browser\Environments\RBEnvironments'
+	'..\..\..\..\IDE\Refactoring Browser\Parser\RBParser'
+	'..\..\..\..\IDE\Refactoring Browser\Refactorings\RBRefactorings'
+	'..\..\..\..\IDE\Refactoring Browser\SmallLint\RBSmallLint').
 
 package!
 

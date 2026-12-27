@@ -308,7 +308,7 @@ Object subclass: #ProcessorScheduler
 
 Object subclass: #ProductBuilder
 	instanceVariableNames: 'descriptions packages deferredMethods'
-	classVariableNames: ''
+	classVariableNames: 'Folders SkipsTests'
 	poolDictionaries: ''
 	classInstanceVariableNames: ''!
 
@@ -1886,7 +1886,7 @@ EqualitySearchPolicy subclass: #AssociationSearchPolicy
 
 SessionManager subclass: #BootSessionManager
 	instanceVariableNames: 'productDetails startTime'
-	classVariableNames: 'InstallationDirectory'
+	classVariableNames: ''
 	poolDictionaries: ''
 	classInstanceVariableNames: ''!
 

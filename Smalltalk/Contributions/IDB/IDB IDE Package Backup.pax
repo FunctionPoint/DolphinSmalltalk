@@ -23,7 +23,7 @@ package globalAliases: (Set new
 	yourself).
 
 package setPrerequisites: #(
-	'..\..\Dolphin\IDE\Base\Development System'
+	'..\..\IDE\Base\Development System'
 	'..\..\Dolphin\Base\Dolphin').
 
 package!

@@ -49,7 +49,7 @@ package globalAliases: (Set new
 	yourself).
 
 package setPrerequisites: #(
-	'..\..\Dolphin\IDE\Base\Development System'
+	'..\..\IDE\Base\Development System'
 	'..\..\Dolphin\Base\Dolphin'
 	'..\..\Dolphin\MVP\Base\Dolphin Basic Geometry'
 	'..\..\Dolphin\MVP\Presenters\Boolean\Dolphin Boolean Presenter'

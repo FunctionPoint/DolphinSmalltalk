@@ -2,13 +2,13 @@
 
 SessionManager subclass: #BootSessionManager
 	instanceVariableNames: 'productDetails startTime'
-	classVariableNames: 'InstallationDirectory'
+	classVariableNames: ''
 	poolDictionaries: ''
 	classInstanceVariableNames: ''!
 
 BootSessionManager guid: ( GUID fromString: '{9dbc5fa6-dace-4809-88b9-83242b7f7d72}' )!
 
-BootSessionManager comment: 'BootSessionManager is the class of the <SessionManager> of an image that the VM has built from the sources of the base package (Dolphin.exe -bootstrap). Its session (#bootstrap:) runs the script Image\Bootstrap.st, which boots the product and saves the image, and writes its progress and errors to the standard output.'!
+BootSessionManager comment: 'BootSessionManager is the class of the <SessionManager> of an image that the VM has built from the sources of the base package (Dolphin.exe -bootstrap). Its session (#bootstrap:folders:skipTests:) runs the script Image\Bootstrap.st, which boots the product from the folders that the command line names, installs the session manager of the booted image (#installSessionManager), and saves the image. It writes its progress and errors to the standard output.'!
 
 !BootSessionManager categoriesForClass!Development! !
 
@@ -51,19 +51,21 @@ deleteSourceFiles
 			path := File path: self imagePath extension: each.
 			( File exists: path ) ifTrue: [ File delete: path ] ]!
 
-installationDirectory
-	"Answer the directory in which Dolphin is installed, i.e. the root of the source tree: the folder of the VM, or
-	its parent if that folder is named bin (as DevelopmentSessionManager>>getInstallationDirectory). Package paths
-	are relative to this folder rather than the image's. It's worked out once and cached."
+installSessionManager
+	"Install the session manager of the booted image, which runs when the image
+	starts: that of the user's application (#sessionManagerClass). Without one,
+	the boot fails: the image that the boot has saved so far, as it compressed
+	the sources, is deleted with its source files."
 
-	InstallationDirectory isNil
-		ifTrue: 
-			[ | folder vmFolder |
-			folder := File splitPathFrom: VMLibrary default fileName.
-			vmFolder := File removePathDelimiter: folder.
-			( ( File splitFilenameFrom: vmFolder ) sameAs: 'bin' ) ifTrue: [ folder := File splitPathFrom: vmFolder ].
-			InstallationDirectory := File appendPathDelimiter: folder ].
-	^InstallationDirectory!
+	| class |
+	class := [ self sessionManagerClass ] on: Error
+				do: 
+					[ :error |
+					( File exists: self imageFileName ) ifTrue: [ File delete: self imageFileName ].
+					self class sourceManager closeSources.
+					self deleteSourceFiles.
+					error pass ].
+	class installNew!
 
 keepAlive
 	"We stay alive until explicitly terminated."
@@ -124,7 +126,7 @@ openConsole
 
 openSources
 	"Private - Open the source files with names derived from the current image path.
-	An image that the VM has built from the sources (#bootstrap:) has none until
+	An image that the VM has built from the sources (#bootstrap:folders:skipTests:) has none until
 	the boot compresses the sources (SourceManager>>compressSources): the methods
 	and comments keep their source as Strings. So delete any that a previous boot
 	left there."
@@ -187,6 +189,31 @@ saveImageDefault
 	self class sourceManager flushChanges.
 	self snapshot.!
 
+sessionManagerClass
+	"Private - Answer the class of the session manager of the booted image. That is
+	the application's if the packages in the user's folders of the product
+	(ProductBuilder class>>userFolders) define one: a runtime session manager,
+	such as a subclass of RuntimeSessionManager or ConsoleSessionManager, that
+	has no subclasses. Its #main starts the application. Without one, it is the
+	development system's. Signal an error if the user's folders define more than
+	one, or if there is neither an application nor the IDE."
+
+	| candidates |
+	candidates := SessionManager allSubclasses select: 
+					[ :each |
+					each isRuntime and: 
+							[ each subclasses isEmpty
+								and: [ each owningPackage notNil and: [ ProductBuilder isUserPackage: each owningPackage ] ] ] ].
+	candidates size = 1 ifTrue: [ ^candidates first ].
+	candidates isEmpty
+		ifFalse: 
+			[ ^self error: 'The product holds the session managers of more than one application: '
+						, ( ( candidates collect: [ :each | each name ] ) asSortedCollection: [ :a :b | a <= b ] ) asArray
+								displayString ].
+	^Smalltalk at: #DevelopmentSessionManager
+		ifAbsent: 
+			[ self error: 'The product holds neither the session manager of an application nor the IDE (Smalltalk\IDE)' ]!
+
 shellClosed: aShell
 	"Inform the receiver that aShell has been closed"
 !
@@ -200,7 +227,7 @@ shellOpened: aShell
 shutdown
 	"Perform shutdown operations before the VM puts out the lights. Note that if the boot
 	session is successful, this will never be reached since the BootSessionManager will have
-	been replaced with a DevelopmentSessionManager before the booted image exits."
+	been replaced with the session manager of the booted image before it exits (#installSessionManager)."
 
 	[ self traceLine: 'Shutting down boot session' ] on: Error do: [ :ex | ].
 	super shutdown!
@@ -244,7 +271,7 @@ basicTertiaryStartup!operations-startup!public! !
 bootFinished!event handling!public! !
 bootStarted!event handling!public! !
 deleteSourceFiles!operations-source files!private! !
-installationDirectory!constants!public! !
+installSessionManager!operations-startup!public! !
 keepAlive!idling!public! !
 logError:!operations-logging!public! !
 main!operations-startup!public! !
@@ -257,6 +284,7 @@ productDetails:!accessing!private!product! !
 productVersion!accessing!product!public! !
 quit:!operations-shutdown!private! !
 saveImageDefault!operations-saving!public! !
+sessionManagerClass!helpers!private! !
 shellClosed:!operations-startup!private! !
 shellOpened:!operations-startup!private! !
 shutdown!operations-shutdown!public! !
@@ -268,20 +296,23 @@ unhandledException:!exceptions!private! !
 
 !BootSessionManager class methodsFor!
 
-bootstrap: aString
-	"Start the first session of an image that the VM has built from the
-	sources of the base package, as the VM starts that of a saved image. Its
-	main process runs the script Image\Bootstrap.st, which boots the product
-	and saves it as the image at the path aString."
-
-	self initialized: false.
-	self current onStartup: { aString. 0 }!
-
 bootPackages: aCollection
 	"Run the initialization of each <Package> in aCollection, in order: the
 	class-side #initialize methods of its classes, then its #boot."
 
 	aCollection do: [ :each | each initializeAndBoot ]!
+
+bootstrap: aString folders: anArray skipTests: aBoolean
+	"Start the first session of an image that the VM has built from the
+	sources of the base package, as the VM starts that of a saved image. Its
+	main process runs the script Image\Bootstrap.st, which boots the product
+	and saves it as the image at the path aString. The product is the packages
+	in the folders whose paths anArray holds, and in their subfolders, but none
+	in a folder called Tests if aBoolean is true."
+
+	ProductBuilder folders: anArray skipTests: aBoolean.
+	self initialized: false.
+	self current onStartup: { aString. 0 }!
 
 imageExtension
 	"Answer the suffix for an executable image file"
@@ -291,9 +322,9 @@ imageExtension
 productPackagePaths
 	"Answer an <OrderedCollection> of the paths of the packages of the product,
 	relative to the installation folder, in the order in which they are loaded
-	and initialized. The product holds every package in the folder Smalltalk
-	and its subfolders: the base package first, then the package files sorted
-	by path, but each after its prerequisites."
+	and initialized. The product holds every package in its folders and their
+	subfolders (ProductBuilder class>>folders): the base package first, then
+	the package files sorted by path, but each after its prerequisites."
 
 	^ProductBuilder new packagePaths!
 
@@ -304,8 +335,8 @@ productPackages
 	^self productPackagePaths collect: [ :each | Package manager packageNamed: ( File splitStemFrom: each ) ]! !
 
 !BootSessionManager class categoriesForMethods!
-bootstrap:!operations-startup!public! !
 bootPackages:!initializing!public! !
+bootstrap:folders:skipTests:!operations-startup!public! !
 imageExtension!constants!public! !
 productPackagePaths!accessing!public! !
 productPackages!accessing!public! !

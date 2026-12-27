@@ -17,7 +17,7 @@ package setPrerequisites: #(
 	'..\..\..\Dolphin\Base\Dolphin'
 	'..\..\..\Dolphin\MVP\Base\Dolphin MVP Base'
 	'..\SSW Widget Enhancements'
-	'..\..\Camp Smalltalk\SUnit\SUnit').
+	'..\..\..\IDE\SUnit\SUnit').
 
 package!
 

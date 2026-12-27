@@ -30,7 +30,7 @@ The script finds the Build Tools for Visual Studio 2026 with `vswhere`, unpacks 
 
 ## Updating the image
 
-`ScintillaView`'s interface methods (category `**auto generated**`) and the `ScintillaConstants` pool are generated from `Scintilla.iface` by `ScintillaViewGenerator` (package `Scintilla View Generator`, in `Smalltalk\Dolphin\IDE\Tools\`). After a new Scintilla release:
+`ScintillaView`'s interface methods (category `**auto generated**`) and the `ScintillaConstants` pool are generated from `Scintilla.iface` by `ScintillaViewGenerator` (package `Scintilla View Generator`, in `Smalltalk\IDE\Tools\`). After a new Scintilla release:
 
 1. In an image running the new DLLs, set `RBSourceFormatter spaceAfterReturn: false` (the `.cls` files use `^self`), then run `ScintillaViewGenerator new previewChanges: false; parseFile: 'Smalltalk\Dolphin\MVP\Views\Scintilla\Scintilla.iface'`. It reports new parameter types it doesn't know (add them to `ScintillaTypeRef class>>resetTypeMap`).
 2. It rebuilds the `ScintillaConstants` pool by running `defineConstantsPool` *before* it compiles the new version of that method, so run `ScintillaViewGenerator new defineConstantsPool` once more afterwards.

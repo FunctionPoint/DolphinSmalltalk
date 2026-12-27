@@ -460,16 +460,18 @@ install
 	^SessionManager current initializeFromSessionManager: self!
 
 installationDirectory
-	"Private - Answer the <readableString> path name of the directory in which this
-	application is installed.
+	"Answer the <readableString> path of the folder in which Dolphin is installed,
+	ending in a path delimiter: the folder of the VM, or its parent if that folder
+	is called bin. Package paths and Resources are relative to it (FileLocator
+	installRelative), not to the image's folder.
 		SessionManager current installationDirectory.
-	Application specific subclasses can override this to answer a directory read from
-	a registry key (for example), or whatever is appropriate. The default is derived
-	from the path of the loaded image."
+	"
 
-	^self imageBase
-
-	!
+	| folder vmFolder |
+	folder := File splitPathFrom: VMLibrary default fileName.
+	vmFolder := File removePathDelimiter: folder.
+	( ( File splitFilenameFrom: vmFolder ) sameAs: 'bin' ) ifTrue: [ folder := File splitPathFrom: vmFolder ].
+	^File appendPathDelimiter: folder!
 
 isBinaryLooseMethodInstallationAllowed
 	"Private - Answer true if loose method can be installed into the image by a BinaryPackage"
@@ -1245,7 +1247,7 @@ inputState!accessing!public! !
 inputState:!accessing!private! !
 inputStateClass!constants!private! !
 install!operations!public! !
-installationDirectory!constants!private! !
+installationDirectory!constants!public! !
 isBinaryLooseMethodInstallationAllowed!private!testing! !
 isConsoleApplication!public!testing! !
 isDebug!public!testing! !

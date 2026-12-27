@@ -2,7 +2,7 @@
 
 Object subclass: #ProductBuilder
 	instanceVariableNames: 'descriptions packages deferredMethods'
-	classVariableNames: ''
+	classVariableNames: 'Folders SkipsTests'
 	poolDictionaries: ''
 	classInstanceVariableNames: ''!
 
@@ -114,7 +114,7 @@ compile: anArray deferring: anOrderedCollection
 completeBase
 	"Give the classes and methods of the base package what the VM leaves to
 	Smalltalk when it builds the image from the sources
-	(BootSessionManager class>>bootstrap:): their categories, and the protocols
+	(BootSessionManager class>>bootstrap:folders:skipTests:): their categories, and the protocols
 	of the classes."
 
 	| base |
@@ -349,7 +349,10 @@ readProduct
 	VM reads from the sources, in the order in which they load."
 
 	| answer errors |
-	answer := VMLibrary default readProduct: FileLocator installRelative basePath asUtf16String.
+	answer := VMLibrary default
+				readProduct: FileLocator installRelative basePath asUtf16String
+				folders: ( $| join: self class folders ) asUtf16String
+				skipTests: self class skipsTests.
 	errors := answer at: 1.
 	errors isEmpty
 		ifFalse: 
@@ -394,9 +397,60 @@ build
 	"Build the packages of the product that aren't installed yet, from the
 	sources."
 
-	self new build! !
+	self new build!
+
+folders
+	"Answer an <Array> of the paths of the folders whose packages make up the
+	product, each relative to the installation folder or absolute, as the VM
+	booted the image from them (Dolphin.exe -bootstrap)."
+
+	^Folders ifNil: [ #( 'Smalltalk' ) ]!
+
+folders: anArray skipTests: aBoolean
+	"Set the paths of the folders whose packages make up the product, and
+	whether it leaves out the folders called Tests. The boot sets them from its
+	command line, and the image reads the product from them again later."
+
+	Folders := anArray.
+	SkipsTests := aBoolean!
+
+fullFolderPath: aString
+	"Private - Answer the full path of the folder aString, which is relative to the
+	installation folder or absolute, in lower case and ending in a path delimiter."
+
+	^( File appendPathDelimiter: ( File fullPathOf: aString relativeTo: FileLocator installRelative basePath ) )
+		asLowercase!
+
+isUserPackage: aPackage
+	"Answer whether aPackage is in one of the user's folders of the product
+	(#userFolders)."
+
+	| path |
+	path := ( File fullPathOf: aPackage packageFileName ) asLowercase.
+	^self userFolders anySatisfy: [ :each | path beginsWith: each ]!
+
+skipsTests
+	"Answer whether the product leaves out the packages in folders called Tests."
+
+	^SkipsTests == true!
+
+userFolders
+	"Answer the full paths, in lower case and ending in a path delimiter, of the
+	user's folders of the product: those that neither hold nor lie in the
+	runtime (Smalltalk\Dolphin) or the IDE (Smalltalk\IDE)."
+
+	| system |
+	system := #( 'Smalltalk\Dolphin' 'Smalltalk\IDE' ) collect: [ :each | self fullFolderPath: each ].
+	^( self folders collect: [ :each | self fullFolderPath: each ] ) reject: 
+			[ :folder | system anySatisfy: [ :each | ( folder beginsWith: each ) or: [ each beginsWith: folder ] ] ]! !
 
 !ProductBuilder class categoriesForMethods!
 build!operations!public! !
+folders!accessing!public! !
+folders:skipTests:!accessing!public! !
+fullFolderPath:!helpers!private! !
+isUserPackage:!public!testing! !
+skipsTests!accessing!public! !
+userFolders!accessing!public! !
 !
 
