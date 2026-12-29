@@ -5,14 +5,12 @@
 #include "Ist.h"
 #include "KernelBuilder.h"
 #include "BytePrimitives.h"
-#include "Interpreter.h"
 #include "ObjectMemory.h"
 #include "ObjectTable.h"
 #include "StArray.h"
 #include "StAssociation.h"
 #include "StHashedCollection.h"
 #include "StString.h"
-#include "ZeroCountTable.h"
 
 #include <charconv>
 
@@ -292,48 +290,4 @@ void KernelBuilder::Store( PointersOte* object, size_t index, Oop value ) const
 		ObjectMemory::StorePointerWithValue( object->m_location->m_fields[ index ], value );
 	else
 		object->m_location->m_fields[ index ] = value;
-}
-
-size_t KernelBuilder::CheckReferenceCounts( size_t& unreferenced )
-{
-	// The counts as CountReferences makes them, compared with those that the
-	// objects have. A count that reached the maximum stays there. While the VM
-	// runs, the references from the active process's stack are counted for the
-	// time being, as when it is switched out.
-	const bool isRunning = Interpreter::m_registers.m_pActiveProcess != nullptr;
-	if( isRunning ) {
-		Interpreter::ResizeActiveProcess();
-		ZeroCountTable::Empty( Interpreter::m_registers.m_stackPointer );
-	}
-	const size_t size = ObjectTable::Size();
-	std::vector<size_t> references( size, 0 );
-	for( size_t i = 0; i < size; i++ ) {
-		Ote* ote = ObjectTable::At( i );
-		if( ote->IsFree() )
-			continue;
-		references[ static_cast<size_t>( reinterpret_cast<Ote*>( ote->m_oteClass.get() ) - ObjectTable::Begin() ) ]++;
-		if( ote->IsPointers() ) {
-			const VariantObject* object = reinterpret_cast<PointersOte*>( ote )->m_location;
-			const size_t pointers = ote->PointersSize();
-			for( size_t field = 0; field < pointers; field++ ) {
-				const Oop value = object->m_fields[ field ];
-				if( !IsIntegerObject( value ) )
-					references[ static_cast<size_t>( FromOop<Ote*>( value ) - ObjectTable::Begin() ) ]++;
-			}
-		}
-	}
-	size_t wrong = 0;
-	unreferenced = 0;
-	for( size_t i = ObjectTable::NumPermanent; i < size; i++ ) {
-		const Ote* ote = ObjectTable::At( i );
-		if( ote->IsFree() || ote->m_count == Ote::maxCount )
-			continue;
-		if( ote->m_count != std::min<size_t>( references[ i ], Ote::maxCount ) )
-			wrong++;
-		if( references[ i ] == 0 )
-			unreferenced++;
-	}
-	if( isRunning )
-		ZeroCountTable::Populate( Interpreter::m_registers.m_stackPointer );
-	return wrong;
 }

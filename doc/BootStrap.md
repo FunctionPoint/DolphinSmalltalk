@@ -24,6 +24,7 @@ A boot has two halves. First the VM, in C++, builds the kernel: the objects and 
 - It orders them: the base package first, then the `.pax` files sorted by path, but each package after its prerequisites. It reports a method that two packages define.
 - The parsers are `ChunkFile`, `ChunkParser` and `SourceLexer`. They accept only the forms that the image writes.
 - The result is plain C++ structs (`ProductDescription`, `PackageDescription`, ...). Nothing exists in Smalltalk yet.
+- It stops at the first package or check that has errors.
 
 **b. Start an empty VM.** `VirtualMachine::StartEmpty` sets up an empty object memory and records the image path, so that crash reports go to `Dolphin.errors`.
 
@@ -55,8 +56,8 @@ C++ drives this step, though the code that runs in it is Smalltalk, for these re
 
 So the session starts on a kernel in the same state as a saved image, and `BootSessionManager` needs no special start-up code.
 
-**e. Count the errors.** Reader errors, failed steps and methods that still don't compile are all errors of the boot.
-- If there are any, they go to the standard output and to `Dolphin.errors`, and the exit code is their number.
+**e. Check for errors.** Reader errors, failed steps and methods that still don't compile are all errors of the boot.
+- The boot goes no further than the step with the first error, and reports only that one: `Bootstrap::Fail` writes `Boot failed:` and the error to the standard output and to `Dolphin.errors`, deletes any image (with its `.sml` and `.chg`) that an earlier boot left, and answers the exit code 1.
 - Otherwise `vm.RunKernel()` runs the first Process, and Smalltalk takes over.
 
 ## 2. The Smalltalk part: from the kernel to the product image
@@ -79,9 +80,12 @@ So the session starts on a kernel in the same state as a saved image, and `BootS
 5. It runs `ensureDefined` on all external structures, then installs the session manager of the booted image (`BootSessionManager>>installSessionManager`):
    - the application's, if the folders that the command line names, other than those of the runtime and the IDE, define one (a runtime session manager without subclasses, such as a subclass of `RuntimeSessionManager` or `ConsoleSessionManager`);
    - else a `DevelopmentSessionManager`, if the IDE is in the image.
-   - Without either, or with more than one application, the boot fails, and the image that `compressSources` saved is deleted.
+   - Without either, or with more than one application, the boot fails.
+   - The installation swaps the identities of the two session managers (`SessionManager class>>current:`), so `installSessionManager` answers the boot session, which is no longer the current one. The rest of the script runs in a handler that hands its errors to it.
 6. It sets `SessionManager initialized: true` and marks all packages as base.
-7. It saves the image with `primSnapshot:` and quits with exit code 0.
+7. It saves the image with `primSnapshot:`, writes `Boot completed` and quits with exit code 0.
+
+**c. The first error ends the boot** (`BootSessionManager>>failBoot:`): an unhandled exception (an `Error` or a `Warning`, resumable or not), or a method or chunk of `Bootstrap.st` that doesn't compile (an unhandled `CompilerErrorNotification`). The session writes `Boot failed:` and the error to the standard output and to `Dolphin.errors`, with the stack for an exception. It deletes the image that `compressSources` may have saved, or that an earlier boot left, with its source files, and quits with the exit code 1. Other notifications, such as compiler warnings, are written to the standard output and the boot goes on.
 
 ## 3. The calls between the two halves
 
@@ -98,10 +102,3 @@ So the session starts on a kernel in the same state as a saved image, and `BootS
   - By now no services are set, so the compiler sends its questions to Smalltalk as usual (`Symbol intern:`, `fullBindingFor:`, ...). The compiler calls back into Smalltalk for each method it compiles.
 
 In short, C++ builds the base package's objects and compiles its methods. Smalltalk then initializes those classes when C++ asks it to, and builds everything above the base package. It uses the VM as a library for reading the sources and for compiling.
-
-## Checking the sources
-
-- `bin\Dolphin.exe -bootcheck [folder ...] [-notests]` reads the sources of the product with the VM's reader and writes a line for each package and each error to the standard output. The exit code is the number of errors. It takes the folders and the option of `-bootstrap`.
-- `bin\Dolphin.exe -kernelcheck [image [folder ...] [-notests]]` makes and starts the kernel, and writes a line for each of its classes, methods, globals and constants. With an image, it then boots the product as `-bootstrap` does.
-
-`Dolphin.exe` is a GUI program, so redirect their output to a file.

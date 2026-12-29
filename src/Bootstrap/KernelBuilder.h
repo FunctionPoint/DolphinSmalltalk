@@ -50,8 +50,7 @@ public:
 	// compiler, or for Smalltalk
 	struct PendingConstant
 	{
-		std::string owner;
-		std::string name;
+		// The expression of its value
 		std::string value;
 		VariableBindingOte* binding;
 	};
@@ -95,21 +94,8 @@ public:
 	// Whether the VM has started on the kernel
 	bool IsStarted() const;
 
-	// The classes, in hierarchy order
-	const std::vector<KernelClass>& Classes() const;
-	const std::vector<PendingConstant>& PendingConstants() const;
-	size_t SymbolCount() const;
-	PointersOte* Smalltalk() const;
-	ArrayOte* SymbolTable() const;
-	size_t CompiledMethodCount() const;
 	const std::vector<DeferredMethod>& DeferredMethods() const;
 	const std::vector<FailedStep>& FailedSteps() const;
-
-	// Compare the reference count of each object with the references to it.
-	// Answers the number of objects whose count is wrong, and sets
-	// unreferenced to the number of objects that nothing refers to. Once the VM
-	// has started, the references from the active process's stack count too.
-	static size_t CheckReferenceCounts( size_t& unreferenced );
 
 	// The answers of CompilerServices
 	ObjectPtr InternSymbol( const char* name ) override;
@@ -250,7 +236,6 @@ private:
 	// The method being compiled, and whether it must wait for Smalltalk
 	const MethodSource* m_method;
 	std::string m_deferReason;
-	size_t m_compiledCount;
 	std::vector<DeferredMethod> m_deferred;
 	std::string m_startup;
 	// Whether the VM runs, so that Smalltalk can answer the compiler

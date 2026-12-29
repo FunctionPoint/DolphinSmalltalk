@@ -413,8 +413,6 @@
     <ClCompile Include="src\App\main.cpp" />
     <ClCompile Include="src\App\DolphinApp.cpp" />
     <ClCompile Include="src\Bootstrap\Base64Decoder.cpp" />
-    <ClCompile Include="src\Bootstrap\BootCheck.cpp" />
-    <ClCompile Include="src\Bootstrap\BootCheckKernel.cpp" />
     <ClCompile Include="src\Bootstrap\Bootstrap.cpp" />
     <ClCompile Include="src\Bootstrap\ChunkFile.cpp" />
     <ClCompile Include="src\Bootstrap\ChunkParser.cpp" />
@@ -436,7 +434,6 @@
   <ItemGroup>
     <ClInclude Include="src\App\DolphinApp.h" />
     <ClInclude Include="src\Bootstrap\Base64Decoder.h" />
-    <ClInclude Include="src\Bootstrap\BootCheck.h" />
     <ClInclude Include="src\Bootstrap\Bootstrap.h" />
     <ClInclude Include="src\Bootstrap\Chunk.h" />
     <ClInclude Include="src\Bootstrap\ChunkFile.h" />

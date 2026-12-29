@@ -55,13 +55,13 @@ bin\Dolphin.exe -bootstrap <image> <folder> ... -notests
 - Each `<folder>` adds every package in it and its subfolders. `Smalltalk\Dolphin` is always included.
 - `-notests` leaves out every folder called `Tests`. You need it unless the IDE is in the image, as the tests of the runtime need SUnit and the IDE.
 
-`Dolphin.exe` is a Windows program, so a command prompt doesn't wait for it, and its output goes nowhere unless you redirect it. In a batch file or with a redirection it waits, and the exit code is 0 only if the boot had no errors:
+`Dolphin.exe` is a Windows program, so a command prompt doesn't wait for it, and its output goes nowhere unless you redirect it. In a batch file or with a redirection it waits, and the exit code is 0 if the boot succeeded, and 1 if it failed:
 
 ```
 bin\Dolphin.exe -bootstrap Image\Hello.img "Smalltalk\Samples\Console\Hello World" -notests > boot.log
 ```
 
-The boot writes the image, its sources (`.sml`) and its change log (`.chg`). Its errors go to the output and to the image's `.errors` file.
+The boot writes the image, its sources (`.sml`) and its change log (`.chg`). The first error ends it: `Boot failed:` and the error go to the output and to the image's `.errors` file, and no image is left, not even one of an earlier boot. Among the errors are a prerequisite that isn't in the folders, an unhandled exception and a method that doesn't compile.
 
 `Image\DeployNotepad.cmd` is an example: it boots the Notepad sample into `Image\Notepad.img`.
 
@@ -83,7 +83,3 @@ bin\Dolphin.exe Image\Hello.img
 ```
 
 Arguments after the image are the application's (`self argv`). `Resources\` and package files are found relative to the installation folder (`FileLocator installRelative`): the folder of `Dolphin.exe`, or its parent if that is called `bin`.
-
-## Checking the folders first
-
-`bin\Dolphin.exe -bootcheck <folder> ... -notests` reads the same sources without building anything, and lists each package and each error, such as a prerequisite that isn't in the folders. Redirect its output to a file.

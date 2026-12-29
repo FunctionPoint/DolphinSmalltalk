@@ -23,6 +23,13 @@ createPackage: name
 removePackage: aPackage 
 	Package manager removePackage: aPackage!
 
+rootPackages
+	"Private - Answer the packages in the root of the folder hierarchy that holds the base package,
+	the folder Smalltalk"
+
+	^( Package manager packages select: [ :each | each packagePathname asLowercase beginsWith: 'smalltalk' ] )
+		asSet!
+
 tearDown
 	packageA notNil ifTrue: [ self removePackage: packageA ].
 	super tearDown!
@@ -34,10 +41,10 @@ testFilter
 	self assert: presenter packages isEmpty.
 	self assert: presenter selections isEmpty.
 
-	"Now select the root folder, check that we are filled with all packages"
+	"Now select the root folder of the base package, check that we are filled with all its packages"
 	presenter autoSelect: false.
 	presenter selectRootFolder.
-	self assert: presenter packagesPresenter list asSet equals: Package manager packages asSet.
+	self assert: presenter packagesPresenter list asSet equals: self rootPackages.
 
 	"With auto select off, the selections should be made automatically"
 	self deny: presenter autoSelect.
@@ -50,7 +57,21 @@ testFilter
 		selectNoFolder;
 		selectRootFolder.
 	self assert: presenter autoSelect.
-	self assert: presenter selections asSet equals: Package manager packages asSet!
+	self assert: presenter selections asSet equals: self rootPackages!
+
+testShowAllPackages
+	"With no folder selected, every package is listed, whichever root of the folder hierarchy holds
+	it, and with auto select on they are all selected"
+
+	presenter autoSelect: true.
+	presenter selectRootFolder.
+	presenter showAllPackages.
+	self assertIsNil: presenter filter.
+	self assert: presenter packagesPresenter list asSet equals: Package manager packages asSet.
+	self assert: presenter selections asSet equals: Package manager packages asSet.
+	"Also when no folder was selected before"
+	presenter showAllPackages.
+	self assert: presenter packagesPresenter list asSet equals: Package manager packages asSet!
 
 viewClass
 	^ContainerView! !
@@ -59,8 +80,10 @@ viewClass
 classToTest!helpers!private! !
 createPackage:!helpers!private! !
 removePackage:!helpers!private! !
+rootPackages!helpers!private! !
 tearDown!private! !
 testFilter!public! !
+testShowAllPackages!public! !
 viewClass!constants!private! !
 !
 

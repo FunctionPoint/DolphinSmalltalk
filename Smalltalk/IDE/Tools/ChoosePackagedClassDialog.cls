@@ -22,8 +22,8 @@ onViewOpened
 	"Received when the receiver's view has been connected."
 
 	super onViewOpened.
-	"If there is no current package, then select the root of the package tree."
-	classesPresenter selectionOrNil isNil ifTrue: [ classesPresenter selectPackageRoot ]!
+	"If there is no current class, then list all packages and their classes."
+	classesPresenter selectionOrNil isNil ifTrue: [ classesPresenter showAllPackages ]!
 
 packages: aCollection 
 	"Set the packages selected in the receiver. Ignored at this level."

@@ -17,7 +17,9 @@ public:
 	ProductReader( const std::filesystem::path& root, const ProductSources& sources, ReadErrors& errors );
 
 	// Read the base package and every package file in the folders of the
-	// sources and their subfolders. Answers false if there were errors.
+	// sources and their subfolders. Answers false if there were errors: then
+	// the errors hold those of the first package or check that had any, and
+	// the product is incomplete.
 	bool Read( ProductDescription& product );
 
 	// The folders that sources means: Smalltalk\Dolphin and the folders that

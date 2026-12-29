@@ -8,7 +8,7 @@ Folder subclass: #PackageFolder
 
 PackageFolder guid: ( GUID fromString: '{78425858-c3b5-4314-847a-772ff5268a84}' )!
 
-PackageFolder comment: ''!
+PackageFolder comment: 'PackageFolder is a <Folder> in the hierarchy of the folders of installed packages (PackageHierarchyModel), with paths relative to the installation folder. The roots of the hierarchy are the folders at the top of the installation folder, such as Smalltalk, the installation folder itself ($), which holds only the packages that lie directly in it, and the volumes of packages outside the installation folder.'!
 
 !PackageFolder categoriesForClass!MVP-Models! !
 
@@ -26,6 +26,12 @@ isDolphinFolder
 
 	^self canonicalPath beginsWith: self class dolphinRootPathname!
 
+parent
+	"Answer a <PackageFolder> representing the receiver's parent, or nil if it is a root: a folder
+	at the top of the installation folder, the installation folder itself, or a volume."
+
+	^super parent ifNotNil: [ :folder | folder pathname isEmpty ifFalse: [ folder ] ]!
+
 rootName
 	"Private - Answer the name to use for the folder at the root of the current image hierarchy"
 
@@ -34,6 +40,7 @@ rootName
 !PackageFolder categoriesForMethods!
 icon!constants!public! !
 isDolphinFolder!private!testing! !
+parent!accessing!public! !
 rootName!constants!private! !
 !
 
@@ -45,7 +52,7 @@ dolphinRoot
 	^self pathname: self dolphinRootPathname!
 
 dolphinRootPathname
-	"The root of the Dolphin package source tree (relative to the image folder). It was core\ until 2026-11-25."
+	"The root of the Dolphin package source tree, relative to the installation folder"
 
 	^'smalltalk\'!
 

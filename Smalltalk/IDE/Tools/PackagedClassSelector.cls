@@ -140,13 +140,13 @@ resetForItem: aClass
 				selections: ( Array with: owningPackage );
 				ensureSelectionVisible ]!
 
-selectPackageRoot
-	"Select the root of the package hierarchy."
-
-	packagesPresenter selectRootFolder!
-
 setInitialFocus
 	self classesPresenter view tabFirst!
+
+showAllPackages
+	"Select no folder in the package hierarchy, and list every installed package and its classes."
+
+	packagesPresenter showAllPackages!
 
 updateClasses
 	"Private - Update the classes list for this package. Try and maintain the existing selection if possible."
@@ -170,8 +170,8 @@ packages:!accessing!public!selection! !
 packagesPresenter!accessing!private! !
 queryCommand:!commands!private! !
 resetForItem:!event handling!private! !
-selectPackageRoot!public!selection! !
 setInitialFocus!operations!public! !
+showAllPackages!public!selection! !
 updateClasses!public!updating! !
 !
 

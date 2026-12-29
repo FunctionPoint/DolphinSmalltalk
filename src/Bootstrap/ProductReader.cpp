@@ -47,25 +47,39 @@ std::wstring ProductReader::Key( const std::filesystem::path& file )
 
 bool ProductReader::Read( ProductDescription& product )
 {
-	size_t errorCount = m_errors.Count();
+	// The reading stops at the first package with errors, and the checks of the
+	// whole product at the first that finds any
+	const size_t errorCount = m_errors.Count();
+	const auto hasErrors = [ & ] { return m_errors.Count() != errorCount; };
 	PackageReader reader( m_root, m_errors );
 	std::vector<PackageDescription> listed;
 	PackageDescription base {};
 	reader.ReadBase( std::filesystem::path( "Smalltalk" ) / "Dolphin" / "Base", base );
 	listed.push_back( std::move( base ) );
-	for( const auto& file : PackageFiles() ) {
+	const std::vector<std::filesystem::path> files = PackageFiles();
+	if( hasErrors() )
+		return false;
+	for( const auto& file : files ) {
 		PackageDescription package {};
 		reader.Read( file, package );
 		// The image names a package after its package file
 		if( !package.name.empty() && package.name != file.stem().string() )
 			m_errors.Add( file, 0, "the package's name " + package.name + " isn't that of its package file" );
+		if( hasErrors() )
+			return false;
 		listed.push_back( std::move( package ) );
 	}
 	Order( listed, product );
+	if( hasErrors() )
+		return false;
 	CheckManualPrerequisites( product );
+	if( hasErrors() )
+		return false;
 	CheckMethodOwners( product );
+	if( hasErrors() )
+		return false;
 	CheckScripts( product );
-	return m_errors.Count() == errorCount;
+	return !hasErrors();
 }
 
 std::vector<std::filesystem::path> ProductReader::PackageFiles()

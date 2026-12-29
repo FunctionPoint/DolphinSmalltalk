@@ -74,10 +74,11 @@ compileMethods
 	"Private - Compile the methods of all packages, package by package, with the
 	loose methods first, then the methods of the classes in hierarchy order. A
 	method with a compile-time expression or an external call waits for the
-	turn of its package in the initialization (#compile:deferring:)."
+	turn of its package in the initialization (#compile:deferring:). A method
+	that doesn't compile ends the boot (BootSessionManager>>onUnhandledNotification:)."
 
 	deferredMethods := IdentityDictionary new.
-	[ descriptions with: packages
+	descriptions with: packages
 		do: 
 			[ :each :package |
 			| deferred byClass |
@@ -89,13 +90,7 @@ compileMethods
 					[ :class |
 					( byClass at: ( class at: 1 ) ifAbsent: [ #() ] )
 						do: [ :method | self compile: method deferring: deferred ] ].
-			deferredMethods at: package put: deferred ] ]
-			on: MethodCompileFailed
-			do: 
-				[ :ex |
-				ex
-					beep;
-					resumeWithStubMethod ]!
+			deferredMethods at: package put: deferred ]!
 
 compile: anArray deferring: anOrderedCollection
 	"Private - Compile the method that anArray describes, unless it has to wait
@@ -248,12 +243,7 @@ initializePackages
 	packages with: descriptions
 		do: 
 			[ :each :description |
-			[ ( deferredMethods at: each ) do: [ :method | self compile: method ] ] on: MethodCompileFailed
-				do: 
-					[ :ex |
-					ex
-						beep;
-						resumeWithStubMethod ].
+			( deferredMethods at: each ) do: [ :method | self compile: method ].
 			( description at: 17 ) do: [ :class | self defineProtocols: class ].
 			each
 				loadBinaryGlobals;
@@ -346,7 +336,9 @@ read
 
 readProduct
 	"Private - Answer the descriptions of all packages of the product, which the
-	VM reads from the sources, in the order in which they load."
+	VM reads from the sources, in the order in which they load. Signal an error
+	if the sources have one: the VM stops reading at the first package or check
+	that finds any."
 
 	| answer errors |
 	answer := VMLibrary default
@@ -354,12 +346,7 @@ readProduct
 				folders: ( $| join: self class folders ) asUtf16String
 				skipTests: self class skipsTests.
 	errors := answer at: 1.
-	errors isEmpty
-		ifFalse: 
-			[ | stream |
-			stream := String writeStream.
-			errors do: [ :each | stream nextPutAll: each ] separatedBy: [ stream cr ].
-			^self error: stream contents ].
+	errors isEmpty ifFalse: [ ^self error: errors first ].
 	^answer at: 2! !
 
 !ProductBuilder categoriesForMethods!

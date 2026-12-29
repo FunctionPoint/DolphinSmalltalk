@@ -197,7 +197,6 @@ void KernelBuilder::InstallMethod( BehaviorOte* behavior, PointersOte* method, c
 	Store( methods, index, ToOop( method ) );
 	Oop& tally = dictionary->m_location->m_fields[ SetBase::TallyIndex ];
 	tally = IntegerObjectOf( IntegerValueOf( tally ) + 1 );
-	m_compiledCount++;
 	// Once Smalltalk runs, the VM may have cached a lookup that the method
 	// changes, as Behavior>>addSelector:withMethod: knows
 	if( m_isRunning )

@@ -19,22 +19,16 @@ DolphinProduct build!
 "Ensure all structures have calculated size to avoid recompilation messages later"
 ExternalStructure allSubclasses do: [ :e | e ensureDefined ]!
 
-SessionManager current bootFinished!
-
-"The image starts the application whose session manager the user's folders define, or else the IDE. Without either,
-the boot fails here, and saves no image"
-SessionManager current installSessionManager!
-
-SessionManager current defaultResourceLibrary loadFlags: 0!
-
-"The packages have run their initialization as they loaded, so the image mustn't run it again when it starts"
-SessionManager initialized: true!
-
-"Mark all the booted packages as base"
-Package manager markAllPackagesAsBase!
-
-"Save the booted image"
-| devsesh |
+"Install the session manager of the booted image, which runs when it starts: that of the application that the
+user's folders define, or else the IDE's. Without either, the boot fails here. The packages have run their
+initialization as they loaded, so the image mustn't run it again when it starts. Mark all the booted packages as
+base, and save the image. The boot session is no longer the current one once it has installed the other, so it
+handles the errors of the rest itself (BootSessionManager>>failBoot:)"
+| boot devsesh |
+boot := SessionManager current installSessionManager.
+[ SessionManager current defaultResourceLibrary loadFlags: 0.
+SessionManager initialized: true.
+Package manager markAllPackagesAsBase.
 SourceManager default flushChanges.
 devsesh := SessionManager current.
 devsesh onPreSaveImage.
@@ -42,6 +36,9 @@ devsesh onPreSaveImage.
 	backup: false
 	type: 0
 	maxObjects: 16384 * 65536	"The VM's limit, ObjectTable::MaxSizeLimit"
-] ensure: [ devsesh onPostSaveImage ]!
+] ensure: [ devsesh onPostSaveImage ] ]
+		on: Error, Warning
+		do: [ :error | boot failBoot: error ].
+boot bootFinished!
 
 SessionManager current onExit; primQuit: 0!

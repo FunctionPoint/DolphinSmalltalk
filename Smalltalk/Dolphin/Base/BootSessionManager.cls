@@ -8,7 +8,7 @@ SessionManager subclass: #BootSessionManager
 
 BootSessionManager guid: ( GUID fromString: '{9dbc5fa6-dace-4809-88b9-83242b7f7d72}' )!
 
-BootSessionManager comment: 'BootSessionManager is the class of the <SessionManager> of an image that the VM has built from the sources of the base package (Dolphin.exe -bootstrap). Its session (#bootstrap:folders:skipTests:) runs the script Image\Bootstrap.st, which boots the product from the folders that the command line names, installs the session manager of the booted image (#installSessionManager), and saves the image. It writes its progress and errors to the standard output.'!
+BootSessionManager comment: 'BootSessionManager is the class of the <SessionManager> of an image that the VM has built from the sources of the base package (Dolphin.exe -bootstrap). Its session (#bootstrap:folders:skipTests:) runs the script Image\Bootstrap.st, which boots the product from the folders that the command line names, installs the session manager of the booted image (#installSessionManager), and saves the image. It writes its progress to the standard output. The first error, an unhandled exception or a method that doesn''t compile, ends the boot (#failBoot:): it is reported on the standard output and in the image''s errors file, no image is left, and the exit code is 1.'!
 
 !BootSessionManager categoriesForClass!Development! !
 
@@ -51,21 +51,69 @@ deleteSourceFiles
 			path := File path: self imagePath extension: each.
 			( File exists: path ) ifTrue: [ File delete: path ] ]!
 
+failBoot: anException
+	"Private - End the boot at its first error, anException: an unhandled exception, or the
+	notification of a method that doesn't compile (#onUnhandledNotification:). Report it on the
+	standard output and in the image's errors file, delete the image that the boot may have
+	saved, or that an earlier boot left, with its source files, and quit with the exit code 1.
+	Each part is guarded, as an unhandled error here would come back to this method."
+
+	| text |
+	text := 
+			[ | stream |
+			stream := String writeStream.
+			stream nextPutAll: 'Boot failed: '.
+			( anException isKindOf: CompilerErrorNotification )
+				ifTrue: 
+					[ stream
+						display: anException methodClass;
+						nextPutAll: '>>';
+						display: anException selector;
+						nextPutAll: ' doesn''t compile, line ';
+						print: anException line;
+						nextPutAll: ': ';
+						nextPutAll: anException errorMessage ]
+				ifFalse: 
+					[ stream
+						nextPutAll: anException description;
+						cr;
+						cr.
+					anException printTraceOn: stream depth: 40 ].
+			stream contents trimBlanks ]
+					on: Error
+					do: [ :error | 'Boot failed: ' , anException class name ].
+	"The standard output ends each line as it writes it"
+	[ text lines do: 
+			[ :each |
+			self stdout
+				nextPutAll: each;
+				cr ].
+	self stdout flush ] on: Error do: [ :error | ].
+	[ | log |
+	log := FileStream
+				write: ( File path: self imagePath extension: 'errors' )
+				mode: #append
+				check: false
+				type: #binary.
+	[ log nextPutAll: ( text , String lineDelimiter ) asByteArray ] ensure: [ log close ] ] on: Error do: [ :error | ].
+	[ self class sourceManager closeSources.
+	( File exists: self imageFileName ) ifTrue: [ File delete: self imageFileName ].
+	self deleteSourceFiles ] on: Error do: [ :error | ].
+	self primQuit: 1!
+
 installSessionManager
 	"Install the session manager of the booted image, which runs when the image
 	starts: that of the user's application (#sessionManagerClass). Without one,
-	the boot fails: the image that the boot has saved so far, as it compressed
-	the sources, is deleted with its source files."
+	the boot fails. Answer the boot session, which handles the errors of the rest
+	of the boot. That is no longer the receiver: the installation swaps the
+	identities of the old and the new session manager (SessionManager
+	class>>current:), so the receiver is now the new one, and the boot session is
+	the object that was made for it."
 
-	| class |
-	class := [ self sessionManagerClass ] on: Error
-				do: 
-					[ :error |
-					( File exists: self imageFileName ) ifTrue: [ File delete: self imageFileName ].
-					self class sourceManager closeSources.
-					self deleteSourceFiles.
-					error pass ].
-	class installNew!
+	| new |
+	new := self sessionManagerClass asSessionManagerClass basicNew.
+	new install.
+	^new!
 
 keepAlive
 	"We stay alive until explicitly terminated."
@@ -118,6 +166,13 @@ onPreSaveImage
 	"MemoryManager current onPreSaveImage."
 	self class environment at: #Delay ifPresent: [ :d | d onPreSaveImage ]
 !
+
+onUnhandledNotification: aNotification
+	"The unhandled Notification, aNotification, occurred in the active Process. A method that
+	doesn't compile ends the boot; other notifications are progress, written to the standard output."
+
+	( aNotification isKindOf: CompilerErrorNotification ) ifTrue: [ ^self failBoot: aNotification ].
+	^super onUnhandledNotification: aNotification!
 
 openConsole
 	self
@@ -250,20 +305,10 @@ traceStream
 	^stdioStreams isNil ifTrue: [ super traceStream ] ifFalse: [ self stdout ]!
 
 unhandledException: anException
-	"Private - The unhandled Exception, anException, occurred in the active Process.
-	Depending on the user response and the resumability of the exception, either 
-	resume or terminate the process.
-	Note: The exception response protocol (#resume, #pass, #outer, #exit, etc)
-	can only be sent to an Exception inside a handler block (i.e. the second
-	argument to BlockClosure>>on:do:)."
+	"Private - The unhandled Exception, anException, occurred in the active Process: an error or
+	a warning. It ends the boot, whether or not it is resumable."
 
-	self logError: anException.
-	"Note that unlike a GUI session (which is event driven), we kill the entire session in the event
-	  of an unhandled Error. If you are writing a multi-threaded, headless, server then you may 
-	  want to override this behaviour to just #terminate the faulting <Process>."
-	anException isUserResumable ifFalse: [
-		self quit: -1 ].
-	^anException! !
+	^self failBoot: anException! !
 
 !BootSessionManager categoriesForMethods!
 allocConsole!operations!private! !
@@ -271,11 +316,13 @@ basicTertiaryStartup!operations-startup!public! !
 bootFinished!event handling!public! !
 bootStarted!event handling!public! !
 deleteSourceFiles!operations-source files!private! !
+failBoot:!exceptions!private! !
 installSessionManager!operations-startup!public! !
 keepAlive!idling!public! !
 logError:!operations-logging!public! !
 main!operations-startup!public! !
 onPreSaveImage!event handling!public! !
+onUnhandledNotification:!event handling!public! !
 openConsole!operations!public! !
 openSources!operations-source files!private! !
 primaryStartup!operations-startup!private! !

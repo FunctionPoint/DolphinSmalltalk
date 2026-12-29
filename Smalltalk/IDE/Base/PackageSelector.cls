@@ -132,8 +132,13 @@ clearSelection
 	self perform: self deleteItCommand!
 
 commonFolder: aCollectionOfPackages
+	"Private - Answer the folder that holds all the <Package>s in the argument, or nil if they
+	have none in common, as they are in different roots of the folder hierarchy."
+
 	| commonPrefix |
 	aCollectionOfPackages isEmpty ifTrue: [ ^nil ].
+	( aCollectionOfPackages allSatisfy: [ :each | each packageFolder isEmpty ] )
+		ifTrue: [ ^self folderClass root ].
 	commonPrefix := aCollectionOfPackages inject: nil
 				into: 
 					[ :prefix :each |
@@ -141,7 +146,6 @@ commonFolder: aCollectionOfPackages
 						ifNil: [ File splitPathFrom: each packagePathname ]
 						ifNotNil: [ File commonPrefixOf: prefix and: each packagePathname ] ].
 	^commonPrefix isEmpty
-		ifTrue: [ self folderClass root ]
 		ifFalse: [ self folderClass pathname: ( File appendPathDelimiter: commonPrefix ) ]!
 
 confirmUninstall: aPackage
@@ -274,7 +278,7 @@ deleteItCommand
 
 filter
 	"Answer the current value of the filter. This is nil if there is no directory node selected,
-	and the empty string if the root ($) folder is selected."
+	and the empty string if the installation folder ($) is selected."
 
 	^self folder ifNotNil: [ :folder | folder pathname ]!
 
@@ -289,7 +293,7 @@ filteredPackages
 		ifNotNil: 
 			[ :filter | 
 			filter isEmpty 
-				ifTrue: [ allPackages select: [ :each | File isRelativePath: each packagePathname ] ]
+				ifTrue: [ allPackages select: [ :each | each packageFolder isEmpty ] ]
 				ifFalse: 
 					[ | searchPrefix |
 					searchPrefix := ( File appendPathDelimiter: filter ) asLowercase.
@@ -750,10 +754,15 @@ resetForItem: aPackage
 resetForItems: aCollectionOfPackages 
 	aCollectionOfPackages notEmpty 
 		ifTrue: 
-			[ filterPresenter selection: ( self commonFolder: aCollectionOfPackages ) ]!
+			[ filterPresenter selectionOrNil: ( self commonFolder: aCollectionOfPackages ) ]!
 
 rootFolder
-	^self folderClass root!
+	"Private - Answer the root of the folder hierarchy that holds the base package."
+
+	| folder |
+	folder := self folderClass forPackage: Object owningPackage.
+	[ folder parent notNil ] whileTrue: [ folder := folder parent ].
+	^folder!
 
 saveFileDialogTypes
 	"Private - Answer a file types array for use with a FileDialog to save packages."
@@ -861,7 +870,7 @@ selectNoFolder
 	filterPresenter selectionOrNil: nil!
 
 selectRootFolder
-	"Select the first root of the package hierarchy."
+	"Select the root of the package hierarchy that holds the base package (#rootFolder)."
 
 	filterPresenter selection: self rootFolder!
 
@@ -873,6 +882,14 @@ setAsDefaultPackage
 	pkgList := self selectableItems model.
 	pkgList refresh: package.
 	oldDefault notNil ifTrue: [ pkgList refresh: oldDefault ]!
+
+showAllPackages
+	"Select no folder in the package hierarchy, and list every installed package, whichever root
+	of the hierarchy holds it. With #autoSelect on, they are all selected."
+
+	filterPresenter selectionOrNil: nil.
+	"Removing a selection that is already empty sends no event, so refresh anyway"
+	self refresh!
 
 singlePackage
 	"Private - Answer the selected package iff a single package is selected, otherwise nil."
@@ -1005,6 +1022,7 @@ selectionEnvironment!accessing!private! !
 selectNoFolder!public! !
 selectRootFolder!public! !
 setAsDefaultPackage!commands!private! !
+showAllPackages!public!selection! !
 singlePackage!accessing!private! !
 sourceControl!accessing!private! !
 synchronizeFilter!commands!private! !

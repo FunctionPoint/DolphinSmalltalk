@@ -10,7 +10,6 @@
 #include "ImageFile.h"
 #include "DolphinApp.h"
 #include "ErrorReport.h"
-#include "BootCheck.h"
 #include "Bootstrap.h"
 
 DolphinApp::DolphinApp( HINSTANCE hInstance ) :
@@ -50,18 +49,13 @@ const wchar_t* DolphinApp::FindImageNameArg( const std::vector<std::wstring>& ar
 
 int DolphinApp::Start( const std::vector<std::wstring>& arguments )
 {
-	// -bootcheck reads the sources of the product instead of running an image,
-	// -kernelcheck makes the kernel from them, and -bootstrap builds the image
-	// from them. The arguments after the mode say which sources. The first
-	// argument is the program's name.
+	// -bootstrap builds the image from the sources of the product instead of
+	// running an image. The arguments after it say which image and sources.
+	// The first argument is the program's name.
 	for( size_t i = 1; i < arguments.size(); i++ ) {
 		const wchar_t* arg = arguments[ i ].c_str();
 		if( ::_wcsicmp( arg, L"-bootstrap" ) == 0 )
 			return Bootstrap::Run( arguments, i + 1 );
-		if( ::_wcsicmp( arg, L"-bootcheck" ) == 0 )
-			return BootCheck::Run( Bootstrap::Sources( arguments, i + 1 ) );
-		if( ::_wcsicmp( arg, L"-kernelcheck" ) == 0 )
-			return BootCheck::RunKernel( arguments, i + 1 );
 	}
 
 	const wchar_t* szImageName = FindImageNameArg( arguments );

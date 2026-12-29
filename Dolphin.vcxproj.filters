@@ -680,12 +680,6 @@
     <ClCompile Include="src\Bootstrap\Base64Decoder.cpp">
       <Filter>Bootstrap</Filter>
     </ClCompile>
-    <ClCompile Include="src\Bootstrap\BootCheck.cpp">
-      <Filter>Bootstrap</Filter>
-    </ClCompile>
-    <ClCompile Include="src\Bootstrap\BootCheckKernel.cpp">
-      <Filter>Bootstrap</Filter>
-    </ClCompile>
     <ClCompile Include="src\Bootstrap\Bootstrap.cpp">
       <Filter>Bootstrap</Filter>
     </ClCompile>
@@ -743,9 +737,6 @@
       <Filter>App</Filter>
     </ClInclude>
     <ClInclude Include="src\Bootstrap\Base64Decoder.h">
-      <Filter>Bootstrap</Filter>
-    </ClInclude>
-    <ClInclude Include="src\Bootstrap\BootCheck.h">
       <Filter>Bootstrap</Filter>
     </ClInclude>
     <ClInclude Include="src\Bootstrap\Bootstrap.h">

@@ -182,7 +182,6 @@ KernelBuilder::KernelBuilder( const PackageDescription& base, ReadErrors& errors
 	m_smalltalk( nullptr ),
 	m_isCounting( false ),
 	m_method( nullptr ),
-	m_compiledCount( 0 ),
 	m_startup( std::move( startup ) ),
 	m_isRunning( false ),
 	m_guard( nullptr )
@@ -223,31 +222,6 @@ bool KernelBuilder::Build()
 	return m_errors.Count() == errorCount;
 }
 
-const std::vector<KernelBuilder::KernelClass>& KernelBuilder::Classes() const
-{
-	return m_classes;
-}
-
-const std::vector<KernelBuilder::PendingConstant>& KernelBuilder::PendingConstants() const
-{
-	return m_pending;
-}
-
-size_t KernelBuilder::SymbolCount() const
-{
-	return m_symbols.size();
-}
-
-PointersOte* KernelBuilder::Smalltalk() const
-{
-	return m_smalltalk;
-}
-
-ArrayOte* KernelBuilder::SymbolTable() const
-{
-	return m_symbolTable;
-}
-
 const std::vector<KernelBuilder::FailedStep>& KernelBuilder::FailedSteps() const
 {
 	return m_failedSteps;
@@ -256,11 +230,6 @@ const std::vector<KernelBuilder::FailedStep>& KernelBuilder::FailedSteps() const
 bool KernelBuilder::IsStarted() const
 {
 	return m_isRunning;
-}
-
-size_t KernelBuilder::CompiledMethodCount() const
-{
-	return m_compiledCount;
 }
 
 const std::vector<KernelBuilder::DeferredMethod>& KernelBuilder::DeferredMethods() const
@@ -536,7 +505,7 @@ Oop KernelBuilder::NewClassPool( const ClassDefinition& definition )
 			if( LiteralValue( constant->value, value ) )
 				binding->m_location->m_value = value;
 			else
-				m_pending.push_back( { definition.name, name, constant->value, binding } );
+				m_pending.push_back( { constant->value, binding } );
 			binding->BeImmutable();
 		}
 		bindings.push_back( binding );
@@ -636,7 +605,7 @@ void KernelBuilder::MakePools()
 			if( known )
 				binding->m_location->m_value = value;
 			else
-				m_pending.push_back( { pool.name, constant.key, constant.value, binding } );
+				m_pending.push_back( { constant.value, binding } );
 			if( isConstant )
 				binding->BeImmutable();
 			bindings.push_back( binding );

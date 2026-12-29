@@ -22,36 +22,35 @@ int Bootstrap::Run( const std::vector<std::wstring>& arguments, size_t first )
 	ReadErrors errors;
 	ProductDescription product;
 	ProductReader reader( InstallationFolder(), sources, errors );
-	reader.Read( product );
-	if( product.packages.empty() || product.packages.front().name != "Dolphin" ) {
-		Report( "The product doesn't start with the base package\r\n", image );
-		return static_cast<int>( std::min<size_t>( errors.Count(), INT_MAX - 1 ) ) + 1;
-	}
+	if( !reader.Read( product ) )
+		return Fail( errors.Messages().front(), image );
+	if( product.packages.empty() || product.packages.front().name != "Dolphin" )
+		return Fail( "the product doesn't start with the base package", image );
 
 	VirtualMachine vm( arguments );
 	if( !vm.StartEmpty( image.wstring() ) )
-		return 1;
+		return Fail( "the VM can't start with an empty object memory", image );
 	KernelBuilder builder( product.packages.front(), errors, StartupExpression( image, sources ) );
 	if( builder.Build() )
 		builder.Start();
 
 	// A class-side initialize that fails, or a method that doesn't compile, is
 	// an error of the boot too
-	std::ostringstream out;
-	for( const auto& message : errors.Messages() )
-		out << message << "\r\n";
-	for( const auto& each : builder.FailedSteps() )
-		out << each.message << ": " << each.reason << "\r\n";
-	for( const auto& each : builder.DeferredMethods() )
-		out << each.method->className << ( each.method->isMeta ? " class>>" : ">>" ) << each.method->selector << ": " << each.reason << "\r\n";
-	const size_t errorCount = errors.Count() + builder.FailedSteps().size() + builder.DeferredMethods().size();
-	if( errorCount == 0 )
+	std::string error;
+	if( errors.Count() > 0 )
+		error = errors.Messages().front();
+	else if( !builder.FailedSteps().empty() )
+		error = builder.FailedSteps().front().message + ": " + builder.FailedSteps().front().reason;
+	else if( !builder.DeferredMethods().empty() ) {
+		const KernelBuilder::DeferredMethod& deferred = builder.DeferredMethods().front();
+		error = deferred.method->className + ( deferred.method->isMeta ? " class>>" : ">>" ) + deferred.method->selector + ": " + deferred.reason;
+	}
+	if( error.empty() )
 		return vm.RunKernel();
 
-	Report( out.str(), image );
 	if( builder.IsStarted() )
 		vm.ShutDown();
-	return static_cast<int>( std::min<size_t>( errorCount, INT_MAX ) );
+	return Fail( error, image );
 }
 
 std::filesystem::path Bootstrap::Image( const std::vector<std::wstring>& arguments, size_t first, bool& hasName )
@@ -132,11 +131,20 @@ void Bootstrap::Write( std::string_view text )
 	}
 }
 
-void Bootstrap::Report( std::string_view text, const std::filesystem::path& image )
+int Bootstrap::Fail( std::string_view error, const std::filesystem::path& image )
 {
+	const std::string text = "Boot failed: " + std::string( error ) + "\r\n";
 	Write( text );
 	std::filesystem::path log = image;
 	log.replace_extension( L".errors" );
-	std::ofstream file( log, std::ios::binary | std::ios::app );
-	file << text;
+	std::ofstream( log, std::ios::binary | std::ios::app ) << text;
+
+	// An image of an earlier boot would seem to be the result of this one
+	std::error_code ignored;
+	std::filesystem::remove( image, ignored );
+	for( const wchar_t* extension : { L".sml", L".chg" } ) {
+		std::filesystem::path sources = image;
+		std::filesystem::remove( sources.replace_extension( extension ), ignored );
+	}
+	return 1;
 }
